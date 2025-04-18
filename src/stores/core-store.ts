@@ -15,8 +15,8 @@ const defaultInitialState: CoreState = {
   userDetails: {} as UserDetails,
   tenants: [] as TenantDetails[],
   currentTenantIndex: null,
-  isUserDetailsLoading: false,
-  isTenantsLoading: false,
+  isUserDetailsLoading: true,
+  isTenantsLoading: true,
 };
 
 export const useCoreStore = create<CoreStore>((set, get) => ({
@@ -27,7 +27,7 @@ export const useCoreStore = create<CoreStore>((set, get) => ({
   populateTenants: (options?: { force?: boolean }) => {
     populateTenantsAction(set, get, options);
   },
-  selectTenant: (tenantIndex: number) => {
+  selectTenant: (tenantIndex: number | null) => {
     selectTenantAction(set, tenantIndex);
   },
 }));

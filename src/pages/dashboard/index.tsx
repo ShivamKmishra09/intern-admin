@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect } from "react";
 import {
   Card,
   CardContent,
@@ -6,29 +6,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import {
-  Users,
-  Briefcase,
-  Settings,
-  Activity,
-  BarChart2,
-  Calendar,
-  HelpCircle,
-} from "react-feather";
+import { Activity } from "react-feather";
 import { TenantDetails } from "@/constraints/types/core-types";
-import { mockTenants } from "@/mocks/core-mocks";
 import Navbar from "@/components/common/navbar";
+import { useCoreStore } from "@/stores/core-store";
+import GenericAvatar from "@/components/common/avatars/GenericAvatar";
 
 // Mock data for stats
 const statsData = {
@@ -38,131 +23,40 @@ const statsData = {
   activeTenants: 22,
 };
 
-// Sidebar Component
-interface SidebarProps {
-  isOpen: boolean;
-  selectedTenant: string;
-  onTenantChange: (value: string) => void;
-  tenants: TenantDetails[];
-}
-
-const Sidebar: React.FC<SidebarProps> = ({
-  isOpen,
-  selectedTenant,
-  onTenantChange,
-  tenants,
-}) => {
-  return (
-    <aside
-      className={`${isOpen ? "block" : "hidden"} md:block w-full md:w-64 bg-white border-r border-gray-200 h-[calc(100vh-64px)] md:sticky top-16 overflow-y-auto`}
-    >
-      <div className="p-4">
-        <div className="mb-6">
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Current Context
-          </label>
-          <Select value={selectedTenant} onValueChange={onTenantChange}>
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="Select tenant" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="admin">
-                <div className="flex items-center">
-                  <div className="h-6 w-6 rounded-full bg-gray-800 flex items-center justify-center text-white mr-2">
-                    A
-                  </div>
-                  Admin (Global)
-                </div>
-              </SelectItem>
-              {tenants.map((tenant) => (
-                <SelectItem key={tenant.id} value={tenant.id}>
-                  <div className="flex items-center">
-                    <Avatar className="h-6 w-6 mr-2">
-                      <AvatarImage src={tenant.logo} alt={tenant.name} />
-                      <AvatarFallback>{tenant.name.charAt(0)}</AvatarFallback>
-                    </Avatar>
-                    {tenant.name}
-                  </div>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        <nav className="space-y-1">
-          <Button variant="ghost" className="w-full justify-start">
-            <BarChart2 size={18} className="mr-2" />
-            Dashboard
-          </Button>
-          <Button variant="ghost" className="w-full justify-start">
-            <Users size={18} className="mr-2" />
-            Users
-          </Button>
-          <Button variant="ghost" className="w-full justify-start">
-            <Briefcase size={18} className="mr-2" />
-            Tenants
-          </Button>
-          <Button variant="ghost" className="w-full justify-start">
-            <Calendar size={18} className="mr-2" />
-            Schedule
-          </Button>
-          <Button variant="ghost" className="w-full justify-start">
-            <Activity size={18} className="mr-2" />
-            Activity
-          </Button>
-          <Button variant="ghost" className="w-full justify-start">
-            <Settings size={18} className="mr-2" />
-            Settings
-          </Button>
-          <Button variant="ghost" className="w-full justify-start">
-            <HelpCircle size={18} className="mr-2" />
-            Help & Support
-          </Button>
-        </nav>
-      </div>
-    </aside>
-  );
-};
-
 // Context Banner Component
 interface ContextBannerProps {
-  selectedTenant: string;
-  tenants: TenantDetails[];
+  selectedTenant: TenantDetails | null;
 }
 
-const ContextBanner: React.FC<ContextBannerProps> = ({
-  selectedTenant,
-  tenants,
-}) => {
-  const currentTenant = tenants.find((t) => t.id === selectedTenant);
-
+const ContextBanner: React.FC<ContextBannerProps> = ({ selectedTenant }) => {
   return (
     <div className="bg-white border border-gray-200 rounded-lg p-4 mb-6 flex items-center justify-between">
       <div className="flex items-center">
-        {selectedTenant === "admin" ? (
+        {!selectedTenant ? (
           <div className="h-10 w-10 rounded-full bg-gray-800 flex items-center justify-center text-white mr-3">
             A
           </div>
         ) : (
-          <Avatar className="h-10 w-10 mr-3">
-            <AvatarImage src={currentTenant?.logo} alt={currentTenant?.name} />
-            <AvatarFallback>{currentTenant?.name.charAt(0)}</AvatarFallback>
-          </Avatar>
+          <div className="mr-3">
+            <GenericAvatar
+              imageUri={selectedTenant?.logo}
+              name={selectedTenant?.name}
+              size="lg"
+            />
+          </div>
         )}
         <div>
           <h2 className="text-lg font-semibold">
-            {selectedTenant === "admin"
-              ? "Admin (Global Context)"
-              : currentTenant?.name}
+            {!selectedTenant ? "Admin (Global Context)" : selectedTenant?.name}
           </h2>
           <p className="text-sm text-gray-500">
-            {selectedTenant === "admin"
+            {!selectedTenant
               ? "Managing all tenants"
-              : `Tenant ID: ${selectedTenant}`}
+              : `Tenant ID: ${selectedTenant.id}`}
           </p>
         </div>
       </div>
-      {selectedTenant !== "admin" && (
+      {selectedTenant && (
         <Badge variant="outline" className="ml-2">
           Active
         </Badge>
@@ -270,10 +164,13 @@ const TenantRow: React.FC<TenantRowProps> = ({ tenant }) => {
     <tr className="border-b border-gray-100">
       <td className="py-3 px-4">
         <div className="flex items-center">
-          <Avatar className="h-8 w-8 mr-2">
-            <AvatarImage src={tenant.logo} alt={tenant.name} />
-            <AvatarFallback>{tenant.name.charAt(0)}</AvatarFallback>
-          </Avatar>
+          <div className="mr-2">
+            <GenericAvatar
+              imageUri={tenant.logo}
+              name={tenant.name}
+              size="sm"
+            />
+          </div>
           <span>{tenant.name}</span>
         </div>
       </td>
@@ -298,28 +195,23 @@ const TenantRow: React.FC<TenantRowProps> = ({ tenant }) => {
 
 // Main Dashboard Component
 const Dashboard: React.FC = () => {
-  const [selectedTenant, setSelectedTenant] = useState<string>("admin");
+  const tenants = useCoreStore((state) => state.tenants);
+  const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
+  const populateTenants = useCoreStore((state) => state.populateTenants);
 
-  const handleTenantChange = (value: string) => {
-    setSelectedTenant(value);
-  };
+  useEffect(() => {
+    populateTenants();
+  }, [populateTenants]);
+
+  const selectedTenant =
+    currentTenantIndex !== null ? tenants[currentTenantIndex] : null;
 
   return (
     <div className="min-h-screen bg-gray-50">
       <Navbar />
-      <div className="flex flex-col md:flex-row">
-        <Sidebar
-          isOpen={true}
-          selectedTenant={selectedTenant}
-          onTenantChange={handleTenantChange}
-          tenants={mockTenants}
-        />
-
+      <div className="flex flex-col">
         <main className="flex-1 p-4 md:p-6">
-          <ContextBanner
-            selectedTenant={selectedTenant}
-            tenants={mockTenants}
-          />
+          <ContextBanner selectedTenant={selectedTenant} />
           <StatsOverview stats={statsData} />
 
           <Tabs defaultValue="overview" className="w-full">
@@ -395,7 +287,7 @@ const Dashboard: React.FC = () => {
                         </tr>
                       </thead>
                       <tbody>
-                        {mockTenants.map((tenant) => (
+                        {tenants.map((tenant) => (
                           <TenantRow key={tenant.id} tenant={tenant} />
                         ))}
                       </tbody>

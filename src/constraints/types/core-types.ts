@@ -25,7 +25,7 @@ export type CoreState = {
 export type CoreActions = {
   populateUserDetails: (options?: { force?: boolean }) => void;
   populateTenants: (options?: { force?: boolean }) => void;
-  selectTenant: (tenantIndex: number) => void;
+  selectTenant: (tenantIndex: number | null) => void;
 };
 
 export type CoreStore = CoreState & CoreActions;

@@ -1,6 +1,6 @@
 import { CoreState, CoreStore } from "@/constraints/types/core-types";
 import { isEmpty } from "lodash";
-import { getUserDetails } from "@/services/user-service";
+import { getUserDetails, getUserTenants } from "@/services/user-service";
 
 /**
  * Fetches user details from the mock data
@@ -44,6 +44,10 @@ export const populateTenantsAction = async (
   if (!isEmpty(store.tenants) && !options?.force) return;
 
   set({ isTenantsLoading: true });
+
+  const tenants = await getUserTenants();
+
+  set({ isTenantsLoading: false, tenants });
 };
 
 /**
@@ -54,7 +58,7 @@ export const populateTenantsAction = async (
  */
 export const selectTenantAction = (
   set: (state: Partial<CoreState>) => void,
-  tenantIndex: number
+  tenantIndex: number | null
 ): void => {
   set({ currentTenantIndex: tenantIndex });
 };

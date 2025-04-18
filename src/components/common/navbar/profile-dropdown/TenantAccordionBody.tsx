@@ -1,0 +1,216 @@
+import { useEffect, useState } from "react";
+import { useCoreStore } from "@/stores/core-store";
+import { TenantDetails } from "@/constraints/types/core-types";
+import { Input } from "@/components/ui/input";
+import { Search, Check, Shield } from "react-feather";
+import GenericAvatar from "../../avatars/GenericAvatar";
+
+/**
+ * Renders a tenant item in the dropdown list
+ */
+const TenantItem = ({
+  tenant,
+  isSelected,
+  onClick,
+}: {
+  tenant: TenantDetails;
+  isSelected: boolean;
+  onClick: () => void;
+}) => {
+  return (
+    <div
+      className={`flex items-center justify-between p-2 rounded-md mb-1 ${
+        isSelected ? "bg-primary-light" : "hover:bg-gray-100 cursor-pointer"
+      }`}
+      onClick={onClick}
+    >
+      <div className="flex items-center gap-x-3">
+        <GenericAvatar name={tenant.name} imageUri={tenant.logo} size="sm" />
+        <div className="flex flex-col">
+          <span className="text-sm font-medium text-grey-800">
+            {tenant.name}
+          </span>
+          <span className="text-xs text-grey-muted">{"Organization"}</span>
+        </div>
+      </div>
+      {isSelected ? (
+        <span className="text-xs bg-primary text-white px-2 py-0.5 rounded-full flex items-center">
+          <Check size={12} className="mr-1" />
+          Selected
+        </span>
+      ) : (
+        <span className="text-xs bg-gray-200 text-grey px-2 py-0.5 rounded-full">
+          Select
+        </span>
+      )}
+    </div>
+  );
+};
+
+/**
+ * Renders the global admin option in the dropdown
+ */
+const GlobalAdminOption = ({
+  isSelected,
+  onClick,
+}: {
+  isSelected: boolean;
+  onClick: () => void;
+}) => {
+  return (
+    <div
+      className={`flex items-center justify-between p-2 rounded-md mb-2 border-b border-grey-border ${
+        isSelected ? "bg-primary-light" : "hover:bg-gray-100 cursor-pointer"
+      }`}
+      onClick={onClick}
+    >
+      <div className="flex items-center gap-x-3">
+        <div className="w-8 h-8 rounded-full bg-gray-800 flex items-center justify-center">
+          <Shield size={16} className="text-white" />
+        </div>
+        <div className="flex flex-col">
+          <span className="text-sm font-medium text-grey-800">
+            Global Admin
+          </span>
+          <span className="text-xs text-grey-muted">Manage all tenants</span>
+        </div>
+      </div>
+      {isSelected ? (
+        <span className="text-xs bg-primary text-white px-2 py-0.5 rounded-full flex items-center">
+          <Check size={12} className="mr-1" />
+          Selected
+        </span>
+      ) : (
+        <span className="text-xs bg-gray-200 text-grey px-2 py-0.5 rounded-full">
+          Select
+        </span>
+      )}
+    </div>
+  );
+};
+
+/**
+ * Renders the search input for filtering tenants
+ */
+const SearchInput = ({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+}) => {
+  return (
+    <div className="relative mb-3">
+      <Search
+        size={16}
+        className="absolute left-2 top-1/2 transform -translate-y-1/2 text-grey-muted"
+      />
+      <Input
+        placeholder="Search tenants..."
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="pl-8 text-sm py-1 h-9 border-grey-border"
+      />
+    </div>
+  );
+};
+
+/**
+ * Renders the tenant list content based on loading state and search results
+ */
+const TenantListContent = ({
+  isLoading,
+  tenants,
+  currentTenantIndex,
+  onTenantSelect,
+}: {
+  isLoading: boolean;
+  tenants: TenantDetails[];
+  currentTenantIndex: number | null;
+  onTenantSelect: (index: number) => void;
+}) => {
+  if (isLoading) {
+    return (
+      <div className="text-center py-3 text-grey-muted text-sm">
+        Loading tenants...
+      </div>
+    );
+  }
+
+  if (tenants.length === 0) {
+    return (
+      <div className="text-center py-3 text-grey-muted text-sm">
+        No tenants found
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {tenants.map((tenant: TenantDetails, index: number) => (
+        <TenantItem
+          key={tenant.id}
+          tenant={tenant}
+          isSelected={currentTenantIndex === index}
+          onClick={() => onTenantSelect(index)}
+        />
+      ))}
+    </>
+  );
+};
+
+/**
+ * TenantAccordionBody component that displays a list of tenants with search functionality
+ * Allows users to select a tenant from the dropdown
+ *
+ * @returns {JSX.Element} The rendered TenantAccordionBody component
+ */
+export default function TenantAccordionBody() {
+  const tenants = useCoreStore((state) => state.tenants);
+  const isTenantsLoading = useCoreStore((state) => state.isTenantsLoading);
+  const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
+  const selectTenant = useCoreStore((state) => state.selectTenant);
+  const populateTenants = useCoreStore((state) => state.populateTenants);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  // Filter tenants based on search query
+  const filteredTenants = tenants.filter((tenant) =>
+    tenant.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  // Handle tenant selection
+  const handleTenantSelect = (tenantIndex: number) => {
+    if (currentTenantIndex === tenantIndex) return;
+    selectTenant(tenantIndex);
+  };
+
+  // Handle global admin selection
+  const handleGlobalAdminSelect = () => {
+    if (currentTenantIndex === null) return;
+    selectTenant(null);
+  };
+
+  useEffect(() => {
+    populateTenants();
+  }, []);
+
+  return (
+    <div className="py-2 px-4">
+      <SearchInput value={searchQuery} onChange={setSearchQuery} />
+
+      <div className="max-h-60 overflow-y-auto">
+        <GlobalAdminOption
+          isSelected={currentTenantIndex === null}
+          onClick={handleGlobalAdminSelect}
+        />
+
+        <TenantListContent
+          isLoading={isTenantsLoading}
+          tenants={filteredTenants}
+          currentTenantIndex={currentTenantIndex}
+          onTenantSelect={handleTenantSelect}
+        />
+      </div>
+    </div>
+  );
+}

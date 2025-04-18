@@ -2,9 +2,11 @@
 
 @theme {
   --color-primary: #0185e4;
+  --color-primary-light: #e0f0fb;
 
   --color-success: #28c76f;
   --color-error: #ea5455;
+  --color-error-light: #ea54551f;
 
   --color-cyan: #00cfe8;
   --color-purple: #7367f0;
@@ -20,6 +22,7 @@
   --color-orange-light: #ff6d001f;
 
   --color-grey: #6e6b7b;
+  --color-grey-heading: #5e5873;
   --color-grey-border: #ebe9f1;
   --color-grey-muted: #b9b9c3;
   --color-grey-50: #e6e7e7;

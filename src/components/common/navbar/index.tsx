@@ -5,6 +5,7 @@ import routes from "@/routes";
 import { useEffect } from "react";
 import { isEmpty } from "lodash";
 import { useCoreStore } from "@/stores/core-store";
+import { ExternalLink } from "react-feather";
 
 /**
  * Main navigation bar component for the Flexternships application.
@@ -42,6 +43,16 @@ export default function Navbar() {
         <Link to={routes.dashboard.path} className="py-4 cursor-pointer">
           <img src={logo} className="h-8" alt="Flexternships Logo" />
         </Link>
+        {/* External Link */}
+        <a
+          href="https://trumio.io"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center text-grey-800 hover:text-primary cursor-pointer"
+          aria-label="Visit Trumio website"
+        >
+          <ExternalLink size={18} />
+        </a>
         {/* Desktop Navigation */}
         {/* <div className="w-0.5 bg-grey-border my-4 h-7 self-center d-none d-lg-block" />
         <div className="flex-row items-center gap-x-12 d-none d-lg-flex">
@@ -50,9 +61,9 @@ export default function Navbar() {
               key={item.path}
               to={item.path}
               className={classNames(
-                'text-base font-normal leading-6 text-grey-800 hover:text-trublue-secondary-500 cursor-pointer py-5',
+                'text-base font-normal leading-6 text-grey-800 hover:text-primary cursor-pointer py-5',
                 {
-                  'text-trublue-secondary-500 font-semibold border-b-2 border-trublue-secondary-500': isActiveRoute(
+                  'text-primary font-semibold border-b-2 border-primary': isActiveRoute(
                     item.activeTabMatch,
                   ),
                 },

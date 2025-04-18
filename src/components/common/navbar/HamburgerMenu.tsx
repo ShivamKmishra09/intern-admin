@@ -45,7 +45,7 @@ export default function HamburgerMenu() {
         <div className="flex-col justify-center d-flex d-lg-none">
           <Menu
             size={20}
-            className="text-grey hover:text-trublue-secondary-500 cursor-pointer"
+            className="text-grey hover:text-primary cursor-pointer"
           />
         </div>
       </SheetTrigger>
@@ -63,8 +63,9 @@ export default function HamburgerMenu() {
                 className={classNames(
                   "text-base font-normal leading-6 text-grey-800 cursor-pointer px-6 py-4",
                   {
-                    "text-white font-semibold bg-trublue-secondary-500":
-                      isActiveRoute(item.activeTabMatch),
+                    "text-white font-semibold bg-primary": isActiveRoute(
+                      item.activeTabMatch
+                    ),
                   }
                 )}
               >

@@ -17,21 +17,50 @@ import { Link } from "react-router-dom";
 import { showToastMessage } from "@/utils/core-utils";
 import { useState } from "react";
 import GenericAvatar from "../../avatars/GenericAvatar";
+import {
+  User,
+  Edit,
+  Users,
+  Activity,
+  Settings,
+  HelpCircle,
+  LogOut,
+  Shield,
+} from "react-feather";
+import TenantAccordionBody from "./TenantAccordionBody";
 
 function DelegateProfile() {
   const userDetails = useCoreStore((state) => state.userDetails);
+  const tenants = useCoreStore((state) => state.tenants);
+  const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
+
+  const selectedTenant =
+    currentTenantIndex !== null && tenants.length > 0
+      ? tenants[currentTenantIndex]
+      : null;
 
   return (
     <div className="flex flex-row items-center gap-x-3.5 py-3 cursor-pointer">
       <div className="flex flex-col items-end">
-        <div className="text-trublue-secondary-500 text-sm font-normal leading-5">
-          Trusted Business Systems
+        <div className="text-primary text-sm font-normal leading-5">
+          {selectedTenant ? selectedTenant.name : "Global Admin"}
         </div>
-        <div className="text-xs leading-4.5 font-normal text-trublue-secondary-500">
-          {userDetails.name} <span className="text-grey">(Roger Barry)</span>
+        <div className="text-xs leading-4.5 font-normal text-primary">
+          {userDetails.name}{" "}
+          <span className="text-grey">({userDetails.type.toLowerCase()})</span>
         </div>
       </div>
-      <GenericAvatar name={userDetails.name} imageUri={userDetails?.imageUri} />
+      {selectedTenant ? (
+        <GenericAvatar
+          name={selectedTenant.name}
+          imageUri={selectedTenant.logo}
+          size="sm"
+        />
+      ) : (
+        <div className="size-10 rounded-full bg-gray-800 flex items-center justify-center">
+          <Shield size={16} className="text-white" />
+        </div>
+      )}
     </div>
   );
 }
@@ -42,7 +71,7 @@ function DelegateProfile() {
 //   return (
 //     <div className="flex flex-row items-center gap-x-3.5 py-3 cursor-pointer">
 //       <div className="flex flex-col items-end">
-//         <div className="text-trublue-secondary-500 text-sm font-normal leading-5">
+//         <div className="text-primary text-sm font-normal leading-5">
 //           {userDetails.name}
 //         </div>
 //         <div className="text-xs leading-4.5 font-normal text-grey">Admin</div>
@@ -55,7 +84,14 @@ function DelegateProfile() {
 // Component for the profile dropdown menu
 export default function ProfileDropdown() {
   const userDetails = useCoreStore((state) => state.userDetails);
+  const tenants = useCoreStore((state) => state.tenants);
+  const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  const selectedTenant =
+    currentTenantIndex !== null && tenants.length > 0
+      ? tenants[currentTenantIndex]
+      : null;
 
   const logout = async (e: { preventDefault: () => void }) => {
     e.preventDefault();
@@ -74,17 +110,11 @@ export default function ProfileDropdown() {
     }
   };
 
-  // Menu items that require accordion functionality
-  const accordionToDisplay = {
-    id: "delegates",
-    label: "Delegate(s)",
-    content: <></>,
-  };
   return (
     <>
       <DropdownMenu modal={false}>
         {/* Profile Trigger Button */}
-        <DropdownMenuTrigger className="border-b-2 border-transparent data-[state=open]:border-trublue-secondary-500 outline-none">
+        <DropdownMenuTrigger className="border-b-2 border-transparent data-[state=open]:border-primary outline-none">
           <DelegateProfile />
         </DropdownMenuTrigger>
 
@@ -97,22 +127,23 @@ export default function ProfileDropdown() {
           {/* Public Profile Link */}
           <DropdownMenuItem
             asChild
-            className="p-4 hover:bg-trublue-light cursor-pointer"
+            className="p-4 hover:bg-primary-light cursor-pointer rounded-none"
           >
             <Link to={""}>
               <div className="flex flex-col gap-y-3">
-                <div className="text-grey text-sm font-medium leading-5">
-                  Delegate for:
-                </div>
+                {/* <div className="text-grey text-sm font-medium leading-5">
+                  Current Selection
+                </div> */}
                 <div className="flex flex-row items-center gap-x-3.5">
                   <GenericAvatar
                     name={`${userDetails.name}`}
                     imageUri={userDetails.imageUri}
+                    size="sm"
                   />
                   <div>
                     <div className="text-sm text-grey font-normal leading-5">{`${userDetails.name}`}</div>
                     <div className="text-xs text-grey-muted font-normal leading-4.5">
-                      Client
+                      {userDetails.type.toLowerCase()}
                     </div>
                   </div>
                 </div>
@@ -123,50 +154,91 @@ export default function ProfileDropdown() {
           {/* Client Edit Profile Link */}
           <DropdownMenuItem
             asChild
-            className="text-sm text-grey font-medium leading-5 p-4 hover:bg-trublue-light cursor-pointer"
+            className="text-sm text-grey font-medium leading-5 p-4 hover:bg-primary-light cursor-pointer rounded-none"
           >
-            <Link to={""}>Edit Profile</Link>
+            <Link to={""}>
+              <div className="flex items-center">
+                <Edit size={18} className="mr-2" />
+                Edit Profile
+              </div>
+            </Link>
           </DropdownMenuItem>
           <DropdownMenuSeparator className="my-0 mx-4 p-0 bg-grey-border" />
 
           {/* Accordion Menu Items */}
           <Accordion type="single" collapsible className="w-full">
-            <AccordionItem
-              value={accordionToDisplay.id}
-              key={accordionToDisplay.id}
-              className="border-none"
-            >
-              <AccordionTrigger className="text-sm text-grey font-medium leading-5 p-4 hover:bg-trublue-light data-[state=open]:bg-trublue-light cursor-pointer hover:no-underline">
+            <AccordionItem value="tenants" className="border-none">
+              <AccordionTrigger className="text-sm text-grey font-medium leading-5 p-4 hover:bg-primary-light data-[state=open]:bg-primary-light cursor-pointer hover:no-underline rounded-none">
                 <DropdownMenuItem
                   onSelect={(e) => e.preventDefault()}
-                  className="p-0 m-0 cursor-pointer"
+                  className="p-0 m-0 cursor-pointer w-full hover:bg-transparent hover:text-grey"
                 >
-                  {accordionToDisplay.label}
+                  <div className="flex items-center justify-between w-full">
+                    <div className="flex items-center">
+                      <Users size={18} className="mr-2" />
+                      <span>Tenant(s)</span>
+                    </div>
+                    {selectedTenant && (
+                      <div className="flex items-center ml-2 text-xs text-primary-dark font-medium bg-primary-lighter px-2 py-0.5 rounded-full">
+                        {selectedTenant.name}
+                      </div>
+                    )}
+                  </div>
                 </DropdownMenuItem>
               </AccordionTrigger>
               <AccordionContent className="p-0">
-                {accordionToDisplay.content}
+                <TenantAccordionBody />
               </AccordionContent>
             </AccordionItem>
             <DropdownMenuSeparator className="my-0 mx-4 p-0 bg-grey-border" />
           </Accordion>
 
+          <DropdownMenuItem
+            onClick={() => {}}
+            className="text-sm text-grey font-medium leading-5 p-4 hover:bg-primary-light cursor-pointer rounded-none"
+          >
+            <div className="flex items-center">
+              <Activity size={18} className="mr-2" />
+              Activity
+            </div>
+          </DropdownMenuItem>
+
+          <DropdownMenuSeparator className="my-0 mx-4 p-0 bg-grey-border" />
+
+          <DropdownMenuItem
+            onClick={() => {}}
+            className="text-sm text-grey font-medium leading-5 p-4 hover:bg-primary-light cursor-pointer rounded-none"
+          >
+            <div className="flex items-center">
+              <Settings size={18} className="mr-2" />
+              Settings
+            </div>
+          </DropdownMenuItem>
+
+          <DropdownMenuSeparator className="my-0 mx-4 p-0 bg-grey-border" />
+
           {/* Support Link */}
           <DropdownMenuItem
             onClick={() => {}}
-            className="text-sm text-grey font-medium leading-5 p-4 hover:bg-trublue-light cursor-pointer"
+            className="text-sm text-grey font-medium leading-5 p-4 hover:bg-primary-light cursor-pointer rounded-none"
           >
-            Contact Support
+            <div className="flex items-center">
+              <HelpCircle size={18} className="mr-2" />
+              Help & Support
+            </div>
           </DropdownMenuItem>
 
           <DropdownMenuSeparator className="my-0 mx-4 p-0 bg-grey-border" />
 
           {/* Logout Button */}
           <DropdownMenuItem
-            className="text-sm text-error font-medium leading-5 p-4 hover:bg-error-light cursor-pointer"
+            className="p-4 hover:bg-error-light cursor-pointer rounded-none"
             onSelect={logout}
           >
-            {isLoggingOut ? "Logging out..." : "Logout"}
+            <div className="flex items-center text-sm text-error font-medium leading-5">
+              <LogOut size={18} className="mr-2 text-error" />
+              {isLoggingOut ? "Logging out..." : "Logout"}
+            </div>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

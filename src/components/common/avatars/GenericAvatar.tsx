@@ -24,19 +24,22 @@ export default function GenericAvatar({
 
   // Size-based styles mapping
   const sizeStyles = {
+    xs: {
+      className: "text-xs size-8",
+    },
     sm: {
-      className: "text-md p-2",
+      className: "text-md size-10",
     },
     md: {
-      className: "text-lg p-4",
+      className: "text-lg size-12",
     },
     lg: {
-      className: "text-2xl p-6",
+      className: "text-2xl size-14",
     },
   };
 
   return (
-    <Avatar className={className}>
+    <Avatar className={cn(className, "size-auto")}>
       <AvatarImage
         src={imageUri}
         alt={`${displayName}'s avatar`}
@@ -69,5 +72,5 @@ type GenericAvatarProps = {
   imageUri?: string;
   name: string;
   className?: string;
-  size?: "sm" | "md" | "lg";
+  size?: "xs" | "sm" | "md" | "lg";
 };
