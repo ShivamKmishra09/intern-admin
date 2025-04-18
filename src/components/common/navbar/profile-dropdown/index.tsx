@@ -18,7 +18,6 @@ import { showToastMessage } from "@/utils/core-utils";
 import { useState } from "react";
 import GenericAvatar from "../../avatars/GenericAvatar";
 import {
-  User,
   Edit,
   Users,
   Activity,
