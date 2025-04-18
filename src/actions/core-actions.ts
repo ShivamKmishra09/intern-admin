@@ -1,11 +1,4 @@
-import { useCoreStore } from "@/stores/core-store";
-import { mockUserDetails, mockTenants } from "@/mocks/core-mocks";
-import {
-  CoreState,
-  CoreStore,
-  TenantDetails,
-  UserDetails,
-} from "@/constraints/types/core-types";
+import { CoreState, CoreStore } from "@/constraints/types/core-types";
 import { isEmpty } from "lodash";
 import { getUserDetails } from "@/services/user-service";
 

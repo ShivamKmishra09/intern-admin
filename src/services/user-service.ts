@@ -9,9 +9,9 @@ import { parseUserDetails } from "@/utils/parsing-utils";
  * @throws {Error} If the user details retrieval fails or an unexpected error occurs.
  */
 export const getUserDetails = async () => {
-  const config = {
-    withCredentials: true,
-  };
+  //   const config = {
+  //     withCredentials: true,
+  //   };
   try {
     const response = await simulateNetworkRequest(mockUserDetails);
 

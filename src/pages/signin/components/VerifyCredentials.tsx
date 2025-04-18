@@ -23,9 +23,8 @@ const VerifyCredentials: React.FC<VerifyCredentialsProps> = ({
   isSubmitting,
 }) => {
   const {
-    register,
     handleSubmit,
-    formState: { errors },
+    // formState: { errors },
     watch,
     setValue,
   } = useForm<SigninFormData>({

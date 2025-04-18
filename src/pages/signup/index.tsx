@@ -10,7 +10,6 @@ import {
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import { Mail, Lock, User, Phone } from "react-feather";
 import { useState } from "react";
 
 interface SignupFormData {

@@ -12,7 +12,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { useCoreStore } from "@/stores/core-store";
-import { ToastType, UserType } from "@/constraints/enums/core-enums";
+import { ToastType } from "@/constraints/enums/core-enums";
 import { Link } from "react-router-dom";
 import { showToastMessage } from "@/utils/core-utils";
 import { useState } from "react";
@@ -36,21 +36,21 @@ function DelegateProfile() {
   );
 }
 
-function GenericProfile() {
-  const userDetails = useCoreStore((state) => state.userDetails);
+// function GenericProfile() {
+//   const userDetails = useCoreStore((state) => state.userDetails);
 
-  return (
-    <div className="flex flex-row items-center gap-x-3.5 py-3 cursor-pointer">
-      <div className="flex flex-col items-end">
-        <div className="text-trublue-secondary-500 text-sm font-normal leading-5">
-          {userDetails.name}
-        </div>
-        <div className="text-xs leading-4.5 font-normal text-grey">Admin</div>
-      </div>
-      <GenericAvatar name={userDetails.name} imageUri={userDetails.imageUri} />
-    </div>
-  );
-}
+//   return (
+//     <div className="flex flex-row items-center gap-x-3.5 py-3 cursor-pointer">
+//       <div className="flex flex-col items-end">
+//         <div className="text-trublue-secondary-500 text-sm font-normal leading-5">
+//           {userDetails.name}
+//         </div>
+//         <div className="text-xs leading-4.5 font-normal text-grey">Admin</div>
+//       </div>
+//       <GenericAvatar name={userDetails.name} imageUri={userDetails.imageUri} />
+//     </div>
+//   );
+// }
 
 // Component for the profile dropdown menu
 export default function ProfileDropdown() {

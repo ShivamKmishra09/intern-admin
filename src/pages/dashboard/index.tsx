@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import {
   Card,
   CardContent,
@@ -24,11 +23,8 @@ import {
   Settings,
   Activity,
   BarChart2,
-  Bell,
   Calendar,
   HelpCircle,
-  Search,
-  Menu,
 } from "react-feather";
 import { TenantDetails } from "@/constraints/types/core-types";
 import { mockTenants } from "@/mocks/core-mocks";
@@ -41,11 +37,6 @@ const statsData = {
   tenants: 24,
   activeTenants: 22,
 };
-
-// Header Component
-interface HeaderProps {
-  toggleMobileMenu: () => void;
-}
 
 // Sidebar Component
 interface SidebarProps {
@@ -255,7 +246,7 @@ interface ActivityItemProps {
   id: number;
 }
 
-const ActivityItem: React.FC<ActivityItemProps> = ({ id }) => {
+const ActivityItem: React.FC<ActivityItemProps> = () => {
   return (
     <div className="flex items-start pb-4 border-b border-gray-100 last:border-0 last:pb-0">
       <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 mr-3">
@@ -308,15 +299,9 @@ const TenantRow: React.FC<TenantRowProps> = ({ tenant }) => {
 // Main Dashboard Component
 const Dashboard: React.FC = () => {
   const [selectedTenant, setSelectedTenant] = useState<string>("admin");
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
-  const navigate = useNavigate();
 
   const handleTenantChange = (value: string) => {
     setSelectedTenant(value);
-  };
-
-  const toggleMobileMenu = () => {
-    setIsMobileMenuOpen(!isMobileMenuOpen);
   };
 
   return (
@@ -324,7 +309,7 @@ const Dashboard: React.FC = () => {
       <Navbar />
       <div className="flex flex-col md:flex-row">
         <Sidebar
-          isOpen={isMobileMenuOpen}
+          isOpen={true}
           selectedTenant={selectedTenant}
           onTenantChange={handleTenantChange}
           tenants={mockTenants}

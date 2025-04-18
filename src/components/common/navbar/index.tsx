@@ -1,13 +1,9 @@
 import logo from "@/assets/images/ic_trumio_logo.png";
 import ProfileDropdown from "./profile-dropdown";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 import routes from "@/routes";
 import { useEffect } from "react";
 import { isEmpty } from "lodash";
-import classNames from "classnames";
-import { useNavigate } from "react-router-dom";
-import { NAVBAR_ITEMS } from "@/static/constants/core-constants";
-import HamburgerMenu from "./HamburgerMenu";
 import { useCoreStore } from "@/stores/core-store";
 
 /**
@@ -26,17 +22,6 @@ export default function Navbar() {
   const populateUserDetails = useCoreStore(
     (state) => state.populateUserDetails
   );
-
-  const location = useLocation();
-  const navigate = useNavigate();
-
-  /**
-   * Checks if the current route matches the given path
-   * @param {string} route - Route path to check against current location
-   * @returns {boolean} Whether the current route matches
-   */
-  const isActiveRoute = (route: string): boolean =>
-    location.pathname.includes(route);
 
   useEffect(() => {
     populateUserDetails();
