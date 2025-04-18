@@ -1,6 +1,10 @@
 /* eslint-disable react/react-in-jsx-scope */
 
-import { Logo, Name, Typography } from "@trumio/trumio-design-system";
+import {
+  TrumioLogo,
+  TrumioName,
+  Typography,
+} from "@trumio/trumio-design-system";
 // import { GiHamburgerMenu } from "react-icons/gi";
 
 const Header = () => {
@@ -8,14 +12,14 @@ const Header = () => {
     <header className="w-full h-20 bg-white shadow-lg flex items-center justify-between p-8">
       <div className="flex items-center">
         {/* <GiHamburgerMenu color="#9E9E9E" size={28} /> */}
-        <Logo
+        <TrumioLogo
           height={30}
           width={30}
           logoLowerColor="#23DFEB"
           logoCenterColor="#15D1F2"
           logoUpperColor="#00B2FF"
         />
-        <Name width={100} height={20} color="#4294D1" />
+        <TrumioName width={100} height={20} color="#4294D1" />
       </div>
 
       <div className="flex items-center gap-3">

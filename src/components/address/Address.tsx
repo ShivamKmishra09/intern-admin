@@ -13,7 +13,7 @@ const AddressForm = () => {
           type="text"
           label="Corporate Address"
           placeholder="Street Address"
-          lableClassname="font-medium"
+          labelClassName="font-medium"
           className="w-full h-10 placeholder:text-sm placeholder:text-gray-400 bg-white border-gray-300 focus:border-[#4294D1] focus:border-2"
         />
         <div className="flex items-center gap-4 w-full">

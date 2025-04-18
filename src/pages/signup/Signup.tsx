@@ -3,8 +3,8 @@ import {
   Button,
   Input,
   InputPhone,
-  Logo,
-  Name,
+  TrumioLogo,
+  TrumioName,
   Typography,
 } from "@trumio/trumio-design-system";
 import People from "./../../assets/signup.svg";
@@ -17,14 +17,14 @@ const Signup = () => {
       </div>
       <div className="flex flex-col items-start gap-4 w-2/5 py-10 px-20">
         <div className="flex items-start gap-1">
-          <Logo
+          <TrumioLogo
             height={30}
             width={30}
             logoLowerColor="#23DFEB"
             logoCenterColor="#15D1F2"
             logoUpperColor="#00B2FF"
           />
-          <Name width={100} height={25} color="#4294D1" />
+          <TrumioName width={100} height={25} color="#4294D1" />
         </div>
         <Typography size="24" variant="semibold" className="text-gray-700">
           Sign up!
@@ -34,7 +34,7 @@ const Signup = () => {
             type="email"
             label="Email"
             placeholder="Enter email ID"
-            lableClassname="font-medium"
+            labelClassName="font-medium"
             className="w-full h-10 placeholder:text-sm placeholder:text-gray-400 bg-white border-gray-300 focus:border-[#4294D1] focus:border-2"
           />
 

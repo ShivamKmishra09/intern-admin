@@ -1287,10 +1287,10 @@
     lz-string "^1.5.0"
     pretty-format "^27.0.2"
 
-"@trumio/trumio-design-system@^0.1.31":
-  version "0.1.33"
-  resolved "https://npm.pkg.github.com/download/@trumio/trumio-design-system/0.1.33/ed57f206274cb2487da4a540bf5ce2b994f62655#ed57f206274cb2487da4a540bf5ce2b994f62655"
-  integrity sha512-rwRSe/dqcqLZIjE+DbGzeEbnUFJGEka1l9F0d1u6Rb+SqXHq9dHbjY7CQTUZE4XgkJKXkERahs9n3INtXQ39eQ==
+"@trumio/trumio-design-system@0.1.35":
+  version "0.1.35"
+  resolved "https://npm.pkg.github.com/download/@trumio/trumio-design-system/0.1.35/1c1a2d18a40ad8632fee18022db6e9b2dea1ff17#1c1a2d18a40ad8632fee18022db6e9b2dea1ff17"
+  integrity sha512-ex4hNhvHYoqBDM37iebJMQNhA7XiMusrXeptYXe6z3A/86czfGW5zsjM7qw6Ym8be1azue/rN1E9CJD1zlbB9g==
   dependencies:
     "@fontsource/montserrat" "^5.2.5"
     "@radix-ui/react-accordion" "^1.2.4"

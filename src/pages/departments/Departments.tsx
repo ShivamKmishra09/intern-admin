@@ -58,7 +58,7 @@ const Departments = () => {
         <Input
           type="search"
           placeholder="Search departments..."
-          lableClassname="font-medium"
+          labelClassName="font-medium"
           className="w-1/2 h-10 placeholder:text-sm placeholder:text-gray-400 bg-white border-gray-300 focus:border-[#4294D1] focus:border-2"
         />
 
