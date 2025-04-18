@@ -1,0 +1,73 @@
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { cn } from "@/lib/utils";
+import { stringToColour } from "@/utils/miscellaneous-utils";
+
+/**
+ * GenericAvatar component that displays either an image or initials fallback
+ *
+ * @component
+ * @param {Object} props - Component props
+ * @param {string} [props.imageUri] - Optional URL for the avatar image
+ * @param {string} props.name - User name to generate initials and background color
+ * @param {string} [props.className] - Optional CSS class names
+ * @param {'sm' | 'md' | 'lg'} [props.size='md'] - Size of the avatar
+ * @returns {JSX.Element} The rendered avatar component
+ */
+export default function GenericAvatar({
+  imageUri,
+  name,
+  className,
+  size = "md",
+}: GenericAvatarProps) {
+  // Handle empty name gracefully
+  const displayName = name?.trim() || "User";
+
+  // Size-based styles mapping
+  const sizeStyles = {
+    sm: {
+      className: "text-md p-2",
+    },
+    md: {
+      className: "text-lg p-4",
+    },
+    lg: {
+      className: "text-2xl p-6",
+    },
+  };
+
+  return (
+    <Avatar className={className}>
+      <AvatarImage
+        src={imageUri}
+        alt={`${displayName}'s avatar`}
+        className={cn(className, "object-cover")}
+      />
+      <AvatarFallback
+        className={cn(
+          "leading-6 font-semibold",
+          sizeStyles[size].className,
+          className
+        )}
+        style={{
+          color: stringToColour(displayName),
+          backgroundColor: `${stringToColour(displayName, {
+            opacity: 10,
+          })}`,
+        }}
+      >
+        {displayName
+          .split(" ")
+          .slice(0, 2)
+          .map((word) => word.charAt(0).toUpperCase())
+          .join("")}
+      </AvatarFallback>
+    </Avatar>
+  );
+}
+
+type GenericAvatarProps = {
+  imageUri?: string;
+  name: string;
+  className?: string;
+  size?: "sm" | "md" | "lg";
+};
