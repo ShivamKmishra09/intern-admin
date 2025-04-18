@@ -122,11 +122,13 @@ const TenantListContent = ({
   isLoading,
   tenants,
   currentTenantIndex,
+  allTenants,
   onTenantSelect,
 }: {
   isLoading: boolean;
   tenants: TenantDetails[];
   currentTenantIndex: number | null;
+  allTenants: TenantDetails[];
   onTenantSelect: (index: number) => void;
 }) => {
   if (isLoading) {
@@ -147,14 +149,20 @@ const TenantListContent = ({
 
   return (
     <>
-      {tenants.map((tenant: TenantDetails, index: number) => (
-        <TenantItem
-          key={tenant.id}
-          tenant={tenant}
-          isSelected={currentTenantIndex === index}
-          onClick={() => onTenantSelect(index)}
-        />
-      ))}
+      {tenants.map((tenant: TenantDetails) => {
+        // Find the index of this tenant in the full list
+        const indexInFullList = allTenants.findIndex((t) => t.id === tenant.id);
+        const isSelected = currentTenantIndex === indexInFullList;
+
+        return (
+          <TenantItem
+            key={tenant.id}
+            tenant={tenant}
+            isSelected={isSelected}
+            onClick={() => onTenantSelect(indexInFullList)}
+          />
+        );
+      })}
     </>
   );
 };
@@ -208,6 +216,7 @@ export default function TenantAccordionBody() {
           isLoading={isTenantsLoading}
           tenants={filteredTenants}
           currentTenantIndex={currentTenantIndex}
+          allTenants={tenants}
           onTenantSelect={handleTenantSelect}
         />
       </div>

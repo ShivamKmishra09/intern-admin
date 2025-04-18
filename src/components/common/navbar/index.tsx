@@ -20,6 +20,8 @@ export default function Navbar() {
   const isUserDetailsLoading = useCoreStore(
     (state) => state.isUserDetailsLoading
   );
+  const tenants = useCoreStore((state) => state.tenants);
+  const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
   const populateUserDetails = useCoreStore(
     (state) => state.populateUserDetails
   );
@@ -44,15 +46,17 @@ export default function Navbar() {
           <img src={logo} className="h-8" alt="Flexternships Logo" />
         </Link>
         {/* External Link */}
-        <a
-          href="https://trumio.io"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center text-grey-800 hover:text-primary cursor-pointer"
-          aria-label="Visit Trumio website"
-        >
-          <ExternalLink size={18} />
-        </a>
+        {currentTenantIndex !== null && (
+          <a
+            href={tenants[currentTenantIndex].deployment_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center text-grey-800 hover:text-primary cursor-pointer"
+            aria-label="Visit Trumio website"
+          >
+            <ExternalLink size={18} />
+          </a>
+        )}
         {/* Desktop Navigation */}
         {/* <div className="w-0.5 bg-grey-border my-4 h-7 self-center d-none d-lg-block" />
         <div className="flex-row items-center gap-x-12 d-none d-lg-flex">

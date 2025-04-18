@@ -11,6 +11,7 @@ export type TenantDetails = {
   id: string;
   name: string;
   logo: string;
+  deployment_url: string;
 };
 
 export type CoreState = {

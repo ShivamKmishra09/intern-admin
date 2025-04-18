@@ -11,26 +11,31 @@ export const mockTenants = [
     id: "1",
     name: "Wipro",
     logo: "https://via.placeholder.com/150",
+    deployment_url: "https://wipro.trumio.ai",
   },
   {
     id: "2",
     name: "LTIMindtree",
     logo: "https://via.placeholder.com/150",
+    deployment_url: "https://ltimindtree.trumio.ai",
   },
   {
     id: "3",
     name: "Infosys",
     logo: "https://via.placeholder.com/150",
+    deployment_url: "https://infosys.trumio.ai",
   },
   {
     id: "4",
     name: "TCS",
     logo: "https://via.placeholder.com/150",
+    deployment_url: "https://tcs.trumio.ai",
   },
   {
     id: "5",
     name: "Accenture",
     logo: "https://via.placeholder.com/150",
+    deployment_url: "https://accenture.trumio.ai",
   },
 ];
 
