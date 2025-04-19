@@ -33,4 +33,6 @@
   --color-grey-700: #394042;
   --color-grey-800: #757575;
   --color-grey-900: #071013;
+
+  --shadow-card: 0px 4px 24px 0px rgba(0, 0, 0, 0.06);
 }
