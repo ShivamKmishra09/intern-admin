@@ -3,6 +3,8 @@ const routes = {
   signup: { path: "/signup" },
   signin: { path: "/signin" },
   dashboard: { path: "/dashboard" },
+  projects: { path: "/projects" },
+  projectDetails: { path: "/projects/:projectId" },
   notFound: { path: "*" },
 };
 

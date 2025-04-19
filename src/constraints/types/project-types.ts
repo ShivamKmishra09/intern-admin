@@ -1,0 +1,115 @@
+// Types
+export interface Project {
+  id: string;
+  name: string;
+  description: string;
+  primaryStatus: "Active" | "Completed" | "On Hold" | "Milestone";
+  secondaryStatus: string;
+  currentMilestone?: number;
+  totalMilestones: number;
+  githubRepo: string;
+  openPRs: number;
+  closedPRs: number;
+  teamSize: number;
+  createdAt: string;
+  updatedAt: string;
+  milestones?: Milestone[];
+  team?: TeamMember[];
+  pullRequests?: PullRequest[];
+  scrumMeetings?: ScrumMeeting[];
+}
+
+export interface Milestone {
+  id: string;
+  name: string;
+  description: string;
+  status: "Completed" | "In Progress" | "Not Started";
+  dueDate: string;
+  completedMembers: Array<{
+    id: string;
+    name: string;
+    completedAt: string;
+  }>;
+  pendingMembers: Array<{
+    id: string;
+    name: string;
+  }>;
+  submissions: MilestoneSubmission[];
+}
+
+export interface MilestoneSubmission {
+  id: string;
+  title: string;
+  submittedBy: string;
+  submittedAt: string;
+  description?: string;
+  pdfUrl?: string;
+  externalUrl?: string;
+}
+
+export interface TeamMember {
+  id: string;
+  name: string;
+  role: string;
+  avatarUrl?: string;
+  email: string;
+}
+
+export interface PullRequest {
+  id: string;
+  title: string;
+  number: number;
+  url: string;
+  createdAt: string;
+  status: "Open" | "Closed" | "Merged";
+  author: string;
+  llmAnalysis?: LLMAnalysis;
+}
+
+export interface LLMAnalysis {
+  timestamp: { $date: string };
+  metadata: {
+    analysed_at: string;
+    llm_metrics: Array<{
+      bestValue?: boolean;
+      metric: string;
+      value: string;
+    }>;
+    llm_summary: {
+      estimated_effort_to_review: number;
+      key_issues_to_review: Array<{
+        end_line: number;
+        issue_content: string;
+        issue_header: string;
+        relevant_file: string;
+        start_line: number;
+      }>;
+      score: string;
+      security_concerns: string;
+    };
+    overall_summary: string;
+  };
+}
+
+export interface ScrumMeeting {
+  id: string;
+  title: string;
+  date: string;
+  startTime: string;
+  endTime: string;
+  participants: Array<{
+    name: string;
+    email?: string;
+  }>;
+  summary: string;
+  actionItems: Array<{
+    text: string;
+  }>;
+}
+
+export interface MetricCardProps {
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+  good: boolean;
+}

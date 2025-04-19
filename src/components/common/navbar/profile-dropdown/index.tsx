@@ -28,7 +28,7 @@ import {
 } from "react-feather";
 import TenantAccordionBody from "./TenantAccordionBody";
 
-function DelegateProfile() {
+function TenantProfile() {
   const userDetails = useCoreStore((state) => state.userDetails);
   const tenants = useCoreStore((state) => state.tenants);
   const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
@@ -114,7 +114,7 @@ export default function ProfileDropdown() {
       <DropdownMenu modal={false}>
         {/* Profile Trigger Button */}
         <DropdownMenuTrigger className="border-b-2 border-transparent data-[state=open]:border-primary outline-none">
-          <DelegateProfile />
+          <TenantProfile />
         </DropdownMenuTrigger>
 
         {/* Dropdown Content */}

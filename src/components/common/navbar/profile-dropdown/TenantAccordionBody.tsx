@@ -58,33 +58,35 @@ const GlobalAdminOption = ({
   onClick: () => void;
 }) => {
   return (
-    <div
-      className={`flex items-center justify-between p-2 rounded-md mb-2 border-b border-grey-border ${
-        isSelected ? "bg-primary-light" : "hover:bg-gray-100 cursor-pointer"
-      }`}
-      onClick={onClick}
-    >
-      <div className="flex items-center gap-x-3">
-        <div className="w-8 h-8 rounded-full bg-gray-800 flex items-center justify-center">
-          <Shield size={16} className="text-white" />
+    <div className="mb-2 border-b border-grey-border">
+      <div
+        className={`flex items-center justify-between p-2 rounded-md mb-2 ${
+          isSelected ? "bg-primary-light" : "hover:bg-gray-100 cursor-pointer"
+        }`}
+        onClick={onClick}
+      >
+        <div className="flex items-center gap-x-3">
+          <div className="w-8 h-8 rounded-full bg-gray-800 flex items-center justify-center">
+            <Shield size={16} className="text-white" />
+          </div>
+          <div className="flex flex-col">
+            <span className="text-sm font-medium text-grey-800">
+              Global Admin
+            </span>
+            <span className="text-xs text-grey-muted">Manage all tenants</span>
+          </div>
         </div>
-        <div className="flex flex-col">
-          <span className="text-sm font-medium text-grey-800">
-            Global Admin
+        {isSelected ? (
+          <span className="text-xs bg-primary text-white px-2 py-0.5 rounded-full flex items-center">
+            <Check size={12} className="mr-1" />
+            Selected
           </span>
-          <span className="text-xs text-grey-muted">Manage all tenants</span>
-        </div>
+        ) : (
+          <span className="text-xs bg-gray-200 text-grey px-2 py-0.5 rounded-full">
+            Select
+          </span>
+        )}
       </div>
-      {isSelected ? (
-        <span className="text-xs bg-primary text-white px-2 py-0.5 rounded-full flex items-center">
-          <Check size={12} className="mr-1" />
-          Selected
-        </span>
-      ) : (
-        <span className="text-xs bg-gray-200 text-grey px-2 py-0.5 rounded-full">
-          Select
-        </span>
-      )}
     </div>
   );
 };

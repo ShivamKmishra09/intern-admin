@@ -7,6 +7,8 @@ import NotFound from "@/pages/NotFound";
 import Signup from "@/pages/signup";
 import Signin from "@/pages/signin";
 import Dashboard from "@/pages/dashboard";
+import Projects from "@/pages/projects";
+import ProjectDetails from "@/pages/projects/project-details";
 
 // Create router with Layout wrapper for most routes
 const router = createBrowserRouter([
@@ -25,6 +27,14 @@ const router = createBrowserRouter([
   {
     path: routes.dashboard.path,
     element: createElement(Dashboard),
+  },
+  {
+    path: routes.projects.path,
+    element: createElement(Projects),
+  },
+  {
+    path: routes.projectDetails.path,
+    element: createElement(ProjectDetails),
   },
   {
     path: routes.notFound.path,
