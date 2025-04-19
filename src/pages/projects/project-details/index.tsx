@@ -37,6 +37,10 @@ import {
   ChevronUp,
   ExternalLink,
   FileText,
+  Eye,
+  EyeOff,
+  FileCheck,
+  UserCheck,
 } from "lucide-react";
 import Navbar from "@/components/common/navbar";
 import { useCoreStore } from "@/stores/core-store";
@@ -346,11 +350,18 @@ const MilestoneItem: React.FC<{
   // Mock data for submissions
   const submissions = milestone.submissions || [];
 
+  // Calculate completion percentage
+  const totalMembers = completedMembers.length + pendingMembers.length;
+  const completionPercentage =
+    totalMembers > 0
+      ? Math.round((completedMembers.length / totalMembers) * 100)
+      : 0;
+
   return (
-    <div className="space-y-2">
+    <div className="space-y-2 border rounded-lg p-4 transition-all duration-200 hover:shadow-md">
       <div className="flex justify-between items-center">
         <div>
-          <h3 className="font-medium">{milestone.name}</h3>
+          <h3 className="font-medium text-lg">{milestone.name}</h3>
           <p className="text-sm text-gray-500">{milestone.description}</p>
         </div>
         <Badge
@@ -361,90 +372,99 @@ const MilestoneItem: React.FC<{
                 ? "default"
                 : "outline"
           }
+          className="text-sm px-3 py-1"
         >
+          {milestone.status === "Completed" && (
+            <CheckCircle size={14} className="mr-1" />
+          )}
+          {milestone.status === "In Progress" && (
+            <Clock size={14} className="mr-1" />
+          )}
+          {milestone.status === "Not Started" && (
+            <AlertCircle size={14} className="mr-1" />
+          )}
           {milestone.status}
         </Badge>
       </div>
-      <div className="space-y-1">
+
+      <div className="space-y-1 mt-3">
         <div className="flex justify-between text-sm">
-          <span>
-            {completedMembers.length} of{" "}
-            {completedMembers.length + pendingMembers.length} team members
-            completed
+          <span className="flex items-center">
+            <UserCheck size={16} className="mr-2 text-gray-500" />
+            {completedMembers.length} of {totalMembers} team members completed
           </span>
-          <span>
-            {Math.round(
-              (completedMembers.length /
-                (completedMembers.length + pendingMembers.length)) *
-                100
-            )}
-            %
-          </span>
+          <span className="font-medium">{completionPercentage}%</span>
         </div>
-        <Progress
-          value={
-            (completedMembers.length /
-              (completedMembers.length + pendingMembers.length)) *
-            100
-          }
-        />
+        <Progress value={completionPercentage} className="h-2" />
       </div>
 
-      <div className="flex gap-2 mt-2">
+      <div className="flex gap-3 mt-4">
         <Button
-          variant="outline"
+          variant={expanded ? "default" : "outline"}
           size="sm"
           onClick={() => setExpanded(!expanded)}
-          className="text-xs"
+          className="text-xs flex-1 transition-all duration-200"
         >
           {expanded ? (
-            <ChevronUp size={14} className="mr-1" />
+            <EyeOff size={14} className="mr-2" />
           ) : (
-            <ChevronDown size={14} className="mr-1" />
+            <Eye size={14} className="mr-2" />
           )}
-          {expanded ? "Hide Details" : "Show Details"}
+          {expanded ? "Hide Team Details" : "View Team Details"}
         </Button>
 
         <Button
-          variant="outline"
+          variant={showSubmissions ? "default" : "outline"}
           size="sm"
           onClick={() => setShowSubmissions(!showSubmissions)}
-          className="text-xs"
+          className="text-xs flex-1 transition-all duration-200"
+          disabled={submissions.length === 0}
         >
           {showSubmissions ? (
-            <ChevronUp size={14} className="mr-1" />
+            <ChevronUp size={14} className="mr-2" />
           ) : (
-            <ChevronDown size={14} className="mr-1" />
+            <FileCheck size={14} className="mr-2" />
           )}
-          {showSubmissions ? "Hide Submissions" : "View Submissions"}
+          {submissions.length > 0
+            ? `${showSubmissions ? "Hide" : "View"} Submissions (${submissions.length})`
+            : "No Submissions"}
         </Button>
       </div>
 
       {expanded && (
-        <div className="mt-3 p-3 bg-gray-50 rounded-md">
-          <h4 className="text-sm font-medium mb-2">Team Member Status</h4>
+        <div className="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-100 animate-fadeIn">
+          <h4 className="text-sm font-medium mb-3 flex items-center">
+            <Users size={16} className="mr-2 text-gray-600" />
+            Team Member Status
+          </h4>
 
           {completedMembers.length > 0 && (
-            <div className="mb-3">
-              <h5 className="text-xs font-medium text-green-600 mb-1">
-                Completed
+            <div className="mb-4">
+              <h5 className="text-xs font-medium text-green-600 mb-2 flex items-center">
+                <CheckCircle size={14} className="mr-1" />
+                Completed ({completedMembers.length})
               </h5>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
                 {completedMembers.map((member, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center gap-2 p-2 bg-green-50 rounded-md"
+                    className="flex items-center gap-2 p-2 bg-green-50 rounded-md border border-green-100 hover:bg-green-100 transition-colors"
                   >
                     <Avatar className="h-6 w-6">
-                      <AvatarFallback className="text-[10px]">
+                      <AvatarFallback className="text-[10px] bg-green-200 text-green-700">
                         {member.name
                           .split(" ")
                           .map((n) => n[0])
                           .join("")}
                       </AvatarFallback>
                     </Avatar>
-                    <span className="text-xs">{member.name}</span>
-                    <CheckCircle size={14} className="text-green-500 ml-auto" />
+                    <span className="text-xs flex-1 truncate">
+                      {member.name}
+                    </span>
+                    <CheckCircle
+                      size={14}
+                      className="text-green-500 ml-auto flex-shrink-0"
+                    />
                   </div>
                 ))}
               </div>
@@ -453,25 +473,31 @@ const MilestoneItem: React.FC<{
 
           {pendingMembers.length > 0 && (
             <div>
-              <h5 className="text-xs font-medium text-amber-600 mb-1">
-                Pending
+              <h5 className="text-xs font-medium text-amber-600 mb-2 flex items-center">
+                <Clock size={14} className="mr-1" />
+                Pending ({pendingMembers.length})
               </h5>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
                 {pendingMembers.map((member, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center gap-2 p-2 bg-amber-50 rounded-md"
+                    className="flex items-center gap-2 p-2 bg-amber-50 rounded-md border border-amber-100 hover:bg-amber-100 transition-colors"
                   >
                     <Avatar className="h-6 w-6">
-                      <AvatarFallback className="text-[10px]">
+                      <AvatarFallback className="text-[10px] bg-amber-200 text-amber-700">
                         {member.name
                           .split(" ")
                           .map((n) => n[0])
                           .join("")}
                       </AvatarFallback>
                     </Avatar>
-                    <span className="text-xs">{member.name}</span>
-                    <Clock size={14} className="text-amber-500 ml-auto" />
+                    <span className="text-xs flex-1 truncate">
+                      {member.name}
+                    </span>
+                    <Clock
+                      size={14}
+                      className="text-amber-500 ml-auto flex-shrink-0"
+                    />
                   </div>
                 ))}
               </div>
@@ -481,30 +507,43 @@ const MilestoneItem: React.FC<{
       )}
 
       {showSubmissions && (
-        <div className="mt-3 p-3 bg-gray-50 rounded-md">
-          <h4 className="text-sm font-medium mb-2">Submissions</h4>
+        <div className="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-100 animate-fadeIn">
+          <h4 className="text-sm font-medium mb-3 flex items-center">
+            <FileCheck size={16} className="mr-2 text-gray-600" />
+            Milestone Submissions ({submissions.length})
+          </h4>
 
           {submissions.length > 0 ? (
             <div className="space-y-3">
               {submissions.map((submission, idx) => (
-                <div key={idx} className="p-3 bg-white border rounded-md">
+                <div
+                  key={idx}
+                  className="p-3 bg-white border rounded-md hover:shadow-sm transition-shadow"
+                >
                   <div className="flex justify-between items-start">
                     <h5 className="font-medium text-sm">{submission.title}</h5>
                     <Badge variant="outline" className="text-xs">
-                      {new Date(submission.submittedAt).toLocaleDateString()}{" "}
-                      {new Date(submission.submittedAt).toLocaleTimeString([], {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
+                      <Calendar size={12} className="mr-1" />
+                      {new Date(submission.submittedAt).toLocaleDateString()}
                     </Badge>
                   </div>
 
-                  <p className="text-xs text-gray-500 mt-1">
+                  <p className="text-xs text-gray-500 mt-1 flex items-center">
+                    <Avatar className="h-4 w-4 mr-1">
+                      <AvatarFallback className="text-[8px]">
+                        {submission.submittedBy
+                          .split(" ")
+                          .map((n) => n[0])
+                          .join("")}
+                      </AvatarFallback>
+                    </Avatar>
                     Submitted by {submission.submittedBy}
                   </p>
 
                   {submission.description && (
-                    <p className="text-sm mt-2">{submission.description}</p>
+                    <p className="text-sm mt-2 text-gray-700 bg-gray-50 p-2 rounded-md">
+                      {submission.description}
+                    </p>
                   )}
 
                   <div className="flex gap-2 mt-3">
@@ -537,14 +576,15 @@ const MilestoneItem: React.FC<{
               ))}
             </div>
           ) : (
-            <div className="text-center py-4 text-gray-500">
-              <p className="text-sm">No submissions yet</p>
+            <div className="text-center py-6 bg-white rounded-md border">
+              <FileText size={24} className="mx-auto mb-2 text-gray-300" />
+              <p className="text-sm text-gray-500">No submissions yet</p>
             </div>
           )}
         </div>
       )}
 
-      {index < totalMilestones - 1 && <Separator className="my-2" />}
+      {index < totalMilestones - 1 && <Separator className="my-4" />}
     </div>
   );
 };

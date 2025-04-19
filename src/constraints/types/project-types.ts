@@ -23,7 +23,7 @@ export interface Milestone {
   id: string;
   name: string;
   description: string;
-  status: "Completed" | "In Progress" | "Not Started";
+  status: "Completed" | "In Progress" | "Not Started" | "In Review";
   dueDate: string;
   completedMembers: Array<{
     id: string;

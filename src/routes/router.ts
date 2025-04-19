@@ -8,7 +8,7 @@ import Signup from "@/pages/signup";
 import Signin from "@/pages/signin";
 import Dashboard from "@/pages/dashboard";
 import Projects from "@/pages/projects";
-import ProjectDetails from "@/pages/projects/project-details";
+import ProjectDetails from "@/pages/project-details";
 
 // Create router with Layout wrapper for most routes
 const router = createBrowserRouter([
