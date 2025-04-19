@@ -1,6 +1,11 @@
 export enum UserRole {
-  SUPER_ADMIN = "SUPER_ADMIN",
   ADMIN = "ADMIN",
+  PROJECT_ADVISOR = "PROJECT_ADVISOR",
+}
+
+export enum ApplicationContext {
+  USER = "USER",
+  TENANT = "TENANT",
 }
 
 export enum ToastType {

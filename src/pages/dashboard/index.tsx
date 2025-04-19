@@ -24,7 +24,7 @@ import {
   TenantRowProps,
   TabItem,
 } from "@/constraints/types/dashboard-types";
-
+import { getTextByRoles } from "@/utils/core-utils";
 // Stats Card Component
 interface StatCardProps {
   title: string;
@@ -73,6 +73,7 @@ const StatsOverview: React.FC<StatsOverviewProps> = ({ stats }) => {
 
 // Context Banner Component
 const ContextBanner: React.FC<ContextBannerProps> = ({ selectedTenant }) => {
+  const userDetails = useCoreStore((state) => state.userDetails);
   return (
     <div className="bg-white border border-gray-200 rounded-lg p-4 mb-6 flex items-center justify-between">
       <div className="flex items-center">
@@ -91,12 +92,12 @@ const ContextBanner: React.FC<ContextBannerProps> = ({ selectedTenant }) => {
         )}
         <div>
           <h2 className="text-lg font-semibold">
-            {!selectedTenant ? "Admin (Global Context)" : selectedTenant?.name}
+            {!selectedTenant
+              ? getTextByRoles(userDetails.roles)
+              : selectedTenant?.name}
           </h2>
           <p className="text-sm text-gray-500">
-            {!selectedTenant
-              ? "Managing all tenants"
-              : `Tenant ID: ${selectedTenant.id}`}
+            {!selectedTenant ? "Role" : `Tenant ID: ${selectedTenant.id}`}
           </p>
         </div>
       </div>
@@ -345,9 +346,9 @@ const Dashboard: React.FC = () => {
   const selectedTenant =
     currentTenantIndex !== null ? tenants[currentTenantIndex] : null;
 
-  const isGlobalContext = currentTenantIndex === null;
-  const statsData = isGlobalContext ? globalStatsData : tenantStatsData;
-  const tabItems = isGlobalContext ? globalTabItems : tenantTabItems;
+  const isUserContext = currentTenantIndex === null;
+  const statsData = isUserContext ? globalStatsData : tenantStatsData;
+  const tabItems = isUserContext ? globalTabItems : tenantTabItems;
 
   return (
     <div className="min-h-screen bg-gray-50">

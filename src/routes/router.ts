@@ -1,6 +1,7 @@
 import routes from ".";
-import { createBrowserRouter, Navigate } from "react-router-dom";
-import { createElement } from "react";
+import { createBrowserRouter, Navigate, RouteObject } from "react-router-dom";
+import { createElement, ComponentType, ReactElement } from "react";
+import PermissionWrapper from "@/components/common/wrappers/PermissionWrapper";
 
 // Page Imports
 import NotFound from "@/pages/NotFound";
@@ -11,45 +12,103 @@ import Projects from "@/pages/projects";
 import ProjectDetails from "@/pages/project-details";
 import Users from "@/pages/users";
 import EditProfile from "@/pages/edit-profile";
+import Sandbox from "@/pages/sandbox";
+import { UserRole, ApplicationContext } from "@/constraints/enums/core-enums";
 
-// Create router with Layout wrapper for most routes
-const router = createBrowserRouter([
+// Define route configuration type
+interface RouteConfig {
+  path: string;
+  element: ComponentType<any> | typeof Navigate;
+  props?: Record<string, any>;
+  allowedRoles?: UserRole[];
+  allowedContexts?: ApplicationContext[];
+}
+
+// Define routes configuration
+const routesConfig: RouteConfig[] = [
   {
     path: routes.home.path,
-    element: createElement(Navigate, { to: routes.dashboard.path }),
+    element: Navigate,
+    props: { to: routes.dashboard.path },
   },
   {
     path: routes.signup.path,
-    element: createElement(Signup),
+    element: Signup,
   },
   {
     path: routes.signin.path,
-    element: createElement(Signin),
+    element: Signin,
   },
   {
     path: routes.dashboard.path,
-    element: createElement(Dashboard),
+    element: Dashboard,
+    allowedRoles: [UserRole.ADMIN, UserRole.PROJECT_ADVISOR],
   },
   {
     path: routes.projects.path,
-    element: createElement(Projects),
+    element: Projects,
+    allowedRoles: [UserRole.ADMIN, UserRole.PROJECT_ADVISOR],
+    allowedContexts: [ApplicationContext.TENANT],
   },
   {
     path: routes.projectDetails.path,
-    element: createElement(ProjectDetails),
+    element: ProjectDetails,
+    allowedRoles: [UserRole.ADMIN, UserRole.PROJECT_ADVISOR],
+    allowedContexts: [ApplicationContext.TENANT],
   },
   {
     path: routes.editProfile.path,
-    element: createElement(EditProfile),
+    element: EditProfile,
   },
   {
     path: routes.users.path,
-    element: createElement(Users),
+    element: Users,
+    allowedRoles: [UserRole.ADMIN, UserRole.PROJECT_ADVISOR],
+    allowedContexts: [ApplicationContext.USER],
+  },
+  {
+    path: routes.sandbox.path,
+    element: Sandbox,
+    allowedRoles: [UserRole.ADMIN],
+    allowedContexts: [ApplicationContext.USER],
   },
   {
     path: routes.notFound.path,
-    element: createElement(NotFound),
+    element: NotFound,
   },
-]);
+];
+
+// Create router function that uses the routes configuration
+const createRouter = (
+  routes: RouteConfig[]
+): ReturnType<typeof createBrowserRouter> => {
+  const processedRoutes: RouteObject[] = routes.map(
+    ({ path, element, props = {}, allowedRoles, allowedContexts }) => {
+      // Return route with role restrictions
+      if (allowedRoles) {
+        return {
+          path,
+          element: createElement(PermissionWrapper, {
+            allowedRoles,
+            allowedContexts,
+            showAccessDenied: true,
+            children: createElement(element, props),
+          }),
+        };
+      }
+
+      // Directly return route
+      return {
+        path,
+        element: createElement(element, props),
+      };
+    }
+  );
+
+  return createBrowserRouter(processedRoutes);
+};
+
+// Create router with Layout wrapper for most routes
+const router = createRouter(routesConfig);
 
 export default router;

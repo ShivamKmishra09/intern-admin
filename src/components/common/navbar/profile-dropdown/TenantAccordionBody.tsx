@@ -4,7 +4,7 @@ import { TenantDetails } from "@/constraints/types/core-types";
 import { Input } from "@/components/ui/input";
 import { Search, Check, Shield } from "react-feather";
 import GenericAvatar from "../../avatars/GenericAvatar";
-
+import { getTextByRoles } from "@/utils/core-utils";
 /**
  * Renders a tenant item in the dropdown list
  */
@@ -57,6 +57,7 @@ const GlobalAdminOption = ({
   isSelected: boolean;
   onClick: () => void;
 }) => {
+  const userDetails = useCoreStore((state) => state.userDetails);
   return (
     <div className="mb-2 border-b border-grey-border">
       <div
@@ -71,9 +72,9 @@ const GlobalAdminOption = ({
           </div>
           <div className="flex flex-col">
             <span className="text-sm font-medium text-grey-800">
-              Global Admin
+              {getTextByRoles(userDetails.roles)}
             </span>
-            <span className="text-xs text-grey-muted">Manage all tenants</span>
+            <span className="text-xs text-grey-muted">Role</span>
           </div>
         </div>
         {isSelected ? (

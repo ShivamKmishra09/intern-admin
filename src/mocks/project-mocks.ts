@@ -118,7 +118,7 @@ const staticMilestones: Record<string, Milestone[]> = {
       name: "Design & Architecture",
       description:
         "Create detailed system architecture, database schema, and UI/UX designs.",
-      status: "Completed",
+      status: "In Review",
       dueDate: "2025-04-28T00:00:00.000Z",
       completedMembers: [
         {

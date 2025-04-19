@@ -46,6 +46,8 @@ import {
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { AlertCircle } from "react-feather";
+import { UserRole } from "@/constraints/enums/core-enums";
+import PermissionWrapper from "@/components/common/wrappers/PermissionWrapper";
 
 // Mock user data - would be replaced with actual API calls
 const mockUsers = [
@@ -53,7 +55,7 @@ const mockUsers = [
     id: 1,
     name: "John Doe",
     email: "john.doe@example.com",
-    role: "Super Admin",
+    role: "Admin",
     status: "Active",
     lastLogin: "2023-10-15T10:30:00Z",
     permissions: [
@@ -75,7 +77,7 @@ const mockUsers = [
     id: 2,
     name: "Jane Smith",
     email: "jane.smith@example.com",
-    role: "Admin",
+    role: "Project Advisor",
     status: "Active",
     lastLogin: "2023-10-14T08:45:00Z",
     permissions: [
@@ -91,7 +93,7 @@ const mockUsers = [
     id: 3,
     name: "Robert Johnson",
     email: "robert.johnson@example.com",
-    role: "Admin",
+    role: "Project Advisor",
     status: "Inactive",
     lastLogin: "2023-09-30T14:20:00Z",
     permissions: ["users.read", "projects.read"],
@@ -100,7 +102,7 @@ const mockUsers = [
     id: 4,
     name: "Emily Davis",
     email: "emily.davis@example.com",
-    role: "Super Admin",
+    role: "Admin",
     status: "Active",
     lastLogin: "2023-10-12T16:10:00Z",
     permissions: [
@@ -122,7 +124,7 @@ const mockUsers = [
     id: 5,
     name: "Michael Wilson",
     email: "michael.wilson@example.com",
-    role: "Admin",
+    role: "Project Advisor",
     status: "Active",
     lastLogin: "2023-10-13T11:05:00Z",
     permissions: [
@@ -211,10 +213,10 @@ interface RoleBadgeProps {
 const RoleBadge: React.FC<RoleBadgeProps> = ({ role }) => {
   return (
     <Badge
-      variant={role === "Super Admin" ? "default" : "outline"}
-      className={role === "Super Admin" ? "bg-purple-100 text-purple-800" : ""}
+      variant={role === "Admin" ? "default" : "outline"}
+      className={role === "Admin" ? "bg-purple-100 text-purple-800" : ""}
     >
-      {role === "Super Admin" && <Shield size={12} className="mr-1" />}
+      {role === "Admin" && <Shield size={12} className="mr-1" />}
       {role}
     </Badge>
   );
@@ -271,28 +273,36 @@ const UserRow: React.FC<UserRowProps> = ({
       <TableCell>
         <StatusBadge status={user.status} />
       </TableCell>
-      <TableCell>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="flex items-center gap-1 text-blue-600"
-          onClick={() => onViewPermissions(user)}
-        >
-          <Key size={14} />
-          View Permissions
-        </Button>
-      </TableCell>
+      <PermissionWrapper allowedRoles={[UserRole.ADMIN]}>
+        <TableCell>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="flex items-center gap-1 text-blue-600"
+            onClick={() => onViewPermissions(user)}
+          >
+            <Key size={14} />
+            View Permissions
+          </Button>
+        </TableCell>
+      </PermissionWrapper>
       <TableCell>{formatDate(user.lastLogin)}</TableCell>
-      <TableCell className="text-right">
-        <div className="flex justify-end gap-2">
-          <Button variant="ghost" size="sm" onClick={() => onEditUser(user)}>
-            <Edit size={16} />
-          </Button>
-          <Button variant="ghost" size="sm" onClick={() => onDeleteUser(user)}>
-            <Trash2 size={16} />
-          </Button>
-        </div>
-      </TableCell>
+      <PermissionWrapper allowedRoles={[UserRole.ADMIN]}>
+        <TableCell className="text-right">
+          <div className="flex justify-end gap-2">
+            <Button variant="ghost" size="sm" onClick={() => onEditUser(user)}>
+              <Edit size={16} />
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => onDeleteUser(user)}
+            >
+              <Trash2 size={16} />
+            </Button>
+          </div>
+        </TableCell>
+      </PermissionWrapper>
     </TableRow>
   );
 };
@@ -322,9 +332,13 @@ const UsersTable: React.FC<UsersTableProps> = ({
             <TableHead>Email</TableHead>
             <TableHead>Role</TableHead>
             <TableHead>Status</TableHead>
-            <TableHead>Permissions</TableHead>
+            <PermissionWrapper allowedRoles={[UserRole.ADMIN]}>
+              <TableHead>Permissions</TableHead>
+            </PermissionWrapper>
             <TableHead>Last Login</TableHead>
-            <TableHead className="text-right">Actions</TableHead>
+            <PermissionWrapper allowedRoles={[UserRole.ADMIN]}>
+              <TableHead className="text-right">Actions</TableHead>
+            </PermissionWrapper>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -481,8 +495,8 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
                 <SelectValue placeholder="Select role" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="Super Admin">Super Admin</SelectItem>
                 <SelectItem value="Admin">Admin</SelectItem>
+                <SelectItem value="Project Advisor">Project Advisor</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -600,7 +614,7 @@ const UsersPage: React.FC = () => {
   const selectedTenant =
     currentTenantIndex !== null ? tenants[currentTenantIndex] : null;
 
-  const isGlobalContext = currentTenantIndex === null;
+  const isUserContext = currentTenantIndex === null;
 
   const filteredUsers = users.filter(
     (user) =>
@@ -658,13 +672,15 @@ const UsersPage: React.FC = () => {
             <CardHeader className="pb-2">
               <div className="flex justify-between items-center">
                 <CardTitle>Users</CardTitle>
-                <Button className="flex items-center gap-2">
-                  <Plus size={16} />
-                  Add User
-                </Button>
+                <PermissionWrapper allowedRoles={[UserRole.ADMIN]}>
+                  <Button className="flex items-center gap-2">
+                    <Plus size={16} />
+                    Add User
+                  </Button>
+                </PermissionWrapper>
               </div>
               <CardDescription>
-                {isGlobalContext
+                {isUserContext
                   ? "Manage all users across the platform"
                   : `Manage users for ${selectedTenant?.name}`}
               </CardDescription>

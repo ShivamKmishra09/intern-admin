@@ -14,7 +14,7 @@ import {
 import { useCoreStore } from "@/stores/core-store";
 import { ToastType } from "@/constraints/enums/core-enums";
 import { Link } from "react-router-dom";
-import { showToastMessage } from "@/utils/core-utils";
+import { showToastMessage, getTextByRoles } from "@/utils/core-utils";
 import { useState } from "react";
 import GenericAvatar from "../../avatars/GenericAvatar";
 import {
@@ -43,11 +43,21 @@ function TenantProfile() {
     <div className="flex flex-row items-center gap-x-3.5 py-3 cursor-pointer">
       <div className="flex flex-col items-end">
         <div className="text-primary text-sm font-normal leading-5">
-          {selectedTenant ? selectedTenant.name : "Global Admin"}
+          {selectedTenant
+            ? selectedTenant.name
+            : getTextByRoles(userDetails.roles)}
         </div>
         <div className="text-xs leading-4.5 font-normal text-primary">
-          {userDetails.name}{" "}
-          <span className="text-grey">({userDetails.role.toLowerCase()})</span>
+          {selectedTenant ? (
+            <>
+              {userDetails.name}{" "}
+              <span className="text-grey">
+                ({getTextByRoles(userDetails.roles)})
+              </span>
+            </>
+          ) : (
+            <span className="text-grey">{userDetails.name}</span>
+          )}
         </div>
       </div>
       {selectedTenant ? (
@@ -143,7 +153,7 @@ export default function ProfileDropdown() {
                   <div>
                     <div className="text-sm text-grey font-normal leading-5">{`${userDetails.name}`}</div>
                     <div className="text-xs text-grey-muted font-normal leading-4.5">
-                      {userDetails.role.toLowerCase()}
+                      {getTextByRoles(userDetails.roles)}
                     </div>
                   </div>
                 </div>

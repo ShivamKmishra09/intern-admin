@@ -1,5 +1,5 @@
 import { toast, ToastOptions } from "react-hot-toast";
-import { ToastType } from "@/constraints/enums/core-enums";
+import { ToastType, UserRole } from "@/constraints/enums/core-enums";
 import CustomToast from "@/components/common/toasts/CustomToast";
 import { v4 as uuidv4 } from "uuid";
 
@@ -21,4 +21,14 @@ export const showToastMessage = (type: ToastType, message: string) => {
     <CustomToast type={type} toastId={toastId} description={message} />,
     { ...options, icon: null }
   );
+};
+
+export const getTextByRoles = (roles: UserRole[]) => {
+  if (roles.includes(UserRole.ADMIN)) {
+    return "Admin";
+  }
+  if (roles.includes(UserRole.PROJECT_ADVISOR)) {
+    return "Project Advisor";
+  }
+  return "User";
 };

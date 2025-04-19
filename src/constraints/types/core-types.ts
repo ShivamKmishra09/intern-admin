@@ -4,7 +4,7 @@ export type UserDetails = {
   id: string;
   name: string;
   email: string;
-  role: UserRole;
+  roles: UserRole[];
   imageUri: string;
   permissions: string[];
 };

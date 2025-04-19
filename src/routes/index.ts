@@ -31,6 +31,10 @@ const routes = {
     path: "/edit-profile",
     generate: () => "/edit-profile",
   },
+  sandbox: {
+    path: "/sandbox",
+    generate: () => "/sandbox",
+  },
   notFound: { path: "*" },
 };
 

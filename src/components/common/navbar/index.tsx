@@ -7,10 +7,11 @@ import { isEmpty } from "lodash";
 import { useCoreStore } from "@/stores/core-store";
 import { ExternalLink } from "react-feather";
 import {
-  GLOBAL_NAVBAR_ITEMS,
+  USER_NAVBAR_ITEMS,
   TENANT_NAVBAR_ITEMS,
 } from "@/static/constants/core-constants";
 import classNames from "classnames";
+import PermissionWrapper from "../wrappers/PermissionWrapper";
 
 /**
  * Main navigation bar component for the Flexternships application.
@@ -31,8 +32,8 @@ export default function Navbar() {
     (state) => state.populateUserDetails
   );
 
-  const isGlobalContext = currentTenantIndex === null;
-  const navItems = isGlobalContext ? GLOBAL_NAVBAR_ITEMS : TENANT_NAVBAR_ITEMS;
+  const isUserContext = currentTenantIndex === null;
+  const navItems = isUserContext ? USER_NAVBAR_ITEMS : TENANT_NAVBAR_ITEMS;
 
   useEffect(() => {
     populateUserDetails();
@@ -58,7 +59,7 @@ export default function Navbar() {
           <img src={logo} className="h-8" alt="Flexternships Logo" />
         </Link>
         {/* External Link */}
-        {!isGlobalContext && (
+        {!isUserContext && (
           <a
             href={tenants[currentTenantIndex].deployment_url}
             target="_blank"
@@ -73,19 +74,20 @@ export default function Navbar() {
         <div className="w-0.5 bg-grey-border my-4 h-7 self-center d-none d-lg-block" />
         <div className="flex items-center gap-x-12 d-none d-lg-flex">
           {navItems.map((item) => (
-            <Link
-              key={item.path}
-              to={item.path}
-              className={classNames(
-                "text-base font-normal leading-6 text-grey-800 hover:text-primary cursor-pointer py-5",
-                {
-                  "text-primary font-semibold border-b-2 border-primary":
-                    isActiveRoute(item.activeTabMatch),
-                }
-              )}
-            >
-              {item.label}
-            </Link>
+            <PermissionWrapper key={item.path} allowedRoles={item.allowedRoles}>
+              <Link
+                to={item.path}
+                className={classNames(
+                  "text-base font-normal leading-6 text-grey-800 hover:text-primary cursor-pointer py-5",
+                  {
+                    "text-primary font-semibold border-b-2 border-primary":
+                      isActiveRoute(item.activeTabMatch),
+                  }
+                )}
+              >
+                {item.label}
+              </Link>
+            </PermissionWrapper>
           ))}
         </div>
       </div>

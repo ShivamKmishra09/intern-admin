@@ -3,6 +3,7 @@ import { useCoreStore } from "@/stores/core-store";
 import { UserDetails } from "@/constraints/types/core-types";
 import { Save, X, Upload, Trash2, ArrowLeft } from "lucide-react";
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
+import { getTextByRoles } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
 import { showToastMessage } from "@/utils/core-utils";
 import Navbar from "@/components/common/navbar";
@@ -279,7 +280,8 @@ export default function EditProfile() {
                         Role
                       </label>
                       <div className="px-3 py-2 bg-grey-50 rounded-md text-grey-600 capitalize">
-                        {userDetails.role?.toLowerCase() || "No role assigned"}
+                        {getTextByRoles(userDetails.roles) ||
+                          "No role assigned"}
                       </div>
                       <p className="text-xs text-grey-500 mt-1">
                         Role is assigned by administrators
