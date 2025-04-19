@@ -9,32 +9,76 @@ import {
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { Activity } from "react-feather";
+import { Activity, Shield } from "react-feather";
 import { TenantDetails } from "@/constraints/types/core-types";
 import Navbar from "@/components/common/navbar";
 import { useCoreStore } from "@/stores/core-store";
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
+import { globalStatsData, tenantStatsData } from "@/mocks/dashboard-mocks";
+import {
+  StatData,
+  StatChange,
+  StatsOverviewProps,
+  ContextBannerProps,
+  ActivityItemProps,
+  TenantRowProps,
+  TabItem,
+} from "@/constraints/types/dashboard-types";
 
-// Mock data for stats
-const statsData = {
-  users: 1248,
-  activeUsers: 946,
-  tenants: 24,
-  activeTenants: 22,
+// Stats Card Component
+interface StatCardProps {
+  title: string;
+  value: number;
+  change: StatChange;
+}
+
+const StatCard: React.FC<StatCardProps> = ({ title, value, change }) => {
+  return (
+    <Card>
+      <CardHeader className="pb-2">
+        <CardTitle className="text-sm font-medium text-gray-500">
+          {title}
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className="text-2xl font-bold">{value}</div>
+        <p className="text-xs text-gray-500 mt-1">
+          <span
+            className={change.isPositive ? "text-green-500" : "text-red-500"}
+          >
+            {change.isPositive ? "↑" : "↓"} {change.value}
+          </span>{" "}
+          from last month
+        </p>
+      </CardContent>
+    </Card>
+  );
+};
+
+// Stats Overview Component
+const StatsOverview: React.FC<StatsOverviewProps> = ({ stats }) => {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      {stats.map((stat, index) => (
+        <StatCard
+          key={index}
+          title={stat.title}
+          value={stat.value}
+          change={stat.change}
+        />
+      ))}
+    </div>
+  );
 };
 
 // Context Banner Component
-interface ContextBannerProps {
-  selectedTenant: TenantDetails | null;
-}
-
 const ContextBanner: React.FC<ContextBannerProps> = ({ selectedTenant }) => {
   return (
     <div className="bg-white border border-gray-200 rounded-lg p-4 mb-6 flex items-center justify-between">
       <div className="flex items-center">
         {!selectedTenant ? (
           <div className="h-10 w-10 rounded-full bg-gray-800 flex items-center justify-center text-white mr-3">
-            A
+            <Shield size={16} />
           </div>
         ) : (
           <div className="mr-3">
@@ -65,81 +109,7 @@ const ContextBanner: React.FC<ContextBannerProps> = ({ selectedTenant }) => {
   );
 };
 
-// Stats Card Component
-interface StatCardProps {
-  title: string;
-  value: number;
-  change: {
-    value: string;
-    isPositive: boolean;
-  };
-}
-
-const StatCard: React.FC<StatCardProps> = ({ title, value, change }) => {
-  return (
-    <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium text-gray-500">
-          {title}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="text-2xl font-bold">{value}</div>
-        <p className="text-xs text-gray-500 mt-1">
-          <span
-            className={change.isPositive ? "text-green-500" : "text-red-500"}
-          >
-            {change.isPositive ? "↑" : "↓"} {change.value}
-          </span>{" "}
-          from last month
-        </p>
-      </CardContent>
-    </Card>
-  );
-};
-
-// Stats Overview Component
-interface StatsOverviewProps {
-  stats: {
-    users: number;
-    activeUsers: number;
-    tenants: number;
-    activeTenants: number;
-  };
-}
-
-const StatsOverview: React.FC<StatsOverviewProps> = ({ stats }) => {
-  return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-      <StatCard
-        title="Total Users"
-        value={stats.users}
-        change={{ value: "12%", isPositive: true }}
-      />
-      <StatCard
-        title="Active Users"
-        value={stats.activeUsers}
-        change={{ value: "8%", isPositive: true }}
-      />
-      <StatCard
-        title="Total Tenants"
-        value={stats.tenants}
-        change={{ value: "4%", isPositive: true }}
-      />
-      <StatCard
-        title="Active Tenants"
-        value={stats.activeTenants}
-        change={{ value: "2%", isPositive: false }}
-      />
-    </div>
-  );
-};
-
 // Activity Item Component
-interface ActivityItemProps {
-  id: number;
-}
-
 const ActivityItem: React.FC<ActivityItemProps> = () => {
   return (
     <div className="flex items-start pb-4 border-b border-gray-100 last:border-0 last:pb-0">
@@ -155,10 +125,6 @@ const ActivityItem: React.FC<ActivityItemProps> = () => {
 };
 
 // Tenant Table Row Component
-interface TenantRowProps {
-  tenant: TenantDetails;
-}
-
 const TenantRow: React.FC<TenantRowProps> = ({ tenant }) => {
   return (
     <tr className="border-b border-gray-100">
@@ -193,6 +159,179 @@ const TenantRow: React.FC<TenantRowProps> = ({ tenant }) => {
   );
 };
 
+// Tab Content Components
+const SystemOverview: React.FC = () => (
+  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <Card className="lg:col-span-2">
+      <CardHeader>
+        <CardTitle>System Overview</CardTitle>
+        <CardDescription>
+          Key metrics and performance indicators
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <div className="h-80 flex items-center justify-center bg-gray-100 rounded-md">
+          <p className="text-gray-500">Chart visualization would go here</p>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Card>
+      <CardHeader>
+        <CardTitle>Recent Activity</CardTitle>
+        <CardDescription>Latest system events</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <div className="space-y-4">
+          {[1, 2, 3, 4, 5].map((item) => (
+            <ActivityItem key={item} id={item} />
+          ))}
+        </div>
+      </CardContent>
+    </Card>
+  </div>
+);
+const TenantsManagement: React.FC = () => {
+  const tenants = useCoreStore((state) => state.tenants);
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Tenant Management</CardTitle>
+        <CardDescription>
+          View and manage all tenant organizations
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse">
+            <thead>
+              <tr className="border-b border-gray-200">
+                <th className="text-left py-3 px-4 font-medium text-gray-500">
+                  Tenant
+                </th>
+                <th className="text-left py-3 px-4 font-medium text-gray-500">
+                  Status
+                </th>
+                <th className="text-left py-3 px-4 font-medium text-gray-500">
+                  Users
+                </th>
+                <th className="text-left py-3 px-4 font-medium text-gray-500">
+                  Created
+                </th>
+                <th className="text-left py-3 px-4 font-medium text-gray-500">
+                  Actions
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {tenants.map((tenant) => (
+                <TenantRow key={tenant.id} tenant={tenant} />
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
+const UserManagement: React.FC = () => (
+  <Card>
+    <CardHeader>
+      <CardTitle>User Management</CardTitle>
+      <CardDescription>
+        View and manage all users across tenants
+      </CardDescription>
+    </CardHeader>
+    <CardContent>
+      <div className="h-80 flex items-center justify-center bg-gray-100 rounded-md">
+        <p className="text-gray-500">User management interface would go here</p>
+      </div>
+    </CardContent>
+  </Card>
+);
+
+const ActivityLog: React.FC = () => (
+  <Card>
+    <CardHeader>
+      <CardTitle>System Activity</CardTitle>
+      <CardDescription>
+        Monitor all system activities and events
+      </CardDescription>
+    </CardHeader>
+    <CardContent>
+      <div className="h-80 flex items-center justify-center bg-gray-100 rounded-md">
+        <p className="text-gray-500">Activity log would go here</p>
+      </div>
+    </CardContent>
+  </Card>
+);
+
+const ProjectsManagement: React.FC = () => (
+  <Card>
+    <CardHeader>
+      <CardTitle>Projects</CardTitle>
+      <CardDescription>View and manage all projects</CardDescription>
+    </CardHeader>
+    <CardContent>
+      <div className="h-80 flex items-center justify-center bg-gray-100 rounded-md">
+        <p className="text-gray-500">
+          Projects management interface would go here
+        </p>
+      </div>
+    </CardContent>
+  </Card>
+);
+
+const TalentsManagement: React.FC = () => (
+  <Card>
+    <CardHeader>
+      <CardTitle>Talents Management</CardTitle>
+      <CardDescription>View and manage all talents</CardDescription>
+    </CardHeader>
+    <CardContent>
+      <div className="h-80 flex items-center justify-center bg-gray-100 rounded-md">
+        <p className="text-gray-500">
+          Talents management interface would go here
+        </p>
+      </div>
+    </CardContent>
+  </Card>
+);
+
+const ClientsManagement: React.FC = () => (
+  <Card>
+    <CardHeader>
+      <CardTitle>Clients Management</CardTitle>
+      <CardDescription>View and manage all clients</CardDescription>
+    </CardHeader>
+    <CardContent>
+      <div className="h-80 flex items-center justify-center bg-gray-100 rounded-md">
+        <p className="text-gray-500">
+          Clients management interface would go here
+        </p>
+      </div>
+    </CardContent>
+  </Card>
+);
+
+// Tab configuration
+const globalTabItems: TabItem[] = [
+  { value: "overview", label: "Overview", component: SystemOverview },
+  { value: "tenants", label: "Tenants", component: TenantsManagement },
+  { value: "users", label: "Users", component: UserManagement },
+  { value: "activity", label: "Activity", component: ActivityLog },
+];
+
+const tenantTabItems: TabItem[] = [
+  { value: "overview", label: "Overview", component: SystemOverview },
+  { value: "projects", label: "Projects", component: ProjectsManagement },
+  { value: "talents", label: "Talents", component: TalentsManagement },
+  { value: "clients", label: "Clients", component: ClientsManagement },
+  { value: "activity", label: "Activity", component: ActivityLog },
+];
+
 // Main Dashboard Component
 const Dashboard: React.FC = () => {
   const tenants = useCoreStore((state) => state.tenants);
@@ -206,6 +345,10 @@ const Dashboard: React.FC = () => {
   const selectedTenant =
     currentTenantIndex !== null ? tenants[currentTenantIndex] : null;
 
+  const isGlobalContext = currentTenantIndex === null;
+  const statsData = isGlobalContext ? globalStatsData : tenantStatsData;
+  const tabItems = isGlobalContext ? globalTabItems : tenantTabItems;
+
   return (
     <div className="min-h-screen bg-gray-50">
       <Navbar />
@@ -216,120 +359,18 @@ const Dashboard: React.FC = () => {
 
           <Tabs defaultValue="overview" className="w-full">
             <TabsList className="mb-4">
-              <TabsTrigger value="overview">Overview</TabsTrigger>
-              <TabsTrigger value="tenants">Tenants</TabsTrigger>
-              <TabsTrigger value="users">Users</TabsTrigger>
-              <TabsTrigger value="activity">Activity</TabsTrigger>
+              {tabItems.map((tab) => (
+                <TabsTrigger key={tab.value} value={tab.value}>
+                  {tab.label}
+                </TabsTrigger>
+              ))}
             </TabsList>
 
-            <TabsContent value="overview">
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <Card className="lg:col-span-2">
-                  <CardHeader>
-                    <CardTitle>System Overview</CardTitle>
-                    <CardDescription>
-                      Key metrics and performance indicators
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="h-80 flex items-center justify-center bg-gray-100 rounded-md">
-                      <p className="text-gray-500">
-                        Chart visualization would go here
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Recent Activity</CardTitle>
-                    <CardDescription>Latest system events</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-4">
-                      {[1, 2, 3, 4, 5].map((item) => (
-                        <ActivityItem key={item} id={item} />
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-            </TabsContent>
-
-            <TabsContent value="tenants">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Tenant Management</CardTitle>
-                  <CardDescription>
-                    View and manage all tenant organizations
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="overflow-x-auto">
-                    <table className="w-full border-collapse">
-                      <thead>
-                        <tr className="border-b border-gray-200">
-                          <th className="text-left py-3 px-4 font-medium text-gray-500">
-                            Tenant
-                          </th>
-                          <th className="text-left py-3 px-4 font-medium text-gray-500">
-                            Status
-                          </th>
-                          <th className="text-left py-3 px-4 font-medium text-gray-500">
-                            Users
-                          </th>
-                          <th className="text-left py-3 px-4 font-medium text-gray-500">
-                            Created
-                          </th>
-                          <th className="text-left py-3 px-4 font-medium text-gray-500">
-                            Actions
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {tenants.map((tenant) => (
-                          <TenantRow key={tenant.id} tenant={tenant} />
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </CardContent>
-              </Card>
-            </TabsContent>
-
-            <TabsContent value="users">
-              <Card>
-                <CardHeader>
-                  <CardTitle>User Management</CardTitle>
-                  <CardDescription>
-                    View and manage all users across tenants
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="h-80 flex items-center justify-center bg-gray-100 rounded-md">
-                    <p className="text-gray-500">
-                      User management interface would go here
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
-            </TabsContent>
-
-            <TabsContent value="activity">
-              <Card>
-                <CardHeader>
-                  <CardTitle>System Activity</CardTitle>
-                  <CardDescription>
-                    Monitor all system activities and events
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="h-80 flex items-center justify-center bg-gray-100 rounded-md">
-                    <p className="text-gray-500">Activity log would go here</p>
-                  </div>
-                </CardContent>
-              </Card>
-            </TabsContent>
+            {tabItems.map((tab) => (
+              <TabsContent key={tab.value} value={tab.value}>
+                <tab.component />
+              </TabsContent>
+            ))}
           </Tabs>
         </main>
       </div>

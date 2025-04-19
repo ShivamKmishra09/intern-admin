@@ -27,6 +27,7 @@ import {
   Shield,
 } from "react-feather";
 import TenantAccordionBody from "./TenantAccordionBody";
+import routes from "@/routes";
 
 function TenantProfile() {
   const userDetails = useCoreStore((state) => state.userDetails);
@@ -46,7 +47,7 @@ function TenantProfile() {
         </div>
         <div className="text-xs leading-4.5 font-normal text-primary">
           {userDetails.name}{" "}
-          <span className="text-grey">({userDetails.type.toLowerCase()})</span>
+          <span className="text-grey">({userDetails.role.toLowerCase()})</span>
         </div>
       </div>
       {selectedTenant ? (
@@ -142,7 +143,7 @@ export default function ProfileDropdown() {
                   <div>
                     <div className="text-sm text-grey font-normal leading-5">{`${userDetails.name}`}</div>
                     <div className="text-xs text-grey-muted font-normal leading-4.5">
-                      {userDetails.type.toLowerCase()}
+                      {userDetails.role.toLowerCase()}
                     </div>
                   </div>
                 </div>
@@ -155,7 +156,7 @@ export default function ProfileDropdown() {
             asChild
             className="text-sm text-grey font-medium leading-5 p-4 hover:bg-primary-light cursor-pointer rounded-none"
           >
-            <Link to={""}>
+            <Link to={routes.editProfile.generate()}>
               <div className="flex items-center">
                 <Edit size={18} className="mr-2" />
                 Edit Profile

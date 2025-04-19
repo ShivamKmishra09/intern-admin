@@ -5,7 +5,6 @@ import {
   PullRequest,
   LLMAnalysis,
   ScrumMeeting,
-  MilestoneSubmission,
 } from "@/constraints/types/project-types";
 
 // Static LLM Analysis data

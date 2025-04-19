@@ -10,7 +10,7 @@ import { stringToColour } from "@/utils/miscellaneous-utils";
  * @param {string} [props.imageUri] - Optional URL for the avatar image
  * @param {string} props.name - User name to generate initials and background color
  * @param {string} [props.className] - Optional CSS class names
- * @param {'sm' | 'md' | 'lg'} [props.size='md'] - Size of the avatar
+ * @param {'xs' | 'sm' | 'md' | 'lg' | 'xl'} [props.size='md'] - Size of the avatar
  * @returns {JSX.Element} The rendered avatar component
  */
 export default function GenericAvatar({
@@ -35,6 +35,9 @@ export default function GenericAvatar({
     },
     lg: {
       className: "text-2xl size-14",
+    },
+    xl: {
+      className: "text-3xl size-28",
     },
   };
 
@@ -72,5 +75,5 @@ type GenericAvatarProps = {
   imageUri?: string;
   name: string;
   className?: string;
-  size?: "xs" | "sm" | "md" | "lg";
+  size?: "xs" | "sm" | "md" | "lg" | "xl";
 };

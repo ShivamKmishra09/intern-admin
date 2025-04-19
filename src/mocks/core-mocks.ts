@@ -42,6 +42,24 @@ export const mockTenants = [
 export const mockUserDetails = {
   id: "1",
   name: "John Doe",
-  type: "ADMIN",
+  email: "john.doe@example.com",
+  role: "ADMIN",
   image_uri: "https://via.placeholder.com/150",
+  permissions: [
+    "users.read",
+    "users.update",
+    "tenants.read",
+    "projects.create",
+    "projects.read",
+    "projects.update",
+  ],
 };
+
+// export const mockUserDetails = {
+//   id: "1",
+//   name: "John Doe",
+//   email: "john.doe@example.com",
+//   role: "SUPER_ADMIN",
+//   image_uri: "https://via.placeholder.com/150",
+//   permissions: ["users.create", "users.read", "users.update", "users.delete", "tenants.create", "tenants.read", "tenants.update", "tenants.delete", "projects.create", "projects.read", "projects.update", "projects.delete"],
+// };

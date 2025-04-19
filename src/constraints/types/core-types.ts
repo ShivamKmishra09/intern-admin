@@ -1,10 +1,12 @@
-import { UserType } from "../enums/core-enums";
+import { UserRole } from "../enums/core-enums";
 
 export type UserDetails = {
   id: string;
   name: string;
-  type: UserType;
+  email: string;
+  role: UserRole;
   imageUri: string;
+  permissions: string[];
 };
 
 export type TenantDetails = {

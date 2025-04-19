@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -22,12 +22,21 @@ import {
   Calendar,
   Search,
   Filter,
+  Plus,
+  Bookmark,
+  BookmarkCheck,
 } from "lucide-react";
 import Navbar from "@/components/common/navbar";
 import { useCoreStore } from "@/stores/core-store";
 import PaginatedList from "@/components/common/lists/PaginatedList";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 // Types
 interface Project {
@@ -44,19 +53,42 @@ interface Project {
   teamSize: number;
   createdAt: string;
   updatedAt: string;
+  isFavorite?: boolean;
 }
 
 interface ProjectListProps {
   searchQuery: string;
   statusFilter: string;
+  onlyFavorites?: boolean;
 }
 
 // Project Card Component
-const ProjectCard: React.FC<{ project: Project }> = ({ project }) => {
+const ProjectCard: React.FC<{
+  project: Project;
+  onToggleFavorite: (id: string) => void;
+}> = ({ project, onToggleFavorite }) => {
   const navigate = useNavigate();
 
   const handleClick = () => {
     navigate(`/projects/${project.id}`);
+  };
+
+  const handleFavoriteClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onToggleFavorite(project.id);
+  };
+
+  const statusColors = {
+    Active: "bg-blue-100 text-blue-800",
+    Completed: "bg-green-100 text-green-800",
+    "On Hold": "bg-amber-100 text-amber-800",
+    Milestone: "bg-purple-100 text-purple-800",
+  };
+
+  const priorityColors = {
+    "High Priority": "bg-red-50 text-red-700 border-red-200",
+    "Medium Priority": "bg-amber-50 text-amber-700 border-amber-200",
+    "Low Priority": "bg-green-50 text-green-700 border-green-200",
   };
 
   return (
@@ -67,23 +99,43 @@ const ProjectCard: React.FC<{ project: Project }> = ({ project }) => {
       <CardContent className="p-6">
         <div className="flex justify-between items-start">
           <div>
-            <h3 className="text-lg font-semibold text-primary mb-1">
-              {project.name}
-            </h3>
+            <div className="flex items-center gap-2">
+              <h3 className="text-lg font-semibold text-primary mb-1">
+                {project.name}
+              </h3>
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="p-0 h-auto"
+                      onClick={handleFavoriteClick}
+                    >
+                      {project.isFavorite ? (
+                        <BookmarkCheck size={16} className="text-blue-500" />
+                      ) : (
+                        <Bookmark
+                          size={16}
+                          className="text-gray-400 hover:text-blue-500"
+                        />
+                      )}
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    {project.isFavorite
+                      ? "Remove from favorites"
+                      : "Add to favorites"}
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </div>
             <p className="text-sm text-gray-600 mb-3">{project.description}</p>
 
             <div className="flex flex-wrap gap-2 mb-4">
               <Badge
-                variant={
-                  project.primaryStatus === "Active"
-                    ? "default"
-                    : project.primaryStatus === "Completed"
-                      ? "secondary"
-                      : project.primaryStatus === "On Hold"
-                        ? "destructive"
-                        : "outline"
-                }
-                className="flex items-center gap-1"
+                className={`flex items-center gap-1 ${statusColors[project.primaryStatus as keyof typeof statusColors]}`}
+                variant="outline"
               >
                 {project.primaryStatus === "Active" && <Clock size={14} />}
                 {project.primaryStatus === "Completed" && (
@@ -95,13 +147,19 @@ const ProjectCard: React.FC<{ project: Project }> = ({ project }) => {
                 {project.primaryStatus}
               </Badge>
 
-              <Badge variant="outline" className="flex items-center gap-1">
+              <Badge
+                variant="outline"
+                className={`flex items-center gap-1 ${priorityColors[project.secondaryStatus as keyof typeof priorityColors]}`}
+              >
                 <Flag size={14} />
                 {project.secondaryStatus}
               </Badge>
 
               {project.primaryStatus === "Milestone" && (
-                <Badge variant="secondary" className="flex items-center gap-1">
+                <Badge
+                  variant="secondary"
+                  className="flex items-center gap-1 bg-purple-100 text-purple-800"
+                >
                   Milestone {project.currentMilestone} of{" "}
                   {project.totalMilestones}
                 </Badge>
@@ -109,7 +167,12 @@ const ProjectCard: React.FC<{ project: Project }> = ({ project }) => {
             </div>
           </div>
 
-          <ChevronRight className="text-gray-400" />
+          <div className="flex items-center">
+            <span className="text-xs text-gray-500 mr-2">
+              {new Date(project.updatedAt).toLocaleDateString()}
+            </span>
+            <ChevronRight className="text-gray-400" />
+          </div>
         </div>
 
         <div className="grid grid-cols-3 gap-4 mt-2">
@@ -177,13 +240,31 @@ const mockProjects: Project[] = Array.from({ length: 20 }, (_, i) => ({
   updatedAt: new Date(
     Date.now() - Math.floor(Math.random() * 1000000000)
   ).toISOString(),
+  isFavorite: i % 5 === 0,
 }));
 
 // Project List Component
 const ProjectList: React.FC<ProjectListProps> = ({
   searchQuery,
   statusFilter,
+  onlyFavorites = false,
 }) => {
+  const [favorites, setFavorites] = useState<Set<string>>(
+    new Set(mockProjects.filter((p) => p.isFavorite).map((p) => p.id))
+  );
+
+  const toggleFavorite = (id: string) => {
+    setFavorites((prev) => {
+      const newFavorites = new Set(prev);
+      if (newFavorites.has(id)) {
+        newFavorites.delete(id);
+      } else {
+        newFavorites.add(id);
+      }
+      return newFavorites;
+    });
+  };
+
   // Function to load more projects (simulated pagination)
   const loadMoreProjects = async (page: number, pageSize: number) => {
     // Filter projects based on search query and status filter
@@ -195,7 +276,9 @@ const ProjectList: React.FC<ProjectListProps> = ({
       const matchesStatus =
         statusFilter === "All" || project.primaryStatus === statusFilter;
 
-      return matchesSearch && matchesStatus;
+      const matchesFavorites = !onlyFavorites || favorites.has(project.id);
+
+      return matchesSearch && matchesStatus && matchesFavorites;
     });
 
     // Simulate API pagination
@@ -203,11 +286,17 @@ const ProjectList: React.FC<ProjectListProps> = ({
     const endIndex = startIndex + pageSize;
     const paginatedProjects = filteredProjects.slice(startIndex, endIndex);
 
+    // Add favorite status to projects
+    const projectsWithFavorites = paginatedProjects.map((project) => ({
+      ...project,
+      isFavorite: favorites.has(project.id),
+    }));
+
     // Simulate network delay
     await new Promise((resolve) => setTimeout(resolve, 500));
 
     return {
-      data: paginatedProjects,
+      data: projectsWithFavorites,
       metadata: {
         currentPage: page,
         pageSize,
@@ -219,10 +308,12 @@ const ProjectList: React.FC<ProjectListProps> = ({
 
   return (
     <PaginatedList
-      renderItem={(project: Project) => <ProjectCard project={project} />}
+      renderItem={(project: Project) => (
+        <ProjectCard project={project} onToggleFavorite={toggleFavorite} />
+      )}
       loadMore={loadMoreProjects}
       pageSize={5}
-      className="h-[calc(100vh-300px)]"
+      className="space-y-4"
     />
   );
 };
@@ -230,9 +321,9 @@ const ProjectList: React.FC<ProjectListProps> = ({
 // Skeleton loader for project list
 const ProjectListSkeleton: React.FC = () => {
   return (
-    <div>
+    <div className="space-y-4">
       {[1, 2, 3].map((item) => (
-        <Card key={item} className="mb-4">
+        <Card key={item} className="mb-4 border-l-4 border-l-gray-200">
           <CardContent className="p-6">
             <div className="flex justify-between items-start">
               <div className="w-full">
@@ -284,10 +375,23 @@ const ProjectsPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [isLoading, setIsLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState("all");
 
+  const navigate = useNavigate();
   const tenants = useCoreStore((state) => state.tenants);
   const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
   const populateTenants = useCoreStore((state) => state.populateTenants);
+
+  // Debounced search
+  const [debouncedSearch, setDebouncedSearch] = useState(searchQuery);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchQuery);
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
 
   useEffect(() => {
     populateTenants();
@@ -302,6 +406,22 @@ const ProjectsPage: React.FC = () => {
   const selectedTenant =
     currentTenantIndex !== null ? tenants[currentTenantIndex] : null;
 
+  // Count of projects by status for the status badges
+  const statusCounts = useMemo(() => {
+    const counts = {
+      all: mockProjects.length,
+      active: mockProjects.filter((p) => p.primaryStatus === "Active").length,
+      recent: mockProjects.filter((p) => {
+        const updatedDate = new Date(p.updatedAt);
+        const oneWeekAgo = new Date();
+        oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+        return updatedDate > oneWeekAgo;
+      }).length,
+      favorites: mockProjects.filter((p) => p.isFavorite).length,
+    };
+    return counts;
+  }, []);
+
   return (
     <div className="min-h-screen bg-gray-50">
       <Navbar />
@@ -315,7 +435,6 @@ const ProjectsPage: React.FC = () => {
                 : "Manage all projects across tenants"}
             </p>
           </div>
-          <Button>Create New Project</Button>
         </div>
 
         <Card className="mb-6">
@@ -359,12 +478,32 @@ const ProjectsPage: React.FC = () => {
           </CardContent>
         </Card>
 
-        <Tabs defaultValue="all" className="w-full">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="mb-6">
-            <TabsTrigger value="all">All Projects</TabsTrigger>
-            <TabsTrigger value="active">Active</TabsTrigger>
-            <TabsTrigger value="recent">Recent</TabsTrigger>
-            <TabsTrigger value="favorites">Favorites</TabsTrigger>
+            <TabsTrigger value="all" className="relative">
+              All Projects
+              <Badge className="ml-2 bg-gray-200 text-gray-700">
+                {statusCounts.all}
+              </Badge>
+            </TabsTrigger>
+            <TabsTrigger value="active" className="relative">
+              Active
+              <Badge className="ml-2 bg-blue-100 text-blue-700">
+                {statusCounts.active}
+              </Badge>
+            </TabsTrigger>
+            <TabsTrigger value="recent" className="relative">
+              Recent
+              <Badge className="ml-2 bg-green-100 text-green-700">
+                {statusCounts.recent}
+              </Badge>
+            </TabsTrigger>
+            <TabsTrigger value="favorites" className="relative">
+              Favorites
+              <Badge className="ml-2 bg-amber-100 text-amber-700">
+                {statusCounts.favorites}
+              </Badge>
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="all">
@@ -372,7 +511,7 @@ const ProjectsPage: React.FC = () => {
               <ProjectListSkeleton />
             ) : (
               <ProjectList
-                searchQuery={searchQuery}
+                searchQuery={debouncedSearch}
                 statusFilter={statusFilter}
               />
             )}
@@ -382,7 +521,10 @@ const ProjectsPage: React.FC = () => {
             {isLoading ? (
               <ProjectListSkeleton />
             ) : (
-              <ProjectList searchQuery={searchQuery} statusFilter="Active" />
+              <ProjectList
+                searchQuery={debouncedSearch}
+                statusFilter="Active"
+              />
             )}
           </TabsContent>
 
@@ -391,7 +533,7 @@ const ProjectsPage: React.FC = () => {
               <ProjectListSkeleton />
             ) : (
               <ProjectList
-                searchQuery={searchQuery}
+                searchQuery={debouncedSearch}
                 statusFilter={statusFilter}
               />
             )}
@@ -402,8 +544,9 @@ const ProjectsPage: React.FC = () => {
               <ProjectListSkeleton />
             ) : (
               <ProjectList
-                searchQuery={searchQuery}
+                searchQuery={debouncedSearch}
                 statusFilter={statusFilter}
+                onlyFavorites={true}
               />
             )}
           </TabsContent>
