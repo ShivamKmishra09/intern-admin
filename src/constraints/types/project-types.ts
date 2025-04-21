@@ -3,7 +3,7 @@ export interface Project {
   id: string;
   name: string;
   description: string;
-  primaryStatus: "Active" | "Completed" | "On Hold" | "Milestone";
+  primaryStatus: "Active" | "Completed" | "On Hold" | "Ongoing";
   secondaryStatus: string;
   currentMilestone?: number;
   totalMilestones: number;
@@ -97,6 +97,7 @@ export interface ScrumMeeting {
   date: string;
   startTime: string;
   endTime: string;
+  type: string;
   participants: Array<{
     name: string;
     email?: string;

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import {
@@ -11,32 +11,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import {
-  Clock,
-  CheckCircle,
-  AlertCircle,
-  Flag,
-  ChevronRight,
-  Github,
-  Users,
-  Calendar,
-  Search,
-  Filter,
-  Plus,
-  Bookmark,
-  BookmarkCheck,
-} from "lucide-react";
+import { Filter, Plus, Search } from "lucide-react";
 import Navbar from "@/components/common/navbar";
 import { useCoreStore } from "@/stores/core-store";
 import PaginatedList from "@/components/common/lists/PaginatedList";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import GenericSpinner from "@/components/common/spinners/GenericSpinner";
+import ProjectCard from "./components/ProjectsCard";
 
 // Types
 interface Project {
@@ -62,153 +43,6 @@ interface ProjectListProps {
   onlyFavorites?: boolean;
 }
 
-// Project Card Component
-const ProjectCard: React.FC<{
-  project: Project;
-  onToggleFavorite: (id: string) => void;
-}> = ({ project, onToggleFavorite }) => {
-  const navigate = useNavigate();
-
-  const handleClick = () => {
-    navigate(`/projects/${project.id}`);
-  };
-
-  const handleFavoriteClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    onToggleFavorite(project.id);
-  };
-
-  const statusColors = {
-    Active: "bg-blue-100 text-blue-800",
-    Completed: "bg-green-100 text-green-800",
-    "On Hold": "bg-amber-100 text-amber-800",
-    Milestone: "bg-purple-100 text-purple-800",
-  };
-
-  const priorityColors = {
-    "High Priority": "bg-red-50 text-red-700 border-red-200",
-    "Medium Priority": "bg-amber-50 text-amber-700 border-amber-200",
-    "Low Priority": "bg-green-50 text-green-700 border-green-200",
-  };
-
-  return (
-    <Card
-      className="mb-4 hover:shadow-md transition-shadow cursor-pointer"
-      onClick={handleClick}
-    >
-      <CardContent className="p-6">
-        <div className="flex justify-between items-start">
-          <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-lg font-semibold text-primary mb-1">
-                {project.name}
-              </h3>
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="p-0 h-auto"
-                      onClick={handleFavoriteClick}
-                    >
-                      {project.isFavorite ? (
-                        <BookmarkCheck size={16} className="text-blue-500" />
-                      ) : (
-                        <Bookmark
-                          size={16}
-                          className="text-gray-400 hover:text-blue-500"
-                        />
-                      )}
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    {project.isFavorite
-                      ? "Remove from favorites"
-                      : "Add to favorites"}
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            </div>
-            <p className="text-sm text-gray-600 mb-3">{project.description}</p>
-
-            <div className="flex flex-wrap gap-2 mb-4">
-              <Badge
-                className={`flex items-center gap-1 ${statusColors[project.primaryStatus as keyof typeof statusColors]}`}
-                variant="outline"
-              >
-                {project.primaryStatus === "Active" && <Clock size={14} />}
-                {project.primaryStatus === "Completed" && (
-                  <CheckCircle size={14} />
-                )}
-                {project.primaryStatus === "On Hold" && (
-                  <AlertCircle size={14} />
-                )}
-                {project.primaryStatus}
-              </Badge>
-
-              <Badge
-                variant="outline"
-                className={`flex items-center gap-1 ${priorityColors[project.secondaryStatus as keyof typeof priorityColors]}`}
-              >
-                <Flag size={14} />
-                {project.secondaryStatus}
-              </Badge>
-
-              {project.primaryStatus === "Milestone" && (
-                <Badge
-                  variant="secondary"
-                  className="flex items-center gap-1 bg-purple-100 text-purple-800"
-                >
-                  Milestone {project.currentMilestone} of{" "}
-                  {project.totalMilestones}
-                </Badge>
-              )}
-            </div>
-          </div>
-
-          <div className="flex items-center">
-            <span className="text-xs text-gray-500 mr-2">
-              {new Date(project.updatedAt).toLocaleDateString()}
-            </span>
-            <ChevronRight className="text-gray-400" />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-3 gap-4 mt-2">
-          <div className="flex items-center gap-2">
-            <Github size={16} className="text-gray-500" />
-            <div>
-              <p className="text-xs text-gray-500">GitHub</p>
-              <p className="text-sm font-medium">
-                {project.openPRs} open / {project.closedPRs} closed PRs
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Users size={16} className="text-gray-500" />
-            <div>
-              <p className="text-xs text-gray-500">Team</p>
-              <p className="text-sm font-medium">{project.teamSize} members</p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Calendar size={16} className="text-gray-500" />
-            <div>
-              <p className="text-xs text-gray-500">Created</p>
-              <p className="text-sm font-medium">
-                {new Date(project.createdAt).toLocaleDateString()}
-              </p>
-            </div>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
-  );
-};
-
 // Mock data for projects
 const mockProjects: Project[] = Array.from({ length: 20 }, (_, i) => ({
   id: `proj-${i + 1}`,
@@ -223,11 +57,7 @@ const mockProjects: Project[] = Array.from({ length: 20 }, (_, i) => ({
           ? "On Hold"
           : "Milestone",
   secondaryStatus:
-    i % 3 === 0
-      ? "High Priority"
-      : i % 3 === 1
-        ? "Medium Priority"
-        : "Low Priority",
+    i % 3 === 0 ? "Sign NDA" : i % 3 === 1 ? "Milestone" : "Sign Requested",
   currentMilestone: i % 4 === 3 ? (Math.floor(i / 2) % 5) + 1 : undefined,
   totalMilestones: 5,
   githubRepo: `github.com/org/project-${i + 1}`,
@@ -313,60 +143,165 @@ const ProjectList: React.FC<ProjectListProps> = ({
       )}
       loadMore={loadMoreProjects}
       pageSize={5}
-      className="space-y-4"
+      className="space-y-4 p-2"
     />
   );
 };
 
-// Skeleton loader for project list
-const ProjectListSkeleton: React.FC = () => {
+// Search and Filter Component
+const SearchAndFilterBar: React.FC<{
+  searchQuery: string;
+  setSearchQuery: (query: string) => void;
+  statusFilter: string;
+  setStatusFilter: (status: string) => void;
+}> = ({ searchQuery, setSearchQuery, statusFilter, setStatusFilter }) => {
   return (
-    <div className="space-y-4">
-      {[1, 2, 3].map((item) => (
-        <Card key={item} className="mb-4 border-l-4 border-l-gray-200">
-          <CardContent className="p-6">
-            <div className="flex justify-between items-start">
-              <div className="w-full">
-                <Skeleton className="h-6 w-1/3 mb-2" />
-                <Skeleton className="h-4 w-full mb-4" />
+    <Card className="mb-2 border-none shadow-none">
+      <CardHeader className="pb-0">
+        <h2 className="text-lg font-semibold">Search & Filter</h2>
+      </CardHeader>
+      <CardContent className="p-6">
+        <div className="flex flex-col md:flex-row gap-4">
+          <div className="relative flex-grow">
+            <Search
+              className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
+              size={18}
+            />
+            <Input
+              placeholder="Search projects..."
+              className="pl-10"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
 
-                <div className="flex gap-2 mb-4">
-                  <Skeleton className="h-6 w-24" />
-                  <Skeleton className="h-6 w-32" />
-                </div>
-              </div>
-              <Skeleton className="h-6 w-6 rounded-full" />
+          <div className="flex gap-2">
+            <div className="w-48">
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Filter by status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="All">All Statuses</SelectItem>
+                  <SelectItem value="Active">Active</SelectItem>
+                  <SelectItem value="Completed">Completed</SelectItem>
+                  <SelectItem value="On Hold">On Hold</SelectItem>
+                  <SelectItem value="Milestone">Milestone</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
 
-            <div className="grid grid-cols-3 gap-4 mt-4">
-              <div className="flex items-center gap-2">
-                <Skeleton className="h-8 w-8 rounded-full" />
-                <div className="w-full">
-                  <Skeleton className="h-3 w-16 mb-1" />
-                  <Skeleton className="h-4 w-24" />
-                </div>
-              </div>
+            <Button variant="outline" className="flex items-center gap-2">
+              <Filter size={16} />
+              More Filters
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
 
-              <div className="flex items-center gap-2">
-                <Skeleton className="h-8 w-8 rounded-full" />
-                <div className="w-full">
-                  <Skeleton className="h-3 w-16 mb-1" />
-                  <Skeleton className="h-4 w-24" />
-                </div>
-              </div>
+// Project Tabs Component
+const ProjectTabs: React.FC<{
+  activeTab: string;
+  setActiveTab: (tab: string) => void;
+  statusCounts: {
+    all: number;
+    active: number;
+    recent: number;
+    favorites: number;
+  };
+  isLoading: boolean;
+  debouncedSearch: string;
+  statusFilter: string;
+}> = ({
+  activeTab,
+  setActiveTab,
+  statusCounts,
+  isLoading,
+  debouncedSearch,
+  statusFilter,
+}) => {
+  return (
+    <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+      <TabsList className="mb-6">
+        <TabsTrigger value="all" className="relative">
+          All Projects
+          <Badge className="ml-2 bg-gray-200 text-gray-700">
+            {statusCounts.all}
+          </Badge>
+        </TabsTrigger>
+        <TabsTrigger value="active" className="relative">
+          Active
+          <Badge className="ml-2 bg-blue-100 text-blue-700">
+            {statusCounts.active}
+          </Badge>
+        </TabsTrigger>
+        <TabsTrigger value="recent" className="relative">
+          Recent
+          <Badge className="ml-2 bg-green-100 text-green-700">
+            {statusCounts.recent}
+          </Badge>
+        </TabsTrigger>
+        <TabsTrigger value="favorites" className="relative">
+          Favorites
+          <Badge className="ml-2 bg-amber-100 text-amber-700">
+            {statusCounts.favorites}
+          </Badge>
+        </TabsTrigger>
+      </TabsList>
 
-              <div className="flex items-center gap-2">
-                <Skeleton className="h-8 w-8 rounded-full" />
-                <div className="w-full">
-                  <Skeleton className="h-3 w-16 mb-1" />
-                  <Skeleton className="h-4 w-24" />
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      ))}
-    </div>
+      <TabsContent value="all">
+        {isLoading ? (
+          <div className="flex justify-center py-12">
+            <GenericSpinner size="lg" />
+          </div>
+        ) : (
+          <ProjectList
+            searchQuery={debouncedSearch}
+            statusFilter={statusFilter}
+          />
+        )}
+      </TabsContent>
+
+      <TabsContent value="active">
+        {isLoading ? (
+          <div className="flex justify-center py-12">
+            <GenericSpinner size="lg" />
+          </div>
+        ) : (
+          <ProjectList searchQuery={debouncedSearch} statusFilter="Active" />
+        )}
+      </TabsContent>
+
+      <TabsContent value="recent">
+        {isLoading ? (
+          <div className="flex justify-center py-12">
+            <GenericSpinner size="lg" />
+          </div>
+        ) : (
+          <ProjectList
+            searchQuery={debouncedSearch}
+            statusFilter={statusFilter}
+          />
+        )}
+      </TabsContent>
+
+      <TabsContent value="favorites">
+        {isLoading ? (
+          <div className="flex justify-center py-12">
+            <GenericSpinner size="lg" />
+          </div>
+        ) : (
+          <ProjectList
+            searchQuery={debouncedSearch}
+            statusFilter={statusFilter}
+            onlyFavorites={true}
+          />
+        )}
+      </TabsContent>
+    </Tabs>
   );
 };
 
@@ -422,11 +357,15 @@ const ProjectsPage: React.FC = () => {
     return counts;
   }, []);
 
+  const handleCreateProject = () => {
+    navigate("/projects/new");
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
       <Navbar />
       <div className="container mx-auto px-4 py-6">
-        <div className="flex justify-between items-center mb-6">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
           <div>
             <h1 className="text-2xl font-bold text-gray-900">Projects</h1>
             <p className="text-gray-600">
@@ -437,120 +376,25 @@ const ProjectsPage: React.FC = () => {
           </div>
         </div>
 
-        <Card className="mb-6">
-          <CardContent className="p-6">
-            <div className="flex flex-col md:flex-row gap-4">
-              <div className="relative flex-grow">
-                <Search
-                  className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
-                  size={18}
-                />
-                <Input
-                  placeholder="Search projects..."
-                  className="pl-10"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                />
-              </div>
+        <SearchAndFilterBar
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
+          statusFilter={statusFilter}
+          setStatusFilter={setStatusFilter}
+        />
 
-              <div className="flex gap-2">
-                <div className="w-48">
-                  <Select value={statusFilter} onValueChange={setStatusFilter}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Filter by status" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="All">All Statuses</SelectItem>
-                      <SelectItem value="Active">Active</SelectItem>
-                      <SelectItem value="Completed">Completed</SelectItem>
-                      <SelectItem value="On Hold">On Hold</SelectItem>
-                      <SelectItem value="Milestone">Milestone</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <Button variant="outline" className="flex items-center gap-2">
-                  <Filter size={16} />
-                  More Filters
-                </Button>
-              </div>
-            </div>
+        <Card className="border-none shadow-none">
+          <CardContent className="px-0 py-6">
+            <ProjectTabs
+              activeTab={activeTab}
+              setActiveTab={setActiveTab}
+              statusCounts={statusCounts}
+              isLoading={isLoading}
+              debouncedSearch={debouncedSearch}
+              statusFilter={statusFilter}
+            />
           </CardContent>
         </Card>
-
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="mb-6">
-            <TabsTrigger value="all" className="relative">
-              All Projects
-              <Badge className="ml-2 bg-gray-200 text-gray-700">
-                {statusCounts.all}
-              </Badge>
-            </TabsTrigger>
-            <TabsTrigger value="active" className="relative">
-              Active
-              <Badge className="ml-2 bg-blue-100 text-blue-700">
-                {statusCounts.active}
-              </Badge>
-            </TabsTrigger>
-            <TabsTrigger value="recent" className="relative">
-              Recent
-              <Badge className="ml-2 bg-green-100 text-green-700">
-                {statusCounts.recent}
-              </Badge>
-            </TabsTrigger>
-            <TabsTrigger value="favorites" className="relative">
-              Favorites
-              <Badge className="ml-2 bg-amber-100 text-amber-700">
-                {statusCounts.favorites}
-              </Badge>
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="all">
-            {isLoading ? (
-              <ProjectListSkeleton />
-            ) : (
-              <ProjectList
-                searchQuery={debouncedSearch}
-                statusFilter={statusFilter}
-              />
-            )}
-          </TabsContent>
-
-          <TabsContent value="active">
-            {isLoading ? (
-              <ProjectListSkeleton />
-            ) : (
-              <ProjectList
-                searchQuery={debouncedSearch}
-                statusFilter="Active"
-              />
-            )}
-          </TabsContent>
-
-          <TabsContent value="recent">
-            {isLoading ? (
-              <ProjectListSkeleton />
-            ) : (
-              <ProjectList
-                searchQuery={debouncedSearch}
-                statusFilter={statusFilter}
-              />
-            )}
-          </TabsContent>
-
-          <TabsContent value="favorites">
-            {isLoading ? (
-              <ProjectListSkeleton />
-            ) : (
-              <ProjectList
-                searchQuery={debouncedSearch}
-                statusFilter={statusFilter}
-                onlyFavorites={true}
-              />
-            )}
-          </TabsContent>
-        </Tabs>
       </div>
     </div>
   );

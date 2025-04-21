@@ -1,5 +1,5 @@
-import React from "react";
-import { Users, Mail, Github } from "lucide-react";
+import React, { useState } from "react";
+import { Users, Mail, Github, ExternalLink, Phone } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -9,49 +9,109 @@ import {
 } from "@/components/ui/card";
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
 import { Project } from "@/constraints/types/project-types";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 
 const ProjectTeam: React.FC<{ project: Project }> = ({ project }) => {
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const filteredTeam = project.team?.filter(
+    (member) =>
+      member.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      member.role.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
   return (
-    <Card>
+    <Card className="bg-white border-none shadow-none">
       <CardHeader className="pb-2">
-        <CardTitle className="flex items-center gap-2">
-          <Users size={18} />
-          Team Members
-        </CardTitle>
-        <CardDescription>
-          People working on the {project.name} project
-        </CardDescription>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <CardTitle className="flex items-center gap-2">
+              <Users size={18} />
+              Team Members
+            </CardTitle>
+            <CardDescription>
+              People working on the {project.name} project
+            </CardDescription>
+          </div>
+          <Badge variant="outline" className="mt-2 sm:mt-0">
+            {project.team?.length || 0} members
+          </Badge>
+        </div>
+        <div className="mt-3">
+          <input
+            type="text"
+            placeholder="Search team members..."
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          {project.team?.map((member) => (
-            <Card
-              key={member.id}
-              className="overflow-hidden border-gray-200 hover:shadow-sm transition-all p-1"
-            >
-              <CardContent className="p-3">
-                <div className="flex items-center gap-3">
-                  <GenericAvatar
-                    imageUri={member.avatarUrl}
-                    name={member.name}
-                    className="h-10 w-10 flex-shrink-0"
-                    size="sm"
-                  />
-                  <div className="min-w-0">
-                    <h3 className="font-medium truncate">{member.name}</h3>
-                    <p className="text-sm text-gray-500 truncate">
-                      {member.role}
-                    </p>
-                    <div className="flex items-center text-xs text-gray-400 gap-1">
-                      <Mail size={12} />
-                      <span className="truncate">{member.email}</span>
+        {filteredTeam?.length === 0 ? (
+          <div className="text-center py-8 text-gray-500">
+            No team members found matching your search.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {filteredTeam?.map((member) => (
+              <Card
+                key={member.id}
+                className="overflow-hidden border-gray-200 hover:shadow-md transition-all bg-white"
+              >
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-4">
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger>
+                          <GenericAvatar
+                            imageUri={member.avatarUrl}
+                            name={member.name}
+                            className="h-12 w-12 flex-shrink-0"
+                            size="sm"
+                          />
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>{member.name}</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-medium truncate text-base">
+                        {member.name}
+                      </h3>
+                      <Badge variant="secondary" className="mt-1 mb-2">
+                        {member.role}
+                      </Badge>
+                      <div className="flex flex-col gap-1">
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <div className="flex items-center text-xs text-gray-600 gap-2 hover:text-blue-600 transition-colors cursor-pointer">
+                                <Mail size={14} />
+                                <span className="truncate">{member.email}</span>
+                              </div>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p>Send email to {member.name}</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
       </CardContent>
     </Card>
   );

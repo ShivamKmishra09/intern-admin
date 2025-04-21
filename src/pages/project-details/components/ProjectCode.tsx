@@ -21,6 +21,11 @@ import {
   ChevronDown,
   ChevronUp,
   Github,
+  Search,
+  Filter,
+  X,
+  GitMerge,
+  GitBranch,
 } from "lucide-react";
 import { Project, PullRequest } from "@/constraints/types/project-types";
 import {
@@ -31,13 +36,50 @@ import {
 } from "@/components/ui/tooltip";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
+import { Input } from "@/components/ui/input";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const ProjectCode: React.FC<{ project: Project }> = ({ project }) => {
   const [activeTab, setActiveTab] = useState<"open" | "closed">("open");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filterAuthor, setFilterAuthor] = useState<string | null>(null);
+
+  // Get unique authors for filtering
+  const uniqueAuthors = Array.from(
+    new Set(project.pullRequests?.map((pr) => pr.author) || [])
+  );
+
+  // Filter PRs based on search term and author filter
+  const getFilteredPRs = (status: "Open" | "Closed" | "Merged") => {
+    return (
+      project.pullRequests?.filter(
+        (pr) =>
+          (status === "Open" ? pr.status === "Open" : pr.status !== "Open") &&
+          (filterAuthor ? pr.author === filterAuthor : true) &&
+          (searchTerm
+            ? pr.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+              pr.number.toString().includes(searchTerm)
+            : true)
+      ) || []
+    );
+  };
+
+  const openPRs = getFilteredPRs("Open");
+  const closedPRs = getFilteredPRs("Closed");
+
+  const clearFilters = () => {
+    setSearchTerm("");
+    setFilterAuthor(null);
+  };
 
   return (
     <div className="space-y-6">
-      <Card className="h-full bg-white">
+      <Card className="h-full bg-white border-none shadow-none">
         <CardHeader className="flex flex-row items-center justify-between pb-2">
           <div>
             <CardTitle className="flex items-center gap-2">
@@ -74,50 +116,139 @@ const ProjectCode: React.FC<{ project: Project }> = ({ project }) => {
             className="w-full"
             onValueChange={(value) => setActiveTab(value as "open" | "closed")}
           >
-            <TabsList className="mb-4 w-full grid grid-cols-2 gap-2">
-              <TabsTrigger
-                value="open"
-                className="flex items-center justify-center gap-2 cursor-pointer"
-                data-state={activeTab === "open" ? "active" : "inactive"}
-              >
-                <GitPullRequest size={14} />
-                Open PRs
-                <Badge
-                  variant="secondary"
-                  className="ml-1 bg-green-100 text-green-800"
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <TabsList className="w-full sm:w-auto grid grid-cols-2 gap-2">
+                <TabsTrigger
+                  value="open"
+                  className="flex items-center justify-center gap-2 cursor-pointer"
+                  data-state={activeTab === "open" ? "active" : "inactive"}
                 >
-                  {project.openPRs}
-                </Badge>
-              </TabsTrigger>
-              <TabsTrigger
-                value="closed"
-                className="flex items-center justify-center gap-2 cursor-pointer"
-                data-state={activeTab === "closed" ? "active" : "inactive"}
-              >
-                <GitPullRequest size={14} />
-                Closed PRs
-                <Badge variant="outline" className="ml-1">
-                  {project.closedPRs}
-                </Badge>
-              </TabsTrigger>
-            </TabsList>
+                  <GitBranch size={14} className="text-green-600" />
+                  Open PRs
+                  <Badge
+                    variant="secondary"
+                    className="ml-1 bg-green-100 text-green-800 font-medium"
+                  >
+                    {openPRs.length}
+                  </Badge>
+                </TabsTrigger>
+                <TabsTrigger
+                  value="closed"
+                  className="flex items-center justify-center gap-2 cursor-pointer"
+                  data-state={activeTab === "closed" ? "active" : "inactive"}
+                >
+                  <GitMerge size={14} className="text-purple-600" />
+                  Closed PRs
+                  <Badge
+                    variant="secondary"
+                    className="ml-1 bg-purple-100 text-purple-800 font-medium"
+                  >
+                    {closedPRs.length}
+                  </Badge>
+                </TabsTrigger>
+              </TabsList>
+
+              <div className="flex items-center gap-2 w-full sm:w-auto">
+                <div className="relative flex-grow">
+                  <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500" />
+                  <Input
+                    type="text"
+                    placeholder="Search PRs..."
+                    className="pl-8 h-9"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                  />
+                  {searchTerm && (
+                    <button
+                      className="absolute right-2 top-2.5"
+                      onClick={() => setSearchTerm("")}
+                    >
+                      <X
+                        size={16}
+                        className="text-gray-500 hover:text-gray-700"
+                      />
+                    </button>
+                  )}
+                </div>
+
+                <DropdownMenu>
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className={
+                              filterAuthor
+                                ? "bg-blue-50 text-blue-700 border-blue-200"
+                                : ""
+                            }
+                          >
+                            <Filter size={16} />
+                            {filterAuthor ? (
+                              <span className="ml-1 max-w-[80px] truncate">
+                                {filterAuthor}
+                              </span>
+                            ) : null}
+                          </Button>
+                        </DropdownMenuTrigger>
+                      </TooltipTrigger>
+                      <TooltipContent>Filter by author</TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                  <DropdownMenuContent align="end">
+                    {uniqueAuthors.map((author) => (
+                      <DropdownMenuItem
+                        key={author}
+                        onClick={() => setFilterAuthor(author)}
+                        className="flex items-center gap-2"
+                      >
+                        <GenericAvatar
+                          name={author}
+                          size="xs"
+                          className="h-5 w-5"
+                        />
+                        {author}
+                      </DropdownMenuItem>
+                    ))}
+                    {filterAuthor && (
+                      <>
+                        <hr className="my-1" />
+                        <DropdownMenuItem onClick={clearFilters}>
+                          Clear filters
+                        </DropdownMenuItem>
+                      </>
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+            </div>
 
             <TabsContent value="open">
-              <ScrollArea>
+              <ScrollArea className="max-h-[600px]">
                 <div className="space-y-4 pr-4">
-                  {project.pullRequests
-                    ?.filter((pr) => pr.status === "Open")
-                    .map((pr) => (
+                  {openPRs.length > 0 ? (
+                    openPRs.map((pr) => (
                       <PullRequestCard key={pr.id} pullRequest={pr} />
-                    ))}
-                  {project.pullRequests?.filter((pr) => pr.status === "Open")
-                    .length === 0 && (
+                    ))
+                  ) : (
                     <div className="text-center py-8 text-gray-500 bg-gray-50 rounded-lg">
-                      <GitPullRequest
+                      <GitBranch
                         size={48}
-                        className="mx-auto mb-4 opacity-30"
+                        className="mx-auto mb-4 opacity-30 text-green-600"
                       />
-                      <p>No open pull requests</p>
+                      <p>No open pull requests found</p>
+                      {(searchTerm || filterAuthor) && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={clearFilters}
+                          className="mt-2"
+                        >
+                          Clear filters
+                        </Button>
+                      )}
                     </div>
                   )}
                 </div>
@@ -125,21 +256,29 @@ const ProjectCode: React.FC<{ project: Project }> = ({ project }) => {
             </TabsContent>
 
             <TabsContent value="closed">
-              <ScrollArea>
+              <ScrollArea className="max-h-[600px]">
                 <div className="space-y-4 pr-4">
-                  {project.pullRequests
-                    ?.filter((pr) => pr.status !== "Open")
-                    .map((pr) => (
+                  {closedPRs.length > 0 ? (
+                    closedPRs.map((pr) => (
                       <PullRequestCard key={pr.id} pullRequest={pr} />
-                    ))}
-                  {project.pullRequests?.filter((pr) => pr.status !== "Open")
-                    .length === 0 && (
+                    ))
+                  ) : (
                     <div className="text-center py-8 text-gray-500 bg-gray-50 rounded-lg">
-                      <GitPullRequest
+                      <GitMerge
                         size={48}
-                        className="mx-auto mb-4 opacity-30"
+                        className="mx-auto mb-4 opacity-30 text-purple-600"
                       />
-                      <p>No closed pull requests</p>
+                      <p>No closed pull requests found</p>
+                      {(searchTerm || filterAuthor) && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={clearFilters}
+                          className="mt-2"
+                        >
+                          Clear filters
+                        </Button>
+                      )}
                     </div>
                   )}
                 </div>
@@ -166,8 +305,11 @@ const PullRequestCard: React.FC<{ pullRequest: PullRequest }> = ({
         : "text-gray-500";
 
   return (
-    <Card className="transition-all hover:shadow-md bg-white">
-      <CardHeader className="pb-2">
+    <Card className="transition-all hover:shadow-md bg-white border border-gray-100 shadow-sm">
+      <CardHeader
+        className="pb-2 cursor-pointer"
+        onClick={() => llmAnalysis && setExpanded(!expanded)}
+      >
         <div className="flex justify-between">
           <div>
             <div className="flex items-center gap-2">
@@ -178,6 +320,7 @@ const PullRequestCard: React.FC<{ pullRequest: PullRequest }> = ({
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:underline flex items-center gap-1"
+                  onClick={(e) => e.stopPropagation()}
                 >
                   #{pullRequest.number} {pullRequest.title}
                   <ExternalLink size={14} className="text-gray-400" />
@@ -197,18 +340,26 @@ const PullRequestCard: React.FC<{ pullRequest: PullRequest }> = ({
               </span>
             </CardDescription>
           </div>
-          <Badge
-            variant={
-              pullRequest.status === "Open"
-                ? "default"
-                : pullRequest.status === "Merged"
-                  ? "secondary"
-                  : "outline"
-            }
-            className={`h-fit ${pullRequest.status === "Open" ? "bg-green-100 text-green-800 hover:bg-green-200" : ""}`}
-          >
-            {pullRequest.status}
-          </Badge>
+          <div className="flex flex-col items-end gap-2">
+            <Badge
+              variant={
+                pullRequest.status === "Open"
+                  ? "default"
+                  : pullRequest.status === "Merged"
+                    ? "secondary"
+                    : "outline"
+              }
+              className={`h-fit ${pullRequest.status === "Open" ? "bg-green-100 text-green-800 hover:bg-green-200" : ""}`}
+            >
+              {pullRequest.status}
+            </Badge>
+            {llmAnalysis && (
+              <span className="text-xs text-blue-500 flex items-center">
+                <AlertCircle size={12} className="mr-1" />
+                LLM Analysis Available
+              </span>
+            )}
+          </div>
         </div>
       </CardHeader>
 

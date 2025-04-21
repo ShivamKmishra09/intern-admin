@@ -57,7 +57,7 @@ const ProjectOverview: React.FC<{ project: Project }> = ({ project }) => {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-white">
+      <Card className="bg-white border-none">
         <CardHeader className="pb-2">
           <div className="flex justify-between items-start">
             <div>
@@ -145,7 +145,7 @@ const ProjectOverview: React.FC<{ project: Project }> = ({ project }) => {
                     </Tooltip>
                   </TooltipProvider>
 
-                  {project.primaryStatus === "Milestone" && (
+                  {project.primaryStatus === "Ongoing" && (
                     <TooltipProvider>
                       <Tooltip>
                         <TooltipTrigger asChild>
@@ -258,7 +258,7 @@ const ProjectOverview: React.FC<{ project: Project }> = ({ project }) => {
         </CardContent>
       </Card>
 
-      <Card className="bg-white">
+      <Card className="bg-white border-none">
         <CardHeader className="pb-2">
           <div className="flex justify-between items-center">
             <div>

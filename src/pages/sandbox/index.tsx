@@ -42,7 +42,7 @@ const FeatureCard: React.FC<FeatureCardProps> = ({
 
   return (
     <Card
-      className="hover:shadow-md transition-shadow cursor-pointer"
+      className="hover:shadow-md transition-shadow cursor-pointer border-none bg-white"
       onClick={onClick}
     >
       <CardHeader className="pb-2">
@@ -113,7 +113,7 @@ const AnalyticsDashboard: React.FC = () => (
         { label: "Team Utilization", value: "78%", change: "+5%" },
         { label: "Delivery Rate", value: "92%", change: "-2%" },
       ].map((stat, i) => (
-        <Card key={i}>
+        <Card key={i} className="border-none bg-white">
           <CardContent className="pt-6">
             <p className="text-sm text-gray-500">{stat.label}</p>
             <div className="flex items-baseline justify-between mt-2">
@@ -140,7 +140,7 @@ const AnalyticsDashboard: React.FC = () => (
 
 const AIFeatures: React.FC = () => (
   <div className="space-y-4">
-    <Card>
+    <Card className="border-none bg-white">
       <CardHeader>
         <CardTitle>AI Project Recommendations</CardTitle>
         <CardDescription>
@@ -229,7 +229,7 @@ const Sandbox: React.FC = () => {
             >
               ← Back to all features
             </Button>
-            <Card>
+            <Card className="border-none bg-white">
               <CardHeader>
                 <CardTitle>
                   {features.find((f) => f.id === activeDemo)?.title}
@@ -319,7 +319,7 @@ const Sandbox: React.FC = () => {
               </TabsContent>
             </Tabs>
 
-            <Card>
+            <Card className="border-none bg-white">
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center">
                   <Code className="h-5 w-5 mr-2" />

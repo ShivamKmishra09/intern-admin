@@ -148,7 +148,11 @@ const ProjectDetails: React.FC = () => {
           </div>
 
           {project.githubRepo && (
-            <Button variant="outline" className="mt-2 md:mt-0" asChild>
+            <Button
+              variant="outline"
+              className="mt-2 md:mt-0 border-none shadow-sm"
+              asChild
+            >
               <a
                 href={`https://github.com/${project.githubRepo}`}
                 target="_blank"
@@ -169,7 +173,7 @@ const ProjectDetails: React.FC = () => {
           onValueChange={setActiveTab}
         >
           <div className="flex justify-start mb-2">
-            <div className="bg-white rounded-lg shadow-sm p-3">
+            <div className="bg-white rounded-lg shadow-sm p-3 border-none">
               <div className="flex flex-row space-x-4">
                 {tabItems.map((tab) => {
                   const Icon = tab.icon;
@@ -198,7 +202,11 @@ const ProjectDetails: React.FC = () => {
           </div>
 
           {tabItems.map((tab) => (
-            <TabsContent key={tab.id} value={tab.id} className="mt-2">
+            <TabsContent
+              key={tab.id}
+              value={tab.id}
+              className="mt-2 border-none"
+            >
               {React.createElement(tab.component, { project })}
             </TabsContent>
           ))}

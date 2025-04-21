@@ -403,6 +403,7 @@ const staticScrumMeetings: Record<string, ScrumMeeting[]> = {
       date: "2025-03-31",
       startTime: "09:00",
       endTime: "09:15",
+      type: "Scrum",
       participants: [
         { name: "Sarah Johnson" },
         { name: "Michael Chen" },
@@ -428,6 +429,7 @@ const staticScrumMeetings: Record<string, ScrumMeeting[]> = {
       date: "2025-03-30",
       startTime: "09:00",
       endTime: "09:15",
+      type: "Scrum",
       participants: [
         { name: "Sarah Johnson" },
         { name: "Michael Chen" },
@@ -479,13 +481,9 @@ export const mockProjects: Project[] = Array.from({ length: 20 }, (_, i) => ({
         ? "Active"
         : i % 4 === 2
           ? "On Hold"
-          : "Milestone",
+          : "Ongoing",
   secondaryStatus:
-    i % 3 === 0
-      ? "High Priority"
-      : i % 3 === 1
-        ? "Medium Priority"
-        : "Low Priority",
+    i % 3 === 0 ? "Sign NDA" : i % 3 === 1 ? "Milestone" : "Sign Requested",
   currentMilestone: i % 4 === 3 ? (Math.floor(i / 2) % 5) + 1 : undefined,
   totalMilestones: 5,
   githubRepo: `github.com/org/project-${i + 1}`,
