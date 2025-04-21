@@ -30,6 +30,12 @@ export const USER_NAVBAR_ITEMS = [
     allowedRoles: [UserRole.ADMIN, UserRole.PROJECT_ADVISOR],
   },
   {
+    path: routes.tenants.path,
+    label: "Tenants",
+    activeTabMatch: routes.tenants.path,
+    allowedRoles: [UserRole.ADMIN],
+  },
+  {
     path: routes.sandbox.path,
     label: "Sandbox",
     activeTabMatch: routes.sandbox.path,

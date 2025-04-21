@@ -14,6 +14,7 @@ import Users from "@/pages/users";
 import EditProfile from "@/pages/edit-profile";
 import Sandbox from "@/pages/sandbox";
 import { UserRole, ApplicationContext } from "@/constraints/enums/core-enums";
+import Tenants from "@/pages/tenants";
 
 // Define route configuration type
 interface RouteConfig {
@@ -71,6 +72,10 @@ const routesConfig: RouteConfig[] = [
     element: Sandbox,
     allowedRoles: [UserRole.ADMIN],
     allowedContexts: [ApplicationContext.USER],
+  },
+  {
+    path: routes.tenants.path,
+    element: Tenants,
   },
   {
     path: routes.notFound.path,

@@ -35,6 +35,10 @@ const routes = {
     path: "/sandbox",
     generate: () => "/sandbox",
   },
+  tenants: {
+    path: "/tenants",
+    generate: () => "/tenants",
+  },
   notFound: { path: "*" },
 };
 
