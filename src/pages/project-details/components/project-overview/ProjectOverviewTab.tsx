@@ -174,7 +174,7 @@ const ProjectOverviewTab: React.FC<{ project: Project }> = ({ project }) => {
                   href={`https://${project.githubRepo}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-blue-600 hover:underline flex items-center gap-1 group"
+                  className="text-primary hover:underline flex items-center gap-1 group"
                 >
                   <Github size={16} />
                   <span>{project.githubRepo}</span>
@@ -202,11 +202,11 @@ const ProjectOverviewTab: React.FC<{ project: Project }> = ({ project }) => {
                 <div className="flex items-center gap-2">
                   <GitPullRequest size={16} className="text-gray-500" />
                   <p className="text-gray-900">
-                    <span className="font-medium text-blue-600">
+                    <span className="font-medium text-primary">
                       {project.openPRs}
                     </span>{" "}
                     open /
-                    <span className="font-medium text-green-600 ml-1">
+                    <span className="font-medium text-success ml-1">
                       {project.closedPRs}
                     </span>{" "}
                     closed PRs
@@ -329,10 +329,10 @@ const MilestoneItem: React.FC<{
   // Determine card styling based on status
   const getCardStyle = () => {
     if (isOverdue) return "border-red-300 bg-red-50";
-    if (milestone.status === "Completed") return "border-green-300 bg-green-50";
+    if (milestone.status === "Completed") return "border-success bg-success/10";
     if (milestone.status === "In Progress")
       return "border-orange-200 bg-orange-50";
-    if (milestone.status === "In Review") return "border-blue-200 bg-blue-50";
+    if (milestone.status === "In Review") return "border-primary bg-primary/10";
     return "border-gray-200 bg-white";
   };
 
@@ -344,7 +344,7 @@ const MilestoneItem: React.FC<{
         <div>
           <h3 className="font-medium text-lg flex items-center gap-2">
             {milestone.status === "Completed" && (
-              <CheckCircle size={18} className="text-green-600" />
+              <CheckCircle size={18} className="text-success" />
             )}
             {milestone.name}
             {isOverdue && (
@@ -377,11 +377,11 @@ const MilestoneItem: React.FC<{
             }
             className={`text-sm px-3 py-1 ${
               milestone.status === "Completed"
-                ? "bg-green-500 text-white"
+                ? "bg-success text-white"
                 : milestone.status === "In Progress"
                   ? "bg-orange-500 text-white"
                   : milestone.status === "In Review"
-                    ? "bg-blue-500 text-white"
+                    ? "bg-primary text-white"
                     : ""
             }`}
           >
@@ -415,7 +415,7 @@ const MilestoneItem: React.FC<{
           <span
             className={`font-medium ${
               completionPercentage === 100
-                ? "text-green-600"
+                ? "text-success"
                 : completionPercentage > 50
                   ? "text-amber-600"
                   : ""
@@ -428,7 +428,7 @@ const MilestoneItem: React.FC<{
           value={completionPercentage}
           className={`h-2 ${
             completionPercentage === 100
-              ? "bg-green-100"
+              ? "bg-success/20"
               : completionPercentage > 50
                 ? "bg-amber-100"
                 : ""
@@ -478,7 +478,7 @@ const MilestoneItem: React.FC<{
 
           {completedMembers.length > 0 && (
             <div className="mb-4">
-              <h5 className="text-xs font-medium text-green-600 mb-2 flex items-center">
+              <h5 className="text-xs font-medium text-success mb-2 flex items-center">
                 <CheckCircle size={14} className="mr-1" />
                 Completed ({completedMembers.length})
               </h5>
@@ -486,7 +486,7 @@ const MilestoneItem: React.FC<{
                 {completedMembers.map((member, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center gap-2 p-2 bg-green-50 rounded-md border border-green-100 hover:bg-green-100 transition-colors"
+                    className="flex items-center gap-2 p-2 bg-success/10 rounded-md border border-success/20 hover:bg-success/20 transition-colors"
                   >
                     <GenericAvatar name={member.name} size="sm" />
                     <span className="text-xs flex-1 truncate">
