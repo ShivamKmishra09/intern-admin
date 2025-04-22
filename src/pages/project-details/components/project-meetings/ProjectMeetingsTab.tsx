@@ -54,7 +54,7 @@ const MEETING_TYPES = [
   "Miscellaneous",
 ];
 
-const ProjectMeetings: React.FC<ProjectMeetingsProps> = ({ project }) => {
+const ProjectMeetingsTab: React.FC<ProjectMeetingsProps> = ({ project }) => {
   const [expandedMeetings, setExpandedMeetings] = useState<
     Record<string, boolean>
   >({});
@@ -264,4 +264,4 @@ const ProjectMeetings: React.FC<ProjectMeetingsProps> = ({ project }) => {
   );
 };
 
-export default ProjectMeetings;
+export default ProjectMeetingsTab;

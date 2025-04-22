@@ -18,7 +18,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
-const ProjectTeam: React.FC<{ project: Project }> = ({ project }) => {
+const ProjectTeamTab: React.FC<{ project: Project }> = ({ project }) => {
   const [searchTerm, setSearchTerm] = useState("");
 
   const filteredTeam = project.team?.filter(
@@ -117,4 +117,4 @@ const ProjectTeam: React.FC<{ project: Project }> = ({ project }) => {
   );
 };
 
-export default ProjectTeam;
+export default ProjectTeamTab;

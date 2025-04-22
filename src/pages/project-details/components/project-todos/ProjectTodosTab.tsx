@@ -483,7 +483,7 @@ const SearchInput = ({
 };
 
 // Main component
-const ProjectTodos: React.FC<{ project: Project }> = ({ project }) => {
+const ProjectTodosTab: React.FC<{ project: Project }> = ({ project }) => {
   const [todos, setTodos] = useState<Todo[]>(
     project.todos || [
       {
@@ -838,4 +838,4 @@ const ProjectTodos: React.FC<{ project: Project }> = ({ project }) => {
   );
 };
 
-export default ProjectTodos;
+export default ProjectTodosTab;

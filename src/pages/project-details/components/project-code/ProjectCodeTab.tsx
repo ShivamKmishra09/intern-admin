@@ -44,7 +44,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-const ProjectCode: React.FC<{ project: Project }> = ({ project }) => {
+const ProjectCodeTab: React.FC<{ project: Project }> = ({ project }) => {
   const [activeTab, setActiveTab] = useState<"open" | "closed">("open");
   const [searchTerm, setSearchTerm] = useState("");
   const [filterAuthor, setFilterAuthor] = useState<string | null>(null);
@@ -535,4 +535,4 @@ const MetricCard: React.FC<{
   );
 };
 
-export default ProjectCode;
+export default ProjectCodeTab;

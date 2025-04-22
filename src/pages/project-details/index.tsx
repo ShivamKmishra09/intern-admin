@@ -25,11 +25,11 @@ import { Project } from "@/constraints/types/project-types";
 import { findProjectById } from "@/mocks/project-mocks";
 
 // Import component files
-import ProjectOverview from "./components/ProjectOverview";
-import ProjectTeam from "./components/ProjectTeam";
-import ProjectCode from "./components/ProjectCode";
-import MeetingsTab from "./components/ProjectMeetings";
-import ProjectTodos from "./components/ProjectTodos";
+import ProjectOverview from "./components/project-overview/ProjectOverviewTab";
+import ProjectTeam from "./components/project-team/ProjectTeamTab";
+import ProjectCode from "./components/project-code/ProjectCodeTab";
+import MeetingsTab from "./components/project-meetings/ProjectMeetingsTab";
+import ProjectTodos from "./components/project-todos/ProjectTodosTab";
 
 // Tab configuration
 const tabItems = [

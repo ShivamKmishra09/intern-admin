@@ -45,7 +45,7 @@ import {
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
 
 // Main component
-const ProjectOverview: React.FC<{ project: Project }> = ({ project }) => {
+const ProjectOverviewTab: React.FC<{ project: Project }> = ({ project }) => {
   // Calculate overall project completion percentage
   const totalMilestones = project.milestones?.length || 0;
   const completedMilestones =
@@ -719,4 +719,4 @@ const GitPullRequest = ({
   );
 };
 
-export default ProjectOverview;
+export default ProjectOverviewTab;
