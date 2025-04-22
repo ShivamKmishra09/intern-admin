@@ -18,6 +18,7 @@ import {
   Users,
   Code,
   Video,
+  CheckSquare,
 } from "lucide-react";
 import Navbar from "@/components/common/navbar";
 import { Project } from "@/constraints/types/project-types";
@@ -28,6 +29,7 @@ import ProjectOverview from "./components/ProjectOverview";
 import ProjectTeam from "./components/ProjectTeam";
 import ProjectCode from "./components/ProjectCode";
 import MeetingsTab from "./components/ProjectMeetings";
+import ProjectTodos from "./components/ProjectTodos";
 
 // Tab configuration
 const tabItems = [
@@ -44,6 +46,13 @@ const tabItems = [
     description: "Team members and roles",
     icon: Users,
     component: ProjectTeam,
+  },
+  {
+    id: "todo",
+    label: "Todo",
+    description: "Task checklist and progress",
+    icon: CheckSquare,
+    component: ProjectTodos,
   },
   {
     id: "code",

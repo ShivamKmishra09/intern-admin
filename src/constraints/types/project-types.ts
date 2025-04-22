@@ -17,6 +17,16 @@ export interface Project {
   team?: TeamMember[];
   pullRequests?: PullRequest[];
   scrumMeetings?: ScrumMeeting[];
+  todos?: Todo[];
+}
+
+export interface Todo {
+  id: string;
+  text: string;
+  completed: boolean;
+  priority: "High" | "Medium" | "Low";
+  assignee?: string;
+  createdAt: Date;
 }
 
 export interface Milestone {
