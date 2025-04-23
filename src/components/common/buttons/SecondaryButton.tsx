@@ -41,7 +41,7 @@ export default function SecondaryButton(props: ButtonProps) {
 
 type ButtonProps = {
   children: React.ReactNode;
-  onClick: (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => void; // onClick handler with event type
+  onClick?: (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => void; // onClick handler with event type
   loading?: boolean;
   disabled?: boolean;
   className?: string;

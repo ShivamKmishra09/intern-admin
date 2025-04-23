@@ -5,20 +5,16 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  CardFooter,
 } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
-  GitPullRequest,
   ExternalLink,
   Search,
   Filter,
   X,
   GitMerge,
   GitBranch,
-  BarChart,
   Github,
 } from "lucide-react";
 import { Project, PullRequest } from "@/constraints/types/project-types";
@@ -39,6 +35,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import PullRequestCard from "./PullRequestCard";
 import GitHubAnalytics from "./GitHubAnalytics";
+import PrimaryButton from "@/components/common/buttons/PrimaryButton";
+import SecondaryButton from "@/components/common/buttons/SecondaryButton";
+import TextButton from "@/components/common/buttons/TextButton";
 
 interface GitHubRepoLinkProps {
   githubRepo: string | undefined;
@@ -51,7 +50,7 @@ const GitHubRepoLink: React.FC<GitHubRepoLinkProps> = ({ githubRepo }) => {
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>
-          <Button variant="outline" size="sm" asChild>
+          <SecondaryButton className="h-9 px-3">
             <a
               href={`https://github.com/${githubRepo}`}
               target="_blank"
@@ -62,7 +61,7 @@ const GitHubRepoLink: React.FC<GitHubRepoLinkProps> = ({ githubRepo }) => {
               <span className="sm:hidden">Repo</span>
               <ExternalLink size={14} />
             </a>
-          </Button>
+          </SecondaryButton>
         </TooltipTrigger>
         <TooltipContent>Open GitHub repository</TooltipContent>
       </Tooltip>
@@ -113,14 +112,12 @@ const PullRequestFilter: React.FC<PullRequestFilterProps> = ({
           <Tooltip>
             <TooltipTrigger asChild>
               <DropdownMenuTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className={
+                <SecondaryButton
+                  className={`h-9 px-3 ${
                     filterAuthor
                       ? "bg-blue-50 text-blue-700 border-blue-200"
                       : ""
-                  }
+                  }`}
                 >
                   <Filter size={16} />
                   {filterAuthor ? (
@@ -128,7 +125,7 @@ const PullRequestFilter: React.FC<PullRequestFilterProps> = ({
                       {filterAuthor}
                     </span>
                   ) : null}
-                </Button>
+                </SecondaryButton>
               </DropdownMenuTrigger>
             </TooltipTrigger>
             <TooltipContent>Filter by author</TooltipContent>
@@ -177,14 +174,11 @@ const EmptyPullRequests: React.FC<EmptyPullRequestsProps> = ({
       {icon}
       <p>{message}</p>
       {hasFilters && (
-        <Button
-          variant="ghost"
-          size="sm"
+        <TextButton
+          text="Clear filters"
           onClick={clearFilters}
-          className="mt-2"
-        >
-          Clear filters
-        </Button>
+          className="mt-2 mx-auto"
+        />
       )}
     </div>
   );

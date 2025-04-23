@@ -34,7 +34,7 @@ export default function TextButton(props: Props) {
 
 type Props = {
   text: string;
-  onClick: (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => void; // onClick handler with event type
+  onClick?: (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => void; // onClick handler with event type
   icon?: React.ReactNode;
   bgDark?: boolean;
   className?: string;

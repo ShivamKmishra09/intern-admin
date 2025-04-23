@@ -101,9 +101,8 @@ const ProjectDetails: React.FC = () => {
           <div className="flex items-center mb-6">
             <TextButton
               text="Back to Projects"
-              icon={<ArrowLeft size={16} />}
+              icon={<ArrowLeft size={18} className="text-primary" />}
               onClick={() => navigate("/projects")}
-              className="mr-4"
             />
             <Skeleton className="h-8 w-64" />
           </div>
