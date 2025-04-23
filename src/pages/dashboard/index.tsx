@@ -6,7 +6,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Activity, Shield } from "react-feather";
@@ -25,6 +24,10 @@ import {
   TabItem,
 } from "@/constraints/types/dashboard-types";
 import { getTextByRoles } from "@/utils/core-utils";
+import PrimaryButton from "@/components/common/buttons/PrimaryButton";
+import SecondaryButton from "@/components/common/buttons/SecondaryButton";
+import TextButton from "@/components/common/buttons/TextButton";
+
 // Stats Card Component
 interface StatCardProps {
   title: string;
@@ -152,9 +155,9 @@ const TenantRow: React.FC<TenantRowProps> = ({ tenant }) => {
       <td className="py-3 px-4">{Math.floor(Math.random() * 100) + 10}</td>
       <td className="py-3 px-4">Jan 12, 2023</td>
       <td className="py-3 px-4">
-        <Button variant="outline" size="sm">
+        <SecondaryButton onClick={(e) => console.log("Manage tenant", e)}>
           Manage
-        </Button>
+        </SecondaryButton>
       </td>
     </tr>
   );

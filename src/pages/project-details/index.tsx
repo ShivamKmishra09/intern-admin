@@ -8,7 +8,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   ArrowLeft,
@@ -23,6 +22,9 @@ import {
 import Navbar from "@/components/common/navbar";
 import { Project } from "@/constraints/types/project-types";
 import { findProjectById } from "@/mocks/project-mocks";
+import PrimaryButton from "@/components/common/buttons/PrimaryButton";
+import SecondaryButton from "@/components/common/buttons/SecondaryButton";
+import TextButton from "@/components/common/buttons/TextButton";
 
 // Import component files
 import ProjectOverview from "./components/project-overview/ProjectOverviewTab";
@@ -97,14 +99,12 @@ const ProjectDetails: React.FC = () => {
         <Navbar />
         <div className="container mx-auto px-4 py-6">
           <div className="flex items-center mb-6">
-            <Button
-              variant="ghost"
-              className="mr-4"
+            <TextButton
+              text="Back to Projects"
+              icon={<ArrowLeft size={16} />}
               onClick={() => navigate("/projects")}
-            >
-              <ArrowLeft size={16} className="mr-2" />
-              Back to Projects
-            </Button>
+              className="mr-4"
+            />
             <Skeleton className="h-8 w-64" />
           </div>
 
@@ -126,10 +126,10 @@ const ProjectDetails: React.FC = () => {
           <p className="mb-6">
             The project you're looking for doesn't exist or has been removed.
           </p>
-          <Button onClick={() => navigate("/projects")}>
+          <PrimaryButton onClick={() => navigate("/projects")}>
             <ArrowLeft size={16} className="mr-2" />
             Back to Projects
-          </Button>
+          </PrimaryButton>
         </div>
       </div>
     );
@@ -140,14 +140,11 @@ const ProjectDetails: React.FC = () => {
       <Navbar />
       <div className="container mx-auto px-4 py-6">
         <div className="mb-4">
-          <Button
-            variant="ghost"
-            className="flex items-center text-gray-600 hover:text-gray-900"
+          <TextButton
+            text="Back to Projects"
+            icon={<ArrowLeft size={18} className="text-primary" />}
             onClick={() => navigate("/projects")}
-          >
-            <ArrowLeft size={16} className="mr-2" />
-            Back to Projects
-          </Button>
+          />
         </div>
 
         <div className="flex flex-col md:flex-row md:items-center justify-between mb-6">
@@ -157,22 +154,22 @@ const ProjectDetails: React.FC = () => {
           </div>
 
           {project.githubRepo && (
-            <Button
-              variant="outline"
-              className="mt-2 md:mt-0 border-none shadow-sm"
-              asChild
+            <SecondaryButton
+              onClick={(e) => {
+                window.open(
+                  `https://github.com/${project.githubRepo}`,
+                  "_blank"
+                );
+                e.preventDefault();
+              }}
+              className="mt-2 md:mt-0"
             >
-              <a
-                href={`https://github.com/${project.githubRepo}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center"
-              >
+              <div className="flex items-center">
                 <Github size={16} className="mr-2" />
                 View on GitHub
                 <ExternalLink size={14} className="ml-2" />
-              </a>
-            </Button>
+              </div>
+            </SecondaryButton>
           )}
         </div>
 

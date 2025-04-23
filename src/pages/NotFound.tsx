@@ -1,12 +1,15 @@
 /* eslint-disable react/react-in-jsx-scope */
 import {
-  Button,
   TrumioLogo,
   TrumioName,
   Typography,
 } from "@trumio/trumio-design-system";
 import { useNavigate } from "react-router-dom";
 import routes from "@/routes";
+import PrimaryButton from "@/components/common/buttons/PrimaryButton";
+import SecondaryButton from "@/components/common/buttons/SecondaryButton";
+import TextButton from "@/components/common/buttons/TextButton";
+import { Home } from "lucide-react";
 
 const NotFound = () => {
   const navigate = useNavigate();
@@ -44,13 +47,9 @@ const NotFound = () => {
         </Typography>
       </div>
 
-      <Button
-        variant="primary"
-        className="bg-primary px-8"
-        onClick={handleGoHome}
-      >
+      <PrimaryButton onClick={handleGoHome} className="px-8">
         Go to Home
-      </Button>
+      </PrimaryButton>
     </div>
   );
 };

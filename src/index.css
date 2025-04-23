@@ -3,10 +3,13 @@
 @theme {
   --color-primary: #0185e4;
   --color-primary-light: #e0f0fb;
+  --color-primary-dark: #0065c1;
+  --color-primary-disabled: #99c1e6;
 
   --color-success: #28c76f;
   --color-error: #ea5455;
   --color-error-light: #ea54551f;
+  --color-error-disabled: #f7bbbb;
 
   --color-cyan: #00cfe8;
   --color-purple: #7367f0;
@@ -35,4 +38,5 @@
   --color-grey-900: #071013;
 
   --shadow-card: 0px 4px 24px 0px rgba(0, 0, 0, 0.06);
+  --shadow-button: 0px 6px 16px 0px;
 }

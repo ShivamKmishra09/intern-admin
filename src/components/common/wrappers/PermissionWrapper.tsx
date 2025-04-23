@@ -1,11 +1,12 @@
 import { ReactNode, useEffect } from "react";
 import { useCoreStore } from "@/stores/core-store";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import routes from "@/routes";
 import { isEmpty } from "lodash";
 import GenericSpinner from "../spinners/GenericSpinner";
 import { UserRole, ApplicationContext } from "@/constraints/enums/core-enums";
 import Navbar from "../navbar";
+import PrimaryButton from "../buttons/PrimaryButton";
 
 interface PermissionWrapperProps {
   allowedRoles: UserRole[];
@@ -28,6 +29,7 @@ const PermissionWrapper = ({
   allowedContexts,
   children,
 }: PermissionWrapperProps) => {
+  const navigate = useNavigate();
   const isUserDetailsLoading = useCoreStore(
     (state) => state.isUserDetailsLoading
   );
@@ -74,17 +76,14 @@ const PermissionWrapper = ({
           <h2 className="text-xl font-medium text-grey-800 mb-2">
             Access Denied
           </h2>
-          <p className="text-grey-600 max-w-[500px]">
+          <p className="text-grey-600 max-w-[500px] mb-6">
             {!hasRolePermission
               ? "You don't have permission to access this content. Please contact your administrator."
               : "You can't access this with the current app context. Please switch context to access."}
           </p>
-          <Link
-            to={routes.dashboard.path}
-            className="mt-4 px-4 py-2 bg-primary text-white rounded-md transition-colors"
-          >
+          <PrimaryButton onClick={() => navigate(routes.dashboard.path)}>
             Back to Home
-          </Link>
+          </PrimaryButton>
         </div>
       </div>
     );

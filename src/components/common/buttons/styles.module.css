@@ -1,0 +1,82 @@
+@reference "../../../index.css";
+
+.baseButton {
+  @apply px-5 py-2.5 my-2.5 flex items-center justify-center min-w-16 rounded-md text-sm not-italic font-semibold leading-4.5;
+}
+
+.primaryEnabledButtonBlue,
+.primaryEnabledButtonRed {
+  @apply text-white cursor-pointer;
+  @apply transition-transform duration-100 ease-in-out transform active:scale-95;
+  @apply transition-shadow duration-200;
+}
+
+.primaryEnabledButtonBlue {
+  @apply bg-primary-dark hover:shadow-button shadow-primary/50;
+}
+
+.primaryEnabledButtonRed {
+  @apply bg-error hover:shadow-button shadow-error/50;
+}
+
+.primaryDisabledButtonBlue,
+.primaryDisabledButtonRed {
+  @apply text-white cursor-default;
+}
+.primaryDisabledButtonBlue {
+  @apply bg-primary-disabled cursor-default;
+}
+
+.primaryDisabledButtonRed {
+  @apply bg-error-disabled cursor-default;
+}
+
+button.secondaryEnabledButtonBlue,
+button:focus.secondaryEnabledButtonBlue,
+button.secondaryEnabledButtonRed,
+button:focus.secondaryEnabledButtonRed {
+  @apply outline cursor-pointer;
+  @apply transition-transform duration-100 ease-in-out transform active:scale-95;
+  @apply transition-colors duration-200;
+}
+
+button.secondaryEnabledButtonBlue,
+button:focus.secondaryEnabledButtonBlue {
+  @apply outline-primary text-primary;
+  @apply hover:bg-primary-light/90;
+}
+
+button.secondaryEnabledButtonRed,
+button:focus.secondaryEnabledButtonRed {
+  @apply outline-error text-error;
+  @apply hover:bg-error/90;
+}
+
+button.secondaryDisabledButtonBlue,
+button:focus.secondaryDisabledButtonBlue,
+button.secondaryDisabledButtonRed,
+button:focus.secondaryDisabledButtonRed {
+  @apply outline cursor-default;
+}
+
+button.secondaryDisabledButtonBlue,
+button:focus.secondaryDisabledButtonBlue {
+  @apply outline-primary-disabled text-primary-disabled;
+}
+
+button.secondaryDisabledButtonRed,
+button:focus.secondaryDisabledButtonRed {
+  @apply outline-error-disabled text-error-disabled;
+}
+
+.primaryIconText {
+  @apply flex flex-row items-center transition-colors duration-200 pl-1 pr-2 py-0.5 rounded-md;
+}
+
+.primaryIconText .iconContainer {
+  @apply p-2 mr-2 rounded-[52px] flex items-center justify-center;
+}
+
+.primaryIconText .text {
+  @apply text-primary text-sm not-italic font-semibold tracking-wide;
+}
