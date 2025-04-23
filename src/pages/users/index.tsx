@@ -21,6 +21,7 @@ import UsersList from "./components/UsersList";
 import UserStatusBadge from "@/components/common/badges/UserStatusBadge";
 import PermissionsModal from "@/components/common/modals/user/PermissionsModal";
 import EditUserModal from "@/components/common/modals/user/EditUserModal";
+import PrimaryButton from "@/components/common/buttons/PrimaryButton";
 
 // Mock user data - would be replaced with actual API calls
 const mockUsers = [
@@ -308,13 +309,17 @@ const UsersPage: React.FC = () => {
               <div className="flex justify-between items-center">
                 <CardTitle>Users</CardTitle>
                 <PermissionWrapper allowedRoles={[UserRole.ADMIN]}>
-                  <Button
+                  {/* <Button
                     className="flex items-center gap-2"
                     onClick={() => setIsAddModalOpen(true)}
                   >
                     <Plus size={16} />
                     <span className="hidden sm:inline">Add User</span>
-                  </Button>
+                  </Button> */}
+                  <PrimaryButton onClick={() => setIsAddModalOpen(true)}>
+                    <Plus size={16} />
+                    <span className="hidden sm:inline">Add User</span>
+                  </PrimaryButton>
                 </PermissionWrapper>
               </div>
               <CardDescription>

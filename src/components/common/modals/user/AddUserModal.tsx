@@ -19,6 +19,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import PrimaryButton from "../../buttons/PrimaryButton";
+import SecondaryButton from "../../buttons/SecondaryButton";
 
 interface User {
   id: number;
@@ -147,7 +149,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                 <Badge
                   key={role}
                   variant={roles.includes(role) ? "default" : "outline"}
-                  className={`cursor-pointer ${roles.includes(role) ? "bg-blue-100 text-blue-800" : ""}`}
+                  className={`cursor-pointer ${roles.includes(role) ? "bg-primary-light text-primary-dark" : "border-grey-muted text-grey-500"}`}
                   onClick={() => handleRoleToggle(role)}
                 >
                   {role}
@@ -174,12 +176,12 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
           </div>
         </div>
         <DialogFooter className="mt-6">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+          <SecondaryButton onClick={() => onOpenChange(false)}>
             Cancel
-          </Button>
-          <Button onClick={handleAdd} disabled={roles.length === 0}>
+          </SecondaryButton>
+          <PrimaryButton onClick={handleAdd} disabled={roles.length === 0}>
             Add User
-          </Button>
+          </PrimaryButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -121,7 +121,7 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
                 <Badge
                   key={role}
                   variant={roles.includes(role) ? "default" : "outline"}
-                  className={`cursor-pointer ${roles.includes(role) ? "bg-blue-100 text-blue-800" : ""}`}
+                  className={`cursor-pointer ${roles.includes(role) ? "bg-primary-light text-primary-dark" : ""}`}
                   onClick={() => handleRoleToggle(role)}
                 >
                   {role}

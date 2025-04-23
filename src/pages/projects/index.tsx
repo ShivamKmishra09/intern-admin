@@ -234,7 +234,7 @@ const ProjectTabs: React.FC<{
         </TabsTrigger>
         <TabsTrigger value="active" className="relative">
           Active
-          <Badge className="ml-2 bg-blue-100 text-blue-700">
+          <Badge className="ml-2 bg-primary-light text-primary-dark">
             {statusCounts.active}
           </Badge>
         </TabsTrigger>

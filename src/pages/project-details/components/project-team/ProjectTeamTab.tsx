@@ -48,7 +48,7 @@ const ProjectTeamTab: React.FC<{ project: Project }> = ({ project }) => {
           <input
             type="text"
             placeholder="Search team members..."
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
@@ -90,11 +90,11 @@ const ProjectTeamTab: React.FC<{ project: Project }> = ({ project }) => {
                       <Badge variant="secondary" className="mt-1 mb-2">
                         {member.role}
                       </Badge>
-                      <div className="flex flex-col gap-1">
+                      <div className="flex flex-col gap-1 items-start">
                         <TooltipProvider>
                           <Tooltip>
                             <TooltipTrigger asChild>
-                              <div className="flex items-center text-xs text-gray-600 gap-2 hover:text-blue-600 transition-colors cursor-pointer">
+                              <div className="flex items-center text-xs text-gray-600 gap-2 hover:text-primary-dark transition-colors cursor-pointer">
                                 <Mail size={14} />
                                 <span className="truncate">{member.email}</span>
                               </div>

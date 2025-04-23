@@ -58,7 +58,7 @@ const ProjectCard: React.FC<{
   };
 
   const statusColors = {
-    Active: "bg-blue-100 text-blue-800",
+    Active: "bg-primary-light text-primary-dark",
     Completed: "bg-green-100 text-green-800",
     "On Hold": "bg-amber-100 text-amber-800",
     Milestone: "bg-purple-100 text-purple-800",

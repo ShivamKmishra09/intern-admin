@@ -117,7 +117,7 @@ const ContextBanner: React.FC<ContextBannerProps> = ({ selectedTenant }) => {
 const ActivityItem: React.FC<ActivityItemProps> = () => {
   return (
     <div className="flex items-start pb-4 border-b border-gray-100 last:border-0 last:pb-0">
-      <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 mr-3">
+      <div className="h-8 w-8 rounded-full bg-primary-light flex items-center justify-center text-primary-dark mr-3">
         <Activity size={16} />
       </div>
       <div>

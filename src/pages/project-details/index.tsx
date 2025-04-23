@@ -188,7 +188,7 @@ const ProjectDetails: React.FC = () => {
                       onClick={() => setActiveTab(tab.id)}
                       className={`flex flex-col items-start px-4 py-3 rounded-md transition-all cursor-pointer ${
                         activeTab === tab.id
-                          ? "bg-blue-50 text-blue-600 font-medium"
+                          ? "bg-primary-light text-primary font-medium"
                           : "text-gray-600 hover:bg-gray-100"
                       }`}
                     >

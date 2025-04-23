@@ -210,7 +210,7 @@ const PullRequestCard: React.FC<{ pullRequest: PullRequest }> = ({
                         className="p-3 bg-white border rounded-md hover:border-blue-200 transition-colors"
                       >
                         <div className="flex justify-between flex-wrap gap-1">
-                          <h5 className="font-medium text-sm text-blue-700">
+                          <h5 className="font-medium text-sm text-primary-dark">
                             {issue.issue_header}
                           </h5>
                           <TooltipProvider>

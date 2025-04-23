@@ -113,7 +113,7 @@ const UserCard: React.FC<UserCardProps> = ({
           <Button
             variant="ghost"
             size="sm"
-            className="text-blue-600 text-xs flex items-center"
+            className="text-primary hover:bg-primary-light hover:text-primary cursor-pointer text-xs flex items-center"
             onClick={() => onViewPermissions(user)}
           >
             <Key size={12} className="mr-1" />

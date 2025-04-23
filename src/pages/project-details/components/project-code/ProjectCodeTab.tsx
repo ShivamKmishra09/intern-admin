@@ -115,7 +115,7 @@ const PullRequestFilter: React.FC<PullRequestFilterProps> = ({
                 <SecondaryButton
                   className={`h-9 px-3 ${
                     filterAuthor
-                      ? "bg-blue-50 text-blue-700 border-blue-200"
+                      ? "bg-blue-50 text-primary-dark border-blue-200"
                       : ""
                   }`}
                 >

@@ -1,7 +1,7 @@
 @reference "../../../index.css";
 
 .baseButton {
-  @apply px-5 py-2.5 my-2.5 flex items-center justify-center min-w-16 rounded-md text-sm not-italic font-semibold leading-4.5;
+  @apply px-5 py-2.5 flex items-center justify-center min-w-16 rounded-md text-sm not-italic font-semibold leading-4.5;
 }
 
 .primaryEnabledButtonBlue,
@@ -43,13 +43,13 @@ button:focus.secondaryEnabledButtonRed {
 button.secondaryEnabledButtonBlue,
 button:focus.secondaryEnabledButtonBlue {
   @apply outline-primary text-primary;
-  @apply hover:bg-primary-light/90;
+  @apply hover:bg-primary-light/80;
 }
 
 button.secondaryEnabledButtonRed,
 button:focus.secondaryEnabledButtonRed {
   @apply outline-error text-error;
-  @apply hover:bg-error/90;
+  @apply hover:bg-error/10;
 }
 
 button.secondaryDisabledButtonBlue,

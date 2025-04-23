@@ -20,7 +20,6 @@ import {
 } from "lucide-react";
 import MultipleLineChart from "@/components/common/charts/MultipleLineChart";
 import BarChartComponent from "@/components/common/charts/BarChart";
-import DonutChart from "@/components/common/charts/DonutChart";
 import { Button } from "@/components/ui/button";
 
 interface GitHubAnalyticsProps {

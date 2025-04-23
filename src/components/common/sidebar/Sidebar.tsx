@@ -59,7 +59,7 @@ const Sidebar = () => {
             className={`cursor-pointer rounded-lg px-3 py-2 min-w-max transition-colors ${
               selectedOption === name
                 ? "bg-[#4294D1] text-white"
-                : "hover:bg-blue-100 hover:text-[#4294D1]"
+                : "hover:bg-primary-light hover:text-[#4294D1]"
             }`}
             onClick={() => handleClick(path)}
           >

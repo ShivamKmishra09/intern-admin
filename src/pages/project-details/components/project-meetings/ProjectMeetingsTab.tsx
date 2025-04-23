@@ -276,7 +276,7 @@ const MeetingsList: React.FC<ProjectMeetingsProps> = ({ project }) => {
             Meetings
             <Badge
               variant="secondary"
-              className="ml-1 bg-blue-100 text-blue-800 font-medium"
+              className="ml-1 bg-primary-light text-primary-dark font-medium"
             >
               {project.scrumMeetings?.length || 0}
             </Badge>
@@ -351,7 +351,7 @@ const MeetingsList: React.FC<ProjectMeetingsProps> = ({ project }) => {
                   <div className="flex items-center gap-2">
                     <Badge
                       variant="outline"
-                      className="flex items-center gap-1 bg-blue-50 text-blue-700 border-blue-200"
+                      className="flex items-center gap-1 bg-blue-50 text-primary-dark border-blue-200"
                     >
                       <Users size={14} />
                       {meeting.participants.length} Participants

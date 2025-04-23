@@ -9,8 +9,17 @@ import {
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { AlertCircle, Beaker, Code, Lightbulb, Rocket } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowLeft,
+  Beaker,
+  Code,
+  Lightbulb,
+  Rocket,
+} from "lucide-react";
 import Navbar from "@/components/common/navbar";
+import SecondaryButton from "@/components/common/buttons/SecondaryButton";
+import TextButton from "@/components/common/buttons/TextButton";
 
 // Feature Card Component
 interface FeatureCardProps {
@@ -28,7 +37,7 @@ const FeatureCard: React.FC<FeatureCardProps> = ({
 }) => {
   const statusColors = {
     concept: "bg-purple-50 text-purple-700 border-purple-200",
-    "in-progress": "bg-blue-50 text-blue-700 border-blue-200",
+    "in-progress": "bg-blue-50 text-primary-dark border-blue-200",
     experimental: "bg-amber-50 text-amber-700 border-amber-200",
     demo: "bg-green-50 text-green-700 border-green-200",
   };
@@ -55,9 +64,7 @@ const FeatureCard: React.FC<FeatureCardProps> = ({
         <CardDescription>{description}</CardDescription>
       </CardHeader>
       <CardContent>
-        <Button variant="outline" size="sm">
-          Explore Feature
-        </Button>
+        <SecondaryButton>Explore Feature</SecondaryButton>
       </CardContent>
     </Card>
   );
@@ -214,7 +221,7 @@ const Sandbox: React.FC = () => {
               Explore upcoming features and experimental functionality
             </p>
           </div>
-          <Badge variant="outline" className="flex items-center gap-1">
+          <Badge className="bg-primary-light text-primary flex items-center gap-1">
             <Beaker size={14} />
             <span>Experimental</span>
           </Badge>
@@ -222,13 +229,12 @@ const Sandbox: React.FC = () => {
 
         {activeDemo ? (
           <div className="space-y-4">
-            <Button
-              variant="ghost"
+            <TextButton
+              text="Back to all features"
+              icon={<ArrowLeft size={16} className="text-primary" />}
               onClick={() => setActiveDemo(null)}
               className="mb-2"
-            >
-              ← Back to all features
-            </Button>
+            />
             <Card className="border-none bg-white">
               <CardHeader>
                 <CardTitle>
