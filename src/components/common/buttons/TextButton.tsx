@@ -1,42 +1,48 @@
 import React from "react";
 import Styles from "@/components/common/buttons/styles.module.css";
 
-export default function TextButton(props: Props) {
-  const {
-    text,
-    onClick,
-    icon,
-    bgDark = false,
-    className,
-    disabled = false,
-  } = props;
-  return (
-    <button
-      className={`${Styles.primaryIconText} ${className ?? ""} ${
-        disabled
-          ? "opacity-50"
-          : `cursor-pointer ${bgDark ? "" : "hover:bg-primary-light"}`
-      }`}
-      onClick={onClick}
-      disabled={disabled}
-    >
-      {icon && (
-        <span
-          className={`${Styles.iconContainer} ${bgDark ? "bg-primary" : "bg-primary-light"}`}
-        >
-          {icon}
-        </span>
-      )}
-      <span className={Styles.text}>{text}</span>
-    </button>
-  );
-}
-
-type Props = {
+interface TextButtonProps {
   text: string;
-  onClick?: (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => void; // onClick handler with event type
+  onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
   icon?: React.ReactNode;
   bgDark?: boolean;
   className?: string;
   disabled?: boolean;
+  iconPosition?: "left" | "right";
+}
+
+const TextButton: React.FC<TextButtonProps> = ({
+  text,
+  onClick,
+  icon,
+  bgDark = false,
+  className = "",
+  disabled = false,
+  iconPosition = "left",
+}) => {
+  const iconContainerClass = `${Styles.iconContainer} ${
+    bgDark ? "bg-primary" : "bg-primary-light"
+  }`;
+
+  return (
+    <button
+      className={`${Styles.primaryIconText} ${className} ${
+        disabled
+          ? "opacity-50"
+          : `cursor-pointer ${bgDark ? "text-primary hover:text-white hover:bg-primary" : "text-primary hover:bg-primary-light"}`
+      }`}
+      onClick={onClick}
+      disabled={disabled}
+    >
+      {icon && iconPosition === "left" && (
+        <span className={iconContainerClass}>{icon}</span>
+      )}
+      <span className={Styles.text}>{text}</span>
+      {icon && iconPosition === "right" && (
+        <span className={iconContainerClass}>{icon}</span>
+      )}
+    </button>
+  );
 };
+
+export default TextButton;

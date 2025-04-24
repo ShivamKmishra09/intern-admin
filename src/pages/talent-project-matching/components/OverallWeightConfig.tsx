@@ -10,7 +10,13 @@ import { Slider } from "@/components/ui/slider";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
-import { Percent, AlertTriangle, FileText, UserCheck } from "react-feather";
+import {
+  Percent,
+  AlertTriangle,
+  FileText,
+  UserCheck,
+  ChevronRight,
+} from "react-feather";
 import {
   Dialog,
   DialogContent,
@@ -20,7 +26,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
-
+import TextButton from "@/components/common/buttons/TextButton";
 interface WeightConfig {
   resumeWeight: number;
   assessmentWeight: number;
@@ -113,76 +119,79 @@ const OverallWeightConfig: React.FC<OverallWeightConfigProps> = ({
       </CardDescription>
     </CardHeader>
     <CardContent className="space-y-4">
-      <Dialog>
-        <DialogTrigger asChild>
-          <div className="p-4 bg-primary-light/60 rounded-lg transition-colors cursor-pointer">
-            <div className="flex justify-between items-center mb-2">
-              <Label>Resume Weight</Label>
-              <Badge variant="secondary">{weightConfig.resumeWeight}%</Badge>
-            </div>
-            <Slider
-              value={[weightConfig.resumeWeight]}
-              min={0}
-              max={100}
-              step={5}
-              onValueChange={(v) => onWeightChange("resumeWeight", v[0])}
-              className="accent-primary"
-            />
-            <div className="mt-2 flex justify-between items-center">
-              <p className="text-xs text-gray-500">
-                How much the resume evaluation contributes to the final score
-              </p>
-              <PrimaryButton className="text-xs py-1 px-3">
-                Configure Weights
-              </PrimaryButton>
-            </div>
-          </div>
-        </DialogTrigger>
-        <WeightConfigModal
-          title="Resume Evaluation Weights"
-          description="Configure how different aspects of the resume contribute to the resume score"
-          icon={<FileText className="text-primary" size={20} />}
-          configs={resumeConfig}
-          onConfigChange={onResumeConfigChange}
+      <div className="p-4 bg-primary-light/60 rounded-lg transition-colors">
+        <div className="flex justify-between items-center mb-2">
+          <Label>Resume Weight</Label>
+          <Badge variant="secondary">{weightConfig.resumeWeight}%</Badge>
+        </div>
+        <Slider
+          value={[weightConfig.resumeWeight]}
+          min={0}
+          max={100}
+          step={5}
+          onValueChange={(v) => onWeightChange("resumeWeight", v[0])}
+          className="accent-primary"
         />
-      </Dialog>
+        <div className="mt-2 flex justify-between items-center">
+          <p className="text-xs text-gray-500">
+            How much the resume evaluation contributes to the final score
+          </p>
+          <Dialog>
+            <DialogTrigger asChild>
+              <TextButton
+                text="Configure Weights"
+                icon={<ChevronRight size={16} className="text-white" />}
+                iconPosition="right"
+                bgDark
+              />
+            </DialogTrigger>
+            <WeightConfigModal
+              title="Resume Evaluation Weights"
+              description="Configure how different aspects of the resume contribute to the resume score"
+              icon={<FileText className="text-primary" size={20} />}
+              configs={resumeConfig}
+              onConfigChange={onResumeConfigChange}
+            />
+          </Dialog>
+        </div>
+      </div>
 
-      <Dialog>
-        <DialogTrigger asChild>
-          <div className="p-4 bg-primary-light/60 rounded-lg transition-colors cursor-pointer">
-            <div className="flex justify-between items-center mb-2">
-              <Label>Assessment Weight</Label>
-              <Badge variant="secondary">
-                {weightConfig.assessmentWeight}%
-              </Badge>
-            </div>
-            <Slider
-              value={[weightConfig.assessmentWeight]}
-              min={0}
-              max={100}
-              step={5}
-              onValueChange={(v) => onWeightChange("assessmentWeight", v[0])}
-              className="accent-primary"
-            />
-            <div className="mt-2 flex justify-between items-center">
-              <p className="text-xs text-gray-500">
-                How much the assessment evaluation contributes to the final
-                score
-              </p>
-              <PrimaryButton className="text-xs py-1 px-3">
-                Configure Weights
-              </PrimaryButton>
-            </div>
-          </div>
-        </DialogTrigger>
-        <WeightConfigModal
-          title="Assessment Evaluation Weights"
-          description="Configure how different aspects of the assessment contribute to the assessment score"
-          icon={<UserCheck className="text-primary" size={20} />}
-          configs={assessmentConfig}
-          onConfigChange={onAssessmentConfigChange}
+      <div className="p-4 bg-primary-light/60 rounded-lg transition-colors">
+        <div className="flex justify-between items-center mb-2">
+          <Label>Assessment Weight</Label>
+          <Badge variant="secondary">{weightConfig.assessmentWeight}%</Badge>
+        </div>
+        <Slider
+          value={[weightConfig.assessmentWeight]}
+          min={0}
+          max={100}
+          step={5}
+          onValueChange={(v) => onWeightChange("assessmentWeight", v[0])}
+          className="accent-primary"
         />
-      </Dialog>
+        <div className="mt-2 flex justify-between items-center">
+          <p className="text-xs text-gray-500">
+            How much the assessment evaluation contributes to the final score
+          </p>
+          <Dialog>
+            <DialogTrigger asChild>
+              <TextButton
+                text="Configure Weights"
+                icon={<ChevronRight size={16} className="text-white" />}
+                iconPosition="right"
+                bgDark
+              />
+            </DialogTrigger>
+            <WeightConfigModal
+              title="Assessment Evaluation Weights"
+              description="Configure how different aspects of the assessment contribute to the assessment score"
+              icon={<UserCheck className="text-primary" size={20} />}
+              configs={assessmentConfig}
+              onConfigChange={onAssessmentConfigChange}
+            />
+          </Dialog>
+        </div>
+      </div>
 
       {weightConfig.resumeWeight + weightConfig.assessmentWeight !== 100 && (
         <Alert variant="destructive" className="mt-2">
