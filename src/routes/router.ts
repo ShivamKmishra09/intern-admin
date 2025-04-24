@@ -15,6 +15,7 @@ import EditProfile from "@/pages/edit-profile";
 import Sandbox from "@/pages/sandbox";
 import { UserRole, ApplicationContext } from "@/constraints/enums/core-enums";
 import Tenants from "@/pages/tenants";
+import TalentProjectMatching from "@/pages/talent-project-matching";
 
 // Define route configuration type
 interface RouteConfig {
@@ -70,6 +71,12 @@ const routesConfig: RouteConfig[] = [
   {
     path: routes.sandbox.path,
     element: Sandbox,
+    allowedRoles: [UserRole.ADMIN],
+    allowedContexts: [ApplicationContext.USER],
+  },
+  {
+    path: routes.talentProjectMatching.path,
+    element: TalentProjectMatching,
     allowedRoles: [UserRole.ADMIN],
     allowedContexts: [ApplicationContext.USER],
   },

@@ -309,13 +309,6 @@ const UsersPage: React.FC = () => {
               <div className="flex justify-between items-center">
                 <CardTitle>Users</CardTitle>
                 <PermissionWrapper allowedRoles={[UserRole.ADMIN]}>
-                  {/* <Button
-                    className="flex items-center gap-2"
-                    onClick={() => setIsAddModalOpen(true)}
-                  >
-                    <Plus size={16} />
-                    <span className="hidden sm:inline">Add User</span>
-                  </Button> */}
                   <PrimaryButton onClick={() => setIsAddModalOpen(true)}>
                     <Plus size={16} />
                     <span className="hidden sm:inline">Add User</span>

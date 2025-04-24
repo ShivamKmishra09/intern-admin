@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AlertCircle, Eye, EyeOff } from "lucide-react";
+import SecondaryButton from "../../buttons/SecondaryButton";
+import PrimaryButton from "../../buttons/PrimaryButton";
 
 // Add Tenant Modal Component
 interface AddTenantModalProps {
@@ -127,11 +129,11 @@ const AddTenantModal: React.FC<AddTenantModalProps> = ({
             </p>
           </div>
         </div>
-        <DialogFooter className="mt-6">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+        <DialogFooter className="mt-6 gap-x-3">
+          <SecondaryButton onClick={() => onOpenChange(false)}>
             Cancel
-          </Button>
-          <Button onClick={handleAdd}>Add Tenant</Button>
+          </SecondaryButton>
+          <PrimaryButton onClick={handleAdd}>Add Tenant</PrimaryButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>

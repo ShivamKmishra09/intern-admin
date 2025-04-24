@@ -39,6 +39,10 @@ const routes = {
     path: "/tenants",
     generate: () => "/tenants",
   },
+  talentProjectMatching: {
+    path: "/sandbox/talent-project-matching",
+    generate: () => "/sandbox/talent-project-matching",
+  },
   notFound: { path: "*" },
 };
 

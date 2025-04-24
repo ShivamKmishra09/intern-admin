@@ -20,6 +20,7 @@ import AddTenantModal from "@/components/common/modals/tenant/AddTenantModal";
 import EditTenantModal from "@/components/common/modals/tenant/EditTenantModal";
 import DeleteTenantModal from "@/components/common/modals/tenant/DeleteTenantModal";
 import TenantCard from "@/pages/tenants/components/TenantCard";
+import PrimaryButton from "@/components/common/buttons/PrimaryButton";
 
 // Mock tenant data - would be replaced with actual API calls
 const mockTenants = [
@@ -78,7 +79,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
   onAddClick,
 }) => {
   return (
-    <div className="flex items-center mb-4">
+    <div className="flex items-center mb-4 gap-x-4">
       <div className="relative flex-1">
         <Search
           className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
@@ -92,10 +93,10 @@ const SearchBar: React.FC<SearchBarProps> = ({
         />
       </div>
       <PermissionWrapper allowedRoles={[UserRole.ADMIN]}>
-        <Button className="ml-4 flex items-center gap-2" onClick={onAddClick}>
+        <PrimaryButton onClick={onAddClick}>
           <Plus size={16} />
-          <span className="hidden sm:inline">Add Tenant</span>
-        </Button>
+          <span className="hidden sm:inline">Add User</span>
+        </PrimaryButton>
       </PermissionWrapper>
     </div>
   );
