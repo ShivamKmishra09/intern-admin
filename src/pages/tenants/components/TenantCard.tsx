@@ -111,7 +111,7 @@ const TenantCard: React.FC<TenantCardProps> = ({
             </Tooltip>
           </TooltipProvider>
 
-          <PermissionWrapper allowedRoles={[UserRole.ADMIN]}>
+          <PermissionWrapper allowedPermissions={["tenants.delete"]}>
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>

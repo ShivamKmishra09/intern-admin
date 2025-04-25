@@ -67,8 +67,8 @@ const UserCard: React.FC<UserCardProps> = ({
             </div>
           </div>
         </div>
-        <PermissionWrapper allowedRoles={[UserRole.ADMIN]}>
-          <div className="flex gap-1">
+        <div className="flex gap-1">
+          <PermissionWrapper allowedPermissions={["users.update"]}>
             <Button
               variant="ghost"
               size="sm"
@@ -77,6 +77,8 @@ const UserCard: React.FC<UserCardProps> = ({
             >
               <Edit size={16} />
             </Button>
+          </PermissionWrapper>
+          <PermissionWrapper allowedPermissions={["users.delete"]}>
             <Button
               variant="ghost"
               size="sm"
@@ -85,8 +87,8 @@ const UserCard: React.FC<UserCardProps> = ({
             >
               <Trash2 size={16} />
             </Button>
-          </div>
-        </PermissionWrapper>
+          </PermissionWrapper>
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-2 mb-3">
@@ -109,7 +111,7 @@ const UserCard: React.FC<UserCardProps> = ({
           <Calendar size={12} className="mr-1" />
           Last login: {formatDate(user.lastLogin)}
         </div>
-        <PermissionWrapper allowedRoles={[UserRole.ADMIN]}>
+        <PermissionWrapper allowedPermissions={["users.permissions.view"]}>
           <Button
             variant="ghost"
             size="sm"

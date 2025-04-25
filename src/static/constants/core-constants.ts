@@ -6,13 +6,13 @@ export const TENANT_NAVBAR_ITEMS = [
     path: routes.dashboard.path,
     label: "Dashboard",
     activeTabMatch: routes.dashboard.path,
-    allowedRoles: [UserRole.ADMIN, UserRole.PROJECT_ADVISOR],
+    allowedPermissions: ["pages.dashboard.view"],
   },
   {
     path: routes.projects.path,
     label: "Projects",
     activeTabMatch: routes.projects.path,
-    allowedRoles: [UserRole.ADMIN, UserRole.PROJECT_ADVISOR],
+    allowedPermissions: ["pages.projects.view"],
   },
 ];
 
@@ -21,24 +21,24 @@ export const USER_NAVBAR_ITEMS = [
     path: routes.dashboard.path,
     label: "Dashboard",
     activeTabMatch: routes.dashboard.path,
-    allowedRoles: [UserRole.ADMIN, UserRole.PROJECT_ADVISOR],
+    allowedPermissions: ["pages.dashboard.view"],
   },
   {
     path: routes.users.path,
     label: "Users",
     activeTabMatch: routes.users.path,
-    allowedRoles: [UserRole.ADMIN, UserRole.PROJECT_ADVISOR],
+    allowedPermissions: ["pages.users.view"],
   },
   {
     path: routes.tenants.path,
     label: "Tenants",
     activeTabMatch: routes.tenants.path,
-    allowedRoles: [UserRole.ADMIN],
+    allowedPermissions: ["pages.tenants.view"],
   },
   {
     path: routes.sandbox.path,
     label: "Sandbox",
     activeTabMatch: routes.sandbox.path,
-    allowedRoles: [UserRole.ADMIN],
+    allowedPermissions: ["pages.sandbox.view"],
   },
 ];

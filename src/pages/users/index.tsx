@@ -308,7 +308,7 @@ const UsersPage: React.FC = () => {
             <CardHeader className="pb-2">
               <div className="flex justify-between items-center">
                 <CardTitle>Users</CardTitle>
-                <PermissionWrapper allowedRoles={[UserRole.ADMIN]}>
+                <PermissionWrapper allowedPermissions={["users.create"]}>
                   <PrimaryButton onClick={() => setIsAddModalOpen(true)}>
                     <Plus size={16} />
                     <span className="hidden sm:inline">Add User</span>

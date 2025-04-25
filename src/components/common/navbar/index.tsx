@@ -74,7 +74,10 @@ export default function Navbar() {
         <div className="w-0.5 bg-grey-border my-4 h-7 self-center d-none d-lg-block" />
         <div className="flex items-center gap-x-12 d-none d-lg-flex">
           {navItems.map((item) => (
-            <PermissionWrapper key={item.path} allowedRoles={item.allowedRoles}>
+            <PermissionWrapper
+              key={item.path}
+              allowedPermissions={item.allowedPermissions}
+            >
               <Link
                 to={item.path}
                 className={classNames(

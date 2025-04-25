@@ -4,27 +4,29 @@ import { useNavigate } from "react-router-dom";
 import routes from "@/routes";
 import { isEmpty } from "lodash";
 import GenericSpinner from "../spinners/GenericSpinner";
-import { UserRole, ApplicationContext } from "@/constraints/enums/core-enums";
+import { ApplicationContext } from "@/constraints/enums/core-enums";
 import Navbar from "../navbar";
 import PrimaryButton from "../buttons/PrimaryButton";
 
 interface PermissionWrapperProps {
-  allowedRoles: UserRole[];
+  allowedPermissions: string[];
   showAccessDenied?: boolean;
   allowedContexts?: ApplicationContext[];
   children: ReactNode;
 }
 
 /**
- * A wrapper component that conditionally renders children based on user roles
+ * A wrapper component that conditionally renders children based on user permissions and application context
  *
- * @param allowedRoles - List of roles that are allowed to access the content
- * @param showAccessDenied - Whether to show an access denied message (true) or render nothing (false)
- * @param allowedContexts - List of contexts that are allowed to access the content
- * @param children - The content to render if the user has permission
+ * @param props - The component props
+ * @param props.allowedPermissions - List of permissions that are allowed to access the content
+ * @param props.showAccessDenied - Whether to show an access denied message (true) or render nothing (false)
+ * @param props.allowedContexts - List of application contexts that are allowed to access the content
+ * @param props.children - The content to render if the user has permission
+ * @returns The children if user has permission, an access denied message, or null
  */
 const PermissionWrapper = ({
-  allowedRoles,
+  allowedPermissions,
   showAccessDenied = false,
   allowedContexts,
   children,
@@ -54,9 +56,11 @@ const PermissionWrapper = ({
   }
 
   // Check if user has any of the allowed roles
-  const hasRolePermission =
-    !isEmpty(userDetails.roles) &&
-    userDetails.roles.some((role) => allowedRoles.includes(role));
+  const hasComponentPermission =
+    !isEmpty(userDetails.permissions) &&
+    userDetails.permissions.some((permission) =>
+      allowedPermissions.includes(permission)
+    );
 
   const currentContext = isTenantSelected
     ? ApplicationContext.TENANT
@@ -64,7 +68,7 @@ const PermissionWrapper = ({
   const hasContextPermission =
     !allowedContexts || allowedContexts.includes(currentContext); // considers permission if no context is specified
 
-  if (hasRolePermission && hasContextPermission) {
+  if (hasComponentPermission && hasContextPermission) {
     return <>{children}</>;
   }
 
@@ -77,7 +81,7 @@ const PermissionWrapper = ({
             Access Denied
           </h2>
           <p className="text-grey-600 max-w-[500px] mb-6">
-            {!hasRolePermission
+            {!hasComponentPermission
               ? "You don't have permission to access this content. Please contact your administrator."
               : "You can't access this with the current app context. Please switch context to access."}
           </p>

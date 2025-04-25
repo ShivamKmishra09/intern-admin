@@ -92,7 +92,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
           onChange={(e) => setSearchTerm(e.target.value)}
         />
       </div>
-      <PermissionWrapper allowedRoles={[UserRole.ADMIN]}>
+      <PermissionWrapper allowedPermissions={["users.create"]}>
         <PrimaryButton onClick={onAddClick}>
           <Plus size={16} />
           <span className="hidden sm:inline">Add User</span>

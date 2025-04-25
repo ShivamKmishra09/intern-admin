@@ -22,7 +22,7 @@ interface RouteConfig {
   path: string;
   element: ComponentType<any> | typeof Navigate;
   props?: Record<string, any>;
-  allowedRoles?: UserRole[];
+  allowedPermissions?: string[];
   allowedContexts?: ApplicationContext[];
 }
 
@@ -44,18 +44,18 @@ const routesConfig: RouteConfig[] = [
   {
     path: routes.dashboard.path,
     element: Dashboard,
-    allowedRoles: [UserRole.ADMIN, UserRole.PROJECT_ADVISOR],
+    allowedPermissions: ["pages.dashboard.view"],
   },
   {
     path: routes.projects.path,
     element: Projects,
-    allowedRoles: [UserRole.ADMIN, UserRole.PROJECT_ADVISOR],
+    allowedPermissions: ["pages.projects.view"],
     allowedContexts: [ApplicationContext.TENANT],
   },
   {
     path: routes.projectDetails.path,
     element: ProjectDetails,
-    allowedRoles: [UserRole.ADMIN, UserRole.PROJECT_ADVISOR],
+    allowedPermissions: ["pages.project_details.view"],
     allowedContexts: [ApplicationContext.TENANT],
   },
   {
@@ -65,24 +65,25 @@ const routesConfig: RouteConfig[] = [
   {
     path: routes.users.path,
     element: Users,
-    allowedRoles: [UserRole.ADMIN, UserRole.PROJECT_ADVISOR],
+    allowedPermissions: ["pages.users.view"],
     allowedContexts: [ApplicationContext.USER],
   },
   {
     path: routes.sandbox.path,
     element: Sandbox,
-    allowedRoles: [UserRole.ADMIN],
+    allowedPermissions: ["pages.sandbox.view"],
     allowedContexts: [ApplicationContext.USER],
   },
   {
     path: routes.talentProjectMatching.path,
     element: TalentProjectMatching,
-    allowedRoles: [UserRole.ADMIN],
+    allowedPermissions: ["pages.talent_project_matching.view"],
     allowedContexts: [ApplicationContext.USER],
   },
   {
     path: routes.tenants.path,
     element: Tenants,
+    allowedPermissions: ["pages.tenants.view"],
   },
   {
     path: routes.notFound.path,
@@ -95,13 +96,13 @@ const createRouter = (
   routes: RouteConfig[]
 ): ReturnType<typeof createBrowserRouter> => {
   const processedRoutes: RouteObject[] = routes.map(
-    ({ path, element, props = {}, allowedRoles, allowedContexts }) => {
+    ({ path, element, props = {}, allowedPermissions, allowedContexts }) => {
       // Return route with role restrictions
-      if (allowedRoles) {
+      if (allowedPermissions) {
         return {
           path,
           element: createElement(PermissionWrapper, {
-            allowedRoles,
+            allowedPermissions,
             allowedContexts,
             showAccessDenied: true,
             children: createElement(element, props),

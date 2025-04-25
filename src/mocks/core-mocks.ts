@@ -74,5 +74,10 @@ export const mockUserDetails = {
     "projects.read",
     "projects.update",
     "projects.delete",
+    "pages.dashboard.view",
+    "pages.projects.view",
+    "pages.users.view",
+    "pages.tenants.view",
+    "pages.sandbox.view",
   ],
 };
