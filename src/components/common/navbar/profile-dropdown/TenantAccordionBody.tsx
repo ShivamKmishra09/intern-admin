@@ -5,6 +5,9 @@ import { Input } from "@/components/ui/input";
 import { Search, Check, Shield } from "react-feather";
 import GenericAvatar from "../../avatars/GenericAvatar";
 import { getTextByRoles } from "@/utils/core-utils";
+// import { useNavigate } from "react-router-dom";
+// import routes from "@/routes";
+
 /**
  * Renders a tenant item in the dropdown list
  */
@@ -184,6 +187,8 @@ export default function TenantAccordionBody() {
   const populateTenants = useCoreStore((state) => state.populateTenants);
   const [searchQuery, setSearchQuery] = useState("");
 
+  // const navigate = useNavigate();
+
   // Filter tenants based on search query
   const filteredTenants = tenants.filter((tenant) =>
     tenant.name.toLowerCase().includes(searchQuery.toLowerCase())
@@ -192,12 +197,14 @@ export default function TenantAccordionBody() {
   // Handle tenant selection
   const handleTenantSelect = (tenantIndex: number) => {
     if (currentTenantIndex === tenantIndex) return;
+    // if(currentTenantIndex === null) navigate(routes.dashboard.generate()); // if switching from global admin
     selectTenant(tenantIndex);
   };
 
   // Handle global admin selection
   const handleGlobalAdminSelect = () => {
     if (currentTenantIndex === null) return;
+    // if(currentTenantIndex >= 0) navigate(routes.dashboard.generate()); // if switching from tenant
     selectTenant(null);
   };
 

@@ -54,3 +54,24 @@ export type PaginatedData<T = any> = {
   };
   data: (T & { _id: string; name: string })[];
 };
+
+export type TenantUser = {
+  id: string;
+  email: string;
+  accountStatus: string;
+  appRoles: string[];
+  checkpoint: string;
+  countryCode: string;
+  countryId: string;
+  createdAt: number;
+  emailVerified: boolean;
+  isDeleted: boolean;
+  isFlextern: boolean;
+  listOfDepartmentId: string[];
+  oauthType: string;
+  phone: string;
+  phoneVerified: boolean;
+  retryCount: number;
+  updatedAt: number;
+  userType: string;
+};
