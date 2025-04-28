@@ -6,13 +6,19 @@ export const TENANT_NAVBAR_ITEMS = [
     path: routes.dashboard.path,
     label: "Dashboard",
     activeTabMatch: routes.dashboard.path,
-    allowedPermissions: ["pages.dashboard.view"],
+    allowedPermissions: ["pages.dashboard"],
   },
   {
     path: routes.projects.path,
     label: "Projects",
     activeTabMatch: routes.projects.path,
-    allowedPermissions: ["pages.projects.view"],
+    allowedPermissions: ["pages.projects"],
+  },
+  {
+    path: routes.tenant_users.path,
+    label: "Tenant Users",
+    activeTabMatch: routes.tenant_users.path,
+    allowedPermissions: ["pages.tenant_users"],
   },
 ];
 
@@ -21,24 +27,24 @@ export const USER_NAVBAR_ITEMS = [
     path: routes.dashboard.path,
     label: "Dashboard",
     activeTabMatch: routes.dashboard.path,
-    allowedPermissions: ["pages.dashboard.view"],
+    allowedPermissions: ["pages.dashboard"],
   },
   {
-    path: routes.users.path,
+    path: routes.app_users.path,
     label: "Users",
-    activeTabMatch: routes.users.path,
-    allowedPermissions: ["pages.users.view"],
+    activeTabMatch: routes.app_users.path,
+    allowedPermissions: ["pages.app_users"],
   },
   {
     path: routes.tenants.path,
     label: "Tenants",
     activeTabMatch: routes.tenants.path,
-    allowedPermissions: ["pages.tenants.view"],
+    allowedPermissions: ["pages.tenants"],
   },
   {
     path: routes.sandbox.path,
     label: "Sandbox",
     activeTabMatch: routes.sandbox.path,
-    allowedPermissions: ["pages.sandbox.view"],
+    allowedPermissions: ["pages.sandbox"],
   },
 ];

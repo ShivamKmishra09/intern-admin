@@ -10,7 +10,8 @@ import Signin from "@/pages/signin";
 import Dashboard from "@/pages/dashboard";
 import Projects from "@/pages/projects";
 import ProjectDetails from "@/pages/project-details";
-import Users from "@/pages/users";
+import AppUsers from "@/pages/users/AppUsers";
+import TenantUsers from "@/pages/users/TenantUsers";
 import EditProfile from "@/pages/edit-profile";
 import Sandbox from "@/pages/sandbox";
 import { UserRole, ApplicationContext } from "@/constraints/enums/core-enums";
@@ -44,18 +45,18 @@ const routesConfig: RouteConfig[] = [
   {
     path: routes.dashboard.path,
     element: Dashboard,
-    allowedPermissions: ["pages.dashboard.view"],
+    allowedPermissions: ["pages.dashboard"],
   },
   {
     path: routes.projects.path,
     element: Projects,
-    allowedPermissions: ["pages.projects.view"],
+    allowedPermissions: ["pages.projects"],
     allowedContexts: [ApplicationContext.TENANT],
   },
   {
     path: routes.projectDetails.path,
     element: ProjectDetails,
-    allowedPermissions: ["pages.project_details.view"],
+    allowedPermissions: ["pages.project_details"],
     allowedContexts: [ApplicationContext.TENANT],
   },
   {
@@ -63,27 +64,33 @@ const routesConfig: RouteConfig[] = [
     element: EditProfile,
   },
   {
-    path: routes.users.path,
-    element: Users,
-    allowedPermissions: ["pages.users.view"],
+    path: routes.app_users.path,
+    element: AppUsers,
+    allowedPermissions: ["pages.app_users"],
     allowedContexts: [ApplicationContext.USER],
+  },
+  {
+    path: routes.tenant_users.path,
+    element: TenantUsers,
+    allowedPermissions: ["pages.tenant_users"],
+    allowedContexts: [ApplicationContext.TENANT],
   },
   {
     path: routes.sandbox.path,
     element: Sandbox,
-    allowedPermissions: ["pages.sandbox.view"],
+    allowedPermissions: ["pages.sandbox"],
     allowedContexts: [ApplicationContext.USER],
   },
   {
     path: routes.talentProjectMatching.path,
     element: TalentProjectMatching,
-    allowedPermissions: ["pages.talent_project_matching.view"],
+    allowedPermissions: ["pages.talent_project_matching"],
     allowedContexts: [ApplicationContext.USER],
   },
   {
     path: routes.tenants.path,
     element: Tenants,
-    allowedPermissions: ["pages.tenants.view"],
+    allowedPermissions: ["pages.tenants"],
   },
   {
     path: routes.notFound.path,

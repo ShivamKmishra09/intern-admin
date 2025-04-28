@@ -179,7 +179,7 @@ const SearchBar: React.FC<SearchBarProps> = ({ searchTerm, setSearchTerm }) => {
   );
 };
 
-const UsersPage: React.FC = () => {
+const AppUsersPage: React.FC = () => {
   const [users, setUsers] = useState(mockUsers);
   const [searchTerm, setSearchTerm] = useState("");
   const [isPermissionsModalOpen, setIsPermissionsModalOpen] = useState(false);
@@ -377,4 +377,4 @@ const UsersPage: React.FC = () => {
   );
 };
 
-export default UsersPage;
+export default AppUsersPage;
