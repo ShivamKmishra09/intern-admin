@@ -36,7 +36,9 @@ import {
   DownloadCloud,
   Info,
   ArrowLeft,
+  Mail,
 } from "react-feather";
+import { Bot } from "lucide-react";
 import Navbar from "@/components/common/navbar";
 import TextButton from "@/components/common/buttons/TextButton";
 import routes from "@/routes";
@@ -44,6 +46,8 @@ import { useNavigate } from "react-router-dom";
 import OverallWeightConfig from "./components/OverallWeightConfig";
 import ProcessingStep from "./components/ProcessingStep";
 import ResultsOverview from "./components/ResultsOverview";
+import AssessmentInvitationStep from "./components/AssessmentInvitationStep";
+import CopilotChatStep from "./components/CopilotChatStep";
 
 // --- Types --------------------------------------------------------
 interface Team {
@@ -210,34 +214,6 @@ const FileUploadStep: React.FC<{
   );
 };
 
-// --- Navigation Controls ------------------------------------------
-const NavigationButtons: React.FC<{
-  currentStep: number;
-  totalSteps: number;
-  onPrev: () => void;
-  onNext: () => void;
-  disableNext: boolean;
-}> = ({ currentStep, totalSteps, onPrev, onNext, disableNext }) => (
-  <div className="flex justify-between mt-8">
-    {currentStep > 1 ? (
-      <SecondaryButton className="flex items-center gap-2" onClick={onPrev}>
-        <ChevronLeft size={16} /> Back
-      </SecondaryButton>
-    ) : (
-      <div />
-    )}
-    {currentStep < totalSteps && (
-      <PrimaryButton
-        disabled={disableNext}
-        className="flex items-center gap-2"
-        onClick={onNext}
-      >
-        Continue <ChevronRight size={16} />
-      </PrimaryButton>
-    )}
-  </div>
-);
-
 // --- Main Demo -----------------------------------------------------
 const TalentProjectMatchingPage: React.FC = () => {
   // State
@@ -247,6 +223,7 @@ const TalentProjectMatchingPage: React.FC = () => {
   const [uploadProgress, setUploadProgress] = useState(0);
   const [processingProgress, setProcessingProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [isAssessmentCompleted, setIsAssessmentCompleted] = useState(false);
 
   const navigate = useNavigate();
 
@@ -300,12 +277,10 @@ const TalentProjectMatchingPage: React.FC = () => {
       return;
     }
     setUploadProgress(0);
-    setCurrentStep(2);
     const uploadInterval = setInterval(() => {
       setUploadProgress((p) => {
         if (p >= 100) {
           clearInterval(uploadInterval);
-          simulateProcessing();
           return 100;
         }
         return p + 5;
@@ -356,6 +331,7 @@ const TalentProjectMatchingPage: React.FC = () => {
         return;
       }
       handleUpload();
+      setCurrentStep(2);
     } else {
       setCurrentStep((s) => Math.min(s + 1, workflowSteps.length));
     }
@@ -486,24 +462,49 @@ const TalentProjectMatchingPage: React.FC = () => {
             onResumeConfigChange={handleResumeConfigChange}
             onAssessmentConfigChange={handleAssessmentConfigChange}
           />
+          <PrimaryButton
+            onClick={nextStep}
+            className="flex items-center gap-2 ml-auto"
+          >
+            Continue <ChevronRight size={16} />
+          </PrimaryButton>
         </div>
       ),
     },
     {
       id: 2,
-      name: "Processing",
-      description: "Analyze and match",
-      icon: <BarChart2 size={16} />,
+      name: "Assessment Invitation",
+      description: "Invite talents for assessment",
+      icon: <Mail size={16} />,
       component: (
-        <ProcessingStep
-          uploadProgress={uploadProgress}
-          processingProgress={processingProgress}
-          updates={processingUpdates}
+        <AssessmentInvitationStep
+          talents={mockTalents.map((t) => ({
+            id: t.id,
+            name: t.name,
+            email: `${t.name.toLowerCase().replace(" ", ".")}@example.com`,
+            status: "pending",
+          }))}
+          onInvite={(talentIds) => {
+            console.log("Inviting talents:", talentIds);
+          }}
+          onCompletionStatusChange={(isCompleted) => {
+            setIsAssessmentCompleted(isCompleted);
+          }}
+          onNext={nextStep}
         />
       ),
     },
     {
       id: 3,
+      name: "Processing",
+      description: "Analyze and match",
+      icon: <BarChart2 size={16} />,
+      component: (
+        <ProcessingStep updates={processingUpdates} onNext={nextStep} />
+      ),
+    },
+    {
+      id: 4,
       name: "Results & Teams",
       description: "View matching results",
       icon: <Users size={16} />,
@@ -512,6 +513,23 @@ const TalentProjectMatchingPage: React.FC = () => {
           teams={mockTeams}
           talents={mockTalents}
           distribution={scoreDistribution}
+          onNext={nextStep}
+        />
+      ),
+    },
+    {
+      id: 5,
+      name: "Project Copilot",
+      description: "Generate and refine projects",
+      icon: <Bot size={16} />,
+      component: (
+        <CopilotChatStep
+          onProjectApproved={(project) => {
+            console.log("Project approved:", project);
+          }}
+          onProjectRejected={(project) => {
+            console.log("Project rejected:", project);
+          }}
         />
       ),
     },
@@ -521,6 +539,13 @@ const TalentProjectMatchingPage: React.FC = () => {
   const renderStepContent = () => {
     const step = workflowSteps.find((step) => step.id === currentStep);
     return step?.component;
+  };
+
+  const isNextDisabled = () => {
+    if (currentStep === 2) {
+      return !isAssessmentCompleted;
+    }
+    return currentStep === 2 && processingProgress < 100;
   };
 
   return (
@@ -540,16 +565,7 @@ const TalentProjectMatchingPage: React.FC = () => {
         </div>
 
         <StepProgress steps={workflowSteps} current={currentStep} />
-
         {renderStepContent()}
-
-        <NavigationButtons
-          currentStep={currentStep}
-          totalSteps={workflowSteps.length}
-          onPrev={prevStep}
-          onNext={nextStep}
-          disableNext={currentStep === 2 && processingProgress < 100}
-        />
       </div>
     </div>
   );

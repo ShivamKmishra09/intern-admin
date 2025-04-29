@@ -9,7 +9,13 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
-import { Percent, BarChart2, Users, DownloadCloud } from "react-feather";
+import {
+  Percent,
+  BarChart2,
+  Users,
+  DownloadCloud,
+  ChevronRight,
+} from "react-feather";
 
 interface Team {
   id: number;
@@ -36,12 +42,20 @@ interface ScoreDistributionItem {
   color: string;
 }
 
-const ResultsOverview: React.FC<{
+interface ResultsOverviewProps {
   teams: Team[];
   talents: Talent[];
   distribution: ScoreDistributionItem[];
-}> = ({ teams, talents, distribution }) => (
-  <Card>
+  onNext: () => void;
+}
+
+const ResultsOverview: React.FC<ResultsOverviewProps> = ({
+  teams,
+  talents,
+  distribution,
+  onNext,
+}) => (
+  <Card className="border-0 shadow-none">
     <CardHeader>
       <CardTitle className="flex items-center gap-2">
         <Percent size={20} />
@@ -120,8 +134,8 @@ const ResultsOverview: React.FC<{
       </div>
     </CardContent>
     <CardFooter className="flex justify-end">
-      <PrimaryButton className="flex items-center gap-2">
-        <DownloadCloud size={16} /> Export Results
+      <PrimaryButton onClick={onNext} className="flex items-center gap-2">
+        Generate Projects <ChevronRight size={16} />
       </PrimaryButton>
     </CardFooter>
   </Card>

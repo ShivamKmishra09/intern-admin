@@ -5,6 +5,7 @@ import {
   CardTitle,
   CardDescription,
   CardContent,
+  CardFooter,
 } from "@/components/ui/card";
 import { Slider } from "@/components/ui/slider";
 import { Badge } from "@/components/ui/badge";
@@ -25,7 +26,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import PrimaryButton from "@/components/common/buttons/PrimaryButton";
 import TextButton from "@/components/common/buttons/TextButton";
 interface WeightConfig {
   resumeWeight: number;
