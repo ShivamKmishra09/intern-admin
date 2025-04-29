@@ -16,7 +16,6 @@ import { AlertCircle, Eye, EyeOff } from "lucide-react";
 interface Tenant {
   id: string;
   name: string;
-  mongoUri: string;
   createdAt: string;
 }
 
@@ -35,14 +34,11 @@ const EditTenantModal: React.FC<EditTenantModalProps> = ({
   onSave,
 }) => {
   const [name, setName] = useState("");
-  const [mongoUri, setMongoUri] = useState("");
   const [error, setError] = useState("");
-  const [showMongoUri, setShowMongoUri] = useState(false);
 
   useEffect(() => {
     if (tenant) {
       setName(tenant.name);
-      setMongoUri(tenant.mongoUri);
     }
   }, [tenant]);
 
@@ -52,22 +48,10 @@ const EditTenantModal: React.FC<EditTenantModalProps> = ({
       setError("Tenant name is required");
       return;
     }
-
-    if (!mongoUri.trim()) {
-      setError("MongoDB URI is required");
-      return;
-    }
-
-    if (!mongoUri.startsWith("mongodb")) {
-      setError("Please enter a valid MongoDB URI");
-      return;
-    }
-
     if (tenant) {
       const updatedTenant = {
         ...tenant,
         name,
-        mongoUri,
       };
       onSave(updatedTenant);
       setError("");
@@ -98,28 +82,6 @@ const EditTenantModal: React.FC<EditTenantModalProps> = ({
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
-          </div>
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="edit-mongoUri">MongoDB URI</Label>
-              <button
-                type="button"
-                onClick={() => setShowMongoUri(!showMongoUri)}
-                className="text-gray-400 hover:text-gray-600"
-              >
-                {showMongoUri ? <Eye size={16} /> : <EyeOff size={16} />}
-              </button>
-            </div>
-            <Input
-              id="edit-mongoUri"
-              value={mongoUri}
-              onChange={(e) => setMongoUri(e.target.value)}
-              type={showMongoUri ? "text" : "password"}
-            />
-            <p className="text-xs text-gray-500">
-              Include the full connection string with username, password, and
-              database name
-            </p>
           </div>
           <div className="space-y-2">
             <Label>Tenant ID</Label>

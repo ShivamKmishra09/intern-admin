@@ -15,7 +15,6 @@ import GenericAvatar from "@/components/common/avatars/GenericAvatar";
 interface Tenant {
   id: string;
   name: string;
-  mongoUri: string;
   createdAt: string;
 }
 

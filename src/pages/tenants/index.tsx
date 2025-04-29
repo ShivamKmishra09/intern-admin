@@ -27,19 +27,16 @@ const mockTenants = [
   {
     id: "tenant-001-abc",
     name: "Acme Corporation",
-    mongoUri: "mongodb+srv://acme:password@cluster0.mongodb.net/acme",
     createdAt: "2023-09-10T08:30:00Z",
   },
   {
     id: "tenant-002-xyz",
     name: "TechSolutions Inc",
-    mongoUri: "mongodb+srv://techsol:password@cluster0.mongodb.net/techsol",
     createdAt: "2023-09-15T10:45:00Z",
   },
   {
     id: "tenant-003-def",
     name: "Global Enterprises",
-    mongoUri: "mongodb+srv://global:password@cluster0.mongodb.net/global",
     createdAt: "2023-09-20T14:20:00Z",
   },
 ];
@@ -95,7 +92,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
       <PermissionWrapper allowedPermissions={["users.create"]}>
         <PrimaryButton onClick={onAddClick}>
           <Plus size={16} />
-          <span className="hidden sm:inline">Add User</span>
+          <span className="hidden sm:inline">Add Tenant</span>
         </PrimaryButton>
       </PermissionWrapper>
     </div>

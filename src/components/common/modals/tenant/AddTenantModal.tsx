@@ -10,7 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { AlertCircle, Eye, EyeOff } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import SecondaryButton from "../../buttons/SecondaryButton";
 import PrimaryButton from "../../buttons/PrimaryButton";
 
@@ -24,7 +24,6 @@ interface AddTenantModalProps {
 type Tenant = {
   id: string;
   name: string;
-  mongoUri: string;
   createdAt: string;
 };
 
@@ -34,9 +33,8 @@ const AddTenantModal: React.FC<AddTenantModalProps> = ({
   onAdd,
 }) => {
   const [name, setName] = useState("");
-  const [mongoUri, setMongoUri] = useState("");
+  const [tenantId, setTenantId] = useState("");
   const [error, setError] = useState("");
-  const [showMongoUri, setShowMongoUri] = useState(false);
 
   const handleAdd = () => {
     // Simple validation
@@ -45,19 +43,14 @@ const AddTenantModal: React.FC<AddTenantModalProps> = ({
       return;
     }
 
-    if (!mongoUri.trim()) {
-      setError("MongoDB URI is required");
-      return;
-    }
-
-    if (!mongoUri.startsWith("mongodb")) {
-      setError("Please enter a valid MongoDB URI");
+    if (!tenantId.trim()) {
+      setError("Tenant ID is required");
       return;
     }
 
     const newTenant = {
       name,
-      mongoUri,
+      id: tenantId,
     };
 
     onAdd(newTenant);
@@ -67,9 +60,8 @@ const AddTenantModal: React.FC<AddTenantModalProps> = ({
 
   const resetForm = () => {
     setName("");
-    setMongoUri("");
+    setTenantId("");
     setError("");
-    setShowMongoUri(false);
   };
 
   useEffect(() => {
@@ -104,29 +96,13 @@ const AddTenantModal: React.FC<AddTenantModalProps> = ({
             />
           </div>
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="mongoUri">MongoDB URI</Label>
-              <button
-                type="button"
-                onClick={() => setShowMongoUri(!showMongoUri)}
-                className="text-gray-400 hover:text-gray-600"
-              >
-                {showMongoUri ? <Eye size={16} /> : <EyeOff size={16} />}
-              </button>
-            </div>
-            <div className="relative">
-              <Input
-                id="mongoUri"
-                value={mongoUri}
-                onChange={(e) => setMongoUri(e.target.value)}
-                placeholder="mongodb+srv://username:password@cluster.mongodb.net/database"
-                type={showMongoUri ? "text" : "password"}
-              />
-            </div>
-            <p className="text-xs text-gray-500">
-              Include the full connection string with username, password, and
-              database name
-            </p>
+            <Label htmlFor="tenantId">Tenant ID</Label>
+            <Input
+              id="tenantId"
+              value={tenantId}
+              onChange={(e) => setTenantId(e.target.value)}
+              placeholder="tenant-001-abc"
+            />
           </div>
         </div>
         <DialogFooter className="mt-6 gap-x-3">

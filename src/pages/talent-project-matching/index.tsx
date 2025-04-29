@@ -11,30 +11,19 @@ import {
   CardTitle,
   CardDescription,
   CardContent,
-  CardFooter,
 } from "@/components/ui/card";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
-import { Progress } from "@/components/ui/progress";
-import { Slider } from "@/components/ui/slider";
 import { Badge } from "@/components/ui/badge";
-import { Label } from "@/components/ui/label";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
 import SecondaryButton from "@/components/common/buttons/SecondaryButton";
 import {
   UploadCloud,
   FileText,
-  UserCheck,
   CheckCircle,
   XCircle,
-  AlertTriangle,
   ChevronRight,
-  ChevronLeft,
   BarChart2,
   Users,
-  Percent,
-  DownloadCloud,
-  Info,
   ArrowLeft,
   Mail,
 } from "react-feather";
@@ -48,6 +37,8 @@ import ProcessingStep from "./components/ProcessingStep";
 import ResultsOverview from "./components/ResultsOverview";
 import AssessmentInvitationStep from "./components/AssessmentInvitationStep";
 import CopilotChatStep from "./components/CopilotChatStep";
+import { showToastMessage } from "@/utils/core-utils";
+import { ToastType } from "@/constraints/enums/core-enums";
 
 // --- Types --------------------------------------------------------
 interface Team {
@@ -288,20 +279,6 @@ const TalentProjectMatchingPage: React.FC = () => {
     }, 200);
   }, [file]);
 
-  const simulateProcessing = () => {
-    setProcessingProgress(0);
-    const procInterval = setInterval(() => {
-      setProcessingProgress((p) => {
-        if (p >= 100) {
-          clearInterval(procInterval);
-          setTimeout(() => setCurrentStep(3), 500);
-          return 100;
-        }
-        return p + 2;
-      });
-    }, 150);
-  };
-
   const handleResumeConfigChange = (idx: number, val: number) => {
     const arr = [...resumeConfig];
     arr[idx].weight = val;
@@ -321,34 +298,18 @@ const TalentProjectMatchingPage: React.FC = () => {
     });
   };
 
-  const validateWeights = (configs: ConfigItem[]) =>
-    configs.reduce((sum, c) => sum + c.weight, 0) === 100;
-
   const nextStep = () => {
     if (currentStep === 1) {
       if (!file) {
-        setError("Please upload a file before proceeding");
-        return;
+        return showToastMessage(
+          ToastType.ERROR,
+          "Please upload a file to continue"
+        );
       }
       handleUpload();
       setCurrentStep(2);
     } else {
       setCurrentStep((s) => Math.min(s + 1, workflowSteps.length));
-    }
-  };
-
-  const prevStep = () => {
-    if (
-      currentStep === 2 &&
-      (uploadProgress < 100 || processingProgress < 100)
-    ) {
-      if (window.confirm("Processing in progress. Cancel and go back?")) {
-        setCurrentStep(1);
-        setUploadProgress(0);
-        setProcessingProgress(0);
-      }
-    } else {
-      setCurrentStep((s) => Math.max(s - 1, 1));
     }
   };
 
@@ -539,13 +500,6 @@ const TalentProjectMatchingPage: React.FC = () => {
   const renderStepContent = () => {
     const step = workflowSteps.find((step) => step.id === currentStep);
     return step?.component;
-  };
-
-  const isNextDisabled = () => {
-    if (currentStep === 2) {
-      return !isAssessmentCompleted;
-    }
-    return currentStep === 2 && processingProgress < 100;
   };
 
   return (

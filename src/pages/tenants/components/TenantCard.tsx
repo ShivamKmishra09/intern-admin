@@ -17,7 +17,6 @@ import { ToastType } from "@/constraints/enums/core-enums";
 interface Tenant {
   id: string;
   name: string;
-  mongoUri: string;
   createdAt: string;
 }
 
@@ -33,8 +32,6 @@ const TenantCard: React.FC<TenantCardProps> = ({
   onEdit,
   onDelete,
 }) => {
-  const [showMongoUri, setShowMongoUri] = useState(false);
-
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
     showToastMessage(ToastType.SUCCESS, "Copied to clipboard");
@@ -47,22 +44,6 @@ const TenantCard: React.FC<TenantCardProps> = ({
       day: "numeric",
       year: "numeric",
     }).format(date);
-  };
-
-  // Function to mask the password in MongoDB URI
-  const maskMongoUri = (uri: string) => {
-    try {
-      const url = new URL(uri);
-      if (url.password) {
-        const maskedPassword = "********";
-        url.password = maskedPassword;
-        return url.toString();
-      }
-      return uri;
-    } catch (error) {
-      // If URI parsing fails, use a simple regex approach as fallback
-      return uri.replace(/\/\/([^:]+):([^@]+)@/, "//$1:********@");
-    }
   };
 
   return (
@@ -136,46 +117,6 @@ const TenantCard: React.FC<TenantCardProps> = ({
       <div className="mt-3">
         <div className="text-sm text-gray-500 flex justify-between">
           <span>Created: {formatDate(tenant.createdAt)}</span>
-        </div>
-        <div className="mt-2">
-          <div className="flex items-center justify-between">
-            <div className="text-sm font-medium">MongoDB URI</div>
-            <div className="flex items-center gap-2">
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button
-                      onClick={() => setShowMongoUri(!showMongoUri)}
-                      className="text-gray-400 hover:text-gray-600"
-                    >
-                      {showMongoUri ? <EyeOff size={14} /> : <Eye size={14} />}
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>{showMongoUri ? "Hide" : "Show"} MongoDB URI</p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button
-                      onClick={() => copyToClipboard(tenant.mongoUri)}
-                      className="text-gray-400 hover:text-gray-600"
-                    >
-                      <Copy size={14} />
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>Copy MongoDB URI</p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            </div>
-          </div>
-          <div className="text-sm text-gray-500 mt-1 bg-gray-50 p-2 rounded border font-mono overflow-x-auto">
-            {showMongoUri ? tenant.mongoUri : maskMongoUri(tenant.mongoUri)}
-          </div>
         </div>
       </div>
     </div>
