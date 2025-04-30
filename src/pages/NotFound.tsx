@@ -19,7 +19,7 @@ const NotFound = () => {
   };
 
   return (
-    <div className="h-screen flex flex-col items-center justify-center bg-grey-50">
+    <div className="bg-white h-screen flex flex-col items-center justify-center bg-grey-50">
       <div className="flex items-center gap-2 mb-8">
         <TrumioLogo
           height={40}

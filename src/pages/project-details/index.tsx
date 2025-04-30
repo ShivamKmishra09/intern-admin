@@ -96,7 +96,6 @@ const ProjectDetails: React.FC = () => {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50">
-        <Navbar />
         <div className="container mx-auto px-4 py-6">
           <div className="flex items-center mb-6">
             <TextButton
@@ -119,7 +118,6 @@ const ProjectDetails: React.FC = () => {
   if (!project) {
     return (
       <div className="min-h-screen bg-gray-50">
-        <Navbar />
         <div className="container mx-auto px-4 py-6 text-center">
           <h1 className="text-2xl font-bold mb-4">Project Not Found</h1>
           <p className="mb-6">
@@ -136,7 +134,6 @@ const ProjectDetails: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <Navbar />
       <div className="container mx-auto px-4 py-6">
         <div className="mb-4">
           <TextButton

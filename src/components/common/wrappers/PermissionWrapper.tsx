@@ -75,7 +75,6 @@ const PermissionWrapper = ({
   if (showAccessDenied) {
     return (
       <div className="flex flex-col h-screen">
-        <Navbar />
         <div className="flex flex-col items-center justify-center p-8 text-center grow">
           <h2 className="text-xl font-medium text-grey-800 mb-2">
             Access Denied

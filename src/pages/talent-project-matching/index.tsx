@@ -504,7 +504,6 @@ const TalentProjectMatchingPage: React.FC = () => {
 
   return (
     <div>
-      <Navbar />
       <div className="p-6 space-y-8 w-full max-w-[1400px] mx-auto">
         <TextButton
           icon={<ArrowLeft size={16} className="text-primary" />}

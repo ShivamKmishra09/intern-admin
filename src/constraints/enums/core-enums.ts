@@ -17,3 +17,8 @@ export enum ServerResponseStatus {
   SUCCESS = "SUCCESS",
   FAIL = "FAIL",
 }
+
+export enum LayoutType {
+  BLANK = "blank",
+  DEFAULT = "default",
+}

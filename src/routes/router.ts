@@ -1,6 +1,6 @@
 import routes from ".";
 import { createBrowserRouter, Navigate, RouteObject } from "react-router-dom";
-import { createElement, ComponentType, ReactElement } from "react";
+import { createElement, ComponentType, FunctionComponent } from "react";
 import PermissionWrapper from "@/components/common/wrappers/PermissionWrapper";
 
 // Page Imports
@@ -14,9 +14,12 @@ import AppUsers from "@/pages/users/AppUsers";
 import TenantUsers from "@/pages/users/TenantUsers";
 import EditProfile from "@/pages/edit-profile";
 import Sandbox from "@/pages/sandbox";
-import { UserRole, ApplicationContext } from "@/constraints/enums/core-enums";
+import { ApplicationContext, LayoutType } from "@/constraints/enums/core-enums";
 import Tenants from "@/pages/tenants";
 import TalentProjectMatching from "@/pages/talent-project-matching";
+import BlankLayout from "@/layout/BlankLayout";
+import DefaultLayout from "@/layout/DefaultLayout";
+import RolesManagement from "@/pages/roles";
 
 // Define route configuration type
 interface RouteConfig {
@@ -25,6 +28,7 @@ interface RouteConfig {
   props?: Record<string, any>;
   allowedPermissions?: string[];
   allowedContexts?: ApplicationContext[];
+  layout?: LayoutType;
 }
 
 // Define routes configuration
@@ -76,6 +80,12 @@ const routesConfig: RouteConfig[] = [
     allowedContexts: [ApplicationContext.TENANT],
   },
   {
+    path: routes.roles.path,
+    element: RolesManagement,
+    allowedPermissions: ["pages.roles"],
+    allowedContexts: [ApplicationContext.USER],
+  },
+  {
     path: routes.sandbox.path,
     element: Sandbox,
     allowedPermissions: ["pages.sandbox"],
@@ -103,16 +113,32 @@ const createRouter = (
   routes: RouteConfig[]
 ): ReturnType<typeof createBrowserRouter> => {
   const processedRoutes: RouteObject[] = routes.map(
-    ({ path, element, props = {}, allowedPermissions, allowedContexts }) => {
+    ({
+      path,
+      element,
+      props = {},
+      allowedPermissions,
+      allowedContexts,
+      layout,
+    }) => {
+      if (!layout) {
+        layout = LayoutType.DEFAULT;
+      }
+
+      const LayoutComponent =
+        layout === LayoutType.BLANK ? BlankLayout : DefaultLayout;
+
       // Return route with role restrictions
       if (allowedPermissions) {
         return {
           path,
-          element: createElement(PermissionWrapper, {
-            allowedPermissions,
-            allowedContexts,
-            showAccessDenied: true,
-            children: createElement(element, props),
+          element: createElement(LayoutComponent, {
+            children: createElement(PermissionWrapper, {
+              allowedPermissions,
+              allowedContexts,
+              showAccessDenied: true,
+              children: createElement(element, props),
+            }),
           }),
         };
       }
@@ -120,7 +146,9 @@ const createRouter = (
       // Directly return route
       return {
         path,
-        element: createElement(element, props),
+        element: createElement(LayoutComponent, {
+          children: createElement(element, props),
+        }),
       };
     }
   );

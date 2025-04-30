@@ -2,7 +2,6 @@
 import {
   Button,
   Input,
-  InputPhone,
   TrumioLogo,
   TrumioName,
   Typography,
@@ -16,7 +15,6 @@ interface SignupFormData {
   firstName: string;
   lastName: string;
   email: string;
-  phone: string;
   password: string;
   confirmPassword: string;
 }
@@ -25,7 +23,6 @@ const signupSchema = yup.object().shape({
   firstName: yup.string().required("First name is required"),
   lastName: yup.string().required("Last name is required"),
   email: yup.string().email("Invalid email").required("Email is required"),
-  phone: yup.string().required("Phone number is required"),
   password: yup
     .string()
     .min(8, "Password must be at least 8 characters")
@@ -50,8 +47,7 @@ const Signup = () => {
     defaultValues: {
       firstName: "",
       lastName: "",
-      email: "",
-      phone: "",
+      email: "john.doe@example.com", // Prefilled email
       password: "",
       confirmPassword: "",
     },
@@ -69,10 +65,6 @@ const Signup = () => {
     } finally {
       setIsSubmitting(false);
     }
-  };
-
-  const handlePhoneChange = (value: string) => {
-    setValue("phone", value, { shouldValidate: true });
   };
 
   return (
@@ -123,14 +115,8 @@ const Signup = () => {
             label="Email"
             placeholder="Enter your email"
             {...register("email")}
-          />
-
-          <InputPhone
-            label="Phone Number"
-            placeholder="Enter your phone number"
-            value={watch("phone")}
-            onchange={handlePhoneChange}
-            errorMessage={errors.phone?.message}
+            disabled={true}
+            value={watch("email")}
           />
 
           <Input

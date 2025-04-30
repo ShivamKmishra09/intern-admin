@@ -150,7 +150,6 @@ export default function EditProfile() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <Navbar />
       <div className="flex flex-col">
         <main className="flex-1 p-4 md:p-6">
           <div className="container mx-auto py-8 px-4 max-w-4xl">

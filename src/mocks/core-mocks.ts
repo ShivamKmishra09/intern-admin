@@ -83,6 +83,7 @@ export const mockUserDetails = {
     "pages.sandbox",
     "pages.talent_project_matching",
     "pages.users",
+    "pages.roles",
   ],
 };
 

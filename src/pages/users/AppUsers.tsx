@@ -22,6 +22,9 @@ import UserStatusBadge from "@/components/common/badges/UserStatusBadge";
 import PermissionsModal from "@/components/common/modals/user/PermissionsModal";
 import EditUserModal from "@/components/common/modals/user/EditUserModal";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
+import SecondaryButton from "@/components/common/buttons/SecondaryButton";
+import { useNavigate } from "react-router-dom";
+import routes from "@/routes";
 
 // Mock user data - would be replaced with actual API calls
 const mockUsers = [
@@ -203,6 +206,8 @@ const AppUsersPage: React.FC = () => {
   const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
   const populateTenants = useCoreStore((state) => state.populateTenants);
 
+  const navigate = useNavigate();
+
   useEffect(() => {
     populateTenants();
     // In a real application, you would fetch users here
@@ -297,7 +302,6 @@ const AppUsersPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <Navbar />
       <div className="flex flex-col">
         <main className="flex-1 p-4 md:p-6 max-w-7xl mx-auto w-full">
           {/* Context Banner */}
@@ -308,12 +312,20 @@ const AppUsersPage: React.FC = () => {
             <CardHeader className="pb-2">
               <div className="flex justify-between items-center">
                 <CardTitle>Users</CardTitle>
-                <PermissionWrapper allowedPermissions={["users.create"]}>
-                  <PrimaryButton onClick={() => setIsAddModalOpen(true)}>
-                    <Plus size={16} />
-                    <span className="hidden sm:inline">Add User</span>
-                  </PrimaryButton>
-                </PermissionWrapper>
+                <div className="flex gap-2">
+                  <PermissionWrapper allowedPermissions={["users.create"]}>
+                    <SecondaryButton
+                      onClick={() => navigate(routes.roles.path)}
+                    >
+                      <span className="hidden sm:inline">Manage Roles</span>
+                    </SecondaryButton>
+                  </PermissionWrapper>
+                  <PermissionWrapper allowedPermissions={["users.create"]}>
+                    <PrimaryButton onClick={() => setIsAddModalOpen(true)}>
+                      <span className="hidden sm:inline">Add User</span>
+                    </PrimaryButton>
+                  </PermissionWrapper>
+                </div>
               </div>
               <CardDescription>
                 {isUserContext

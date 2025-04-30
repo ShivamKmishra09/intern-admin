@@ -31,6 +31,10 @@ const routes = {
     path: "/tenant/users",
     generate: () => "/tenant/users",
   },
+  roles: {
+    path: "/app/users/roles",
+    generate: () => "/app/users/roles",
+  },
   editProfile: {
     path: "/edit-profile",
     generate: () => "/edit-profile",
