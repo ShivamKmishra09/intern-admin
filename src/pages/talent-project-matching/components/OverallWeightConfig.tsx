@@ -27,6 +27,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import TextButton from "@/components/common/buttons/TextButton";
+
 interface WeightConfig {
   resumeWeight: number;
   assessmentWeight: number;
@@ -108,7 +109,7 @@ const OverallWeightConfig: React.FC<OverallWeightConfigProps> = ({
   onResumeConfigChange,
   onAssessmentConfigChange,
 }) => (
-  <Card className="mt-6">
+  <Card className="shadow-card border-0">
     <CardHeader>
       <CardTitle className="flex items-center gap-2">
         <Percent className="text-primary-dark" size={20} />
@@ -118,7 +119,7 @@ const OverallWeightConfig: React.FC<OverallWeightConfigProps> = ({
         Define how resume and assessment scores contribute to the final score
       </CardDescription>
     </CardHeader>
-    <CardContent className="space-y-4">
+    <CardContent className="space-y-6">
       <div className="p-4 bg-primary-light/60 rounded-lg transition-colors">
         <div className="flex justify-between items-center mb-2">
           <Label>Resume Weight</Label>

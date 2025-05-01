@@ -27,7 +27,7 @@ import {
   ArrowLeft,
   Mail,
 } from "react-feather";
-import { Bot } from "lucide-react";
+import { AlertTriangle, Bot } from "lucide-react";
 import Navbar from "@/components/common/navbar";
 import TextButton from "@/components/common/buttons/TextButton";
 import routes from "@/routes";
@@ -39,6 +39,8 @@ import AssessmentInvitationStep from "./components/AssessmentInvitationStep";
 import CopilotChatStep from "./components/CopilotChatStep";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
 
 // --- Types --------------------------------------------------------
 interface Team {
@@ -125,6 +127,95 @@ const StepProgress: React.FC<{ steps: Step[]; current: number }> = ({
   </div>
 );
 
+// --- Team Formation Strategy Card ---------------------------------------------
+const TeamFormationStrategy: React.FC<{
+  strategy: "similar" | "balanced";
+  onStrategyChange: (strategy: "similar" | "balanced") => void;
+}> = ({ strategy, onStrategyChange }) => (
+  <Card className="shadow-card border-0">
+    <CardHeader>
+      <CardTitle className="flex items-center gap-2">
+        <Users className="text-primary-dark" size={20} />
+        Team Formation Strategy
+      </CardTitle>
+      <CardDescription>
+        Choose how talents should be grouped into teams
+      </CardDescription>
+    </CardHeader>
+    <CardContent>
+      <RadioGroup
+        value={strategy}
+        onValueChange={(value) =>
+          onStrategyChange(value as "similar" | "balanced")
+        }
+        className="space-y-6"
+      >
+        <div
+          className={`flex items-start space-x-3 p-5 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer border ${strategy === "similar" ? "border-primary bg-primary-light/30" : "border-gray-100"}`}
+        >
+          <RadioGroupItem value="similar" id="similar" className="mt-1.5" />
+          <div className="flex-1">
+            <Label
+              htmlFor="similar"
+              className="flex flex-col items-start cursor-pointer w-full"
+            >
+              <span className="font-medium text-lg mb-1.5">
+                Clusters of Similar Scores
+              </span>
+              <span className="text-sm text-gray-600">
+                Group talents with similar skill levels together
+              </span>
+              <div className="mt-4 flex items-center gap-2">
+                <div className="bg-blue-100 p-2 rounded-full">
+                  <Users size={16} className="text-blue-600" />
+                </div>
+                <span className="text-xs font-medium text-blue-600">
+                  Creates homogeneous teams
+                </span>
+              </div>
+            </Label>
+          </div>
+        </div>
+
+        <div
+          className={`flex items-start space-x-3 p-5 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer border ${strategy === "balanced" ? "border-primary bg-primary-light/30" : "border-gray-100"}`}
+        >
+          <RadioGroupItem value="balanced" id="balanced" className="mt-1.5" />
+          <div className="flex-1">
+            <Label
+              htmlFor="balanced"
+              className="flex flex-col items-start cursor-pointer w-full"
+            >
+              <span className="font-medium text-lg mb-1.5">Balanced Teams</span>
+              <span className="text-sm text-gray-600">
+                Distribute talents evenly across teams to ensure balanced skill
+                levels
+              </span>
+              <div className="mt-4 flex items-center gap-2">
+                <div className="bg-green-100 p-2 rounded-full">
+                  <Users size={16} className="text-green-600" />
+                </div>
+                <span className="text-xs font-medium text-green-600">
+                  Creates diverse teams with mixed abilities
+                </span>
+              </div>
+            </Label>
+          </div>
+        </div>
+      </RadioGroup>
+      <div className="mt-8 p-4 bg-blue-50 rounded-lg">
+        <p className="text-sm text-blue-700 flex items-center gap-2.5">
+          <AlertTriangle size={18} className="text-blue-500 flex-shrink-0" />
+          <span>
+            Your choice here will significantly impact team dynamics and project
+            outcomes
+          </span>
+        </p>
+      </div>
+    </CardContent>
+  </Card>
+);
+
 // --- File Upload Card ---------------------------------------------
 const FileUploadStep: React.FC<{
   file: File | null;
@@ -146,7 +237,7 @@ const FileUploadStep: React.FC<{
   const inputRef = useRef<HTMLInputElement>(null);
 
   return (
-    <Card className="overflow-visible">
+    <Card className="shadow-card border-0">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <FileText className="text-primary" size={20} />
@@ -215,6 +306,9 @@ const TalentProjectMatchingPage: React.FC = () => {
   const [processingProgress, setProcessingProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [isAssessmentCompleted, setIsAssessmentCompleted] = useState(false);
+  const [teamFormationStrategy, setTeamFormationStrategy] = useState<
+    "similar" | "balanced"
+  >("balanced");
 
   const navigate = useNavigate();
 
@@ -423,6 +517,12 @@ const TalentProjectMatchingPage: React.FC = () => {
             onResumeConfigChange={handleResumeConfigChange}
             onAssessmentConfigChange={handleAssessmentConfigChange}
           />
+
+          <TeamFormationStrategy
+            strategy={teamFormationStrategy}
+            onStrategyChange={setTeamFormationStrategy}
+          />
+
           <PrimaryButton
             onClick={nextStep}
             className="flex items-center gap-2 ml-auto"
