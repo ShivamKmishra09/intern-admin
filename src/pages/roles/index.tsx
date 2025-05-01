@@ -14,6 +14,7 @@ import { useCoreStore } from "@/stores/core-store";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
 import TextButton from "@/components/common/buttons/TextButton";
 import { Badge } from "@/components/ui/badge";
+import routes from "@/routes";
 
 // Mock roles data - would be replaced with actual API calls
 const mockRoles = [
@@ -574,7 +575,7 @@ const RolesManagement: React.FC = () => {
             <TextButton
               icon={<ArrowLeft size={16} className="text-primary" />}
               text="Back to Users"
-              onClick={() => navigate("/users")}
+              onClick={() => navigate(routes.app_users.generate())}
             />
           </div>
 

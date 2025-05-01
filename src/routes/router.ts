@@ -37,14 +37,17 @@ const routesConfig: RouteConfig[] = [
     path: routes.home.path,
     element: Navigate,
     props: { to: routes.dashboard.path },
+    layout: LayoutType.BLANK,
   },
   {
     path: routes.signup.path,
     element: Signup,
+    layout: LayoutType.BLANK,
   },
   {
     path: routes.signin.path,
     element: Signin,
+    layout: LayoutType.BLANK,
   },
   {
     path: routes.dashboard.path,
@@ -105,6 +108,7 @@ const routesConfig: RouteConfig[] = [
   {
     path: routes.notFound.path,
     element: NotFound,
+    layout: LayoutType.BLANK,
   },
 ];
 
