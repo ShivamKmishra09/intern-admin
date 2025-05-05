@@ -388,10 +388,15 @@ const AssessmentInvitationStep: React.FC<AssessmentInvitationStepProps> = ({
                   >
                     <div className="col-span-1">
                       {talent.status === "pending" && (
-                        <Checkbox
-                          checked={selectedTalents.includes(talent.id)}
-                          onCheckedChange={() => handleSelectTalent(talent.id)}
-                        />
+                        <div className="flex items-center justify-center">
+                          <Checkbox
+                            checked={selectedTalents.includes(talent.id)}
+                            onCheckedChange={() =>
+                              handleSelectTalent(talent.id)
+                            }
+                            className="h-5 w-5 text-white rounded-sm border-2 border-gray-300 data-[state=checked]:bg-primary data-[state=checked]:border-primary transition-colors focus:ring-2 focus:ring-primary/20"
+                          />
+                        </div>
                       )}
                     </div>
                     <div className="col-span-4 font-medium truncate">

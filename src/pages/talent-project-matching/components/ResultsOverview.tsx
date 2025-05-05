@@ -9,13 +9,7 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
-import {
-  Percent,
-  BarChart2,
-  Users,
-  DownloadCloud,
-  ChevronRight,
-} from "react-feather";
+import { Percent, BarChart2, Users, ChevronRight } from "react-feather";
 
 interface Team {
   id: number;
