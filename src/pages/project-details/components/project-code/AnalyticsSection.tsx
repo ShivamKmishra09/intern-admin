@@ -1,0 +1,81 @@
+import React, { useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ChartData } from "./Sample";
+
+const AnalyticsSection: React.FC = () => {
+  const [currentChartIndex, setCurrentChartIndex] = useState(0);
+
+  const nextChart = () => {
+    setCurrentChartIndex((prev) => (prev + 2) % ChartData.length);
+  };
+
+  const prevChart = () => {
+    setCurrentChartIndex(
+      (prev) => (prev - 2 + ChartData.length) % ChartData.length
+    );
+  };
+
+  const currentChart = ChartData[currentChartIndex];
+  const nextChartIndex = (currentChartIndex + 1) % ChartData.length;
+  const hasNextChart = ChartData.length > 1;
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-end">
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={prevChart}
+            className="h-8 w-8 p-0 border-none"
+          >
+            <ChevronLeft size={16} />
+          </Button>
+          <span className="text-xs text-gray-500">
+            {Math.floor(currentChartIndex / 2) + 1} /{" "}
+            {Math.ceil(ChartData.length / 2)}
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={nextChart}
+            className="h-8 w-8 p-0 border-none"
+          >
+            <ChevronRight size={16} />
+          </Button>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap gap-4">
+        <div className="flex-1 min-w-[300px]">{currentChart.component}</div>
+
+        {hasNextChart && (
+          <div className="flex-1 min-w-[300px]">
+            {ChartData[nextChartIndex].component}
+          </div>
+        )}
+      </div>
+
+      <div className="flex justify-center gap-1 mt-2">
+        {Array.from({ length: Math.ceil(ChartData.length / 2) }).map(
+          (_, index) => (
+            <Button
+              key={index}
+              variant="ghost"
+              size="sm"
+              className={`w-2 h-2 p-0 rounded-full ${
+                Math.floor(currentChartIndex / 2) === index
+                  ? "bg-blue-500"
+                  : "bg-gray-200"
+              }`}
+              onClick={() => setCurrentChartIndex(index * 2)}
+            />
+          )
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default AnalyticsSection;

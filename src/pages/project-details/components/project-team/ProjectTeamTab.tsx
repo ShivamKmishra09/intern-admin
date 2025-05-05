@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Users, Mail, Github, ExternalLink, Phone } from "lucide-react";
+import { Users, Mail } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -15,7 +15,6 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
 const ProjectTeamTab: React.FC<{ project: Project }> = ({ project }) => {
