@@ -12,6 +12,7 @@ import {
 } from "@/static/constants/core-constants";
 import classNames from "classnames";
 import PermissionWrapper from "../wrappers/PermissionWrapper";
+import HamburgerMenu from "./HamburgerMenu";
 
 /**
  * Main navigation bar component for the Flexternships application.
@@ -47,13 +48,13 @@ export default function Navbar() {
 
   return (
     <nav
-      className="sticky top-0 z-50 flex flex-row justify-between items-center bg-white shadow-card px-6 lg:px-10"
+      className="sticky top-0 z-50 flex flex-row justify-between items-center bg-white shadow-card px-6"
       role="navigation"
       aria-label="Main navigation"
     >
       {/* Left section: Logo and Navigation */}
       <div className="flex flex-row gap-x-5">
-        {/* <HamburgerMenu /> */}
+        <HamburgerMenu />
         {/* Logo */}
         <Link to={routes.dashboard.path} className="py-4 cursor-pointer">
           <img src={logo} className="h-8" alt="Flexternships Logo" />
@@ -71,8 +72,8 @@ export default function Navbar() {
           </a>
         )}
         {/* Desktop Navigation */}
-        <div className="w-0.5 bg-grey-border my-4 h-7 self-center d-none d-lg-block" />
-        <div className="flex items-center gap-x-12 d-none d-lg-flex">
+        <div className="w-0.5 bg-grey-border my-4 h-7 self-center hidden lg:block" />
+        <div className="hidden lg:flex items-center gap-x-12">
           {navItems.map((item) => (
             <PermissionWrapper
               key={item.path}
