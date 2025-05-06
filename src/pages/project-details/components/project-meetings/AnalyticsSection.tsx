@@ -7,15 +7,15 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ChartData, Participants } from "./SampleData";
+import { chartData, participants } from "../../../../mocks/project-meeting";
 
 const AnalyticsSection: React.FC = () => {
   const [currentChartIndex, setCurrentChartIndex] = useState(0);
   const [selectedParticipant, setSelectedParticipant] = useState(
-    Participants[0]
+    participants[0]
   );
 
-  const currentChart = ChartData[currentChartIndex];
+  const currentChart = chartData[currentChartIndex];
 
   return (
     <div className="space-y-4">
@@ -30,7 +30,7 @@ const AnalyticsSection: React.FC = () => {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="border-grey-border" align="start">
-                {Participants.map((participant) => (
+                {participants.map((participant) => (
                   <DropdownMenuItem
                     key={participant}
                     onClick={() => setSelectedParticipant(participant)}

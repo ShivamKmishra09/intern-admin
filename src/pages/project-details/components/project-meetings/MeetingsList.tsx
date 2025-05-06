@@ -29,7 +29,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import { MEETING_TYPES } from "@/constraints/types/meeting-types";
+import { meetingTypes } from "@/mocks/meeting-types";
 import { ProjectMeetingsProps } from "@/constraints/types/project-types";
 
 const MeetingsList: React.FC<ProjectMeetingsProps> = ({ project }) => {
@@ -99,7 +99,7 @@ const MeetingsList: React.FC<ProjectMeetingsProps> = ({ project }) => {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  {MEETING_TYPES.map((type) => (
+                  {meetingTypes.map((type) => (
                     <DropdownMenuItem
                       key={type}
                       onClick={() => setMeetingType(type)}

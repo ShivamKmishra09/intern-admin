@@ -7,7 +7,7 @@ import {
   tenantTabItems,
 } from "./components/tab-content/TabConfiguration.tsx";
 import StatsOverview from "./components/StatsOverview";
-import ContextBanner from "./components/ContextBanner";
+import ContextBanner from "../../components/common/cards/ContextBanner.tsx";
 
 const Dashboard: React.FC = () => {
   const tenants = useCoreStore((state) => state.tenants);

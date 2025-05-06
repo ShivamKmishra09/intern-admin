@@ -39,7 +39,7 @@ const maintainabilityData = [
   { week: "W6", score: 85, techDebt: 15 },
 ];
 
-export const ChartData = [
+export const chartData = [
   {
     id: "commit-activity",
     title: "Commit Activity",

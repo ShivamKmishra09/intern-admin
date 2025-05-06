@@ -1,7 +1,7 @@
 import { TrendingUp } from "lucide-react";
 import MultipleLineChart from "@/components/common/charts/MultipleLineChart";
 
-export const SentimentData = [
+export const sentimentData = [
   {
     week: "W1",
     collaboration: 3,
@@ -59,7 +59,7 @@ export const SentimentData = [
 ];
 
 // Sample participants for dropdown
-export const Participants = [
+export const participants = [
   "Sarah Johnson",
   "Michael Chen",
   "Priya Patel",
@@ -67,7 +67,7 @@ export const Participants = [
   "Emily Wilson",
 ];
 
-export const ChartData = [
+export const chartData = [
   {
     id: "sentiment-analysis",
     title: "Sentiment Analysis",
@@ -76,7 +76,7 @@ export const ChartData = [
       <MultipleLineChart
         title="Competency Trends"
         description={`${selectedParticipant}'s performance metrics over time`}
-        data={SentimentData}
+        data={sentimentData}
         config={{
           collaboration: {
             label: "Collaboration",

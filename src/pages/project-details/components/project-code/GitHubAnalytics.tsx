@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/card";
 import { BarChart, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ChartData } from "./Sample";
+import { chartData } from "../../../../mocks/project-code";
 import { GitHubAnalyticsProps } from "@/constraints/types/project-details-types";
 
 // Sample data for charts
@@ -17,18 +17,18 @@ const AnalyticsSection: React.FC = () => {
   const [currentChartIndex, setCurrentChartIndex] = useState(0);
 
   const nextChart = () => {
-    setCurrentChartIndex((prev) => (prev + 2) % ChartData.length);
+    setCurrentChartIndex((prev) => (prev + 2) % chartData.length);
   };
 
   const prevChart = () => {
     setCurrentChartIndex(
-      (prev) => (prev - 2 + ChartData.length) % ChartData.length
+      (prev) => (prev - 2 + chartData.length) % chartData.length
     );
   };
 
-  const currentChart = ChartData[currentChartIndex];
-  const nextChartIndex = (currentChartIndex + 1) % ChartData.length;
-  const hasNextChart = ChartData.length > 1;
+  const currentChart = chartData[currentChartIndex];
+  const nextChartIndex = (currentChartIndex + 1) % chartData.length;
+  const hasNextChart = chartData.length > 1;
 
   return (
     <div className="space-y-4">
@@ -44,7 +44,7 @@ const AnalyticsSection: React.FC = () => {
           </Button>
           <span className="text-xs text-gray-500">
             {Math.floor(currentChartIndex / 2) + 1} /{" "}
-            {Math.ceil(ChartData.length / 2)}
+            {Math.ceil(chartData.length / 2)}
           </span>
           <Button
             variant="outline"
@@ -62,13 +62,13 @@ const AnalyticsSection: React.FC = () => {
 
         {hasNextChart && (
           <div className="flex-1 min-w-[300px]">
-            {ChartData[nextChartIndex].component}
+            {chartData[nextChartIndex].component}
           </div>
         )}
       </div>
 
       <div className="flex justify-center gap-1 mt-2">
-        {Array.from({ length: Math.ceil(ChartData.length / 2) }).map(
+        {Array.from({ length: Math.ceil(chartData.length / 2) }).map(
           (_, index) => (
             <Button
               key={index}

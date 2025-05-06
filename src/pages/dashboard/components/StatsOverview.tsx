@@ -1,6 +1,6 @@
 import React from "react";
 import { StatsOverviewProps } from "@/constraints/types/dashboard-types";
-import StatCard from "./StatCard";
+import StatCard from "../../../components/common/cards/StatCard";
 
 const StatsOverview: React.FC<StatsOverviewProps> = ({ stats }) => {
   return (

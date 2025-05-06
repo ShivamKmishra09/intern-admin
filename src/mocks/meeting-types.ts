@@ -1,4 +1,4 @@
-export const MEETING_TYPES = [
+export const meetingTypes = [
   "All",
   "Scrum",
   "Doubt Session",

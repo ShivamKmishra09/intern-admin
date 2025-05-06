@@ -1,4 +1,5 @@
 // Types
+import { Priority } from "../enums/core-enums";
 export interface Project {
   id: string;
   name: string;
@@ -145,7 +146,7 @@ export interface SortableTodoItemProps {
   index: number;
   toggleTodoCompletion: (id: string) => void;
   confirmDeleteTodo: (id: string) => void;
-  changePriority: (id: string, priority: "High" | "Medium" | "Low") => void;
+  changePriority: (id: string, priority: Priority) => void;
   openEditDialog: (todo: Todo) => void;
   project: Project;
 }

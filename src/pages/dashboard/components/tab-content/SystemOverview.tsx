@@ -6,7 +6,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import ActivityItem from "../ActivityItem";
+import ActivityItem from "../../../../components/common/cards/ActivityItem";
 
 const SystemOverview: React.FC = () => (
   <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
