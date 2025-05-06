@@ -2,7 +2,7 @@ import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import MeetingAnalytics from "./MeetingAnalytics";
 import MeetingsList from "./MeetingsList";
-import { ProjectMeetingsProps } from "@/constraints/types/project-details-types";
+import { ProjectMeetingsProps } from "@/constraints/types/project-types";
 
 const ProjectMeetingsTab: React.FC<ProjectMeetingsProps> = ({ project }) => {
   return (

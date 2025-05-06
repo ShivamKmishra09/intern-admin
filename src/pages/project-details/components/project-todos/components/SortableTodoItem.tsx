@@ -5,7 +5,7 @@ import { CSS } from "@dnd-kit/utilities";
 import PriorityBadge from "./PriorityBadge";
 import DateDisplay from "./DateDisplay";
 import ActionButton from "./ActionButton";
-import { SortableTodoItemProps } from "@/constraints/types/project-details-types";
+import { SortableTodoItemProps } from "@/constraints/types/project-types";
 
 // Todo item component
 

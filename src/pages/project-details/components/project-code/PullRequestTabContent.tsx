@@ -2,7 +2,7 @@ import React from "react";
 import PullRequestCard from "./PullRequestCard";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import EmptyPullRequests from "./EmptyPullRequests";
-import { PullRequestTabContentProps } from "@/constraints/types/project-details-types";
+import { PullRequestTabContentProps } from "@/constraints/types/project-types";
 
 const PullRequestTabContent: React.FC<PullRequestTabContentProps> = ({
   pullRequests,

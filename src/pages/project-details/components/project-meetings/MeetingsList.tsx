@@ -30,7 +30,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { MEETING_TYPES } from "@/constraints/types/meeting-types";
-import { ProjectMeetingsProps } from "@/constraints/types/project-details-types";
+import { ProjectMeetingsProps } from "@/constraints/types/project-types";
 
 const MeetingsList: React.FC<ProjectMeetingsProps> = ({ project }) => {
   const [expandedMeetings, setExpandedMeetings] = useState<
