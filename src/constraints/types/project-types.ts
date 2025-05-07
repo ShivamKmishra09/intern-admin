@@ -1,4 +1,5 @@
 // Types
+import { Priority } from "../enums/core-enums";
 export interface Project {
   id: string;
   name: string;
@@ -123,4 +124,29 @@ export interface MetricCardProps {
   label: string;
   value: string;
   good: boolean;
+}
+
+export interface PullRequestTabContentProps {
+  pullRequests: PullRequest[];
+  emptyIcon: React.ReactNode;
+  emptyMessage: string;
+  searchTerm: string;
+  filterAuthor: string | null;
+  clearFilters: () => void;
+}
+
+export interface ProjectMeetingsProps {
+  project: {
+    scrumMeetings?: ScrumMeeting[];
+  };
+}
+
+export interface SortableTodoItemProps {
+  todo: Todo;
+  index: number;
+  toggleTodoCompletion: (id: string) => void;
+  confirmDeleteTodo: (id: string) => void;
+  changePriority: (id: string, priority: Priority) => void;
+  openEditDialog: (todo: Todo) => void;
+  project: Project;
 }

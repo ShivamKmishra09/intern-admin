@@ -22,3 +22,9 @@ export enum LayoutType {
   BLANK = "blank",
   DEFAULT = "default",
 }
+
+export enum Priority {
+  High = "High",
+  Medium = "Medium",
+  Low = "Low",
+}

@@ -37,3 +37,10 @@ export interface ActivityItemProps {
 export interface TenantRowProps {
   tenant: TenantDetails;
 }
+
+// Stats Card Component
+export interface StatCardProps {
+  title: string;
+  value: number;
+  change: StatChange;
+}

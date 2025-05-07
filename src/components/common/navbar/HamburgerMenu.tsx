@@ -4,14 +4,17 @@ import { Menu } from "react-feather";
 import { useLocation, useNavigate } from "react-router-dom";
 
 // Internal dependencies
-import { NAVBAR_ITEMS } from "@/static/constants/core-constants";
+import {
+  USER_NAVBAR_ITEMS,
+  TENANT_NAVBAR_ITEMS,
+} from "@/static/constants/core-constants";
 import {
   Sheet,
   SheetClose,
   SheetContent,
   SheetTrigger,
 } from "@/components/ui/sheet";
-
+import { useCoreStore } from "@/stores/core-store";
 /**
  * HamburgerMenu component that provides mobile navigation functionality
  * Shows a hamburger menu icon that opens a side sheet with navigation items
@@ -23,6 +26,9 @@ export default function HamburgerMenu() {
   const location = useLocation();
   const navigate = useNavigate();
 
+  const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
+  const isUserContext = currentTenantIndex === null;
+  const navItems = isUserContext ? USER_NAVBAR_ITEMS : TENANT_NAVBAR_ITEMS;
   /**
    * Checks if the current route matches the given path
    * @param {string} route - Route path to check against current location
@@ -42,19 +48,18 @@ export default function HamburgerMenu() {
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <div className="flex-col justify-center d-flex d-lg-none">
+        <div className="flex flex-col justify-center lg:hidden">
           <Menu
             size={20}
-            className="text-grey hover:text-primary cursor-pointer"
+            className="text-grey hover:text-trublue-secondary-500 cursor-pointer"
           />
         </div>
       </SheetTrigger>
       <SheetContent className="p-0" side="left">
         <div className="flex flex-col py-12">
-          {NAVBAR_ITEMS.map((item) => (
-            <SheetClose asChild>
+          {navItems.map((item) => (
+            <SheetClose asChild key={item.path}>
               <div
-                key={item.path}
                 onClick={() => handleNavItemClick(item.path)}
                 role="button"
                 aria-current={
