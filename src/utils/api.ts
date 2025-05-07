@@ -5,9 +5,12 @@ const serviceUrls = {
 };
 
 export const routes = {
-  auth: {
-    createTpaAdmin: `${serviceUrls.flexAdmin}/create-tpa-admin`,
-    createOtp: `${serviceUrls.flexAdmin}/create-otp`,
-    verifyOtp: `${serviceUrls.flexAdmin}/verify-otp`,
+  flexAdmin: {
+    auth: {
+      createTpaAdmin: `${serviceUrls.flexAdmin}/create-tpa-admin`,
+      createOtp: `${serviceUrls.flexAdmin}/create-otp`,
+      verifyOtp: `${serviceUrls.flexAdmin}/verify-otp`,
+    },
   },
+  sandbox: {},
 };
