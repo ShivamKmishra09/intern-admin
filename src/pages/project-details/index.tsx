@@ -1,13 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   ArrowLeft,
@@ -19,7 +12,6 @@ import {
   Video,
   CheckSquare,
 } from "lucide-react";
-import Navbar from "@/components/common/navbar";
 import { Project } from "@/constraints/types/project-types";
 import { findProjectById } from "@/mocks/project-mocks";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
