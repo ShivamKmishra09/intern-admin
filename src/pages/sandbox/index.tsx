@@ -331,9 +331,7 @@ const Sandbox: React.FC = () => {
       title: "Talent Project Matching Demo",
       description: "Next-generation team creator & project matcher",
       status: "demo" as const,
-      component: () => (
-        <Navigate to={routes.talentProjectMatching.generate()} />
-      ),
+      component: () => <Navigate to={routes.tpmWorkflows.generate()} />,
     },
     {
       id: "ui-experiments",

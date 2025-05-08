@@ -21,17 +21,6 @@ jobs:
       - uses: actions/setup-node@v3
         with:
           node-version: "20.18.0"
-      # Cache Yarn dependencies
-      - name: Cache dependencies
-        uses: actions/cache@v3
-        with:
-          path: ~/.cache/yarn
-          key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-yarn-
-      # Install dependencies
-      - name: Install dependencies
-        run: yarn install --frozen-lockfile --prefer-offline
       # Run Prettier check - this will show as a separate check in GitHub
       - name: Check Prettier formatting
         run: yarn format:check

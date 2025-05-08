@@ -1,4 +1,5 @@
 import { UserDetails } from "@/constraints/types/core-types";
+import { TpmWorkflow } from "@/constraints/types/tpm-types";
 
 export const parseUserDetails = (userDetails: any): UserDetails => {
   return {
@@ -8,5 +9,38 @@ export const parseUserDetails = (userDetails: any): UserDetails => {
     email: userDetails.email,
     imageUri: userDetails.imageUri,
     permissions: userDetails.permissions,
+  };
+};
+
+export const parseTpmWorkflow = (tpmWorkflow: any): TpmWorkflow => {
+  return {
+    id: tpmWorkflow._id,
+    name: tpmWorkflow.name,
+    createdAt: tpmWorkflow.created_at,
+    updatedAt: tpmWorkflow.updated_at,
+    isDeleted: tpmWorkflow.is_deleted,
+    config: {
+      resumeEvaluationConfig: {
+        resumeWeight: tpmWorkflow.config.resume_evaluation_config.resume_weight,
+        competencies:
+          tpmWorkflow.config.resume_evaluation_config.competencies.map(
+            (competency: any) => ({
+              name: competency.name,
+              expectations: competency.expectations,
+              weight: competency.weight,
+            })
+          ),
+      },
+      assessmentEvaluationConfig: {
+        assessmentWeight:
+          tpmWorkflow.config.assessment_evaluation_config.assessment_weight,
+        sections: tpmWorkflow.config.assessment_evaluation_config.sections.map(
+          (section: any) => ({
+            name: section.name,
+            weight: section.weight,
+          })
+        ),
+      },
+    },
   };
 };

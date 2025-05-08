@@ -47,9 +47,18 @@ const routes = {
     path: "/tenants",
     generate: () => "/tenants",
   },
-  talentProjectMatching: {
+  tpmWorkflows: {
     path: "/sandbox/talent-project-matching",
     generate: () => "/sandbox/talent-project-matching",
+  },
+  createTpmWorkflow: {
+    path: "/sandbox/talent-project-matching/create",
+    generate: () => "/sandbox/talent-project-matching/create",
+  },
+  tpmWorkflowDetails: {
+    path: "/sandbox/talent-project-matching/:workflowId",
+    generate: (workflowId: string) =>
+      `/sandbox/talent-project-matching/${workflowId}`,
   },
   notFound: { path: "*" },
 };
