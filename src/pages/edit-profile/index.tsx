@@ -1,17 +1,16 @@
 import { useState, useEffect, useRef } from "react";
 import { useCoreStore } from "@/stores/core-store";
-import { UserDetails } from "@/constraints/types/core-types";
-import { Save, X, Upload, Trash2, ArrowLeft } from "lucide-react";
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
 import { getTextByRoles } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
 import { showToastMessage } from "@/utils/core-utils";
-import Navbar from "@/components/common/navbar";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { ArrowLeft, Trash2, Upload, X } from "lucide-react";
+import { Save } from "lucide-react";
 
 type ProfileFormData = {
   name: string;
@@ -105,7 +104,7 @@ export default function EditProfile() {
     }
   };
 
-  const onSubmit = async (data: ProfileFormData) => {
+  const onSubmit = async (_data: ProfileFormData) => {
     try {
       setIsSubmitting(true);
       // Simulate API call delay

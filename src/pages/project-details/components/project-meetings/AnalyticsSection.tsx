@@ -10,7 +10,7 @@ import {
 import { chartData, participants } from "../../../../mocks/project-meeting";
 
 const AnalyticsSection: React.FC = () => {
-  const [currentChartIndex, setCurrentChartIndex] = useState(0);
+  const [currentChartIndex, _setCurrentChartIndex] = useState(0);
   const [selectedParticipant, setSelectedParticipant] = useState(
     participants[0]
   );

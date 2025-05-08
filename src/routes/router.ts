@@ -1,6 +1,6 @@
 import routes from ".";
 import { createBrowserRouter, Navigate, RouteObject } from "react-router-dom";
-import { createElement, ComponentType, FunctionComponent } from "react";
+import { createElement, ComponentType } from "react";
 import PermissionWrapper from "@/components/common/wrappers/PermissionWrapper";
 
 // Page Imports

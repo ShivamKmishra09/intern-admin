@@ -12,7 +12,6 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   Users,
-  CheckCircle,
   ArrowLeft,
   Percent,
   FileText,
@@ -38,13 +37,6 @@ import {
 } from "@/components/ui/dialog";
 import routes from "@/routes";
 
-interface Step {
-  id: number;
-  name: string;
-  description?: string;
-  icon?: React.ReactNode;
-}
-
 interface WeightConfig {
   resumeWeight: number;
   assessmentWeight: number;
@@ -55,67 +47,6 @@ interface ConfigItem {
   weight: number;
   description: string;
 }
-
-const steps: Step[] = [
-  {
-    id: 1,
-    name: "Basic Information",
-    description: "Enter workflow details",
-    icon: <CheckCircle size={16} />,
-  },
-  {
-    id: 2,
-    name: "Configuration",
-    description: "Set weights and competencies",
-    icon: <CheckCircle size={16} />,
-  },
-  {
-    id: 3,
-    name: "Team Strategy",
-    description: "Choose team formation approach",
-    icon: <Users size={16} />,
-  },
-];
-
-const StepProgress: React.FC<{ steps: Step[]; current: number }> = ({
-  steps,
-  current,
-}) => (
-  <div className="flex justify-between mb-8">
-    {steps.map((step) => (
-      <div key={step.id} className="flex-1 px-2">
-        <div className="relative">
-          <div
-            className={`w-full h-1 rounded-full ${
-              current > step.id ? "bg-green-500" : "bg-gray-200"
-            }`}
-          />
-          <div
-            className={`absolute -top-3 left-1/2 transform -translate-x-1/2 w-8 h-8 rounded-full flex items-center justify-center ${
-              current > step.id
-                ? "bg-green-500 text-white"
-                : current === step.id
-                  ? "bg-primary text-white"
-                  : "bg-gray-200 text-gray-500"
-            }`}
-          >
-            {current > step.id ? (
-              <CheckCircle size={16} />
-            ) : (
-              step.icon || step.id
-            )}
-          </div>
-        </div>
-        <div className="mt-6 text-center">
-          <p className="text-sm font-medium text-gray-700">{step.name}</p>
-          {step.description && (
-            <p className="text-xs text-gray-500">{step.description}</p>
-          )}
-        </div>
-      </div>
-    ))}
-  </div>
-);
 
 const WeightConfigModal: React.FC<{
   title: string;

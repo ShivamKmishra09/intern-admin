@@ -9,7 +9,6 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { AlertCircle, ArrowLeft, Beaker, Code, Lightbulb } from "lucide-react";
-import Navbar from "@/components/common/navbar";
 import SecondaryButton from "@/components/common/buttons/SecondaryButton";
 import TextButton from "@/components/common/buttons/TextButton";
 import routes from "@/routes";

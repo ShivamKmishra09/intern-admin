@@ -9,7 +9,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { getReadableTimeDifference } from "@/utils/date-utils";
 import { mockWorkflows } from "@/mocks/tpm-mocks";
-import { getWorkflows } from "@/services/tpm-service";
 import TextButton from "@/components/common/buttons/TextButton";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
 import routes from "@/routes";

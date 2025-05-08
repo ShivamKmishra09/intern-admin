@@ -3,7 +3,6 @@ import {
   Card,
   CardHeader,
   CardTitle,
-  CardDescription,
   CardContent,
   CardFooter,
 } from "@/components/ui/card";
@@ -15,8 +14,6 @@ import {
   Send,
   Bot,
   User,
-  CheckCircle,
-  XCircle,
   Sparkles,
   Loader2,
   ThumbsUp,
@@ -24,8 +21,6 @@ import {
   Users,
   BarChart2,
 } from "lucide-react";
-import PrimaryButton from "@/components/common/buttons/PrimaryButton";
-import SecondaryButton from "@/components/common/buttons/SecondaryButton";
 import {
   Tooltip,
   TooltipContent,

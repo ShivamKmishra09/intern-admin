@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import React from "react";
 import { Button } from "@/components/ui/button";
-import { Copy, Edit, Eye, EyeOff, Trash2 } from "lucide-react";
+import { Copy, Edit, Trash2 } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -9,7 +9,6 @@ import {
 } from "@/components/ui/tooltip";
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
 import PermissionWrapper from "@/components/common/wrappers/PermissionWrapper";
-import { UserRole } from "@/constraints/enums/core-enums";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
 

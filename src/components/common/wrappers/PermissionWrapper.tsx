@@ -5,7 +5,6 @@ import routes from "@/routes";
 import { isEmpty } from "lodash";
 import GenericSpinner from "../spinners/GenericSpinner";
 import { ApplicationContext } from "@/constraints/enums/core-enums";
-import Navbar from "../navbar";
 import PrimaryButton from "../buttons/PrimaryButton";
 
 interface PermissionWrapperProps {

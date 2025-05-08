@@ -5,7 +5,6 @@ import { Edit, Trash2, Key, ChevronRight, Mail, Calendar } from "react-feather";
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
 import PermissionWrapper from "@/components/common/wrappers/PermissionWrapper";
 import RoleBadge from "@/components/common/badges/RoleBadge";
-import { UserRole } from "@/constraints/enums/core-enums";
 
 // User Status Badge Component
 interface StatusBadgeProps {

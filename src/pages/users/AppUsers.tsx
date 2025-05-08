@@ -6,19 +6,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, Plus, UserPlus } from "react-feather";
-import Navbar from "@/components/common/navbar";
+import { Search, UserPlus } from "react-feather";
 import { useCoreStore } from "@/stores/core-store";
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
-import { UserRole } from "@/constraints/enums/core-enums";
 import PermissionWrapper from "@/components/common/wrappers/PermissionWrapper";
 import AddUserModal from "@/components/common/modals/user/AddUserModal";
 import DeleteUserModal from "@/components/common/modals/user/DeleteUserModal";
-import UserCard from "./components/UserCard";
 import UsersList from "./components/UsersList";
-import UserStatusBadge from "@/components/common/badges/UserStatusBadge";
 import PermissionsModal from "@/components/common/modals/user/PermissionsModal";
 import EditUserModal from "@/components/common/modals/user/EditUserModal";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
