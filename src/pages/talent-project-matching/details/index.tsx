@@ -120,6 +120,7 @@ const FileUploadStep: React.FC<{
   onDragOver: (e: DragEvent<HTMLDivElement>) => void;
   onDragLeave: (e: DragEvent<HTMLDivElement>) => void;
   onDrop: (e: DragEvent<HTMLDivElement>) => void;
+  onRemoveFile: () => void;
 }> = ({
   file,
   isDragging,
@@ -128,6 +129,7 @@ const FileUploadStep: React.FC<{
   onDragOver,
   onDragLeave,
   onDrop,
+  onRemoveFile,
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -141,44 +143,56 @@ const FileUploadStep: React.FC<{
         <CardDescription>Upload an Excel sheet (.xlsx / .xls)</CardDescription>
       </CardHeader>
       <CardContent>
-        <div
-          onClick={() => inputRef.current?.click()}
-          onDragOver={(e) => {
-            e.preventDefault();
-            onDragOver(e);
-          }}
-          onDragLeave={(e) => {
-            e.preventDefault();
-            onDragLeave(e);
-          }}
-          onDrop={(e) => {
-            e.preventDefault();
-            onDrop(e);
-          }}
-          className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors flex flex-col items-center ${
-            isDragging
-              ? "border-primary bg-primary-light"
-              : "border-gray-300 hover:border-gray-400"
-          }`}
-        >
-          <input
-            type="file"
-            ref={inputRef}
-            onChange={onFileChange}
-            accept=".xlsx,.xls"
-            className="hidden"
-          />
-          <UploadCloud className="mx-auto text-primary" size={48} />
-          <p className="mt-4 text-sm text-gray-600">
-            {file ? file.name : "Drag & drop or click to select"}
-          </p>
-          {file && (
-            <p className="mt-2 text-xs text-green-600 flex items-center justify-center gap-1">
-              <CheckCircle size={16} /> {(file.size / 1024).toFixed(1)} KB
+        {!file ? (
+          <div
+            onClick={() => inputRef.current?.click()}
+            onDragOver={(e) => {
+              e.preventDefault();
+              onDragOver(e);
+            }}
+            onDragLeave={(e) => {
+              e.preventDefault();
+              onDragLeave(e);
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              onDrop(e);
+            }}
+            className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors flex flex-col items-center ${
+              isDragging
+                ? "border-primary bg-primary-light"
+                : "border-gray-300 hover:border-gray-400"
+            }`}
+          >
+            <input
+              type="file"
+              ref={inputRef}
+              onChange={onFileChange}
+              accept=".xlsx,.xls"
+              className="hidden"
+            />
+            <UploadCloud className="mx-auto text-primary" size={48} />
+            <p className="mt-4 text-sm text-gray-600">
+              Drag & drop or click to select
             </p>
-          )}
-          <SecondaryButton className="mt-4">Select File</SecondaryButton>
-        </div>
+            <SecondaryButton className="mt-4">Select File</SecondaryButton>
+          </div>
+        ) : (
+          <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+            <div className="flex items-center gap-3">
+              <div className="bg-primary/10 p-2 rounded">
+                <FileText className="text-primary" size={20} />
+              </div>
+              <div>
+                <p className="text-sm font-medium text-gray-900">{file.name}</p>
+                <p className="text-xs text-gray-500">
+                  {(file.size / 1024).toFixed(1)} KB
+                </p>
+              </div>
+            </div>
+            <TextButton text="Remove" onClick={onRemoveFile} error />
+          </div>
+        )}
         {error && (
           <Alert variant="destructive" className="mt-4">
             <XCircle className="text-red-600" size={16} />
@@ -453,6 +467,12 @@ const TpmWorkflowDetailsPage: React.FC = () => {
       setError(null);
     }
   };
+
+  const handleRemoveFile = () => {
+    setFile(null);
+    setError(null);
+  };
+
   const handleDragOver = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     setIsDragging(true);
@@ -486,6 +506,7 @@ const TpmWorkflowDetailsPage: React.FC = () => {
               onDragOver={handleDragOver}
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
+              onRemoveFile={handleRemoveFile}
             />
             {file && (
               <AssessmentInvitationStep
