@@ -38,6 +38,11 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { getReadableTimeDifference } from "@/utils/date-utils";
+import { WorkflowStatus } from "@/constraints/enums/tpm-enums";
+import {
+  getWorkflowStatusColor,
+  getWorkflowStatusLabel,
+} from "@/static/content/tpm-content";
 
 // --- Types --------------------------------------------------------
 
@@ -46,20 +51,23 @@ interface ConfigItem {
   weight: number;
   description: string;
 }
+
 interface WeightConfig {
   resumeWeight: number;
   assessmentWeight: number;
 }
+
+interface WorkflowTimestamps {
+  createdAt: string;
+  updatedAt: string;
+}
+
 interface Step {
   id: number;
   name: string;
   description?: string;
   icon?: React.ReactNode;
   component?: React.ReactNode;
-}
-interface WorkflowTimestamps {
-  createdAt: string;
-  updatedAt: string;
 }
 
 // --- Step Indicator ------------------------------------------------
@@ -190,12 +198,14 @@ const WorkflowConfigCard: React.FC<{
   assessmentConfig: ConfigItem[];
   teamStrategy: "similar" | "balanced";
   timestamps: WorkflowTimestamps;
+  status: WorkflowStatus;
 }> = ({
   weightConfig,
   resumeConfig,
   assessmentConfig,
   teamStrategy,
   timestamps,
+  status,
 }) => {
   const [openModal, setOpenModal] = useState<"resume" | "assessment" | null>(
     null
@@ -237,9 +247,9 @@ const WorkflowConfigCard: React.FC<{
           </div>
           <Badge
             variant="outline"
-            className="bg-primary/5 text-primary text-xs"
+            className={`text-xs ${getWorkflowStatusColor(status)}`}
           >
-            {resumeConfig.length + assessmentConfig.length} Components
+            {getWorkflowStatusLabel(status)}
           </Badge>
         </div>
       </CardHeader>
@@ -406,6 +416,7 @@ const TpmWorkflowDetailsPage: React.FC = () => {
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   });
+  const [status, _setStatus] = useState<WorkflowStatus>(WorkflowStatus.CONFIG);
 
   const steps: Step[] = [
     {
@@ -577,6 +588,7 @@ const TpmWorkflowDetailsPage: React.FC = () => {
         assessmentConfig={assessmentConfig}
         teamStrategy={teamStrategy}
         timestamps={timestamps}
+        status={status}
       />
 
       <StepProgress steps={steps} current={currentStep} />

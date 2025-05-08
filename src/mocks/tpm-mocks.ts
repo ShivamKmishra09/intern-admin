@@ -1,7 +1,107 @@
-export const mockWorkflows = [
+import { TpmWorkflow } from "@/constraints/types/tpm-types";
+import { WorkflowStatus } from "@/constraints/enums/tpm-enums";
+
+export const mockWorkflows: TpmWorkflow[] = [
+  {
+    id: "1",
+    name: "Frontend Developer Matching",
+    status: WorkflowStatus.EVALUATION,
+    createdAt: Date.now() - 7 * 24 * 60 * 60 * 1000,
+    updatedAt: Date.now() - 2 * 24 * 60 * 60 * 1000,
+    isDeleted: false,
+    config: {
+      resumeEvaluationConfig: {
+        resumeWeight: 60,
+        competencies: [
+          {
+            name: "React",
+            expectations: "Strong experience with React and its ecosystem",
+            weight: 40,
+          },
+          {
+            name: "TypeScript",
+            expectations: "Proficiency in TypeScript",
+            weight: 30,
+          },
+          {
+            name: "CSS",
+            expectations: "Advanced CSS and styling",
+            weight: 30,
+          },
+        ],
+      },
+      assessmentEvaluationConfig: {
+        assessmentWeight: 40,
+        sections: [
+          {
+            name: "Problem Solving",
+            weight: 40,
+          },
+          {
+            name: "Code Quality",
+            weight: 30,
+          },
+          {
+            name: "Communication",
+            weight: 30,
+          },
+        ],
+      },
+      teamFormationStrategy: "balanced",
+    },
+  },
+  {
+    id: "2",
+    name: "Backend Developer Matching",
+    status: WorkflowStatus.CONFIG,
+    createdAt: Date.now() - 3 * 24 * 60 * 60 * 1000,
+    updatedAt: Date.now() - 1 * 24 * 60 * 60 * 1000,
+    isDeleted: false,
+    config: {
+      resumeEvaluationConfig: {
+        resumeWeight: 50,
+        competencies: [
+          {
+            name: "Node.js",
+            expectations: "Strong experience with Node.js",
+            weight: 40,
+          },
+          {
+            name: "Database",
+            expectations: "Experience with SQL and NoSQL databases",
+            weight: 30,
+          },
+          {
+            name: "API Design",
+            expectations: "RESTful API design and implementation",
+            weight: 30,
+          },
+        ],
+      },
+      assessmentEvaluationConfig: {
+        assessmentWeight: 50,
+        sections: [
+          {
+            name: "System Design",
+            weight: 40,
+          },
+          {
+            name: "Code Quality",
+            weight: 30,
+          },
+          {
+            name: "Problem Solving",
+            weight: 30,
+          },
+        ],
+      },
+      teamFormationStrategy: "similar",
+    },
+  },
   {
     id: "681a037b79b19b80ceebcba8",
     name: "Workflow 1",
+    status: WorkflowStatus.ASSESSMENT,
     createdAt: 1746535291909,
     updatedAt: 1746535291909,
     isDeleted: false,
@@ -38,11 +138,13 @@ export const mockWorkflows = [
           },
         ],
       },
+      teamFormationStrategy: "balanced",
     },
   },
   {
     id: "681a037b79b19b80ceebcba9",
     name: "Frontend Developer Hiring",
+    status: WorkflowStatus.GROUPING,
     createdAt: 1746435291909,
     updatedAt: 1746535191909,
     isDeleted: false,
@@ -85,11 +187,13 @@ export const mockWorkflows = [
           },
         ],
       },
+      teamFormationStrategy: "balanced",
     },
   },
   {
     id: "681a037b79b19b80ceebcbaa",
     name: "Data Science Team",
+    status: WorkflowStatus.RESULTS,
     createdAt: 1746335291909,
     updatedAt: 1746435291909,
     isDeleted: false,
@@ -132,11 +236,13 @@ export const mockWorkflows = [
           },
         ],
       },
+      teamFormationStrategy: "balanced",
     },
   },
   {
     id: "681a037b79b19b80ceebcbab",
     name: "Product Management",
+    status: WorkflowStatus.INVITATIONS,
     createdAt: 1746235291909,
     updatedAt: 1746335291909,
     isDeleted: false,
@@ -178,6 +284,7 @@ export const mockWorkflows = [
           },
         ],
       },
+      teamFormationStrategy: "balanced",
     },
   },
 ];

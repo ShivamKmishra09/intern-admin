@@ -12,6 +12,10 @@ import { mockWorkflows } from "@/mocks/tpm-mocks";
 import TextButton from "@/components/common/buttons/TextButton";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
 import routes from "@/routes";
+import {
+  getWorkflowStatusColor,
+  getWorkflowStatusLabel,
+} from "@/static/content/tpm-content";
 
 // Loading skeleton component
 const WorkflowSkeleton: React.FC = () => (
@@ -64,13 +68,16 @@ const WorkflowCard: React.FC<{
     <CardHeader className="pb-2">
       <div className="flex justify-between items-start">
         <CardTitle className="text-xl">{workflow.name}</CardTitle>
-        <Badge variant="outline" className="bg-primary-light text-primary">
-          {workflow.config.resumeEvaluationConfig.competencies.length}{" "}
-          competencies
+        <Badge
+          variant="outline"
+          className={getWorkflowStatusColor(workflow.status)}
+        >
+          {getWorkflowStatusLabel(workflow.status)}
         </Badge>
       </div>
       <p className="text-sm text-gray-500">
-        Updated {getReadableTimeDifference(workflow.updatedAt)}
+        Updated{" "}
+        {getReadableTimeDifference(new Date(workflow.updatedAt).getTime())}
       </p>
     </CardHeader>
     <CardContent className="flex flex-col flex-1">

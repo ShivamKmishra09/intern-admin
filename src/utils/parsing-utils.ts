@@ -16,6 +16,7 @@ export const parseTpmWorkflow = (tpmWorkflow: any): TpmWorkflow => {
   return {
     id: tpmWorkflow._id,
     name: tpmWorkflow.name,
+    status: tpmWorkflow.status,
     createdAt: tpmWorkflow.created_at,
     updatedAt: tpmWorkflow.updated_at,
     isDeleted: tpmWorkflow.is_deleted,
@@ -41,6 +42,7 @@ export const parseTpmWorkflow = (tpmWorkflow: any): TpmWorkflow => {
           })
         ),
       },
+      teamFormationStrategy: tpmWorkflow.config.team_formation_strategy,
     },
   };
 };

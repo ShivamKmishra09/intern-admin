@@ -1,6 +1,9 @@
+import { WorkflowStatus } from "../enums/tpm-enums";
+
 export interface TpmWorkflow {
   id: string;
   name: string;
+  status: WorkflowStatus;
   createdAt: number;
   updatedAt: number;
   isDeleted: boolean;
@@ -20,5 +23,6 @@ export interface TpmWorkflow {
         weight: number;
       }>;
     };
+    teamFormationStrategy: "similar" | "balanced";
   };
 }
