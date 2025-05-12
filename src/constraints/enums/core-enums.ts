@@ -28,3 +28,8 @@ export enum Priority {
   Medium = "Medium",
   Low = "Low",
 }
+
+export enum UserType {
+  TALENT = "Talent",
+  CLIENT = "Client",
+}

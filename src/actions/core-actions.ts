@@ -1,6 +1,13 @@
-import { CoreState, CoreStore } from "@/constraints/types/core-types";
+import {
+  CoreState,
+  CoreStore,
+  RoleState,
+  RoleStore,
+} from "@/constraints/types/core-types";
 import { isEmpty } from "lodash";
 import { getUserDetails, getUserTenants } from "@/services/user-service";
+import { getRolesService } from "@/services/auth-services";
+import { parseRoles } from "@/utils/parsing-utils";
 
 /**
  * Fetches user details from the mock data
@@ -61,4 +68,22 @@ export const selectTenantAction = (
   tenantIndex: number | null
 ): void => {
   set({ currentTenantIndex: tenantIndex });
+};
+
+export const populateRolesAction = async (
+  set: (state: Partial<RoleState>) => void,
+  get: () => RoleStore,
+  options?: { force?: boolean }
+): Promise<void> => {
+  const store = get();
+
+  if (!isEmpty(store.roles) && !options?.force) return;
+
+  set({ isRolesLoading: true });
+
+  const response = await getRolesService();
+  const parsedRoles = Array.isArray(response?.data)
+    ? response.data.map(parseRoles)
+    : [];
+  set({ isRolesLoading: false, roles: parsedRoles });
 };

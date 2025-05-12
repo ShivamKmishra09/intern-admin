@@ -6,116 +6,25 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, Plus, UserPlus } from "react-feather";
-import Navbar from "@/components/common/navbar";
+import { Search, UserPlus } from "react-feather";
 import { useCoreStore } from "@/stores/core-store";
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
-import { UserRole } from "@/constraints/enums/core-enums";
+import { ToastType } from "@/constraints/enums/core-enums";
 import PermissionWrapper from "@/components/common/wrappers/PermissionWrapper";
 import AddUserModal from "@/components/common/modals/user/AddUserModal";
 import DeleteUserModal from "@/components/common/modals/user/DeleteUserModal";
-import UserCard from "./components/UserCard";
 import UsersList from "./components/UsersList";
-import UserStatusBadge from "@/components/common/badges/UserStatusBadge";
 import PermissionsModal from "@/components/common/modals/user/PermissionsModal";
 import EditUserModal from "@/components/common/modals/user/EditUserModal";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
 import SecondaryButton from "@/components/common/buttons/SecondaryButton";
 import { useNavigate } from "react-router-dom";
 import routes from "@/routes";
+import { inviteUserService } from "@/services/auth-services";
+import { showToastMessage } from "@/utils/core-utils";
+import { mockUsers } from "@/mocks/user-mocks";
 
-// Mock user data - would be replaced with actual API calls
-const mockUsers = [
-  {
-    id: 1,
-    name: "John Doe",
-    email: "john.doe@example.com",
-    roles: ["Admin"],
-    status: "Active",
-    lastLogin: "2023-10-15T10:30:00Z",
-    permissions: [
-      "users.create",
-      "users.read",
-      "users.update",
-      "users.delete",
-      "tenants.create",
-      "tenants.read",
-      "tenants.update",
-      "tenants.delete",
-      "projects.create",
-      "projects.read",
-      "projects.update",
-      "projects.delete",
-    ],
-  },
-  {
-    id: 2,
-    name: "Jane Smith",
-    email: "jane.smith@example.com",
-    roles: ["Project Advisor", "Tenant Manager"],
-    status: "Active",
-    lastLogin: "2023-10-14T08:45:00Z",
-    permissions: [
-      "users.read",
-      "users.update",
-      "tenants.read",
-      "projects.create",
-      "projects.read",
-      "projects.update",
-    ],
-  },
-  {
-    id: 3,
-    name: "Robert Johnson",
-    email: "robert.johnson@example.com",
-    roles: ["Project Advisor"],
-    status: "Inactive",
-    lastLogin: "2023-09-30T14:20:00Z",
-    permissions: ["users.read", "projects.read"],
-  },
-  {
-    id: 4,
-    name: "Emily Davis",
-    email: "emily.davis@example.com",
-    roles: ["Admin", "Project Advisor"],
-    status: "Active",
-    lastLogin: "2023-10-12T16:10:00Z",
-    permissions: [
-      "users.create",
-      "users.read",
-      "users.update",
-      "users.delete",
-      "tenants.create",
-      "tenants.read",
-      "tenants.update",
-      "tenants.delete",
-      "projects.create",
-      "projects.read",
-      "projects.update",
-      "projects.delete",
-    ],
-  },
-  {
-    id: 5,
-    name: "Michael Wilson",
-    email: "michael.wilson@example.com",
-    roles: ["Project Advisor", "Support Agent"],
-    status: "Active",
-    lastLogin: "2023-10-13T11:05:00Z",
-    permissions: [
-      "users.read",
-      "users.update",
-      "tenants.read",
-      "projects.create",
-      "projects.read",
-      "projects.update",
-    ],
-  },
-];
-
-// User type definition
 type User = (typeof mockUsers)[0];
 
 // Context Banner Component
@@ -264,42 +173,26 @@ const AppUsersPage: React.FC = () => {
     setUsers(users.filter((user) => user.id !== userId));
   };
 
-  const handleAddUser = (
-    newUser: Omit<User, "id" | "lastLogin" | "permissions" | "roles"> & {
-      roles: string[];
+  const handleAddUser = async (email: string, roles: string[]) => {
+    try {
+      const response = await inviteUserService(email, roles);
+      if (response && response.status === 200) {
+        showToastMessage(ToastType.SUCCESS, response.data.message);
+      } else {
+        showToastMessage(
+          ToastType.ERROR,
+          response?.data.message || "Failed to invite user"
+        );
+      }
+    } catch (error) {
+      showToastMessage(
+        ToastType.ERROR,
+        "An error occurred while inviting user"
+      );
+    } finally {
+      setIsAddModalOpen(false);
     }
-  ) => {
-    const newUserId = Math.max(...users.map((u) => u.id)) + 1;
-    const currentDate = new Date().toISOString();
-
-    const userWithDefaults: User = {
-      id: newUserId,
-      name: newUser.name,
-      email: newUser.email,
-      roles: newUser.roles,
-      status: newUser.status,
-      lastLogin: currentDate,
-      permissions: newUser.roles.includes("Admin")
-        ? [
-            "users.create",
-            "users.read",
-            "users.update",
-            "users.delete",
-            "tenants.create",
-            "tenants.read",
-            "tenants.update",
-            "tenants.delete",
-            "projects.create",
-            "projects.read",
-            "projects.update",
-            "projects.delete",
-          ]
-        : ["users.read", "projects.read"],
-    };
-
-    setUsers([...users, userWithDefaults]);
   };
-
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="flex flex-col">

@@ -8,34 +8,25 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+// import {
+//   Select,
+//   SelectContent,
+//   SelectItem,
+//   SelectTrigger,
+//   SelectValue,
+// } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import PrimaryButton from "../../buttons/PrimaryButton";
 import SecondaryButton from "../../buttons/SecondaryButton";
-
-interface User {
-  id: number;
-  name: string;
-  email: string;
-  roles: string[];
-  status: string;
-  lastLogin: string;
-  permissions: string[];
-}
+import { useRoleStore } from "@/stores/roles-store";
+import GenericSpinner from "../../spinners/GenericSpinner";
 
 interface AddUserModalProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  onAdd: (newUser: Omit<User, "id" | "lastLogin" | "permissions">) => void;
+  onAdd: (email: string, roles: string[]) => void;
 }
 
 const AddUserModal: React.FC<AddUserModalProps> = ({
@@ -43,25 +34,29 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
   onOpenChange,
   onAdd,
 }) => {
-  const [name, setName] = useState("");
+  // const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [roles, setRoles] = useState<string[]>(["Project Advisor"]);
-  const [status, setStatus] = useState("Active");
+  const [roles, setRoles] = useState<string[]>([]);
+  // const [status, setStatus] = useState("Active");
   const [error, setError] = useState("");
 
-  const availableRoles = [
-    "Admin",
-    "Project Advisor",
-    "Tenant Manager",
-    "Support Agent",
-  ];
+  const availableRoles = useRoleStore((state) => state.roles);
+  const isRolesLoading = useRoleStore((state) => state.isRolesLoading);
+  const populateRoles = useRoleStore((state) => state.populateRoles);
+
+  useEffect(() => {
+    if (isOpen) {
+      populateRoles();
+      console.log("Available Roles: ", availableRoles);
+    }
+  }, [isOpen]);
 
   const handleAdd = () => {
     // Simple validation
-    if (!name.trim() || !email.trim()) {
-      setError("Name and email are required");
-      return;
-    }
+    // if (!name.trim() || !email.trim()) {
+    //   setError("Name and email are required");
+    //   return;
+    // }
 
     if (!email.includes("@") || !email.includes(".")) {
       setError("Please enter a valid email address");
@@ -73,23 +68,14 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
       return;
     }
 
-    const newUser = {
-      name,
-      email,
-      roles,
-      status,
-    };
-
-    onAdd(newUser);
+    onAdd(email, roles);
     resetForm();
     onOpenChange(false);
   };
 
   const resetForm = () => {
-    setName("");
     setEmail("");
-    setRoles(["Project Advisor"]);
-    setStatus("Active");
+    setRoles([]);
     setError("");
   };
 
@@ -124,15 +110,6 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
             </div>
           )}
           <div className="space-y-2">
-            <Label htmlFor="name">Full Name</Label>
-            <Input
-              id="name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="John Doe"
-            />
-          </div>
-          <div className="space-y-2">
             <Label htmlFor="email">Email Address</Label>
             <Input
               id="email"
@@ -145,14 +122,15 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
           <div className="space-y-2">
             <Label>Roles</Label>
             <div className="flex flex-wrap gap-2">
+              {isRolesLoading && <GenericSpinner />}
               {availableRoles.map((role) => (
                 <Badge
-                  key={role}
-                  variant={roles.includes(role) ? "default" : "outline"}
-                  className={`cursor-pointer ${roles.includes(role) ? "bg-primary-light text-primary-dark" : "border-grey-muted text-grey-500"}`}
-                  onClick={() => handleRoleToggle(role)}
+                  key={role.id}
+                  variant={roles.includes(role.id) ? "default" : "outline"}
+                  className={`cursor-pointer ${roles.includes(role.id) ? "bg-primary-light text-primary-dark" : "border-grey-muted text-grey-500"}`}
+                  onClick={() => handleRoleToggle(role.id)}
                 >
-                  {role}
+                  {role.name}
                 </Badge>
               ))}
             </div>
@@ -161,18 +139,6 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                 Please select at least one role
               </p>
             )}
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="status">Status</Label>
-            <Select value={status} onValueChange={setStatus}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Active">Active</SelectItem>
-                <SelectItem value="Inactive">Inactive</SelectItem>
-              </SelectContent>
-            </Select>
           </div>
         </div>
         <DialogFooter className="mt-6">
