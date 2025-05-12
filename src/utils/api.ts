@@ -1,15 +1,27 @@
 const baseUrl = import.meta.env.VITE_APP_BASE_URL;
 
 const serviceUrls = {
+  // flexAdmin: `${baseUrl}/api/v1`,
   flexAdmin: `${baseUrl}/${import.meta.env.VITE_APP_ADMIN_PATH}/api/v1`,
 };
 
 export const routes = {
   flexAdmin: {
     auth: {
-      createTpaAdmin: `${serviceUrls.flexAdmin}/create-tpa-admin`,
+      inviteUser: `${serviceUrls.flexAdmin}/invite-user`,
       createOtp: `${serviceUrls.flexAdmin}/create-otp`,
       verifyOtp: `${serviceUrls.flexAdmin}/verify-otp`,
+    },
+    role: {
+      getRoles: `${serviceUrls.flexAdmin}/roles`,
+    },
+    user: {
+      me: `${serviceUrls.flexAdmin}/me`,
+    },
+    passwordReset: {
+      request: `${serviceUrls.flexAdmin}/forgot-password`,
+      verify: `${serviceUrls.flexAdmin}/verify-otp-forgot-password`,
+      reset: `${serviceUrls.flexAdmin}/reset-password`,
     },
   },
   sandbox: {},
