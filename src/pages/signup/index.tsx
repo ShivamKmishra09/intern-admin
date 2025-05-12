@@ -39,8 +39,8 @@ const Signup = () => {
   const {
     register,
     handleSubmit,
-    formState: { errors },
-    setValue,
+    // formState: { errors },
+    // setValue,
     watch,
   } = useForm<SignupFormData>({
     resolver: yupResolver(signupSchema),

@@ -20,7 +20,7 @@ import {
   verifyPasswordResetOtpService,
 } from "@/services/auth-services";
 
-const forgotPassword = () => {
+const ForgotPassword = () => {
   const navigate = useNavigate();
   const [isOtpSent, setIsOtpSent] = useState(false);
   const [isOtpSending, setIsOtpSending] = useState(false);
@@ -182,4 +182,4 @@ const forgotPassword = () => {
   );
 };
 
-export default forgotPassword;
+export default ForgotPassword;
