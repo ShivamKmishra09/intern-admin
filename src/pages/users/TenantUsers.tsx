@@ -20,7 +20,6 @@ import {
   XCircle,
 } from "lucide-react";
 import { formatEpochToHumanReadable } from "@/utils/date-utils";
-import Navbar from "@/components/common/navbar";
 import { useCoreStore } from "@/stores/core-store";
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
 import PermissionWrapper from "@/components/common/wrappers/PermissionWrapper";
@@ -74,7 +73,7 @@ const ContextBanner: React.FC<ContextBannerProps> = ({ selectedTenant }) => {
 };
 
 function TenantUsers() {
-  const [users, setUsers] = useState<TenantUser[]>(mockTenantUsers);
+  const [users, _setUsers] = useState<TenantUser[]>(mockTenantUsers);
   const [searchTerm, setSearchTerm] = useState("");
 
   const tenants = useCoreStore((state) => state.tenants);

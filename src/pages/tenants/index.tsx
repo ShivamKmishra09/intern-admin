@@ -6,16 +6,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Search, Plus, Database } from "lucide-react";
-import Navbar from "@/components/common/navbar";
-import { useCoreStore } from "@/stores/core-store";
-import GenericAvatar from "@/components/common/avatars/GenericAvatar";
-import { ToastType, UserRole } from "@/constraints/enums/core-enums";
 import PermissionWrapper from "@/components/common/wrappers/PermissionWrapper";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { showToastMessage } from "@/utils/core-utils";
 import AddTenantModal from "@/components/common/modals/tenant/AddTenantModal";
 import EditTenantModal from "@/components/common/modals/tenant/EditTenantModal";
 import DeleteTenantModal from "@/components/common/modals/tenant/DeleteTenantModal";

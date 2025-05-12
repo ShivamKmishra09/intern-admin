@@ -1,4 +1,3 @@
-import { UserRole } from "@/constraints/enums/core-enums";
 import routes from "@/routes";
 
 export const TENANT_NAVBAR_ITEMS = [

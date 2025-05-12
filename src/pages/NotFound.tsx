@@ -7,9 +7,6 @@ import {
 import { useNavigate } from "react-router-dom";
 import routes from "@/routes";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
-import SecondaryButton from "@/components/common/buttons/SecondaryButton";
-import TextButton from "@/components/common/buttons/TextButton";
-import { Home } from "lucide-react";
 
 const NotFound = () => {
   const navigate = useNavigate();

@@ -1,6 +1,6 @@
 import routes from ".";
 import { createBrowserRouter, Navigate, RouteObject } from "react-router-dom";
-import { createElement, ComponentType, FunctionComponent } from "react";
+import { createElement, ComponentType } from "react";
 import PermissionWrapper from "@/components/common/wrappers/PermissionWrapper";
 
 // Page Imports
@@ -16,10 +16,12 @@ import EditProfile from "@/pages/edit-profile";
 import Sandbox from "@/pages/sandbox";
 import { ApplicationContext, LayoutType } from "@/constraints/enums/core-enums";
 import Tenants from "@/pages/tenants";
-import TalentProjectMatching from "@/pages/talent-project-matching";
+import TpmWorkflowDetails from "@/pages/talent-project-matching/details";
+import TpmWorkflows from "@/pages/talent-project-matching";
 import BlankLayout from "@/layout/BlankLayout";
 import DefaultLayout from "@/layout/DefaultLayout";
 import RolesManagement from "@/pages/roles";
+import CreateTpmWorkflow from "@/pages/talent-project-matching/create";
 
 // Define route configuration type
 interface RouteConfig {
@@ -95,8 +97,20 @@ const routesConfig: RouteConfig[] = [
     allowedContexts: [ApplicationContext.USER],
   },
   {
-    path: routes.talentProjectMatching.path,
-    element: TalentProjectMatching,
+    path: routes.tpmWorkflows.path,
+    element: TpmWorkflows,
+    allowedPermissions: ["pages.talent_project_matching"],
+    allowedContexts: [ApplicationContext.USER],
+  },
+  {
+    path: routes.createTpmWorkflow.path,
+    element: CreateTpmWorkflow,
+    allowedPermissions: ["pages.talent_project_matching"],
+    allowedContexts: [ApplicationContext.USER],
+  },
+  {
+    path: routes.tpmWorkflowDetails.path,
+    element: TpmWorkflowDetails,
     allowedPermissions: ["pages.talent_project_matching"],
     allowedContexts: [ApplicationContext.USER],
   },

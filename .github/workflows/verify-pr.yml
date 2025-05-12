@@ -21,6 +21,11 @@ jobs:
       - uses: actions/setup-node@v3
         with:
           node-version: "20.18.0"
+      # Create .npmrc file for GitHub Packages
+      - name: Create .npmrc file
+        run: |
+          echo "@trumio:registry=https://npm.pkg.github.com" > .npmrc
+          echo "//npm.pkg.github.com/:_authToken=\${ORG_READ_GHA_PAT}" >> .npmrc
       # Cache Yarn dependencies
       - name: Cache dependencies
         uses: actions/cache@v3
@@ -48,6 +53,11 @@ jobs:
       - uses: actions/setup-node@v3
         with:
           node-version: "20.18.0"
+      # Create .npmrc file for GitHub Packages
+      - name: Create .npmrc file
+        run: |
+          echo "@trumio:registry=https://npm.pkg.github.com" > .npmrc
+          echo "//npm.pkg.github.com/:_authToken=\${ORG_READ_GHA_PAT}" >> .npmrc
       # Cache Yarn dependencies
       - name: Cache dependencies
         uses: actions/cache@v3

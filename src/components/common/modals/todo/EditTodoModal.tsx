@@ -10,7 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Todo } from "@/constraints/types/project-types";
-import { ArrowDown, ArrowRight, ArrowUp, Check } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp } from "lucide-react";
 
 interface EditTodoModalProps {
   isOpen: boolean;

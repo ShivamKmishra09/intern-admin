@@ -1,12 +1,5 @@
 import React from "react";
-import { Button } from "@/components/ui/button";
-import { Mail, Calendar } from "react-feather";
-import GenericAvatar from "@/components/common/avatars/GenericAvatar";
-import PermissionWrapper from "@/components/common/wrappers/PermissionWrapper";
-import RoleBadge from "@/components/common/badges/RoleBadge";
-import { UserRole } from "@/constraints/enums/core-enums";
-import UserStatusBadge from "@/components/common/badges/UserStatusBadge";
-import UserCard, { User, UserCardProps } from "./UserCard";
+import UserCard, { User } from "./UserCard";
 
 // Main UsersList Component
 interface UsersListProps {

@@ -10,7 +10,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Search, Plus, ArrowLeft, Edit, Trash2, Shield } from "react-feather";
 import { Button } from "@/components/ui/button";
-import { useCoreStore } from "@/stores/core-store";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
 import TextButton from "@/components/common/buttons/TextButton";
 import { Badge } from "@/components/ui/badge";
@@ -547,11 +546,6 @@ const RolesManagement: React.FC = () => {
   const handleViewPermissions = (role: Role) => {
     setSelectedRole(role);
     setIsPermissionsModalOpen(true);
-  };
-
-  const handleEditPermissions = (role: Role) => {
-    setSelectedRole(role);
-    setIsEditPermissionsModalOpen(true);
   };
 
   const handleSaveRole = (updatedRole: Role) => {

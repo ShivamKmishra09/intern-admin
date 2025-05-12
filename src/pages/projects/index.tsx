@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -11,8 +10,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { Filter, Plus, Search } from "lucide-react";
-import Navbar from "@/components/common/navbar";
+import { Filter, Search } from "lucide-react";
 import { useCoreStore } from "@/stores/core-store";
 import PaginatedList from "@/components/common/lists/PaginatedList";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -312,7 +310,6 @@ const ProjectsPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("all");
 
-  const navigate = useNavigate();
   const tenants = useCoreStore((state) => state.tenants);
   const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
   const populateTenants = useCoreStore((state) => state.populateTenants);
@@ -356,10 +353,6 @@ const ProjectsPage: React.FC = () => {
     };
     return counts;
   }, []);
-
-  const handleCreateProject = () => {
-    navigate("/projects/new");
-  };
 
   return (
     <div className="min-h-screen bg-gray-50">
