@@ -1,13 +1,4 @@
-// import { Button, Input, Typography } from "@trumio/trumio-design-system";
-// import { useForm } from "react-hook-form";
-// import { yupResolver } from "@hookform/resolvers/yup";
-// import * as yup from "yup";
 import { useState } from "react";
-// import {
-//   TrumioLogo,
-//   TrumioName,
-//   // Typography,
-// } from "@trumio/trumio-design-system";
 import VerifyOtp from "./components/VerifyOtp";
 import SendOtp from "./components/SendOtp";
 import ResetPassword from "./components/ResetPassword";
