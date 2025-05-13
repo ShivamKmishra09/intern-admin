@@ -1,5 +1,6 @@
 import { UserDetails } from "@/constraints/types/core-types";
 import { TpmWorkflow } from "@/constraints/types/tpm-types";
+import { Roles } from "@/constraints/types/core-types";
 
 export const parseUserDetails = (userDetails: any): UserDetails => {
   return {
@@ -44,5 +45,13 @@ export const parseTpmWorkflow = (tpmWorkflow: any): TpmWorkflow => {
       },
       teamFormationStrategy: tpmWorkflow.config.team_formation_strategy,
     },
+  };
+};
+
+export const parseRoles = (roles: any): Roles => {
+  return {
+    id: roles._id,
+    name: roles.name,
+    userType: roles.user_type,
   };
 };

@@ -6,10 +6,27 @@ import {
   TrumioName,
   Typography,
 } from "@trumio/trumio-design-system";
-import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { Controller, useForm, useWatch } from "react-hook-form";
+import { jwtDecode } from "jwt-decode";
+import { useCoreStore } from "@/stores/core-store";
+import { showToastMessage } from "@/utils/core-utils";
+import { ToastType } from "@/constraints/enums/core-enums";
+import { createOtpService, verifyOtpService } from "@/services/auth-service";
+import { useNavigate } from "react-router-dom";
+import VerifyOtp from "./components/VeriftyOtp";
+import { Link } from "react-router-dom";
+import routes from "@/routes/index";
+
+interface InvitationTokenPayload {
+  email: string;
+  user_id: string;
+  token_type: string;
+  iat: number;
+  exp?: number;
+}
 
 interface SignupFormData {
   firstName: string;
@@ -26,6 +43,13 @@ const signupSchema = yup.object().shape({
   password: yup
     .string()
     .min(8, "Password must be at least 8 characters")
+    .matches(/[A-Z]/, "Password must contain at least one uppercase letter")
+    .matches(/[a-z]/, "Password must contain at least one lowercase letter")
+    .matches(/\d/, "Password must contain at least one digit")
+    .matches(
+      /[@$!%*?&#^()_\-+=]/,
+      "Password must contain at least one special character"
+    )
     .required("Password is required"),
   confirmPassword: yup
     .string()
@@ -34,36 +58,121 @@ const signupSchema = yup.object().shape({
 });
 
 const Signup = () => {
+  const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [userId, setUserId] = useState("");
+  const [isOtpSent, setIsOtpSent] = useState(false);
+  const [isOtpVerified, setIsOtpVerified] = useState(false);
+  const [isOtpLoading, setIsOtpLoading] = useState(false);
+  const [otp, setOtp] = useState("");
 
   const {
-    register,
     handleSubmit,
-    // formState: { errors },
-    // setValue,
-    watch,
+    formState: { errors },
+    setValue,
+    control,
   } = useForm<SignupFormData>({
     resolver: yupResolver(signupSchema),
     defaultValues: {
       firstName: "",
       lastName: "",
-      email: "john.doe@example.com", // Prefilled email
+      email: "",
       password: "",
       confirmPassword: "",
     },
   });
 
+  const userDetails = useCoreStore((state) => state.userDetails);
+  if (userDetails) {
+    //logout
+  }
+
+  const localFormData = useWatch({ control });
+  const queryParams = new URLSearchParams(location.search);
+  const requestToken = queryParams.get("invitation_token");
+
+  useEffect(() => {
+    if (requestToken) {
+      const decodedToken = jwtDecode<InvitationTokenPayload>(requestToken);
+      console.log(decodedToken);
+      if (decodedToken) {
+        const { email, user_id } = decodedToken;
+        const expiryDate = decodedToken.exp
+          ? new Date(decodedToken.exp * 1000)
+          : null;
+        const currentDate = new Date();
+
+        if (expiryDate && expiryDate < currentDate) {
+          console.error("Token has expired");
+          showToastMessage(ToastType.ERROR, "Token has expired");
+          return;
+        }
+        setUserId(user_id);
+
+        if (email && email !== localFormData.email) {
+          setValue("email", email);
+        }
+      }
+    }
+  }, [requestToken, setValue, localFormData?.email]);
+
+  const onVerifyOtp = async (otp: string) => {
+    setOtp(otp);
+    await handleSubmit(onSubmit)();
+  };
   const onSubmit = async (data: SignupFormData) => {
     setIsSubmitting(true);
+    if (!userId) {
+      showToastMessage(ToastType.ERROR, "Token has expired");
+      return;
+    }
     try {
-      // Handle signup logic here
-      console.log("Form data:", data);
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      const name = data.firstName + " " + data.lastName;
+      console.log(otp, name, userId, data.password);
+      const response = await verifyOtpService(userId, otp, name, data.password);
+      console.log("OTP verification response:", response);
+      if (response && response.status === 200) {
+        setIsOtpVerified(true);
+        showToastMessage(
+          ToastType.SUCCESS,
+          response.data.message || "Account created successfully"
+        );
+        navigate("/signin");
+      } else {
+        showToastMessage(
+          ToastType.ERROR,
+          response?.data.message || "Failed to verify OTP."
+        );
+      }
     } catch (error) {
-      console.error("Signup error:", error);
+      showToastMessage(ToastType.ERROR, "OTP verification failed.");
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleSendOtp = async () => {
+    setIsOtpLoading(true);
+    try {
+      const response = await createOtpService(userId);
+      console.log("OTP response:", response);
+      // Check for a successful response (customize as per your service's return shape)
+      if (response && response.status === 200) {
+        setIsOtpSent(true);
+        showToastMessage(
+          ToastType.SUCCESS,
+          response.data.message || "OTP sent successfully."
+        );
+      } else {
+        showToastMessage(
+          ToastType.ERROR,
+          response?.data.message || "Failed to send OTP."
+        );
+      }
+    } catch (error) {
+      showToastMessage(ToastType.ERROR, "Failed to send OTP.");
+    } finally {
+      setIsOtpLoading(false);
     }
   };
 
@@ -96,57 +205,127 @@ const Signup = () => {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Input
-                label="First Name"
-                placeholder="Enter first name"
-                {...register("firstName")}
+              <Controller
+                name="firstName"
+                control={control}
+                render={({ field }) => (
+                  <>
+                    <Input
+                      {...field}
+                      label="First Name"
+                      value={field.value || ""}
+                      onchange={field.onChange}
+                      placeholder="Enter first name"
+                      hasError={errors.firstName ? true : false}
+                      errorMessage={errors.firstName?.message}
+                    />
+                  </>
+                )}
               />
             </div>
             <div>
-              <Input
-                label="Last Name"
-                placeholder="Enter last name"
-                {...register("lastName")}
+              <Controller
+                name="lastName"
+                control={control}
+                render={({ field }) => (
+                  <>
+                    <Input
+                      {...field}
+                      value={field.value || ""}
+                      label="Last Name"
+                      onchange={field.onChange}
+                      placeholder="Enter last name"
+                      hasError={errors.lastName ? true : false}
+                      errorMessage={errors.lastName?.message}
+                    />
+                  </>
+                )}
               />
             </div>
           </div>
 
-          <Input
-            label="Email"
-            placeholder="Enter your email"
-            {...register("email")}
-            disabled={true}
-            value={watch("email")}
+          <Controller
+            name="email"
+            control={control}
+            render={({ field }) => (
+              <>
+                <Input
+                  {...field}
+                  label="Email"
+                  placeholder="Enter your email"
+                  value={field.value || ""}
+                  disabled={true}
+                />
+              </>
+            )}
           />
-
-          <Input
-            label="Password"
-            placeholder="Enter your password"
-            type="password"
-            {...register("password")}
+          <Controller
+            name="password"
+            control={control}
+            render={({ field }) => (
+              <>
+                <Input
+                  {...field}
+                  label="Password"
+                  placeholder="Enter your password"
+                  value={field.value || ""}
+                  type="password"
+                  onchange={field.onChange}
+                  hasError={errors.password ? true : false}
+                  errorMessage={errors.password?.message}
+                />
+              </>
+            )}
           />
-
-          <Input
-            label="Confirm Password"
-            placeholder="Confirm your password"
-            type="password"
-            {...register("confirmPassword")}
+          <Controller
+            name="confirmPassword"
+            control={control}
+            render={({ field }) => (
+              <>
+                <Input
+                  {...field}
+                  label="Confirm Password"
+                  placeholder="Confirm your password"
+                  type="password"
+                  value={field.value || ""}
+                  onchange={field.onChange}
+                  hasError={errors.confirmPassword ? true : false}
+                  errorMessage={errors.confirmPassword?.message}
+                />
+              </>
+            )}
           />
+          {!isOtpSent && (
+            <Button
+              variant="primary"
+              className="w-full mt-2"
+              onClick={handleSendOtp}
+              disabled={isOtpLoading}
+            >
+              {isOtpLoading ? "Sending OTP..." : "Send OTP"}
+            </Button>
+          )}
 
-          <Button
-            variant="primary"
-            className="w-full mt-6"
-            disabled={isSubmitting}
-          >
-            {isSubmitting ? "Creating Account..." : "Sign Up"}
-          </Button>
+          {isOtpSent && !isOtpVerified && (
+            <VerifyOtp
+              onSubmit={onVerifyOtp}
+              onResendOtp={handleSendOtp}
+              isSubmitting={isSubmitting}
+            />
+          )}
 
           <div className="text-center mt-4">
             <Typography size="14" variant="regular" className="text-grey-500">
               Already have an account?{" "}
-              <a href="/login" className="text-primary font-medium">
-                Log In
-              </a>
+              {/* <Link ="/signin" className="text-primary font-medium">
+                Sign In
+              </a> */}
+              <Link
+                to={routes.signin.path}
+                className="text-primary font-medium cursor-pointer"
+              >
+                Sign In
+              </Link>
             </Typography>
           </div>
         </form>

@@ -2,6 +2,7 @@ const baseUrl = import.meta.env.VITE_APP_BASE_URL;
 const sandboxBaseUrl = import.meta.env.VITE_APP_SANDBOX_BASE_URL;
 
 const serviceUrls = {
+  // flexAdmin: `${baseUrl}/api/v1`,
   flexAdmin: `${baseUrl}/${import.meta.env.VITE_APP_ADMIN_PATH}/api/v1`,
   tpm: `${sandboxBaseUrl}/${import.meta.env.VITE_APP_SANDBOX_PATH}/api/v1`,
 };
