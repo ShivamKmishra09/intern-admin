@@ -1,5 +1,4 @@
-import { UserRole } from "../enums/core-enums";
-
+import { UserRole, UserType } from "../enums/core-enums";
 export type UserDetails = {
   id: string;
   name: string;
@@ -30,6 +29,23 @@ export type CoreActions = {
   populateTenants: (options?: { force?: boolean }) => void;
   selectTenant: (tenantIndex: number | null) => void;
 };
+
+export type Roles = {
+  id: string;
+  name: string;
+  userType: UserType;
+};
+
+export type RoleState = {
+  isRolesLoading: boolean;
+  roles: Roles[];
+};
+
+export type RoleActions = {
+  populateRoles: (options?: { force?: boolean }) => void;
+};
+
+export type RoleStore = RoleState & RoleActions;
 
 export type CoreStore = CoreState & CoreActions;
 

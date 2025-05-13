@@ -1,0 +1,183 @@
+import axios from "axios";
+import { routes } from "@/utils/api";
+import { handleError } from "@/utils/error-utils";
+import { parseUserDetails, parseRoles } from "@/utils/parsing-utils";
+
+/**
+ * Sends a request to create an OTP for the given user ID.
+ * @param id - The user ID for which to create the OTP.
+ * @returns The Axios response or undefined if an error occurs.
+ */
+export const createOtpService = async (id: string) => {
+  try {
+    const response = await axios.post(routes.flexAdmin.auth.createOtp, {
+      id: id,
+    });
+    return response;
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while creating Otp"
+    );
+  }
+};
+
+/**
+ * Verifies the OTP for a user during signup.
+ * @param id - The user ID.
+ * @param otp - The OTP to verify.
+ * @param name - The user's name.
+ * @param password - The user's password.
+ * @returns The Axios response or undefined if an error occurs.
+ */
+export const verifyOtpService = async (
+  id: string,
+  otp: string,
+  name: string,
+  password: string
+) => {
+  try {
+    const response = await axios.post(routes.flexAdmin.auth.verifyOtp, {
+      id: id,
+      otp: otp,
+      name: name,
+      password: password,
+    });
+    return response;
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while verifying Otp"
+    );
+  }
+};
+
+/**
+ * Invites a user by email and assigns roles.
+ * @param email - The email address of the user to invite.
+ * @param roleIds - An array of role IDs to assign.
+ * @returns The Axios response or undefined if an error occurs.
+ */
+export const inviteUserService = async (email: string, roleIds: string[]) => {
+  const config = { withCredentials: true };
+  try {
+    const response = await axios.post(
+      routes.flexAdmin.auth.inviteUser,
+      {
+        email: email,
+        role_ids: roleIds,
+      },
+      config
+    );
+    return response;
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while inviting user"
+    );
+  }
+};
+
+/**
+ * Fetches the list of roles from the backend.
+ * @returns The Axios response or undefined if an error occurs.
+ */
+export const getRolesService = async () => {
+  const config = { withCredentials: true };
+  try {
+    const response = await axios.get(routes.flexAdmin.role.getRoles, config);
+    const roles = Array.isArray(response?.data)
+      ? response.data.map(parseRoles)
+      : [];
+    return roles;
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while fetching roles"
+    );
+  }
+};
+
+/**
+ * Fetches the details of the currently authenticated user.
+ * @returns The parsed user details or undefined if an error occurs.
+ */
+export const getUserDetailsService = async () => {
+  const config = { withCredentials: true };
+  try {
+    const response = await axios.get(routes.flexAdmin.user.me, config);
+    return parseUserDetails(response.data);
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while fetching roles"
+    );
+  }
+};
+
+/**
+ * Requests a password reset for the given email address.
+ * @param email - The email address to send the password reset OTP to.
+ * @returns The Axios response or undefined if an error occurs.
+ */
+export const requestPasswordResetService = async (email: string) => {
+  try {
+    const response = await axios.post(routes.flexAdmin.passwordReset.request, {
+      email: email,
+    });
+    return response;
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while requesting password reset"
+    );
+  }
+};
+
+/**
+ * Verifies the OTP for password reset.
+ * @param userId - The user ID.
+ * @param otp - The OTP to verify.
+ * @returns The Axios response or undefined if an error occurs.
+ */
+export const verifyPasswordResetOtpService = async (
+  userId: string,
+  otp: string
+) => {
+  try {
+    const response = await axios.post(routes.flexAdmin.passwordReset.verify, {
+      user_id: userId,
+      otp: otp,
+    });
+    return response;
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while verifying password reset Otp"
+    );
+  }
+};
+
+/**
+ * Resets the password for a user.
+ * @param userId - The user ID.
+ * @param newPassword - The new password to set.
+ * @returns The Axios response or undefined if an error occurs.
+ */
+export const resetPasswordService = async (
+  userId: string,
+  newPassword: string
+) => {
+  try {
+    const response = await axios.post(routes.flexAdmin.passwordReset.reset, {
+      user_id: userId,
+      new_password: newPassword,
+    });
+    return response;
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while resetting password"
+    );
+  }
+};
