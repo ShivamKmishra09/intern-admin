@@ -14,9 +14,11 @@ import { jwtDecode } from "jwt-decode";
 import { useCoreStore } from "@/stores/core-store";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
-import { createOtpService, verifyOtpService } from "@/services/auth-services";
+import { createOtpService, verifyOtpService } from "@/services/auth-service";
 import { useNavigate } from "react-router-dom";
 import VerifyOtp from "./components/VeriftyOtp";
+import { Link } from "react-router-dom";
+import routes from "@/routes/index";
 
 interface InvitationTokenPayload {
   email: string;
@@ -32,7 +34,6 @@ interface SignupFormData {
   email: string;
   password: string;
   confirmPassword: string;
-  // otp: string;
 }
 
 const signupSchema = yup.object().shape({
@@ -54,10 +55,6 @@ const signupSchema = yup.object().shape({
     .string()
     .oneOf([yup.ref("password")], "Passwords must match")
     .required("Confirm password is required"),
-  // otp: yup
-  //   .string()
-  //   .required("OTP is required")
-  //   .length(6, "OTP must be 6 digits"),
 });
 
 const Signup = () => {
@@ -82,7 +79,6 @@ const Signup = () => {
       email: "",
       password: "",
       confirmPassword: "",
-      // otp: "",
     },
   });
 
@@ -111,7 +107,6 @@ const Signup = () => {
           showToastMessage(ToastType.ERROR, "Token has expired");
           return;
         }
-        // Set the userId
         setUserId(user_id);
 
         if (email && email !== localFormData.email) {
@@ -312,33 +307,6 @@ const Signup = () => {
           )}
 
           {isOtpSent && !isOtpVerified && (
-            // <>
-            //   <Controller
-            //     name="otp"
-            //     control={control}
-            //     render={({ field }) => (
-            //       <>
-            //         <Input
-            //           {...field}
-            //           label="Enter OTP"
-            //           placeholder="Enter the OTP sent to your email"
-            //           value={field.value || ""}
-            //           onchange={field.onChange}
-            //           hasError={errors.otp ? true : false}
-            //           errorMessage={errors.otp?.message}
-            //         />
-            //       </>
-            //     )}
-            //   />
-            //   <Button
-            //     variant="primary"
-            //     className="w-full mt-6"
-            //     onClick={handleSubmit(onSubmit)}
-            //     disabled={isSubmitting}
-            //   >
-            //     {isSubmitting ? "Creating Account..." : "Verify & Sign Up"}
-            //   </Button>
-            // </>
             <VerifyOtp
               onSubmit={onVerifyOtp}
               onResendOtp={handleSendOtp}
@@ -349,9 +317,15 @@ const Signup = () => {
           <div className="text-center mt-4">
             <Typography size="14" variant="regular" className="text-grey-500">
               Already have an account?{" "}
-              <a href="/signin" className="text-primary font-medium">
+              {/* <Link ="/signin" className="text-primary font-medium">
                 Sign In
-              </a>
+              </a> */}
+              <Link
+                to={routes.signin.path}
+                className="text-primary font-medium cursor-pointer"
+              >
+                Sign In
+              </Link>
             </Typography>
           </div>
         </form>

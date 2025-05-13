@@ -1,13 +1,17 @@
 import axios from "axios";
 import { routes } from "@/utils/api";
 import { handleError } from "@/utils/error-utils";
-import { parseUserDetails } from "@/utils/parsing-utils";
+import { parseUserDetails, parseRoles } from "@/utils/parsing-utils";
 
+/**
+ * Sends a request to create an OTP for the given user ID.
+ * @param id - The user ID for which to create the OTP.
+ * @returns The Axios response or undefined if an error occurs.
+ */
 export const createOtpService = async (id: string) => {
   try {
     const response = await axios.post(routes.flexAdmin.auth.createOtp, {
       id: id,
-      user_type: "SUPER_ADMIN",
     });
     return response;
   } catch (error) {
@@ -18,6 +22,14 @@ export const createOtpService = async (id: string) => {
   }
 };
 
+/**
+ * Verifies the OTP for a user during signup.
+ * @param id - The user ID.
+ * @param otp - The OTP to verify.
+ * @param name - The user's name.
+ * @param password - The user's password.
+ * @returns The Axios response or undefined if an error occurs.
+ */
 export const verifyOtpService = async (
   id: string,
   otp: string,
@@ -40,6 +52,12 @@ export const verifyOtpService = async (
   }
 };
 
+/**
+ * Invites a user by email and assigns roles.
+ * @param email - The email address of the user to invite.
+ * @param roleIds - An array of role IDs to assign.
+ * @returns The Axios response or undefined if an error occurs.
+ */
 export const inviteUserService = async (email: string, roleIds: string[]) => {
   const config = { withCredentials: true };
   try {
@@ -60,11 +78,18 @@ export const inviteUserService = async (email: string, roleIds: string[]) => {
   }
 };
 
+/**
+ * Fetches the list of roles from the backend.
+ * @returns The Axios response or undefined if an error occurs.
+ */
 export const getRolesService = async () => {
   const config = { withCredentials: true };
   try {
     const response = await axios.get(routes.flexAdmin.role.getRoles, config);
-    return response;
+    const roles = Array.isArray(response?.data)
+      ? response.data.map(parseRoles)
+      : [];
+    return roles;
   } catch (error) {
     handleError(
       error as Error,
@@ -73,6 +98,10 @@ export const getRolesService = async () => {
   }
 };
 
+/**
+ * Fetches the details of the currently authenticated user.
+ * @returns The parsed user details or undefined if an error occurs.
+ */
 export const getUserDetailsService = async () => {
   const config = { withCredentials: true };
   try {
@@ -86,6 +115,11 @@ export const getUserDetailsService = async () => {
   }
 };
 
+/**
+ * Requests a password reset for the given email address.
+ * @param email - The email address to send the password reset OTP to.
+ * @returns The Axios response or undefined if an error occurs.
+ */
 export const requestPasswordResetService = async (email: string) => {
   try {
     const response = await axios.post(routes.flexAdmin.passwordReset.request, {
@@ -99,6 +133,13 @@ export const requestPasswordResetService = async (email: string) => {
     );
   }
 };
+
+/**
+ * Verifies the OTP for password reset.
+ * @param userId - The user ID.
+ * @param otp - The OTP to verify.
+ * @returns The Axios response or undefined if an error occurs.
+ */
 export const verifyPasswordResetOtpService = async (
   userId: string,
   otp: string
@@ -117,6 +158,12 @@ export const verifyPasswordResetOtpService = async (
   }
 };
 
+/**
+ * Resets the password for a user.
+ * @param userId - The user ID.
+ * @param newPassword - The new password to set.
+ * @returns The Axios response or undefined if an error occurs.
+ */
 export const resetPasswordService = async (
   userId: string,
   newPassword: string

@@ -21,7 +21,7 @@ import PrimaryButton from "@/components/common/buttons/PrimaryButton";
 import SecondaryButton from "@/components/common/buttons/SecondaryButton";
 import { useNavigate } from "react-router-dom";
 import routes from "@/routes";
-import { inviteUserService } from "@/services/auth-services";
+import { inviteUserService } from "@/services/auth-service";
 import { showToastMessage } from "@/utils/core-utils";
 import { mockUsers } from "@/mocks/user-mocks";
 
