@@ -183,11 +183,16 @@ export const resetPasswordService = async (
 };
 
 export const signInService = async (email: string, password: string) => {
+  const config = { withCredentials: true };
   try {
-    const response = await axios.post(routes.flexAdmin.auth.signIn, {
-      email: email,
-      password: password,
-    });
+    const response = await axios.post(
+      routes.flexAdmin.auth.signIn,
+      {
+        email: email,
+        password: password,
+      },
+      config
+    );
     return response;
   } catch (error) {
     handleError(
