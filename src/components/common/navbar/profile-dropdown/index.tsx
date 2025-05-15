@@ -28,6 +28,8 @@ import {
 } from "react-feather";
 import TenantAccordionBody from "./TenantAccordionBody";
 import routes from "@/routes";
+import { signOutService } from "@/services/auth-service";
+import { useNavigate } from "react-router-dom";
 
 function TenantProfile() {
   const userDetails = useCoreStore((state) => state.userDetails);
@@ -93,6 +95,7 @@ function TenantProfile() {
 
 // Component for the profile dropdown menu
 export default function ProfileDropdown() {
+  const navigate = useNavigate();
   const userDetails = useCoreStore((state) => state.userDetails);
   const tenants = useCoreStore((state) => state.tenants);
   const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
@@ -107,7 +110,21 @@ export default function ProfileDropdown() {
     e.preventDefault();
     setIsLoggingOut(true);
     try {
-      showToastMessage(ToastType.SUCCESS, "Logged out successfully");
+      const response = await signOutService();
+      if (!response || response.status !== 200) {
+        showToastMessage(
+          ToastType.ERROR,
+          response?.data?.message || "Logout failed"
+        );
+        setIsLoggingOut(false);
+        return;
+      }
+
+      showToastMessage(
+        ToastType.SUCCESS,
+        response.data?.message || "Logged out successfully"
+      );
+      navigate(routes.signin.path);
     } catch (error: unknown) {
       showToastMessage(
         ToastType.ERROR,
@@ -147,7 +164,7 @@ export default function ProfileDropdown() {
                 <div className="flex flex-row items-center gap-x-3.5">
                   <GenericAvatar
                     name={`${userDetails.name}`}
-                    imageUri={userDetails.imageUri}
+                    // imageUri={userDetails.imageUri}
                     size="sm"
                   />
                   <div>
