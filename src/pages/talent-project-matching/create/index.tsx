@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, ChangeEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Card,
@@ -8,22 +8,25 @@ import {
   CardContent,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import Textarea from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
-  Users,
   ArrowLeft,
-  Percent,
+  Users,
   FileText,
   UserCheck,
   ChevronRight,
   AlertTriangle,
-} from "lucide-react";
-import PrimaryButton from "@/components/common/buttons/PrimaryButton";
-import SecondaryButton from "@/components/common/buttons/SecondaryButton";
+} from "react-feather";
 import TextButton from "@/components/common/buttons/TextButton";
+import PrimaryButton from "@/components/common/buttons/PrimaryButton";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
+import routes from "@/routes";
+import CohortSelection, {
+  Cohort,
+} from "@/components/talent-project-matching/CohortSelection";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Slider } from "@/components/ui/slider";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
@@ -35,12 +38,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import routes from "@/routes";
-
-interface WeightConfig {
-  resumeWeight: number;
-  assessmentWeight: number;
-}
 
 interface ConfigItem {
   name: string;
@@ -101,218 +98,16 @@ const WeightConfigModal: React.FC<{
   );
 };
 
-const OverallWeightConfig: React.FC<{
-  weightConfig: WeightConfig;
-  onWeightChange: (field: keyof WeightConfig, val: number) => void;
-  resumeConfig: ConfigItem[];
-  assessmentConfig: ConfigItem[];
-  onResumeConfigChange: (idx: number, val: number) => void;
-  onAssessmentConfigChange: (idx: number, val: number) => void;
-}> = ({
-  weightConfig,
-  onWeightChange,
-  resumeConfig,
-  assessmentConfig,
-  onResumeConfigChange,
-  onAssessmentConfigChange,
-}) => (
-  <Card className="shadow-card border-0">
-    <CardHeader>
-      <CardTitle className="flex items-center gap-2">
-        <Percent className="text-primary-dark" size={20} />
-        Overall Score Weights
-      </CardTitle>
-      <CardDescription>
-        Define how resume and assessment scores contribute to the final score
-      </CardDescription>
-    </CardHeader>
-    <CardContent className="space-y-6">
-      <div className="p-4 bg-primary-light/60 rounded-lg transition-colors">
-        <div className="flex justify-between items-center mb-2">
-          <Label>Resume Weight</Label>
-          <Badge variant="secondary">{weightConfig.resumeWeight}%</Badge>
-        </div>
-        <Slider
-          value={[weightConfig.resumeWeight]}
-          min={0}
-          max={100}
-          step={5}
-          onValueChange={(v) => onWeightChange("resumeWeight", v[0])}
-          className="accent-primary"
-        />
-        <div className="mt-2 flex justify-between items-center">
-          <p className="text-xs text-gray-500">
-            How much the resume evaluation contributes to the final score
-          </p>
-          <Dialog>
-            <DialogTrigger>
-              <TextButton
-                text="Configure Weights"
-                icon={<ChevronRight size={16} className="text-white" />}
-                iconPosition="right"
-                bgDark
-              />
-            </DialogTrigger>
-            <WeightConfigModal
-              title="Resume Evaluation Weights"
-              description="Configure how different aspects of the resume contribute to the resume score"
-              icon={<FileText className="text-primary" size={20} />}
-              configs={resumeConfig}
-              onConfigChange={onResumeConfigChange}
-            />
-          </Dialog>
-        </div>
-      </div>
-
-      <div className="p-4 bg-primary-light/60 rounded-lg transition-colors">
-        <div className="flex justify-between items-center mb-2">
-          <Label>Assessment Weight</Label>
-          <Badge variant="secondary">{weightConfig.assessmentWeight}%</Badge>
-        </div>
-        <Slider
-          value={[weightConfig.assessmentWeight]}
-          min={0}
-          max={100}
-          step={5}
-          onValueChange={(v) => onWeightChange("assessmentWeight", v[0])}
-          className="accent-primary"
-        />
-        <div className="mt-2 flex justify-between items-center">
-          <p className="text-xs text-gray-500">
-            How much the assessment evaluation contributes to the final score
-          </p>
-          <Dialog>
-            <DialogTrigger>
-              <TextButton
-                text="Configure Weights"
-                icon={<ChevronRight size={16} className="text-white" />}
-                iconPosition="right"
-                bgDark
-              />
-            </DialogTrigger>
-            <WeightConfigModal
-              title="Assessment Evaluation Weights"
-              description="Configure how different aspects of the assessment contribute to the assessment score"
-              icon={<UserCheck className="text-primary" size={20} />}
-              configs={assessmentConfig}
-              onConfigChange={onAssessmentConfigChange}
-            />
-          </Dialog>
-        </div>
-      </div>
-
-      {weightConfig.resumeWeight + weightConfig.assessmentWeight !== 100 && (
-        <Alert variant="destructive" className="mt-2">
-          <AlertTriangle className="text-yellow-600" size={16} />
-          <AlertTitle>Invalid Total</AlertTitle>
-          <AlertDescription>
-            Weights must sum to 100% (Current:{" "}
-            {weightConfig.resumeWeight + weightConfig.assessmentWeight}%)
-          </AlertDescription>
-        </Alert>
-      )}
-    </CardContent>
-  </Card>
-);
-
-const TeamFormationStrategy: React.FC<{
-  strategy: "similar" | "balanced";
-  onStrategyChange: (strategy: "similar" | "balanced") => void;
-}> = ({ strategy, onStrategyChange }) => (
-  <Card className="shadow-card border-0">
-    <CardHeader>
-      <CardTitle className="flex items-center gap-2">
-        <Users className="text-primary-dark" size={20} />
-        Team Formation Strategy
-      </CardTitle>
-      <CardDescription>
-        Choose how talents should be grouped into teams
-      </CardDescription>
-    </CardHeader>
-    <CardContent>
-      <RadioGroup
-        value={strategy}
-        onValueChange={(value) =>
-          onStrategyChange(value as "similar" | "balanced")
-        }
-        className="space-y-6"
-      >
-        <div
-          className={`flex items-start space-x-3 p-5 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer border ${
-            strategy === "similar"
-              ? "border-primary bg-primary-light/30"
-              : "border-gray-100"
-          }`}
-        >
-          <RadioGroupItem value="similar" id="similar" className="mt-1.5" />
-          <div className="flex-1">
-            <Label
-              htmlFor="similar"
-              className="flex flex-col items-start cursor-pointer w-full"
-            >
-              <span className="font-medium text-lg mb-1.5">
-                Clusters of Similar Scores
-              </span>
-              <span className="text-sm text-gray-600">
-                Group talents with similar skill levels together
-              </span>
-              <div className="mt-4 flex items-center gap-2">
-                <div className="bg-blue-100 p-2 rounded-full">
-                  <Users size={16} className="text-blue-600" />
-                </div>
-                <span className="text-xs font-medium text-blue-600">
-                  Creates homogeneous teams
-                </span>
-              </div>
-            </Label>
-          </div>
-        </div>
-
-        <div
-          className={`flex items-start space-x-3 p-5 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer border ${
-            strategy === "balanced"
-              ? "border-primary bg-primary-light/30"
-              : "border-gray-100"
-          }`}
-        >
-          <RadioGroupItem value="balanced" id="balanced" className="mt-1.5" />
-          <div className="flex-1">
-            <Label
-              htmlFor="balanced"
-              className="flex flex-col items-start cursor-pointer w-full"
-            >
-              <span className="font-medium text-lg mb-1.5">Balanced Teams</span>
-              <span className="text-sm text-gray-600">
-                Distribute talents evenly across teams to ensure balanced skill
-                levels
-              </span>
-              <div className="mt-4 flex items-center gap-2">
-                <div className="bg-green-100 p-2 rounded-full">
-                  <Users size={16} className="text-green-600" />
-                </div>
-                <span className="text-xs font-medium text-green-600">
-                  Creates diverse teams with mixed abilities
-                </span>
-              </div>
-            </Label>
-          </div>
-        </div>
-      </RadioGroup>
-    </CardContent>
-  </Card>
-);
-
 const CreateWorkflowPage: React.FC = () => {
   const navigate = useNavigate();
-  const [workflowName, setWorkflowName] = useState("");
-  const [workflowDescription, setWorkflowDescription] = useState("");
-  const [weightConfig, setWeightConfig] = useState<WeightConfig>({
+  const [selectedCohort, setSelectedCohort] = useState<Cohort | null>(null);
+  const [formData, setFormData] = useState({
+    name: "",
+    description: "",
+    teamStrategy: "balanced",
     resumeWeight: 50,
     assessmentWeight: 50,
   });
-  const [teamStrategy, setTeamStrategy] = useState<"similar" | "balanced">(
-    "balanced"
-  );
   const [resumeConfig, setResumeConfig] = useState<ConfigItem[]>([
     {
       name: "Technical Skills",
@@ -348,14 +143,36 @@ const CreateWorkflowPage: React.FC = () => {
     },
   ]);
 
-  const handleWeightConfigChange = (
-    field: keyof WeightConfig,
-    value: number
-  ) => {
-    setWeightConfig((prev) => ({
-      ...prev,
-      [field]: value,
-    }));
+  const handleSubmit = () => {
+    if (!selectedCohort) {
+      showToastMessage(ToastType.ERROR, "Please select a cohort");
+      return;
+    }
+    if (formData.resumeWeight + formData.assessmentWeight !== 100) {
+      showToastMessage(ToastType.ERROR, "Overall weights must sum to 100%");
+      return;
+    }
+    const resumeTotal = resumeConfig.reduce((sum, cfg) => sum + cfg.weight, 0);
+    const assessmentTotal = assessmentConfig.reduce(
+      (sum, cfg) => sum + cfg.weight,
+      0
+    );
+    if (resumeTotal !== 100 || assessmentTotal !== 100) {
+      showToastMessage(
+        ToastType.ERROR,
+        "Component weights must each sum to 100%"
+      );
+      return;
+    }
+    // Handle form submission
+    console.log({
+      ...formData,
+      cohort: selectedCohort,
+      resumeConfig,
+      assessmentConfig,
+    });
+    showToastMessage(ToastType.SUCCESS, "Workflow created successfully!");
+    navigate(routes.tpmWorkflows.path);
   };
 
   const handleResumeConfigChange = (idx: number, value: number) => {
@@ -370,22 +187,8 @@ const CreateWorkflowPage: React.FC = () => {
     );
   };
 
-  const handleCreate = () => {
-    if (!workflowName.trim()) {
-      showToastMessage(ToastType.ERROR, "Please enter a workflow name");
-      return;
-    }
-    if (weightConfig.resumeWeight + weightConfig.assessmentWeight !== 100) {
-      showToastMessage(ToastType.ERROR, "Weights must sum to 100%");
-      return;
-    }
-    // Handle workflow creation
-    showToastMessage(ToastType.SUCCESS, "Workflow created successfully!");
-    navigate(routes.tpmWorkflows.path);
-  };
-
   return (
-    <div className="container mx-auto p-6 max-w-4xl">
+    <div className="container mx-auto p-6 max-w-3xl">
       <div className="mb-6">
         <TextButton
           text="Back"
@@ -395,57 +198,279 @@ const CreateWorkflowPage: React.FC = () => {
         />
       </div>
 
-      <div className="space-y-6">
-        <Card className="shadow-card border-0">
-          <CardHeader>
-            <CardTitle>Basic Information</CardTitle>
-            <CardDescription>
-              Enter the basic details for your workflow
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
+      <Card className="shadow-sm border-0">
+        <CardHeader>
+          <CardTitle>Create New Workflow</CardTitle>
+          <CardDescription>
+            Set up a new talent project matching workflow
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-6">
+            {/* Cohort Selection */}
             <div className="space-y-2">
-              <Label htmlFor="name">Workflow Name</Label>
-              <Input
-                id="name"
-                placeholder="Enter workflow name"
-                value={workflowName}
-                onChange={(e) => setWorkflowName(e.target.value)}
+              <Label>Select Cohort</Label>
+              <CohortSelection
+                selectedCohort={selectedCohort}
+                onCohortSelect={setSelectedCohort}
               />
+              {selectedCohort && (
+                <div className="mt-2 p-3 bg-gray-50 rounded-lg">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="font-medium">{selectedCohort.name}</p>
+                      <p className="text-sm text-gray-600 mt-1">
+                        {selectedCohort.description}
+                      </p>
+                    </div>
+                    <TextButton
+                      text="Change"
+                      onClick={() => setSelectedCohort(null)}
+                      className="text-xs"
+                    />
+                  </div>
+                </div>
+              )}
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="description">Description</Label>
-              <Input
-                id="description"
-                placeholder="Enter workflow description"
-                value={workflowDescription}
-                onChange={(e) => setWorkflowDescription(e.target.value)}
-              />
+
+            {/* Basic Information */}
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="name">Workflow Name</Label>
+                <Input
+                  id="name"
+                  value={formData.name}
+                  onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                    setFormData({ ...formData, name: e.target.value })
+                  }
+                  placeholder="Enter workflow name"
+                  required
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="description">Description</Label>
+                <Textarea
+                  id="description"
+                  value={formData.description}
+                  onChange={(e: ChangeEvent<HTMLTextAreaElement>) =>
+                    setFormData({ ...formData, description: e.target.value })
+                  }
+                  placeholder="Enter workflow description"
+                  required
+                />
+              </div>
             </div>
-          </CardContent>
-        </Card>
 
-        <OverallWeightConfig
-          weightConfig={weightConfig}
-          onWeightChange={handleWeightConfigChange}
-          resumeConfig={resumeConfig}
-          assessmentConfig={assessmentConfig}
-          onResumeConfigChange={handleResumeConfigChange}
-          onAssessmentConfigChange={handleAssessmentConfigChange}
-        />
+            {/* Configuration */}
+            <div className="space-y-6">
+              <div className="space-y-2">
+                <Label>Team Formation Strategy</Label>
+                <RadioGroup
+                  value={formData.teamStrategy}
+                  onValueChange={(value) =>
+                    setFormData({ ...formData, teamStrategy: value })
+                  }
+                  className="space-y-3"
+                >
+                  <div
+                    className={`flex items-start space-x-3 p-4 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer border ${
+                      formData.teamStrategy === "similar"
+                        ? "border-primary bg-primary/5"
+                        : "border-gray-100"
+                    }`}
+                  >
+                    <RadioGroupItem
+                      value="similar"
+                      id="similar"
+                      className="mt-1"
+                    />
+                    <div className="flex-1">
+                      <Label
+                        htmlFor="similar"
+                        className="flex flex-col items-start cursor-pointer w-full"
+                      >
+                        <span className="font-medium text-lg mb-1.5">
+                          Clusters of Similar Scores
+                        </span>
+                        <span className="text-sm text-gray-600">
+                          Group talents with similar skill levels together
+                        </span>
+                        <div className="mt-3 flex items-center gap-2">
+                          <div className="bg-blue-100 p-2 rounded-full">
+                            <Users size={16} className="text-blue-600" />
+                          </div>
+                          <span className="text-xs font-medium text-blue-600">
+                            Creates homogeneous teams
+                          </span>
+                        </div>
+                      </Label>
+                    </div>
+                  </div>
 
-        <TeamFormationStrategy
-          strategy={teamStrategy}
-          onStrategyChange={setTeamStrategy}
-        />
-      </div>
+                  <div
+                    className={`flex items-start space-x-3 p-4 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer border ${
+                      formData.teamStrategy === "balanced"
+                        ? "border-primary bg-primary/5"
+                        : "border-gray-100"
+                    }`}
+                  >
+                    <RadioGroupItem
+                      value="balanced"
+                      id="balanced"
+                      className="mt-1"
+                    />
+                    <div className="flex-1">
+                      <Label
+                        htmlFor="balanced"
+                        className="flex flex-col items-start cursor-pointer w-full"
+                      >
+                        <span className="font-medium text-lg mb-1.5">
+                          Balanced Teams
+                        </span>
+                        <span className="text-sm text-gray-600">
+                          Distribute talents evenly across teams to ensure
+                          balanced skill levels
+                        </span>
+                        <div className="mt-3 flex items-center gap-2">
+                          <div className="bg-green-100 p-2 rounded-full">
+                            <Users size={16} className="text-green-600" />
+                          </div>
+                          <span className="text-xs font-medium text-green-600">
+                            Creates diverse teams with mixed abilities
+                          </span>
+                        </div>
+                      </Label>
+                    </div>
+                  </div>
+                </RadioGroup>
+              </div>
 
-      <div className="flex justify-end gap-4 mt-6">
-        <SecondaryButton onClick={() => navigate(routes.tpmWorkflows.path)}>
-          Cancel
-        </SecondaryButton>
-        <PrimaryButton onClick={handleCreate}>Create Workflow</PrimaryButton>
-      </div>
+              {/* Weights Configuration */}
+              <div className="space-y-4">
+                <Label>Overall Score Weights</Label>
+                <div className="space-y-4">
+                  <div className="p-4 bg-primary/5 rounded-lg">
+                    <div className="flex justify-between items-center mb-2">
+                      <Label>Resume Weight</Label>
+                      <Badge variant="secondary">
+                        {formData.resumeWeight}%
+                      </Badge>
+                    </div>
+                    <Slider
+                      value={[formData.resumeWeight]}
+                      min={0}
+                      max={100}
+                      step={5}
+                      onValueChange={(v) =>
+                        setFormData({
+                          ...formData,
+                          resumeWeight: v[0],
+                          assessmentWeight: 100 - v[0],
+                        })
+                      }
+                      className="accent-primary"
+                    />
+                    <div className="mt-2 flex justify-between items-center">
+                      <p className="text-xs text-gray-500">
+                        How much the resume evaluation contributes to the final
+                        score
+                      </p>
+                      <Dialog>
+                        <DialogTrigger asChild>
+                          <TextButton
+                            text="Configure Weights"
+                            icon={
+                              <ChevronRight className="text-white" size={16} />
+                            }
+                            iconPosition="right"
+                            bgDark
+                          />
+                        </DialogTrigger>
+                        <WeightConfigModal
+                          title="Resume Evaluation Weights"
+                          description="Configure how different aspects of the resume contribute to the resume score"
+                          icon={<FileText className="text-primary" size={20} />}
+                          configs={resumeConfig}
+                          onConfigChange={handleResumeConfigChange}
+                        />
+                      </Dialog>
+                    </div>
+                  </div>
+
+                  <div className="p-4 bg-primary/5 rounded-lg">
+                    <div className="flex justify-between items-center mb-2">
+                      <Label>Assessment Weight</Label>
+                      <Badge variant="secondary">
+                        {formData.assessmentWeight}%
+                      </Badge>
+                    </div>
+                    <Slider
+                      value={[formData.assessmentWeight]}
+                      min={0}
+                      max={100}
+                      step={5}
+                      onValueChange={(v) =>
+                        setFormData({
+                          ...formData,
+                          assessmentWeight: v[0],
+                          resumeWeight: 100 - v[0],
+                        })
+                      }
+                      className="accent-primary"
+                    />
+                    <div className="mt-2 flex justify-between items-center">
+                      <p className="text-xs text-gray-500">
+                        How much the assessment evaluation contributes to the
+                        final score
+                      </p>
+                      <Dialog>
+                        <DialogTrigger asChild>
+                          <TextButton
+                            text="Configure Weights"
+                            icon={
+                              <ChevronRight className="text-white" size={16} />
+                            }
+                            iconPosition="right"
+                            bgDark
+                          />
+                        </DialogTrigger>
+                        <WeightConfigModal
+                          title="Assessment Evaluation Weights"
+                          description="Configure how different aspects of the assessment contribute to the assessment score"
+                          icon={
+                            <UserCheck className="text-primary" size={20} />
+                          }
+                          configs={assessmentConfig}
+                          onConfigChange={handleAssessmentConfigChange}
+                        />
+                      </Dialog>
+                    </div>
+                  </div>
+
+                  {formData.resumeWeight + formData.assessmentWeight !==
+                    100 && (
+                    <Alert variant="destructive">
+                      <AlertTriangle className="text-yellow-600" size={16} />
+                      <AlertTitle>Invalid Total</AlertTitle>
+                      <AlertDescription>
+                        Weights must sum to 100% (Current:{" "}
+                        {formData.resumeWeight + formData.assessmentWeight}%)
+                      </AlertDescription>
+                    </Alert>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-4">
+              <PrimaryButton onClick={handleSubmit} className="w-full">
+                Create Workflow
+              </PrimaryButton>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 };
