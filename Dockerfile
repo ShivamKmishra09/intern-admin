@@ -28,7 +28,7 @@ RUN npm install -g serve
 COPY --from=build-stage /app/dist ./dist
 
 # Expose port
-EXPOSE 4117
+EXPOSE 4119
 
 # Run the app
 CMD ["serve", "-l", "4117", "-s", "dist"]
