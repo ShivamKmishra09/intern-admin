@@ -31,4 +31,4 @@ COPY --from=build-stage /app/dist ./dist
 EXPOSE 4119
 
 # Run the app
-CMD ["serve", "-l", "4117", "-s", "dist"]
+CMD ["serve", "-l", "4119", "-s", "dist"]
