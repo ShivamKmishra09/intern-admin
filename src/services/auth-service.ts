@@ -181,3 +181,52 @@ export const resetPasswordService = async (
     );
   }
 };
+
+export const signInService = async (email: string, password: string) => {
+  try {
+    const response = await axios.post(routes.flexAdmin.auth.signIn, {
+      email: email,
+      password: password,
+    });
+    return response;
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while signing in"
+    );
+  }
+};
+
+export const verifySignInOtpService = async (email: string, otp: string) => {
+  const config = { withCredentials: true };
+  try {
+    const response = await axios.post(
+      routes.flexAdmin.auth.verifySignInOtp,
+      {
+        email: email,
+        code: otp,
+      },
+      config
+    );
+    return response;
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while verifying sign in Otp"
+    );
+  }
+};
+
+export const signOutService = async () => {
+  try {
+    const response = await axios.delete(routes.flexAdmin.auth.signOut, {
+      withCredentials: true,
+    });
+    return response;
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while signing out"
+    );
+  }
+};

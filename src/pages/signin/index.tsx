@@ -7,11 +7,18 @@ import {
 import { useState } from "react";
 import VerifyCredentials from "./components/VerifyCredentials";
 import VerifyOtp from "./components/VerifyOtp";
+import { signInService, verifySignInOtpService } from "@/services/auth-service";
+import { showToastMessage } from "@/utils/core-utils";
+import { ToastType } from "@/constraints/enums/core-enums";
+import { useNavigate } from "react-router-dom";
+import routes from "@/routes";
 
 const Signin = () => {
+  const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [step, setStep] = useState<"credentials" | "otp">("credentials");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
   const onSubmitCredentials = async (data: {
     email: string;
@@ -22,15 +29,27 @@ const Signin = () => {
       // Handle signin logic here
       console.log("Credentials data:", data);
       // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-
-      // Store email for the next step
       setEmail(data.email);
+      setPassword(data.password);
+      const response = await signInService(data.email, data.password);
+      if (response && response.status === 200) {
+        showToastMessage(
+          ToastType.SUCCESS,
+          response?.data.message || "OTP sent to your email"
+        );
+        setStep("otp");
+      } else {
+        showToastMessage(
+          ToastType.ERROR,
+          response?.data.message || "Signin failed"
+        );
+      }
+      // Store email for the next step
 
       // Move to OTP step
-      setStep("otp");
     } catch (error) {
       console.error("Signin error:", error);
+      showToastMessage(ToastType.ERROR, "Signin failed. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -42,29 +61,51 @@ const Signin = () => {
       // Handle OTP verification logic here
       console.log("OTP data:", otp);
       console.log("Email:", email);
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1000));
 
-      // Redirect to dashboard or home page after successful verification
-      // window.location.href = "/dashboard";
+      const response = await verifySignInOtpService(email, otp);
+      if (response && response.status === 200) {
+        showToastMessage(
+          ToastType.SUCCESS,
+          response.data.message || "OTP verified successfully"
+        );
+        setIsSubmitting(false);
+        navigate(routes.dashboard.path);
+      } else {
+        showToastMessage(
+          ToastType.ERROR,
+          response?.data.message || "OTP verification failed"
+        );
+      }
     } catch (error) {
       console.error("OTP verification error:", error);
+      showToastMessage(
+        ToastType.ERROR,
+        "OTP verification failed. Please try again."
+      );
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const resendOtp = async () => {
+    setIsSubmitting(true);
     try {
       // Handle OTP resend logic here
       console.log("Resending OTP to:", email);
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1000));
 
-      // Show success message
-      alert("OTP has been resent to your email");
+      const response = await signInService(email, password);
+      if (response && response.status === 200) {
+        showToastMessage(ToastType.SUCCESS, response.data.message);
+      } else {
+        showToastMessage(
+          ToastType.ERROR,
+          response?.data.message || "OTP resend failed"
+        );
+      }
     } catch (error) {
       console.error("OTP resend error:", error);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
