@@ -1,6 +1,7 @@
 import { UserDetails } from "@/constraints/types/core-types";
 import { TpmWorkflow } from "@/constraints/types/tpm-types";
 import { Roles } from "@/constraints/types/core-types";
+import { mockUserDetails } from "@/mocks/core-mocks";
 
 export const parseUserDetails = (userDetails: any): UserDetails => {
   return {
@@ -8,8 +9,9 @@ export const parseUserDetails = (userDetails: any): UserDetails => {
     roles: userDetails.roles,
     name: userDetails.name,
     email: userDetails.email,
-    imageUri: userDetails.imageUri,
-    permissions: userDetails.permissions,
+    accountStatus: userDetails.account_status,
+    userType: userDetails.user_type,
+    permissions: mockUserDetails.permissions,
   };
 };
 

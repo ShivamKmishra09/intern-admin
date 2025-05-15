@@ -1,26 +1,23 @@
-import { mockTenants, mockUserDetails } from "@/mocks/core-mocks";
+import { mockTenants } from "@/mocks/core-mocks";
 import { handleError } from "@/utils/error-utils";
 import { simulateNetworkRequest } from "@/utils/miscellaneous-utils";
 import { parseUserDetails } from "@/utils/parsing-utils";
+import axios from "axios";
+import { routes } from "@/utils/api";
 
 /**
- * Fetches user details including app roles.
- * @returns A Promise that resolves to the user details.
- * @throws {Error} If the user details retrieval fails or an unexpected error occurs.
+ * Fetches the details of the currently authenticated user.
+ * @returns The parsed user details or undefined if an error occurs.
  */
-export const getUserDetails = async () => {
-  //   const config = {
-  //     withCredentials: true,
-  //   };
+export const getUserDetailsService = async () => {
+  const config = { withCredentials: true };
   try {
-    const response = await simulateNetworkRequest(mockUserDetails);
-
+    const response = await axios.get(routes.flexAdmin.user.me, config);
     return parseUserDetails(response.data);
   } catch (error) {
-    // TODO: Implement logout
     handleError(
       error as Error,
-      "An unexpected error occurred while fetching user details"
+      "An unexpected error occurred while fetching roles"
     );
   }
 };

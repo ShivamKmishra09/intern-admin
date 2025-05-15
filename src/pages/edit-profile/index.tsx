@@ -67,8 +67,8 @@ export default function EditProfile() {
   useEffect(() => {
     if (userDetails && userDetails.id) {
       setValue("name", userDetails.name || "", { shouldDirty: false });
-      setValue("imageUri", userDetails.imageUri || "", { shouldDirty: false });
-      setPreviewImage(userDetails.imageUri || null);
+      // setValue("imageUri", userDetails?.imageUri || "", { shouldDirty: false });
+      // setPreviewImage(userDetails.imageUri || null);
     }
   }, [userDetails, setValue]);
 

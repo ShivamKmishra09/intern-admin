@@ -1,7 +1,8 @@
 import { toast, ToastOptions } from "react-hot-toast";
-import { ToastType, UserRole } from "@/constraints/enums/core-enums";
+import { ToastType } from "@/constraints/enums/core-enums";
 import CustomToast from "@/components/common/toasts/CustomToast";
 import { v4 as uuidv4 } from "uuid";
+import { useRoleStore } from "@/stores/roles-store";
 
 /**
  * Displays a toast message with appropriate styling based on the message type.
@@ -23,12 +24,22 @@ export const showToastMessage = (type: ToastType, message: string) => {
   );
 };
 
-export const getTextByRoles = (roles: UserRole[]) => {
-  if (roles.includes(UserRole.ADMIN)) {
-    return "Admin";
+export const getTextByRoles = (roleIds: string[]) => {
+  const availableRoles = useRoleStore((state) => state.roles);
+  const isRolesLoading = useRoleStore((state) => state.isRolesLoading);
+  const populateRoles = useRoleStore((state) => state.populateRoles);
+
+  if (!availableRoles.length && !isRolesLoading) {
+    populateRoles();
   }
-  if (roles.includes(UserRole.PROJECT_ADVISOR)) {
-    return "Project Advisor";
-  }
-  return "User";
+
+  // Map roleIds to role names
+  const roleNames = roleIds
+    .map((id) => {
+      const role = availableRoles.find((role) => role.id === id);
+      return role ? role.name : null;
+    })
+    .filter(Boolean);
+
+  return roleNames.join(", ");
 };
