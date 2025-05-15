@@ -42,7 +42,7 @@ pipeline {
                     def filename
                     switch (params.ENVIRONMENT) {
                         case 'tru-dev':
-                            filename = '/Dev/tru-dev/env-tru-dev-org-admfe.txt'
+                            filename = '/Dev/tru-dev/env-tru-dev-tpa-admin-fe.txt'
                             break
                         case 'tru-qa':
                             filename = '/QA/tru-qa/env-tru-qa-org-admfe.txt'
@@ -79,14 +79,14 @@ pipeline {
                     if (!env.DOWNLOAD_URL) {
                         error("Error: Download URL is empty")
                     }
-                    sh "curl -L '${env.DOWNLOAD_URL}' --output env-org-admfe-${params.ENVIRONMENT}.txt"
+                    sh "curl -L '${env.DOWNLOAD_URL}' --output env-tpa-admfe-${params.ENVIRONMENT}.txt"
                 }
             }
         }
 
         stage('Archive the File') {
             steps {
-                archiveArtifacts artifacts: "env-org-admfe-${params.ENVIRONMENT}.txt", allowEmptyArchive: false
+                archiveArtifacts artifacts: "env-tpa-admfe-${params.ENVIRONMENT}.txt", allowEmptyArchive: false
             }
         }
 
@@ -114,8 +114,8 @@ pipeline {
                     switch (params.ENVIRONMENT) {
                         case 'tru-dev':
                             serviceName = 'tru-dev'
-                            servicePort = '4117'
-                            targetPort = '4117'
+                            servicePort = '4119'
+                            targetPort = '4119'
 	                    break
                         case 'tru-qa':
                             serviceName = 'tru-qa'
@@ -134,12 +134,11 @@ pipeline {
 
                     // C0nsuming downloaded environment file for Docker Compose
                     sh """
-			    cp env-org-admfe-${params.ENVIRONMENT}.txt .env
-                            ls -lrt .env
+			    cp env-tpa-admfe-${params.ENVIRONMENT}.txt .env
 			    sed -i "s/{SERVICE_NAME}/${serviceName}/g" docker-compose.yml
 			    sed -i "s/{SERVICE_PORT}/${servicePort}/g" docker-compose.yml
        			    sed -i "s/{TARGET_PORT}/${targetPort}/g" docker-compose.yml
-	                    sed -i "s/4117/${targetPort}/g" Dockerfile
+	                    sed -i "s/4119/${targetPort}/g" Dockerfile
 	                    docker compose build
                             docker compose up -d
                      """
