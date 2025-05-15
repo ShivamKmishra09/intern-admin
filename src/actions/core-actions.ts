@@ -7,6 +7,7 @@ import {
 import { isEmpty } from "lodash";
 import { getUserDetails, getUserTenants } from "@/services/user-service";
 import { getRolesService } from "@/services/auth-service";
+import { parseRoles } from "@/utils/parsing-utils";
 
 /**
  * Fetches user details from the mock data
@@ -81,5 +82,6 @@ export const populateRolesAction = async (
   set({ isRolesLoading: true });
 
   const roles = await getRolesService();
-  set({ isRolesLoading: false, roles: roles });
+  const parsedRoles = parseRoles(roles);
+  set({ isRolesLoading: false, roles: parsedRoles });
 };

@@ -12,9 +12,8 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { useCoreStore } from "@/stores/core-store";
-import { ToastType } from "@/constraints/enums/core-enums";
 import { Link } from "react-router-dom";
-import { showToastMessage, getTextByRoles } from "@/utils/core-utils";
+import { getTextByRoles } from "@/utils/core-utils";
 import { useState } from "react";
 import GenericAvatar from "../../avatars/GenericAvatar";
 import {
@@ -28,8 +27,8 @@ import {
 } from "react-feather";
 import TenantAccordionBody from "./TenantAccordionBody";
 import routes from "@/routes";
-import { signOutService } from "@/services/auth-service";
 import { useNavigate } from "react-router-dom";
+import { logout } from "@/utils/core-utils";
 
 function TenantProfile() {
   const userDetails = useCoreStore((state) => state.userDetails);
@@ -105,37 +104,6 @@ export default function ProfileDropdown() {
     currentTenantIndex !== null && tenants.length > 0
       ? tenants[currentTenantIndex]
       : null;
-
-  const logout = async (e: { preventDefault: () => void }) => {
-    e.preventDefault();
-    setIsLoggingOut(true);
-    try {
-      const response = await signOutService();
-      if (!response || response.status !== 200) {
-        showToastMessage(
-          ToastType.ERROR,
-          response?.data?.message || "Logout failed"
-        );
-        setIsLoggingOut(false);
-        return;
-      }
-
-      showToastMessage(
-        ToastType.SUCCESS,
-        response.data?.message || "Logged out successfully"
-      );
-      navigate(routes.signin.path);
-    } catch (error: unknown) {
-      showToastMessage(
-        ToastType.ERROR,
-        error instanceof Error
-          ? error.message
-          : "An unexpected error occurred while logging out"
-      );
-    } finally {
-      setIsLoggingOut(false);
-    }
-  };
 
   return (
     <>
@@ -260,7 +228,10 @@ export default function ProfileDropdown() {
           {/* Logout Button */}
           <DropdownMenuItem
             className="p-4 hover:bg-error-light cursor-pointer rounded-none"
-            onSelect={logout}
+            onSelect={async (event) => {
+              event.preventDefault();
+              await logout(navigate, setIsLoggingOut);
+            }}
           >
             <div className="flex items-center text-sm text-error font-medium leading-5">
               <LogOut size={18} className="mr-2 text-error" />

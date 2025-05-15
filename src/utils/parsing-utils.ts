@@ -48,10 +48,10 @@ export const parseTpmWorkflow = (tpmWorkflow: any): TpmWorkflow => {
   };
 };
 
-export const parseRoles = (roles: any): Roles => {
-  return {
-    id: roles._id,
-    name: roles.name,
-    userType: roles.user_type,
-  };
+export const parseRoles = (roles: any): Roles[] => {
+  return roles.map((role: any) => ({
+    id: role._id,
+    name: role.name,
+    userType: role.user_type,
+  }));
 };
