@@ -2,7 +2,7 @@ version: '3.4'
 
 services:
   {SERVICE_NAME}:
-    image: org_admin_fe
+    image: tpa_admin_fe
     build:
       context: .
       dockerfile: ./Dockerfile
