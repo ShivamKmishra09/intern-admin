@@ -45,7 +45,7 @@ pipeline {
                             filename = '/Dev/tru-dev/env-tru-dev-tpa-admin-fe.txt'
                             break
                         case 'tru-qa':
-                            filename = '/QA/tru-qa/env-tru-qa-org-admfe.txt'
+                            filename = '/QA/tru-qa/env-tru-qa-tpa-admin-fe.txt'
                             break
                         default:
                             error("Unknown environment: ${params.ENVIRONMENT}")
@@ -119,8 +119,8 @@ pipeline {
 	                    break
                         case 'tru-qa':
                             serviceName = 'tru-qa'
-                            servicePort = '9117'
-                            targetPort = '9117'
+                            servicePort = '9118'
+                            targetPort = '9118'
 	                    break
                         default:
                             composeFile = 'docker-compose.yml'
