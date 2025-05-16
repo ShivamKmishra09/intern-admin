@@ -2,6 +2,11 @@ import { UserDetails } from "@/constraints/types/core-types";
 import { TpmWorkflow } from "@/constraints/types/tpm-types";
 import { Roles } from "@/constraints/types/core-types";
 
+/**
+ * Parses raw user details into a UserDetails object.
+ * @param userDetails - The raw user details object.
+ * @returns The parsed UserDetails object.
+ */
 export const parseUserDetails = (userDetails: any): UserDetails => {
   return {
     id: userDetails.id,
@@ -13,6 +18,11 @@ export const parseUserDetails = (userDetails: any): UserDetails => {
   };
 };
 
+/**
+ * Parses a raw TPM workflow object into a TpmWorkflow object.
+ * @param tpmWorkflow - The raw TPM workflow object.
+ * @returns The parsed TpmWorkflow object.
+ */
 export const parseTpmWorkflow = (tpmWorkflow: any): TpmWorkflow => {
   return {
     id: tpmWorkflow._id,
@@ -48,10 +58,15 @@ export const parseTpmWorkflow = (tpmWorkflow: any): TpmWorkflow => {
   };
 };
 
-export const parseRoles = (roles: any): Roles => {
-  return {
-    id: roles._id,
-    name: roles.name,
-    userType: roles.user_type,
-  };
+/**
+ * Parses an array of raw role objects into an array of Roles.
+ * @param roles - The array of raw role objects.
+ * @returns An array of parsed Roles objects.
+ */
+export const parseRoles = (roles: any): Roles[] => {
+  return roles.map((role: any) => ({
+    id: role._id,
+    name: role.name,
+    userType: role.user_type,
+  }));
 };
