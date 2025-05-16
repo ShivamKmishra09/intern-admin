@@ -19,7 +19,7 @@ const otpSchema = yup.object().shape({
   otp: yup
     .string()
     .required("OTP is required")
-    .length(4, "OTP must be 4 digits"),
+    .length(6, "OTP must be 6 digits"),
 });
 
 const VerifyOtp: React.FC<VerifyOtpProps> = ({
@@ -28,7 +28,7 @@ const VerifyOtp: React.FC<VerifyOtpProps> = ({
   onBackToSignIn,
   isSubmitting,
 }) => {
-  const [otpValues, setOtpValues] = useState(["", "", "", ""]);
+  const [otpValues, setOtpValues] = useState(["", "", "", "", "", ""]);
 
   const {
     handleSubmit,
@@ -53,7 +53,7 @@ const VerifyOtp: React.FC<VerifyOtpProps> = ({
     setValue("otp", newOtpValues.join(""));
 
     // Auto-focus next input if current input is filled
-    if (value && index < 3) {
+    if (value && index < 5) {
       const nextInput = document.getElementById(`otp-input-${index + 1}`);
       if (nextInput) nextInput.focus();
     }
@@ -75,18 +75,18 @@ const VerifyOtp: React.FC<VerifyOtpProps> = ({
     const pastedData = e.clipboardData.getData("text");
     if (!/^\d*$/.test(pastedData)) return;
 
-    const digits = pastedData.slice(0, 4).split("");
+    const digits = pastedData.slice(0, 6).split("");
     const newOtpValues = [...otpValues];
 
     digits.forEach((digit, index) => {
-      if (index < 4) newOtpValues[index] = digit;
+      if (index < 6) newOtpValues[index] = digit;
     });
 
     setOtpValues(newOtpValues);
     setValue("otp", newOtpValues.join(""));
 
     // Focus the next empty input or the last input
-    const lastFilledIndex = Math.min(digits.length - 1, 3);
+    const lastFilledIndex = Math.min(digits.length - 1, 5);
     const nextInput = document.getElementById(`otp-input-${lastFilledIndex}`);
     if (nextInput) nextInput.focus();
   };
@@ -99,7 +99,7 @@ const VerifyOtp: React.FC<VerifyOtpProps> = ({
     <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
       <div className="mb-2">
         <Typography size="14" variant="regular" className="text-grey-700 mb-2">
-          Enter 4-digit OTP
+          Enter 6-digit OTP
         </Typography>
         <div className="flex justify-between gap-2">
           {otpValues.map((value, index) => (
@@ -138,7 +138,7 @@ const VerifyOtp: React.FC<VerifyOtpProps> = ({
       <Button
         variant="primary"
         className="w-full mt-6"
-        disabled={isSubmitting || otpValues.join("").length !== 4}
+        disabled={isSubmitting || otpValues.join("").length !== 6}
         onClick={handleSubmit(handleFormSubmit)}
       >
         {isSubmitting ? "Verifying..." : "Verify & Sign In"}

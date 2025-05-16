@@ -12,4 +12,5 @@ export const useRoleStore = create<RoleStore>((set, get) => ({
   populateRoles: (options?: { force?: boolean }) => {
     populateRolesAction(set, get, options);
   },
+  resetStore: () => set({ ...defaultInitialState }),
 }));

@@ -86,9 +86,7 @@ export const getRolesService = async () => {
   const config = { withCredentials: true };
   try {
     const response = await axios.get(routes.flexAdmin.role.getRoles, config);
-    const roles = Array.isArray(response?.data)
-      ? response.data.map(parseRoles)
-      : [];
+    const roles = parseRoles(response.data);
     return roles;
   } catch (error) {
     handleError(
@@ -178,6 +176,76 @@ export const resetPasswordService = async (
     handleError(
       error as Error,
       "An unexpected error occurred while resetting password"
+    );
+  }
+};
+
+/**
+ * Signs in a user with email and password.
+ * @param email - The user's email address.
+ * @param password - The user's password.
+ * @returns The Axios response or undefined if an error occurs.
+ */
+export const signInService = async (email: string, password: string) => {
+  const config = { withCredentials: true };
+  try {
+    const response = await axios.post(
+      routes.flexAdmin.auth.signIn,
+      {
+        email: email,
+        password: password,
+      },
+      config
+    );
+    return response;
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while signing in"
+    );
+  }
+};
+
+/**
+ * Verifies the OTP for sign-in.
+ * @param email - The user's email address.
+ * @param otp - The OTP to verify.
+ * @returns The Axios response or undefined if an error occurs.
+ */
+export const verifySignInOtpService = async (email: string, otp: string) => {
+  const config = { withCredentials: true };
+  try {
+    const response = await axios.post(
+      routes.flexAdmin.auth.verifySignInOtp,
+      {
+        email: email,
+        code: otp,
+      },
+      config
+    );
+    return response;
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while verifying sign in Otp"
+    );
+  }
+};
+
+/**
+ * Signs out the currently authenticated user.
+ * @returns The Axios response or undefined if an error occurs.
+ */
+export const signOutService = async () => {
+  try {
+    const response = await axios.delete(routes.flexAdmin.auth.signOut, {
+      withCredentials: true,
+    });
+    return response;
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while signing out"
     );
   }
 };
