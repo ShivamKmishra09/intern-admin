@@ -1,7 +1,7 @@
 version: "3.4"
 
 services:
-  { SERVICE_NAME }:
+  SERVICE_NAME:
     image: tpa_admin_fe
     build:
       context: .
@@ -9,7 +9,7 @@ services:
     volumes:
       - ../docker_container_logs:/code/logs
     ports:
-      - "{SERVICE_PORT}:{TARGET_PORT}"
+      - SERVICE_PORT:TARGET_PORT
 
     env_file: .env
     logging:
