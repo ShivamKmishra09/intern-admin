@@ -119,8 +119,8 @@ pipeline {
 	                    break
                         case 'tru-qa':
                             serviceName = 'tru-qa'
-                            servicePort = '9118'
-                            targetPort = '9118'
+                            servicePort = '9119'
+                            targetPort = '9119'
 	                    break
                         default:
                             composeFile = 'docker-compose.yml'
