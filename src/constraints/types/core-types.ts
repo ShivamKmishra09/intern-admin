@@ -29,6 +29,7 @@ export type CoreActions = {
   populateUserDetails: (options?: { force?: boolean }) => void;
   populateTenants: (options?: { force?: boolean }) => void;
   selectTenant: (tenantIndex: number | null) => void;
+  resetStore: () => void;
 };
 
 export type CoreStore = CoreState & CoreActions;
@@ -47,6 +48,7 @@ export type RoleState = {
 
 export type RoleActions = {
   populateRoles: (options?: { force?: boolean }) => void;
+  resetStore: () => void;
 };
 
 export type RoleStore = RoleState & RoleActions;

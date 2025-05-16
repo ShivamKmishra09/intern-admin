@@ -12,9 +12,8 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { useCoreStore } from "@/stores/core-store";
-import { ToastType } from "@/constraints/enums/core-enums";
 import { Link } from "react-router-dom";
-import { showToastMessage, getTextByRoles } from "@/utils/core-utils";
+import { getTextByRoles } from "@/utils/core-utils";
 import { useState } from "react";
 import GenericAvatar from "../../avatars/GenericAvatar";
 import {
@@ -28,6 +27,8 @@ import {
 } from "react-feather";
 import TenantAccordionBody from "./TenantAccordionBody";
 import routes from "@/routes";
+import { useNavigate } from "react-router-dom";
+import { logout } from "@/utils/core-utils";
 
 function TenantProfile() {
   const userDetails = useCoreStore((state) => state.userDetails);
@@ -93,6 +94,7 @@ function TenantProfile() {
 
 // Component for the profile dropdown menu
 export default function ProfileDropdown() {
+  const navigate = useNavigate();
   const userDetails = useCoreStore((state) => state.userDetails);
   const tenants = useCoreStore((state) => state.tenants);
   const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
@@ -103,21 +105,9 @@ export default function ProfileDropdown() {
       ? tenants[currentTenantIndex]
       : null;
 
-  const logout = async (e: { preventDefault: () => void }) => {
-    e.preventDefault();
-    setIsLoggingOut(true);
-    try {
-      showToastMessage(ToastType.SUCCESS, "Logged out successfully");
-    } catch (error: unknown) {
-      showToastMessage(
-        ToastType.ERROR,
-        error instanceof Error
-          ? error.message
-          : "An unexpected error occurred while logging out"
-      );
-    } finally {
-      setIsLoggingOut(false);
-    }
+  const handleLogout = (event: Event): void => {
+    event.preventDefault();
+    logout(navigate, setIsLoggingOut);
   };
 
   return (
@@ -243,7 +233,7 @@ export default function ProfileDropdown() {
           {/* Logout Button */}
           <DropdownMenuItem
             className="p-4 hover:bg-error-light cursor-pointer rounded-none"
-            onSelect={logout}
+            onSelect={handleLogout}
           >
             <div className="flex items-center text-sm text-error font-medium leading-5">
               <LogOut size={18} className="mr-2 text-error" />
