@@ -180,6 +180,12 @@ export const resetPasswordService = async (
   }
 };
 
+/**
+ * Signs in a user with email and password.
+ * @param email - The user's email address.
+ * @param password - The user's password.
+ * @returns The Axios response or undefined if an error occurs.
+ */
 export const signInService = async (email: string, password: string) => {
   const config = { withCredentials: true };
   try {
@@ -200,6 +206,12 @@ export const signInService = async (email: string, password: string) => {
   }
 };
 
+/**
+ * Verifies the OTP for sign-in.
+ * @param email - The user's email address.
+ * @param otp - The OTP to verify.
+ * @returns The Axios response or undefined if an error occurs.
+ */
 export const verifySignInOtpService = async (email: string, otp: string) => {
   const config = { withCredentials: true };
   try {
@@ -220,6 +232,10 @@ export const verifySignInOtpService = async (email: string, otp: string) => {
   }
 };
 
+/**
+ * Signs out the currently authenticated user.
+ * @returns The Axios response or undefined if an error occurs.
+ */
 export const signOutService = async () => {
   try {
     const response = await axios.delete(routes.flexAdmin.auth.signOut, {

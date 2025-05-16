@@ -105,6 +105,11 @@ export default function ProfileDropdown() {
       ? tenants[currentTenantIndex]
       : null;
 
+  const handleLogout = (event: Event): void => {
+    event.preventDefault();
+    logout(navigate, setIsLoggingOut);
+  };
+
   return (
     <>
       <DropdownMenu modal={false}>
@@ -228,10 +233,7 @@ export default function ProfileDropdown() {
           {/* Logout Button */}
           <DropdownMenuItem
             className="p-4 hover:bg-error-light cursor-pointer rounded-none"
-            onSelect={async (event) => {
-              event.preventDefault();
-              await logout(navigate, setIsLoggingOut);
-            }}
+            onSelect={handleLogout}
           >
             <div className="flex items-center text-sm text-error font-medium leading-5">
               <LogOut size={18} className="mr-2 text-error" />
