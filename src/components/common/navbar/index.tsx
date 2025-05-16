@@ -5,7 +5,7 @@ import routes from "@/routes";
 import { useEffect } from "react";
 import { isEmpty } from "lodash";
 import { useCoreStore } from "@/stores/core-store";
-import { ExternalLink } from "react-feather";
+// import { ExternalLink } from "react-feather";
 import {
   USER_NAVBAR_ITEMS,
   TENANT_NAVBAR_ITEMS,
@@ -27,7 +27,7 @@ export default function Navbar() {
   const isUserDetailsLoading = useCoreStore(
     (state) => state.isUserDetailsLoading
   );
-  const tenants = useCoreStore((state) => state.tenants);
+  // const tenants = useCoreStore((state) => state.tenants);
   const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
   const populateUserDetails = useCoreStore(
     (state) => state.populateUserDetails
@@ -60,7 +60,7 @@ export default function Navbar() {
           <img src={logo} className="h-8" alt="Flexternships Logo" />
         </Link>
         {/* External Link */}
-        {!isUserContext && (
+        {/* {!isUserContext && (
           <a
             href={tenants[currentTenantIndex].deployment_url}
             target="_blank"
@@ -70,7 +70,7 @@ export default function Navbar() {
           >
             <ExternalLink size={18} />
           </a>
-        )}
+        )} */}
         {/* Desktop Navigation */}
         <div className="w-0.5 bg-grey-border my-4 h-7 self-center hidden lg:block" />
         <div className="hidden lg:flex items-center gap-x-12">

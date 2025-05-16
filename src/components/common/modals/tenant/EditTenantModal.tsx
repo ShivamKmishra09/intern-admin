@@ -11,20 +11,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AlertCircle } from "lucide-react";
-
-// Tenant type definition based on the mock data structure
-interface Tenant {
-  id: string;
-  name: string;
-  createdAt: string;
-}
+import { TenantDetails } from "@/constraints/types/core-types";
 
 // Edit Tenant Modal Component
 interface EditTenantModalProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  tenant: Tenant | null;
-  onSave: (updatedTenant: Tenant) => void;
+  tenant: TenantDetails | null;
+  onSave: (updatedTenant: TenantDetails) => void;
 }
 
 const EditTenantModal: React.FC<EditTenantModalProps> = ({
@@ -38,7 +32,7 @@ const EditTenantModal: React.FC<EditTenantModalProps> = ({
 
   useEffect(() => {
     if (tenant) {
-      setName(tenant.name);
+      setName(tenant.companyName);
     }
   }, [tenant]);
 
@@ -85,7 +79,11 @@ const EditTenantModal: React.FC<EditTenantModalProps> = ({
           </div>
           <div className="space-y-2">
             <Label>Tenant ID</Label>
-            <Input value={tenant?.id || ""} readOnly className="bg-gray-100" />
+            <Input
+              value={tenant?.orgSlugId || ""}
+              readOnly
+              className="bg-gray-100"
+            />
             <p className="text-xs text-gray-500">
               The tenant ID cannot be changed
             </p>

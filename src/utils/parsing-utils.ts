@@ -1,4 +1,4 @@
-import { UserDetails } from "@/constraints/types/core-types";
+import { TenantDetails, UserDetails } from "@/constraints/types/core-types";
 import { TpmWorkflow } from "@/constraints/types/tpm-types";
 import { Roles } from "@/constraints/types/core-types";
 import { mockUserDetails } from "@/mocks/core-mocks";
@@ -70,5 +70,14 @@ export const parseRoles = (roles: any): Roles[] => {
     id: role._id,
     name: role.name,
     userType: role.user_type,
+  }));
+};
+
+export const parseTenants = (tenants: any): TenantDetails[] => {
+  return tenants.map((tenant: any) => ({
+    orgSlugId: tenant.org_slug_id,
+    companyName: tenant.company_name,
+    createdAt: tenant.created_at,
+    updatedAt: tenant.updated_at,
   }));
 };

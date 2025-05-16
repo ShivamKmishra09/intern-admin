@@ -28,6 +28,12 @@ export const routes = {
       verify: `${serviceUrls.flexAdmin}/verify-otp-forgot-password`,
       reset: `${serviceUrls.flexAdmin}/reset-password`,
     },
+    mongoCheck: {
+      tenantUpdate: `${serviceUrls.flexAdmin}/tenant`,
+    },
+    organization: {
+      getTenants: `${serviceUrls.flexAdmin}/org_identifier`,
+    },
   },
   tpm: {
     workflows: {

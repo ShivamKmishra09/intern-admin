@@ -1,7 +1,5 @@
-import { mockTenants } from "@/mocks/core-mocks";
 import { handleError } from "@/utils/error-utils";
-import { simulateNetworkRequest } from "@/utils/miscellaneous-utils";
-import { parseUserDetails } from "@/utils/parsing-utils";
+import { parseUserDetails, parseTenants } from "@/utils/parsing-utils";
 import axios from "axios";
 import { routes } from "@/utils/api";
 
@@ -27,12 +25,11 @@ export const getUserDetailsService = async () => {
  * @returns A Promise that resolves to an array of user tenants.
  * @throws {Error} If the tenant retrieval fails or an unexpected error occurs.
  */
-export const getUserTenants = async () => {
+export const getUserTenantsService = async () => {
   try {
     // Simulate fetching tenants from an API
-    const response = await simulateNetworkRequest(mockTenants);
-
-    return response.data;
+    const response = await axios.get(routes.flexAdmin.organization.getTenants);
+    return parseTenants(response.data.data);
   } catch (error) {
     handleError(
       error as Error,

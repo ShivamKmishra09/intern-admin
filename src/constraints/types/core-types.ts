@@ -10,10 +10,10 @@ export type UserDetails = {
 };
 
 export type TenantDetails = {
-  id: string;
-  name: string;
-  logo: string;
-  deployment_url: string;
+  orgSlugId: string;
+  companyName: string;
+  createdAt: number;
+  updatedAt: number;
 };
 
 export type CoreState = {

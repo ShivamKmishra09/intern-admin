@@ -19,6 +19,7 @@ import { useNavigate } from "react-router-dom";
 import VerifyOtp from "./components/VeriftyOtp";
 import { Link } from "react-router-dom";
 import routes from "@/routes/index";
+import { logout } from "@/utils/core-utils";
 
 interface InvitationTokenPayload {
   email: string;
@@ -84,7 +85,7 @@ const Signup = () => {
 
   const userDetails = useCoreStore((state) => state.userDetails);
   if (userDetails) {
-    //logout
+    logout;
   }
 
   const localFormData = useWatch({ control });

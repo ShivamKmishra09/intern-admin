@@ -14,28 +14,10 @@ import EditTenantModal from "@/components/common/modals/tenant/EditTenantModal";
 import DeleteTenantModal from "@/components/common/modals/tenant/DeleteTenantModal";
 import TenantCard from "@/pages/tenants/components/TenantCard";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
-
-// Mock tenant data - would be replaced with actual API calls
-const mockTenants = [
-  {
-    id: "tenant-001-abc",
-    name: "Acme Corporation",
-    createdAt: "2023-09-10T08:30:00Z",
-  },
-  {
-    id: "tenant-002-xyz",
-    name: "TechSolutions Inc",
-    createdAt: "2023-09-15T10:45:00Z",
-  },
-  {
-    id: "tenant-003-def",
-    name: "Global Enterprises",
-    createdAt: "2023-09-20T14:20:00Z",
-  },
-];
+import { useCoreStore } from "@/stores/core-store";
+import { TenantDetails } from "@/constraints/types/core-types";
 
 // Tenant type definition
-type Tenant = (typeof mockTenants)[0];
 
 // Context Banner Component
 const ContextBanner: React.FC = () => {
@@ -94,13 +76,17 @@ const SearchBar: React.FC<SearchBarProps> = ({
 
 // Main Tenants Page Component
 const TenantsPage: React.FC = () => {
-  const [tenants, setTenants] = useState(mockTenants);
+  // const [tenants, setTenants] = useState(mockTenants);
   const [searchTerm, setSearchTerm] = useState("");
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [selectedTenant, setSelectedTenant] = useState<Tenant | null>(null);
+  const [selectedTenant, setSelectedTenant] = useState<TenantDetails | null>(
+    null
+  );
   const [isLoading, setIsLoading] = useState(true);
+
+  const tenants = useCoreStore((state) => state.tenants);
 
   useEffect(() => {
     // In a real application, you would fetch tenants here
@@ -122,37 +108,42 @@ const TenantsPage: React.FC = () => {
 
   const filteredTenants = tenants.filter(
     (tenant) =>
-      tenant.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      tenant.id.toLowerCase().includes(searchTerm.toLowerCase())
+      tenant.companyName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      tenant.orgSlugId.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const handleAddTenant = (newTenant: Omit<Tenant, "id" | "createdAt">) => {
-    const tenant: Tenant = {
-      id: `tenant-${Math.floor(Math.random() * 1000)}-${Math.random().toString(36).substring(2, 5)}`,
-      createdAt: new Date().toISOString(),
-      ...newTenant,
-    };
-    setTenants([...tenants, tenant]);
+  const handleAddTenant = (
+    newTenant: Omit<TenantDetails, "orgSlugId" | "createdAt" | "updatedAt">
+  ) => {
+    // const tenant: TenantDetails = {
+    //   // orgSlugId: `tenant-${Math.floor(Math.random() * 1000)}-${Math.random().toString(36).substring(2, 5)}`,
+    //   createdAt: new Date().toISOString(),
+    //   ...newTenant,
+    // };
+    // setTenants([...tenants, tenant]);
+    console.log(`Tenant added: ${JSON.stringify(newTenant)}`);
   };
 
-  const handleEditTenant = (tenant: Tenant) => {
+  const handleEditTenant = (tenant: TenantDetails) => {
     setSelectedTenant(tenant);
     setIsEditModalOpen(true);
   };
 
-  const handleSaveTenant = (updatedTenant: Tenant) => {
-    setTenants(
-      tenants.map((t) => (t.id === updatedTenant.id ? updatedTenant : t))
-    );
+  const handleSaveTenant = (updatedTenant: TenantDetails) => {
+    // setTenants(
+    //   tenants.map((t) => (t.id === updatedTenant.id ? updatedTenant : t))
+    // );
+    console.log(`Tenant with ID ${updatedTenant.orgSlugId} updated`);
   };
 
-  const handleDeleteTenant = (tenant: Tenant) => {
+  const handleDeleteTenant = (tenant: TenantDetails) => {
     setSelectedTenant(tenant);
     setIsDeleteModalOpen(true);
   };
 
   const handleConfirmDelete = (tenantId: string) => {
-    setTenants(tenants.filter((t) => t.id !== tenantId));
+    // setTenants(tenants.filter((t) => t.id !== tenantId));
+    console.log(`Tenant with ID ${tenantId} deleted`);
   };
 
   return (
@@ -195,7 +186,7 @@ const TenantsPage: React.FC = () => {
                 ) : (
                   filteredTenants.map((tenant) => (
                     <TenantCard
-                      key={tenant.id}
+                      key={tenant.orgSlugId}
                       tenant={tenant}
                       onEdit={handleEditTenant}
                       onDelete={handleDeleteTenant}

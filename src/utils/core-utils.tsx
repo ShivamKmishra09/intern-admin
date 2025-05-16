@@ -6,6 +6,7 @@ import { useCoreStore } from "@/stores/core-store";
 import { useRoleStore } from "@/stores/roles-store";
 import { signOutService } from "@/services/auth-service";
 import routes from "@/routes";
+import { Roles } from "@/constraints/types/core-types";
 
 /**
  * Displays a toast message with appropriate styling based on the message type.
@@ -27,16 +28,17 @@ export const showToastMessage = (type: ToastType, message: string) => {
   );
 };
 
-export const getTextByRoles = (roleIds: string[]) => {
-  const availableRoles = useRoleStore((state) => state.roles);
-  const isRolesLoading = useRoleStore((state) => state.isRolesLoading);
-  const populateRoles = useRoleStore((state) => state.populateRoles);
+/**
+ * Returns a comma-separated string of role names for the given role IDs.
+ * @param roleIds - Array of role IDs.
+ * @param availableRoles - Array of available role objects.
+ */
+export const getTextByRoles = (
+  roleIds: string[],
+  availableRoles: Roles[] = []
+) => {
+  if (!Array.isArray(availableRoles)) return "";
 
-  if (!availableRoles.length && !isRolesLoading) {
-    populateRoles();
-  }
-
-  // Map roleIds to role names
   const roleNames = roleIds
     .map((id) => {
       const role = availableRoles.find((role) => role.id === id);

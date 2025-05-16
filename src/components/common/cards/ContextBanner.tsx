@@ -19,8 +19,8 @@ const ContextBanner: React.FC<ContextBannerProps> = ({ selectedTenant }) => {
         ) : (
           <div className="mr-3">
             <GenericAvatar
-              imageUri={selectedTenant?.logo}
-              name={selectedTenant?.name}
+              // imageUri={selectedTenant?.logo}
+              name={selectedTenant?.companyName}
               size="lg"
             />
           </div>
@@ -29,10 +29,12 @@ const ContextBanner: React.FC<ContextBannerProps> = ({ selectedTenant }) => {
           <h2 className="text-lg font-semibold">
             {!selectedTenant
               ? getTextByRoles(userDetails.roles)
-              : selectedTenant?.name}
+              : selectedTenant?.companyName}
           </h2>
           <p className="text-sm text-gray-500">
-            {!selectedTenant ? "Role" : `Tenant ID: ${selectedTenant.id}`}
+            {!selectedTenant
+              ? "Role"
+              : `Tenant ID: ${selectedTenant.orgSlugId}`}
           </p>
         </div>
       </div>
