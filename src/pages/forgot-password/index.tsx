@@ -116,21 +116,22 @@ const ForgotPassword = () => {
       // Handle password reset logic here
       console.log("Resetting password to:", password);
       const response = await resetPasswordService(email, password);
-      if (!response) {
-        showToastMessage(ToastType.ERROR, "Error resetting password");
+      if (!response || response.status !== 200) {
+        showToastMessage(
+          ToastType.ERROR,
+          response?.data?.message || "Error resetting password"
+        );
         setIsSubmitting(false);
         return;
-      }
-      if (response.status === 200) {
-        showToastMessage(ToastType.SUCCESS, response.data.message);
-      } else {
-        showToastMessage(ToastType.ERROR, response.data.message);
       }
       setisOtpVerified(false);
       setIsOtpSent(false);
       setEmail("");
       setIsVerifying(false);
-      showToastMessage(ToastType.SUCCESS, "Password reset successfully");
+      showToastMessage(
+        ToastType.SUCCESS,
+        "Password reset successfully. Please sign in."
+      );
       // Redirect to signin page after successful password reset
       navigate("/signin");
     } catch (error) {
