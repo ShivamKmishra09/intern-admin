@@ -39,7 +39,6 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({
   onBackToSignIn,
   isSubmitting,
 }) => {
-  // const [email,setEmail]=useState("");
   const {
     handleSubmit,
     formState: { errors },
@@ -100,12 +99,7 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({
           errorMessage={errors.confirmPassword?.message}
         />
       </div>
-      <Button
-        variant="primary"
-        className="w-full mt-6"
-        // type="submit"
-        disabled={isSubmitting}
-      >
+      <Button variant="primary" className="w-full mt-6" disabled={isSubmitting}>
         {isSubmitting ? "Resetting..." : "Reset Password"}
       </Button>
       <div className="text-center mt-4 flex flex-row items-center justify-center gap-1">

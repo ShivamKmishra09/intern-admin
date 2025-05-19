@@ -25,7 +25,6 @@ const SendOtp: React.FC<SendOtpProps> = ({
   onBackToSignIn,
   isSubmitting,
 }) => {
-  // const [email,setEmail]=useState("");
   const {
     handleSubmit,
     formState: { errors },
@@ -73,12 +72,7 @@ const SendOtp: React.FC<SendOtpProps> = ({
           errorMessage={errors.email?.message}
         />
       </div>
-      <Button
-        variant="primary"
-        className="w-full mt-6"
-        // type="submit"
-        disabled={isSubmitting}
-      >
+      <Button variant="primary" className="w-full mt-6" disabled={isSubmitting}>
         {isSubmitting ? "Sending OTP..." : "Send OTP"}
       </Button>
       <div className="text-center mt-4 flex flex-row items-center justify-center gap-1">
