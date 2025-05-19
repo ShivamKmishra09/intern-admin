@@ -1,7 +1,63 @@
 // Types
-import { Priority } from "../enums/core-enums";
-export interface Project {
+import { ProjectStatus, Duration, Priority } from "../enums/core-enums";
+
+export interface ProjectDetails {
+  name: string;
+  description: string;
+  expectedDuration: {
+    duration: number;
+    durationType: Duration;
+    hoursPerWeek: number;
+  };
+  expectedStartDate: number;
+  documents: Array<{
+    fileName: string;
+    fileKey: string;
+    downloadUrl: string;
+    size: number;
+    createdAt: number;
+  }>;
+}
+export interface Projects {
   id: string;
+  isDeleted: boolean;
+  details: ProjectDetails;
+  status: ProjectStatus;
+  listingDetails: {
+    startDate: string;
+    endDate: string;
+    startDateEpoch: number;
+    endDateEpoch: number;
+  } | null;
+  roles: Array<{
+    roleId?: string;
+    proficiency: {
+      skills: string[];
+      tools: string[];
+    };
+    count: number;
+  }>;
+  memberCount: number;
+  clientUserId?: string | null;
+  postedAt?: number | null;
+  // primaryStatus: "Active" | "Completed" | "On Hold" | "Ongoing";
+  // secondaryStatus: string;
+  // currentMilestone?: number;
+  // totalMilestones: number;
+  // githubRepo: string;
+  // openPRs: number;
+  // closedPRs: number;
+  // teamSize: number;
+  createdAt: number;
+  updatedAt: number;
+  // milestones?: Milestone[];
+  // team?: TeamMember[];
+  // pullRequests?: PullRequest[];
+  // scrumMeetings?: ScrumMeeting[];
+  // todos?: Todo[];
+}
+
+export interface Project {
   name: string;
   description: string;
   primaryStatus: "Active" | "Completed" | "On Hold" | "Ongoing";
@@ -19,7 +75,38 @@ export interface Project {
   pullRequests?: PullRequest[];
   scrumMeetings?: ScrumMeeting[];
   todos?: Todo[];
+  id: string;
 }
+
+export type ProjectState = {
+  isProjectListLoading: boolean;
+  projectList: Projects[];
+  projectListMetadata?: {
+    currentPage: number;
+    pageSize: number;
+    totalRecords: number;
+    hasNextPage: boolean;
+  };
+};
+
+export type ProjectActions = {
+  populateProjectList: (
+    options?: { force?: boolean },
+    metaData?: any
+  ) => Promise<void>;
+  resetStore: () => void;
+};
+export type ProjectStore = ProjectState & ProjectActions;
+
+export type ParsedPaginatedData<T = any> = {
+  metadata: {
+    currentPage: number;
+    pageSize: number;
+    totalRecords: number;
+    hasNextPage: boolean;
+  };
+  data: T[];
+};
 
 export interface Todo {
   id: string;

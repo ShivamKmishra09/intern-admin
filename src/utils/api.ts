@@ -28,6 +28,9 @@ export const routes = {
       verify: `${serviceUrls.flexAdmin}/verify-otp-forgot-password`,
       reset: `${serviceUrls.flexAdmin}/reset-password`,
     },
+    projectListing: {
+      list: `${serviceUrls.flexAdmin}/projects/list/paginated`,
+    },
   },
   tpm: {
     workflows: {

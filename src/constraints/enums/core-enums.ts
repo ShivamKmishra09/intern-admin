@@ -33,3 +33,23 @@ export enum UserType {
   TALENT = "Talent",
   CLIENT = "Client",
 }
+
+export enum ProjectStatus {
+  DRAFT = "DRAFT",
+  OPEN = "OPEN",
+  ON_GOING = "ON_GOING",
+  CLOSED = "CLOSED",
+  TERMINATED = "TERMINATED",
+  COMPLETED = "COMPLETED",
+  WITHDRAWN = "WITHDRAWN",
+  TO_BE_LISTED = "TO_BE_LISTED",
+  EXPIRED = "EXPIRED",
+  IN_REVIEW = "IN_REVIEW",
+  ACTIVE = "ACTIVE",
+}
+
+export enum Duration {
+  WEEK = "WEEK",
+  MONTH = "MONTH",
+  YEAR = "YEAR",
+}
