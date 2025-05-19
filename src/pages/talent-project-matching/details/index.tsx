@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useParams, useNavigate } from "react-router-dom";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
@@ -15,7 +16,6 @@ import {
 } from "react-feather";
 import TextButton from "@/components/common/buttons/TextButton";
 import routes from "@/routes";
-import { useNavigate } from "react-router-dom";
 import ProcessingStep from "./components/ProcessingStep";
 import ResultsOverview from "./components/ResultsOverview";
 import AssessmentInvitationStep from "./components/AssessmentInvitationStep";
@@ -31,7 +31,11 @@ import {
   getWorkflowStatusColor,
   getWorkflowStatusLabel,
 } from "@/static/content/tpm-content";
-import { Cohort } from "@/components/talent-project-matching/CohortSelection";
+import { getWorkflowById } from "@/services/tpm-service";
+import { TpmCohort, TpmWorkflow } from "@/constraints/types/tpm-types";
+import { showToastMessage } from "@/utils/core-utils";
+import { ToastType } from "@/constraints/enums/core-enums";
+import GenericSpinner from "@/components/common/spinners/GenericSpinner";
 
 // --- Types --------------------------------------------------------
 
@@ -105,8 +109,10 @@ const WorkflowConfigCard: React.FC<{
   teamSize: number;
   timestamps: WorkflowTimestamps;
   status: WorkflowStatus;
-  cohort: Cohort;
-  onCohortChange: (cohort: Cohort) => void;
+  cohort: TpmCohort;
+  onCohortChange: (cohort: TpmCohort) => void;
+  name: string;
+  description: string;
 }> = ({
   weightConfig,
   resumeConfig,
@@ -116,6 +122,8 @@ const WorkflowConfigCard: React.FC<{
   timestamps,
   status,
   cohort,
+  name,
+  description,
 }) => {
   const [openModal, setOpenModal] = useState<"resume" | "assessment" | null>(
     null
@@ -124,43 +132,52 @@ const WorkflowConfigCard: React.FC<{
   return (
     <Card className="shadow-sm mb-6 border-0">
       <CardHeader className="pb-0 px-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="bg-primary/10 p-1.5 rounded">
-              <Percent className="text-primary" size={16} />
-            </div>
-            <div>
-              <CardTitle className="text-base">
-                Workflow Configuration
-              </CardTitle>
-              <div className="flex items-center gap-3 mt-1">
-                <div className="flex items-center gap-1.5">
-                  <Clock className="text-gray-400" size={12} />
-                  <span className="text-xs text-gray-500">
-                    Created{" "}
-                    {getReadableTimeDifference(
-                      new Date(timestamps.createdAt).getTime()
-                    )}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <RefreshCw className="text-gray-400" size={12} />
-                  <span className="text-xs text-gray-500">
-                    Updated{" "}
-                    {getReadableTimeDifference(
-                      new Date(timestamps.updatedAt).getTime()
-                    )}
-                  </span>
+        <div className="space-y-4">
+          {/* Workflow Name and Description */}
+          <div>
+            <h1 className="text-2xl font-semibold text-gray-900">{name}</h1>
+            <p className="mt-1 text-sm text-gray-600">{description}</p>
+          </div>
+
+          {/* Status and Timestamps */}
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <div className="bg-primary/10 p-1.5 rounded">
+                <Percent className="text-primary" size={16} />
+              </div>
+              <div>
+                <CardTitle className="text-base">
+                  Workflow Configuration
+                </CardTitle>
+                <div className="flex items-center gap-3 mt-1">
+                  <div className="flex items-center gap-1.5">
+                    <Clock className="text-gray-400" size={12} />
+                    <span className="text-xs text-gray-500">
+                      Created{" "}
+                      {getReadableTimeDifference(
+                        new Date(timestamps.createdAt).getTime()
+                      )}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <RefreshCw className="text-gray-400" size={12} />
+                    <span className="text-xs text-gray-500">
+                      Updated{" "}
+                      {getReadableTimeDifference(
+                        new Date(timestamps.updatedAt).getTime()
+                      )}
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
+            <Badge
+              variant="outline"
+              className={`text-xs ${getWorkflowStatusColor(status)}`}
+            >
+              {getWorkflowStatusLabel(status)}
+            </Badge>
           </div>
-          <Badge
-            variant="outline"
-            className={`text-xs ${getWorkflowStatusColor(status)}`}
-          >
-            {getWorkflowStatusLabel(status)}
-          </Badge>
         </div>
       </CardHeader>
       <CardContent className="px-4 pt-3">
@@ -393,64 +410,50 @@ const ProjectSelectionStep: React.FC<{
 };
 
 const TpmWorkflowDetailsPage: React.FC = () => {
+  const { workflowId } = useParams<{ workflowId: string }>();
   const navigate = useNavigate();
+  const [workflow, setWorkflow] = useState<TpmWorkflow | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
   const [currentStep, setCurrentStep] = useState(1);
-  const [weightConfig, _setWeightConfig] = useState<WeightConfig>({
-    resumeWeight: 50,
-    assessmentWeight: 50,
-  });
-  const [teamStrategy, _setTeamStrategy] = useState<"similar" | "balanced">(
-    "balanced"
-  );
-  const [resumeConfig, _setResumeConfig] = useState<ConfigItem[]>([
-    {
-      name: "Technical Skills",
-      weight: 40,
-      description: "Evaluation of technical skills and expertise",
-    },
-    {
-      name: "Experience",
-      weight: 30,
-      description: "Relevant work experience and projects",
-    },
-    {
-      name: "Education",
-      weight: 30,
-      description: "Academic background and qualifications",
-    },
-  ]);
-  const [assessmentConfig, _setAssessmentConfig] = useState<ConfigItem[]>([
-    {
-      name: "Problem Solving",
-      weight: 40,
-      description: "Ability to solve complex problems",
-    },
-    {
-      name: "Technical Knowledge",
-      weight: 30,
-      description: "Understanding of technical concepts",
-    },
-    {
-      name: "Communication",
-      weight: 30,
-      description: "Clear communication of solutions",
-    },
-  ]);
-  const [timestamps, _setTimestamps] = useState<WorkflowTimestamps>({
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  });
-  const [status, _setStatus] = useState<WorkflowStatus>(
-    WorkflowStatus.ASSESSMENTS
-  );
-  const [selectedCohort, setSelectedCohort] = useState<Cohort>({
-    id: "1",
-    name: "Frontend Engineers 2024",
-    description: "Frontend engineering talents from top tech companies",
-    totalTalents: 50,
-    createdAt: "2024-03-01",
-  });
-  const [teamSize, _setTeamSize] = useState<number>(4);
+
+  useEffect(() => {
+    const fetchWorkflow = async () => {
+      if (!workflowId) {
+        showToastMessage(ToastType.ERROR, "Workflow ID not found");
+        navigate(routes.tpmWorkflows.path);
+        return;
+      }
+
+      try {
+        const data = await getWorkflowById(workflowId);
+        if (data) {
+          setWorkflow(data);
+        } else {
+          showToastMessage(ToastType.ERROR, "Workflow not found");
+          navigate(routes.tpmWorkflows.path);
+        }
+      } catch (error) {
+        showToastMessage(ToastType.ERROR, "Failed to fetch workflow details");
+        navigate(routes.tpmWorkflows.path);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchWorkflow();
+  }, [workflowId, navigate]);
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <GenericSpinner size="lg" />
+      </div>
+    );
+  }
+
+  if (!workflow) {
+    return null;
+  }
 
   const steps: Step[] = [
     {
@@ -594,7 +597,7 @@ const TpmWorkflowDetailsPage: React.FC = () => {
   };
 
   return (
-    <div className="container mx-auto p-6 max-w-7xl">
+    <div className="container mx-auto py-6">
       <div className="mb-6">
         <TextButton
           text="Back"
@@ -605,15 +608,45 @@ const TpmWorkflowDetailsPage: React.FC = () => {
       </div>
 
       <WorkflowConfigCard
-        weightConfig={weightConfig}
-        resumeConfig={resumeConfig}
-        assessmentConfig={assessmentConfig}
-        teamStrategy={teamStrategy}
-        teamSize={teamSize}
-        timestamps={timestamps}
-        status={status}
-        cohort={selectedCohort}
-        onCohortChange={setSelectedCohort}
+        name={workflow.name}
+        description={workflow.description}
+        weightConfig={{
+          resumeWeight: workflow.config.resumeEvaluationConfig.resumeWeight,
+          assessmentWeight:
+            workflow.config.assessmentEvaluationConfig.assessmentWeight,
+        }}
+        resumeConfig={workflow.config.resumeEvaluationConfig.competencies.map(
+          (comp) => ({
+            name: comp.name,
+            weight: comp.weight,
+            description: comp.expectations,
+          })
+        )}
+        assessmentConfig={workflow.config.assessmentEvaluationConfig.sections.map(
+          (section) => ({
+            name: section.name,
+            weight: section.weight,
+            description: "", // Add description if available in the API
+          })
+        )}
+        teamStrategy={
+          workflow.teamFormationMethod === "kmeans" ? "similar" : "balanced"
+        }
+        teamSize={workflow.teamSize}
+        timestamps={{
+          createdAt: workflow.createdAt,
+          updatedAt: workflow.updatedAt,
+        }}
+        status={workflow.status as WorkflowStatus}
+        cohort={{
+          id: workflow.cohort.id,
+          name: workflow.cohort.name,
+          description: workflow.cohort.description,
+          totalTalents: workflow.cohort.totalTalents,
+          createdAt: workflow.cohort.createdAt,
+          updatedAt: workflow.cohort.updatedAt,
+        }}
+        onCohortChange={() => {}} // Implement if needed
       />
 
       <StepProgress steps={steps} current={currentStep} />
@@ -621,10 +654,16 @@ const TpmWorkflowDetailsPage: React.FC = () => {
       {renderStepContent()}
 
       <div className="flex justify-end gap-4 mt-6">
-        <SecondaryButton onClick={() => setCurrentStep(currentStep - 1)}>
+        <SecondaryButton
+          onClick={() => setCurrentStep(currentStep - 1)}
+          disabled={currentStep === 1}
+        >
           Back
         </SecondaryButton>
-        <PrimaryButton onClick={() => setCurrentStep(currentStep + 1)}>
+        <PrimaryButton
+          onClick={() => setCurrentStep(currentStep + 1)}
+          disabled={currentStep === steps.length}
+        >
           Next
         </PrimaryButton>
       </div>

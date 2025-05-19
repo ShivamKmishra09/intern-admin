@@ -10,18 +10,11 @@ import { Input } from "@/components/ui/input";
 import { Search, Users } from "react-feather";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-
-export interface Cohort {
-  id: string;
-  name: string;
-  description: string;
-  totalTalents: number;
-  createdAt: string;
-}
+import { TpmCohort } from "@/constraints/types/tpm-types";
 
 interface CohortSelectionProps {
-  selectedCohort: Cohort | null;
-  onCohortSelect: (cohort: Cohort) => void;
+  selectedCohort: TpmCohort | null;
+  onCohortSelect: (cohort: TpmCohort) => void;
   triggerButton?: React.ReactNode;
   readonly?: boolean;
 }
@@ -36,13 +29,14 @@ const CohortSelection: React.FC<CohortSelectionProps> = ({
   const [isOpen, setIsOpen] = useState(false);
 
   // Mock cohorts data - replace with actual API call
-  const cohorts: Cohort[] = [
+  const cohorts: TpmCohort[] = [
     {
       id: "1",
       name: "Frontend Engineers 2024",
       description: "Frontend engineering talents from top tech companies",
       totalTalents: 50,
       createdAt: "2024-03-01",
+      updatedAt: "2024-03-01",
     },
     {
       id: "2",
@@ -50,6 +44,7 @@ const CohortSelection: React.FC<CohortSelectionProps> = ({
       description: "Full stack developers with 3+ years of experience",
       totalTalents: 75,
       createdAt: "2024-02-15",
+      updatedAt: "2024-02-15",
     },
     {
       id: "3",
@@ -57,6 +52,7 @@ const CohortSelection: React.FC<CohortSelectionProps> = ({
       description: "Product designers with expertise in web and mobile",
       totalTalents: 30,
       createdAt: "2024-03-10",
+      updatedAt: "2024-03-10",
     },
   ];
 
@@ -64,7 +60,7 @@ const CohortSelection: React.FC<CohortSelectionProps> = ({
     cohort.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const handleCohortSelect = (cohort: Cohort) => {
+  const handleCohortSelect = (cohort: TpmCohort) => {
     onCohortSelect(cohort);
     setIsOpen(false);
   };

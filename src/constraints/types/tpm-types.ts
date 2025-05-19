@@ -64,11 +64,20 @@ export interface CreateWorkflowRequest {
   team_formation_method: TeamFormationMethod;
 }
 
+export interface TpmCohort {
+  id: string;
+  name: string;
+  description: string;
+  createdAt: string;
+  updatedAt: string;
+  totalTalents: number;
+}
+
 export interface TpmWorkflow {
   id: string;
   name: string;
   description: string;
-  cohortId: string;
+  cohort: TpmCohort;
   status: WorkflowStatus;
   createdAt: string;
   updatedAt: string;

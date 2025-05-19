@@ -117,8 +117,9 @@ export const getWorkflowById = async (
       config
     );
 
-    return parseTpmWorkflow(response.data);
+    return parseTpmWorkflow(response.data.data);
   } catch (error) {
+    console.error(error);
     handleError(
       error as Error,
       `An unexpected error occurred while fetching workflow ${workflowId}`
@@ -128,19 +129,14 @@ export const getWorkflowById = async (
 
 export const createWorkflow = async (
   payload: CreateWorkflowPayload
-): Promise<TpmWorkflow | undefined> => {
+): Promise<undefined> => {
   const config = {
     withCredentials: true,
   };
   const requestPayload = convertToWorkflowRequest(payload);
 
   try {
-    const response = await axios.post(
-      routes.tpm.workflows.create,
-      requestPayload,
-      config
-    );
-    return parseTpmWorkflow(response.data);
+    await axios.post(routes.tpm.workflows.create, requestPayload, config);
   } catch (error) {
     handleError(
       error as Error,

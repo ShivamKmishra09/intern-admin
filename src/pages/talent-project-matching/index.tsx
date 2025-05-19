@@ -24,7 +24,7 @@ import { BoxSkeleton } from "@trumio/trumio-design-system";
 const WorkflowSkeleton: React.FC = () => (
   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
     {Array.from({ length: 3 }).map((_, i) => (
-      <BoxSkeleton key={i} className="w-60 h-40" />
+      <BoxSkeleton key={i} className="w-100 max-w-[350px] h-52" />
     ))}
   </div>
 );
@@ -46,7 +46,7 @@ const WorkflowCard: React.FC<{
   <Card
     key={workflow.id}
     className={cn(
-      "cursor-pointer hover:shadow-md transition-shadow border-none shadow-card h-full flex flex-col hover:border hover:border-primary-light",
+      "cursor-pointer hover:shadow-md transition-shadow border-none shadow-card h-full flex flex-col hover:border hover:border-primary-light w-100 max-w-[350px]",
       className
     )}
     onClick={() => onClick(workflow.id)}
@@ -191,7 +191,7 @@ const TalentProjectMatchingPage: React.FC = () => {
           )}
           pageSize={9} // Show 3 rows of 3 cards each
           loader={<WorkflowSkeleton />}
-          className="flex flex-row gap-6 py-6" // Adjust height to leave space for header and search
+          className="flex flex-row gap-6 py-6 flex-wrap" // Adjust height to leave space for header and search
         />
       )}
     </div>

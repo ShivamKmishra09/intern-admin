@@ -23,7 +23,6 @@ import PrimaryButton from "@/components/common/buttons/PrimaryButton";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
 import routes from "@/routes";
-import { Cohort } from "@/components/talent-project-matching/CohortSelection";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Slider } from "@/components/ui/slider";
 import { Badge } from "@/components/ui/badge";
@@ -44,7 +43,7 @@ import {
   ResumeCompetencyConfig,
   AssessmentSectionConfig,
 } from "@/constraints/types/tpm-types";
-
+import { TpmCohort } from "@/constraints/types/tpm-types";
 const WeightConfigModal: React.FC<{
   title: string;
   description: string;
@@ -102,7 +101,7 @@ const WeightConfigModal: React.FC<{
 
 const CreateWorkflowPage: React.FC = () => {
   const navigate = useNavigate();
-  const [selectedCohort] = useState<Cohort>(defaultCohort);
+  const [selectedCohort] = useState<TpmCohort>(defaultCohort);
   const [formData, setFormData] = useState<{
     name: string;
     description: string;
@@ -192,7 +191,7 @@ const CreateWorkflowPage: React.FC = () => {
       };
       await createWorkflow(payload);
       showToastMessage(ToastType.SUCCESS, "Workflow created successfully!");
-      navigate(routes.tpmWorkflows.path);
+      navigate(routes.tpmWorkflows.generate());
     } catch (error) {
       console.error("Failed to create workflow:", error);
       showToastMessage(
