@@ -11,15 +11,14 @@ import {
   UserCheck,
   Clock,
   RefreshCw,
+  FileText,
 } from "react-feather";
-import { Bot } from "lucide-react";
 import TextButton from "@/components/common/buttons/TextButton";
 import routes from "@/routes";
 import { useNavigate } from "react-router-dom";
 import ProcessingStep from "./components/ProcessingStep";
 import ResultsOverview from "./components/ResultsOverview";
 import AssessmentInvitationStep from "./components/AssessmentInvitationStep";
-import CopilotChatStep from "./components/CopilotChatStep";
 import {
   Dialog,
   DialogContent,
@@ -297,6 +296,86 @@ const WorkflowConfigCard: React.FC<{
   );
 };
 
+// Add new type for Project
+interface Project {
+  id: string;
+  name: string;
+  description: string;
+  skills: string[];
+  selected: boolean;
+}
+
+// Add ProjectSelectionStep component
+const ProjectSelectionStep: React.FC<{
+  projects: Project[];
+  requiredProjectCount: number;
+  onProjectToggle: (projectId: string) => void;
+  onNext: () => void;
+}> = ({ projects, requiredProjectCount, onProjectToggle, onNext }) => {
+  const selectedCount = projects.filter((p) => p.selected).length;
+
+  return (
+    <Card className="shadow-sm border-0">
+      <CardHeader>
+        <CardTitle className="text-lg">Select Projects for Teams</CardTitle>
+        <p className="text-sm text-gray-500">
+          Select exactly {requiredProjectCount} projects for the teams
+        </p>
+      </CardHeader>
+      <CardContent>
+        <div className="space-y-4">
+          <div className="flex items-center justify-between px-2">
+            <span className="text-sm font-medium">
+              Selected: {selectedCount}/{requiredProjectCount}
+            </span>
+          </div>
+          <div className="space-y-3">
+            {projects.map((project) => (
+              <div
+                key={project.id}
+                className={`p-4 rounded-lg border transition-colors cursor-pointer ${
+                  project.selected
+                    ? "border-primary bg-primary/5"
+                    : "border-gray-100 hover:bg-gray-50"
+                }`}
+                onClick={() => onProjectToggle(project.id)}
+              >
+                <div className="flex items-start justify-between">
+                  <div>
+                    <h3 className="font-medium">{project.name}</h3>
+                    <p className="text-sm text-gray-600 mt-1">
+                      {project.description}
+                    </p>
+                    <div className="flex flex-wrap gap-2 mt-2">
+                      {project.skills.map((skill, idx) => (
+                        <Badge
+                          key={idx}
+                          variant="secondary"
+                          className="text-xs"
+                        >
+                          {skill}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="flex justify-end mt-6">
+            <PrimaryButton
+              onClick={onNext}
+              disabled={selectedCount !== requiredProjectCount}
+            >
+              Continue
+            </PrimaryButton>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
 const TpmWorkflowDetailsPage: React.FC = () => {
   const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState(1);
@@ -375,9 +454,9 @@ const TpmWorkflowDetailsPage: React.FC = () => {
     },
     {
       id: 4,
-      name: "Copilot",
-      description: "AI-powered insights",
-      icon: <Bot size={16} />,
+      name: "Project Selection",
+      description: "Select projects for teams",
+      icon: <FileText size={16} />,
     },
   ];
 
@@ -399,7 +478,6 @@ const TpmWorkflowDetailsPage: React.FC = () => {
                 email: "jane@example.com",
                 status: "pending",
               },
-              // Add more talents from the cohort as needed
             ]}
             onInvite={(ids) => console.log("Inviting:", ids)}
             onCompletionStatusChange={(completed) =>
@@ -457,9 +535,38 @@ const TpmWorkflowDetailsPage: React.FC = () => {
         );
       case 4:
         return (
-          <CopilotChatStep
-            onProjectApproved={(project) => console.log("Approved:", project)}
-            onProjectRejected={(project) => console.log("Rejected:", project)}
+          <ProjectSelectionStep
+            projects={[
+              {
+                id: "1",
+                name: "E-commerce Platform",
+                description:
+                  "Build a modern e-commerce platform with React and Node.js",
+                skills: ["React", "Node.js", "MongoDB", "Redux"],
+                selected: false,
+              },
+              {
+                id: "2",
+                name: "Analytics Dashboard",
+                description:
+                  "Create a real-time analytics dashboard with data visualization",
+                skills: ["React", "D3.js", "WebSocket", "TypeScript"],
+                selected: false,
+              },
+              {
+                id: "3",
+                name: "Mobile App",
+                description:
+                  "Develop a cross-platform mobile app using React Native",
+                skills: ["React Native", "Firebase", "Redux", "Jest"],
+                selected: false,
+              },
+            ]}
+            requiredProjectCount={2} // This should match the number of teams
+            onProjectToggle={(projectId) => {
+              console.log("Project toggled:", projectId);
+            }}
+            onNext={() => console.log("Projects selected")}
           />
         );
       default:

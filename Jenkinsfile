@@ -25,7 +25,7 @@ pipeline {
                     // Determine which branch to check out based on the environment
                     def branchToCheckout = params.BRANCH // Default to user-selected branch
                     if (params.ENVIRONMENT == 'tru-qa') {
-                        branchToCheckout = 'origin/tru-dev' // Override for tru-qa environment
+                        branchToCheckout = 'origin/dev' // Override for tru-qa environment
                     }
                     echo "Checking out branch: ${branchToCheckout} for environment: ${params.ENVIRONMENT}"
                     checkout([$class: 'GitSCM', 
@@ -45,7 +45,7 @@ pipeline {
                             filename = '/Dev/tru-dev/env-tru-dev-tpa-admin-fe.txt'
                             break
                         case 'tru-qa':
-                            filename = '/QA/tru-qa/env-tru-qa-org-admfe.txt'
+                            filename = '/QA/tru-qa/env-tru-qa-tpa-admin-fe.txt'
                             break
                         default:
                             error("Unknown environment: ${params.ENVIRONMENT}")
@@ -119,8 +119,8 @@ pipeline {
 	                    break
                         case 'tru-qa':
                             serviceName = 'tru-qa'
-                            servicePort = '9117'
-                            targetPort = '9117'
+                            servicePort = '9119'
+                            targetPort = '9119'
 	                    break
                         default:
                             composeFile = 'docker-compose.yml'

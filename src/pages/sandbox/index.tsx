@@ -1,330 +1,27 @@
 import React, { useState } from "react";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Badge } from "@/components/ui/badge";
-import { AlertCircle, ArrowLeft, Beaker, Code, Lightbulb } from "lucide-react";
-import SecondaryButton from "@/components/common/buttons/SecondaryButton";
-import TextButton from "@/components/common/buttons/TextButton";
-import routes from "@/routes";
+import { Feature } from "@/constraints/types/sandbox";
+import SandboxHeader from "./components/SandboxHeader";
+import DeveloperInfo from "./components/DeveloperInfo";
+import FeatureTabs from "./components/FeatureTabs";
+import FeatureDetail from "./components/FeatureDetail";
+import MioCopilot from "./components/mio/MioCopilot";
 import { Navigate } from "react-router-dom";
+import routes from "@/routes";
 
-// Feature Card Component
-interface FeatureCardProps {
-  title: string;
-  description: string;
-  status: "concept" | "in-progress" | "experimental" | "demo";
-  onClick: () => void;
-}
+// Remove all local component declarations (FeatureCard, FeatureList, FeatureTabs, FeatureDetail, etc.)
+// and keep only the Sandbox component
 
-const FeatureCard: React.FC<FeatureCardProps> = ({
-  title,
-  description,
-  status,
-  onClick,
-}) => {
-  const statusColors = {
-    concept: "bg-purple-50 text-purple-700 border-purple-200",
-    "in-progress": "bg-blue-50 text-primary-dark border-blue-200",
-    experimental: "bg-amber-50 text-amber-700 border-amber-200",
-    demo: "bg-green-50 text-green-700 border-green-200",
-  };
-
-  const statusLabels = {
-    concept: "Concept",
-    "in-progress": "In Progress",
-    experimental: "Experimental",
-    demo: "Demo Ready",
-  };
-
-  return (
-    <Card
-      className="hover:shadow-md transition-shadow cursor-pointer border-none bg-white"
-      onClick={onClick}
-    >
-      <CardHeader className="pb-2">
-        <div className="flex justify-between items-start">
-          <CardTitle className="text-lg font-medium">{title}</CardTitle>
-          <Badge variant="outline" className={statusColors[status]}>
-            {statusLabels[status]}
-          </Badge>
-        </div>
-        <CardDescription>{description}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <SecondaryButton>Explore Feature</SecondaryButton>
-      </CardContent>
-    </Card>
-  );
-};
-
-// Demo Content Components
-const ExperimentalUI: React.FC = () => (
-  <div className="space-y-4">
-    <div className="bg-gradient-to-r from-blue-500 to-purple-600 p-6 rounded-lg text-white">
-      <h3 className="text-xl font-bold mb-2">New Dashboard Layout</h3>
-      <p>Exploring a more intuitive and customizable dashboard experience.</p>
-    </div>
-    <div className="h-64 bg-gray-100 rounded-lg flex items-center justify-center">
-      <p className="text-gray-500">UI Prototype Placeholder</p>
-    </div>
-  </div>
-);
-
-const APIIntegrations: React.FC = () => (
-  <div className="space-y-4">
-    <div className="border border-gray-200 rounded-lg p-4">
-      <h3 className="text-lg font-medium mb-2">GitHub Integration</h3>
-      <pre className="bg-gray-100 p-3 rounded text-sm overflow-x-auto">
-        {`// Example API response
-{
-  "repo": "acme/project-x",
-  "open_issues": 12,
-  "pull_requests": 5,
-  "contributors": 8,
-  "last_commit": "2023-04-15T10:23:45Z"
-}`}
-      </pre>
-    </div>
-    <div className="border border-gray-200 rounded-lg p-4">
-      <h3 className="text-lg font-medium mb-2">Jira Integration</h3>
-      <div className="bg-yellow-50 border-l-4 border-yellow-400 p-3">
-        <div className="flex">
-          <AlertCircle className="h-5 w-5 text-yellow-400 mr-2" />
-          <p className="text-sm text-yellow-700">
-            This integration is still in development. Check back soon!
-          </p>
-        </div>
-      </div>
-    </div>
-  </div>
-);
-
-// const AnalyticsDashboard: React.FC = () => (
-//   <div className="space-y-6">
-//     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-//       {[
-//         { label: "Active Projects", value: "24", change: "+12%" },
-//         { label: "Team Utilization", value: "78%", change: "+5%" },
-//         { label: "Delivery Rate", value: "92%", change: "-2%" },
-//       ].map((stat, i) => (
-//         <Card key={i} className="border-none bg-white">
-//           <CardContent className="pt-6">
-//             <p className="text-sm text-gray-500">{stat.label}</p>
-//             <div className="flex items-baseline justify-between mt-2">
-//               <h4 className="text-2xl font-bold">{stat.value}</h4>
-//               <span
-//                 className={`text-xs ${
-//                   stat.change.startsWith("+")
-//                     ? "text-green-600"
-//                     : "text-red-600"
-//                 }`}
-//               >
-//                 {stat.change}
-//               </span>
-//             </div>
-//           </CardContent>
-//         </Card>
-//       ))}
-//     </div>
-//     <div className="h-64 bg-gray-100 rounded-lg flex items-center justify-center">
-//       <p className="text-gray-500">Analytics Visualization Placeholder</p>
-//     </div>
-//   </div>
-// );
-
-const AIFeatures: React.FC = () => (
-  <div className="space-y-4">
-    <Card className="border-none bg-white">
-      <CardHeader>
-        <CardTitle>AI Project Recommendations</CardTitle>
-        <CardDescription>
-          Smart suggestions based on team skills and availability
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-2">
-          {[
-            "Resource allocation optimization",
-            "Team composition suggestions",
-            "Risk prediction and mitigation",
-            "Automated status reporting",
-          ].map((feature, i) => (
-            <div key={i} className="flex items-center p-2 bg-gray-50 rounded">
-              <Lightbulb className="h-4 w-4 text-amber-500 mr-2" />
-              <span className="text-sm">{feature}</span>
-            </div>
-          ))}
-        </div>
-      </CardContent>
-    </Card>
-  </div>
-);
-
-// Feature list component
-const FeatureList: React.FC<{
-  features: Array<{
-    id: string;
-    title: string;
-    description: string;
-    status: "concept" | "in-progress" | "experimental" | "demo";
-  }>;
-  filter?: string;
-  onFeatureClick: (id: string) => void;
-}> = ({ features, filter, onFeatureClick }) => {
-  const filteredFeatures =
-    filter && filter !== "all"
-      ? features.filter((f) => f.status === filter)
-      : features;
-
-  return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-      {filteredFeatures.map((feature) => (
-        <FeatureCard
-          key={feature.id}
-          title={feature.title}
-          description={feature.description}
-          status={feature.status}
-          onClick={() => onFeatureClick(feature.id)}
-        />
-      ))}
-    </div>
-  );
-};
-
-// Feature tabs component
-const FeatureTabs: React.FC<{
-  features: Array<{
-    id: string;
-    title: string;
-    description: string;
-    status: "concept" | "in-progress" | "experimental" | "demo";
-  }>;
-  onFeatureClick: (id: string) => void;
-}> = ({ features, onFeatureClick }) => {
-  return (
-    <Tabs defaultValue="all" className="w-full">
-      <TabsList>
-        <TabsTrigger value="all">All Features</TabsTrigger>
-        <TabsTrigger value="experimental">Experimental</TabsTrigger>
-        <TabsTrigger value="in-progress">In Progress</TabsTrigger>
-        <TabsTrigger value="demo">Demo Ready</TabsTrigger>
-      </TabsList>
-
-      <TabsContent value="all" className="mt-6">
-        <FeatureList features={features} onFeatureClick={onFeatureClick} />
-      </TabsContent>
-
-      <TabsContent value="experimental" className="mt-6">
-        <FeatureList
-          features={features}
-          filter="experimental"
-          onFeatureClick={onFeatureClick}
-        />
-      </TabsContent>
-
-      <TabsContent value="in-progress" className="mt-6">
-        <FeatureList
-          features={features}
-          filter="in-progress"
-          onFeatureClick={onFeatureClick}
-        />
-      </TabsContent>
-
-      <TabsContent value="demo" className="mt-6">
-        <FeatureList
-          features={features}
-          filter="demo"
-          onFeatureClick={onFeatureClick}
-        />
-      </TabsContent>
-    </Tabs>
-  );
-};
-
-// Developer info component
-const DeveloperInfo: React.FC = () => (
-  <Card className="border-none bg-white">
-    <CardHeader className="pb-3">
-      <CardTitle className="flex items-center">
-        <Code className="h-5 w-5 mr-2" />
-        Developer Information
-      </CardTitle>
-    </CardHeader>
-    <CardContent>
-      <p className="text-sm text-gray-600 mb-4">
-        The Sandbox is a space for exploring features that are still in
-        development. Features shown here may change or be removed before final
-        release.
-      </p>
-      <div className="flex flex-wrap gap-2">
-        <Badge variant="secondary">Experimental</Badge>
-        <Badge variant="secondary">Preview</Badge>
-        <Badge variant="secondary">Feedback Welcome</Badge>
-      </div>
-    </CardContent>
-  </Card>
-);
-
-// Feature detail view component
-const FeatureDetail: React.FC<{
-  feature:
-    | {
-        id: string;
-        title: string;
-        description: string;
-        component: React.ComponentType;
-      }
-    | undefined;
-  onBack: () => void;
-}> = ({ feature, onBack }) => {
-  if (!feature) return null;
-
-  return (
-    <div className="space-y-4">
-      <TextButton
-        text="Back to all features"
-        icon={<ArrowLeft size={16} className="text-primary" />}
-        onClick={onBack}
-        className="mb-2"
-      />
-      <Card className="border-none bg-white">
-        <CardHeader>
-          <CardTitle>{feature.title}</CardTitle>
-          <CardDescription>{feature.description}</CardDescription>
-        </CardHeader>
-        <CardContent>{React.createElement(feature.component)}</CardContent>
-      </Card>
-    </div>
-  );
-};
-
-// Header component
-const SandboxHeader: React.FC = () => (
-  <div className="flex items-center justify-between mb-6">
-    <div>
-      <h1 className="text-2xl font-bold text-gray-900">Feature Sandbox</h1>
-      <p className="text-gray-600">
-        Explore upcoming features and experimental functionality
-      </p>
-    </div>
-    <Badge className="bg-primary-light text-primary flex items-center gap-1">
-      <Beaker size={14} />
-      <span>Experimental</span>
-    </Badge>
-  </div>
-);
-
-// Main Sandbox Component
 const Sandbox: React.FC = () => {
-  const [activeDemo, setActiveDemo] = useState<string | null>(null);
+  const [selectedFeature, setSelectedFeature] = useState<string | null>(null);
 
-  const features = [
+  const features: Feature[] = [
+    {
+      id: "mio-copilot",
+      title: "Mio Copilot",
+      description: "AI-powered assistant for workflow automation and insights",
+      status: "experimental",
+      component: MioCopilot,
+    },
     {
       id: "tpm-demo",
       title: "Talent Project Matching Demo",
@@ -333,50 +30,37 @@ const Sandbox: React.FC = () => {
       component: () => <Navigate to={routes.tpmWorkflows.generate()} />,
     },
     {
-      id: "ui-experiments",
-      title: "UI Experiments",
-      description: "Explore new interface designs and interactions",
-      status: "experimental" as const,
-      component: ExperimentalUI,
-    },
-    {
-      id: "api-integrations",
-      title: "API Integrations",
-      description: "Preview upcoming third-party service integrations",
-      status: "in-progress" as const,
-      component: APIIntegrations,
-    },
-    {
-      id: "ai-features",
-      title: "AI-Powered Features",
-      description: "Smart automation and insights powered by AI",
-      status: "concept" as const,
-      component: AIFeatures,
+      id: "github-visualizations",
+      title: "GitHub Visualizations",
+      description: "Interactive repository metrics and activity dashboard",
+      status: "experimental",
+      component: () => (
+        <div className="p-6 text-center text-muted-foreground">
+          GitHub Visualizations coming soon...
+        </div>
+      ),
     },
   ];
 
-  const activeFeature = features.find((f) => f.id === activeDemo);
+  const activeFeature = features.find((f) => f.id === selectedFeature);
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="container mx-auto px-4 py-6">
-        <SandboxHeader />
-
-        {activeDemo ? (
-          <FeatureDetail
-            feature={activeFeature}
-            onBack={() => setActiveDemo(null)}
+    <div className="container mx-auto py-8 space-y-8">
+      <SandboxHeader />
+      {selectedFeature ? (
+        <FeatureDetail
+          feature={activeFeature}
+          onBack={() => setSelectedFeature(null)}
+        />
+      ) : (
+        <div className="space-y-6">
+          <FeatureTabs
+            features={features}
+            onFeatureClick={(id) => setSelectedFeature(id)}
           />
-        ) : (
-          <div className="space-y-6">
-            <FeatureTabs
-              features={features}
-              onFeatureClick={(id) => setActiveDemo(id)}
-            />
-            <DeveloperInfo />
-          </div>
-        )}
-      </div>
+          <DeveloperInfo />
+        </div>
+      )}
     </div>
   );
 };
