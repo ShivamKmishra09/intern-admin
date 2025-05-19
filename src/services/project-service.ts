@@ -3,6 +3,43 @@ import { routes } from "@/utils/api";
 import { handleError } from "@/utils/error-utils";
 import { parseProjectList } from "@/utils/parsing-utils";
 
+/**
+ * Metadata parameters for project list request
+ * @typedef {Object} ProjectListMetadata
+ * @property {number} [page] - Current page number (1-based)
+ * @property {number} [pageSize] - Number of items per page
+ * @property {string} [search_query] - Search term for filtering projects
+ * @property {string} [orgSlugId] - Organization slug ID filter
+ * @property {string} [filterStatus] - Project status filter
+ * @property {boolean} [updatedAtSort] - Sort by updated_at (true = recent first)
+ */
+
+/**
+ * Response metadata from backend
+ * @typedef {Object} ProjectListResponseMetadata
+ * @property {number} current_page - Current page number
+ * @property {number} page_size - Items per page
+ * @property {number} total_records - Total number of records
+ * @property {boolean} has_next_page - Whether there are more pages
+ */
+
+/**
+ * Parsed response metadata
+ * @typedef {Object} ParsedMetadata
+ * @property {number} currentPage - Current page number
+ * @property {number} pageSize - Items per page
+ * @property {number} totalRecords - Total number of records
+ * @property {boolean} hasNextPage - Whether there are more pages
+ */
+
+/**
+ * Fetches paginated project list with filters
+ * @param {ProjectListMetadata} metaData - Query parameters for filtering and pagination
+ * @returns {Promise<{
+ *   data: Project[],
+ *   metadata: ParsedMetadata
+ * }>} Parsed project list with pagination metadata
+ */
 export const getProjectListService = async (metaData: any) => {
   try {
     const params = new URLSearchParams();
