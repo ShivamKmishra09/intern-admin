@@ -347,7 +347,7 @@ const ResultsOverview: React.FC<ResultsOverviewProps> = ({
           className="flex items-center gap-2"
           disabled={hasInvalidTeamSizes}
         >
-          Assign Projects <ChevronRight size={16} />
+          Confirm Teams <ChevronRight size={16} />
         </PrimaryButton>
       </CardFooter>
 

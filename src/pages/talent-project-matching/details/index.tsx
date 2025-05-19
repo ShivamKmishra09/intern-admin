@@ -12,6 +12,7 @@ import {
   Clock,
   RefreshCw,
   FileText,
+  X,
 } from "react-feather";
 import TextButton from "@/components/common/buttons/TextButton";
 import routes from "@/routes";
@@ -35,6 +36,14 @@ import { TpmCohort, TpmWorkflow } from "@/constraints/types/tpm-types";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
 import GenericSpinner from "@/components/common/spinners/GenericSpinner";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
 
 // --- Types --------------------------------------------------------
 
@@ -337,52 +346,74 @@ const WorkflowConfigCard: React.FC<{
   );
 };
 
-// Add new type for Project
+// Update Project interface to include team assignment
 interface Project {
   id: string;
   name: string;
   description: string;
   skills: string[];
   selected: boolean;
+  assignedTeam?: string; // Add team assignment
 }
 
-// Add ProjectSelectionStep component
+// Update ProjectSelectionStep component
 const ProjectSelectionStep: React.FC<{
   projects: Project[];
   requiredProjectCount: number;
+  teams: { id: number; name: string }[];
   onProjectToggle: (projectId: string) => void;
+  onTeamAssign: (projectId: string, teamName: string | null) => void;
   onNext: () => void;
-}> = ({ projects, requiredProjectCount, onProjectToggle, onNext }) => {
+}> = ({ projects, teams, onProjectToggle, onTeamAssign, onNext }) => {
   const selectedCount = projects.filter((p) => p.selected).length;
+  const selectedProjects = projects.filter((p) => p.selected);
+  const hasUnassignedProjects = selectedProjects.some((p) => !p.assignedTeam);
+
+  // Disable project selection if we've reached the team count
+  const canSelectMore = selectedCount < teams.length;
 
   return (
     <Card className="shadow-sm border-0">
       <CardHeader>
-        <CardTitle className="text-lg">Select Projects for Teams</CardTitle>
+        <CardTitle className="text-lg">Select and Assign Projects</CardTitle>
         <p className="text-sm text-gray-500">
-          Select exactly {requiredProjectCount} projects for the teams
+          Select and assign projects to {teams.length} teams
         </p>
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
           <div className="flex items-center justify-between px-2">
-            <span className="text-sm font-medium">
-              Selected: {selectedCount}/{requiredProjectCount}
-            </span>
+            <div className="space-y-1">
+              <span className="text-sm font-medium">
+                Selected: {selectedCount}/{teams.length} projects
+              </span>
+              {selectedCount === teams.length && hasUnassignedProjects && (
+                <p className="text-xs text-yellow-600">
+                  Please assign all selected projects to teams
+                </p>
+              )}
+              {!canSelectMore && (
+                <p className="text-xs text-gray-500">
+                  Maximum number of projects reached
+                </p>
+              )}
+            </div>
           </div>
           <div className="space-y-3">
             {projects.map((project) => (
               <div
                 key={project.id}
-                className={`p-4 rounded-lg border transition-colors cursor-pointer ${
+                className={`p-4 rounded-lg border transition-colors ${
                   project.selected
                     ? "border-primary bg-primary/5"
                     : "border-gray-100 hover:bg-gray-50"
-                }`}
-                onClick={() => onProjectToggle(project.id)}
+                } ${!project.selected && !canSelectMore ? "opacity-50 cursor-not-allowed" : ""}`}
               >
-                <div className="flex items-start justify-between">
-                  <div>
+                <div className="flex items-start justify-between gap-4">
+                  <div
+                    className={`flex-1 ${canSelectMore || project.selected ? "cursor-pointer" : "cursor-not-allowed"}`}
+                    onClick={() => canSelectMore && onProjectToggle(project.id)}
+                  >
                     <h3 className="font-medium">{project.name}</h3>
                     <p className="text-sm text-gray-600 mt-1">
                       {project.description}
@@ -399,6 +430,51 @@ const ProjectSelectionStep: React.FC<{
                       ))}
                     </div>
                   </div>
+                  {project.selected && (
+                    <div className="w-48 shrink-0 flex items-center gap-2">
+                      <Select
+                        value={project.assignedTeam || "unassigned"}
+                        onValueChange={(value) =>
+                          onTeamAssign(
+                            project.id,
+                            value === "unassigned" ? null : value
+                          )
+                        }
+                      >
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="Assign to team" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="unassigned">
+                            No assignment
+                          </SelectItem>
+                          {teams.map((team) => (
+                            <SelectItem
+                              key={team.id}
+                              value={team.name}
+                              disabled={selectedProjects.some(
+                                (p) =>
+                                  p.id !== project.id &&
+                                  p.assignedTeam === team.name
+                              )}
+                            >
+                              {team.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      {project.assignedTeam && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-9 w-9 shrink-0"
+                          onClick={() => onTeamAssign(project.id, null)}
+                        >
+                          <X size={16} />
+                        </Button>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
             ))}
@@ -406,9 +482,9 @@ const ProjectSelectionStep: React.FC<{
           <div className="flex justify-end mt-6">
             <PrimaryButton
               onClick={onNext}
-              disabled={selectedCount !== requiredProjectCount}
+              disabled={selectedCount !== teams.length || hasUnassignedProjects}
             >
-              Continue
+              Send Invites
             </PrimaryButton>
           </div>
         </div>
@@ -875,11 +951,27 @@ const TpmWorkflowDetailsPage: React.FC = () => {
     );
   };
 
+  const handleTeamAssign = (projectId: string, teamName: string | null) => {
+    setProjects((prevProjects) =>
+      prevProjects.map((project) =>
+        project.id === projectId
+          ? { ...project, assignedTeam: teamName || undefined }
+          : project
+      )
+    );
+  };
+
   const handleProjectSelection = () => {
     const selectedProjects = projects.filter((p) => p.selected);
-    // TODO: Call API to update workflow with selected projects
-    console.log("Selected projects:", selectedProjects);
-    showToastMessage(ToastType.SUCCESS, "Projects selected successfully");
+    // TODO: Call API to update workflow with selected projects and team assignments
+    console.log(
+      "Selected projects with teams:",
+      selectedProjects.map((p) => ({
+        project: p.name,
+        team: p.assignedTeam,
+      }))
+    );
+    showToastMessage(ToastType.SUCCESS, "Projects assigned successfully");
   };
 
   const handleTeamChange = (talentId: number, newTeam: string) => {
@@ -1005,8 +1097,19 @@ const TpmWorkflowDetailsPage: React.FC = () => {
         return (
           <ProjectSelectionStep
             projects={projects}
-            requiredProjectCount={workflow?.teamSize || 2} // Use teamSize from workflow
+            teams={[
+              { id: 1, name: "Team A" },
+              { id: 2, name: "Team B" },
+              { id: 3, name: "Team C" },
+              { id: 4, name: "Team D" },
+              { id: 5, name: "Team E" },
+              { id: 6, name: "Team F" },
+              { id: 7, name: "Team G" },
+              { id: 8, name: "Team H" },
+            ]}
+            requiredProjectCount={workflow?.teamSize || 2}
             onProjectToggle={handleProjectToggle}
+            onTeamAssign={handleTeamAssign}
             onNext={handleProjectSelection}
           />
         );
