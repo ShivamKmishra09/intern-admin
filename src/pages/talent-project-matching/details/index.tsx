@@ -146,9 +146,7 @@ const WorkflowConfigCard: React.FC<{
                 <Percent className="text-primary" size={16} />
               </div>
               <div>
-                <CardTitle className="text-base">
-                  Workflow Configuration
-                </CardTitle>
+                <CardTitle className="text-base">Configuration</CardTitle>
                 <div className="flex items-center gap-3 mt-1">
                   <div className="flex items-center gap-1.5">
                     <Clock className="text-gray-400" size={12} />
