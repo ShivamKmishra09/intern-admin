@@ -3,7 +3,6 @@ import { useParams, useNavigate } from "react-router-dom";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
-import SecondaryButton from "@/components/common/buttons/SecondaryButton";
 import {
   BarChart2,
   Users,
@@ -61,6 +60,17 @@ interface Step {
   description?: string;
   icon?: React.ReactNode;
   component?: React.ReactNode;
+}
+
+interface Talent {
+  id: number;
+  name: string;
+  resumeScore: number;
+  assessmentScore: number;
+  finalScore: number;
+  allottedTeam: string;
+  team: string;
+  skills: string[];
 }
 
 // --- Step Indicator ------------------------------------------------
@@ -413,6 +423,418 @@ const TpmWorkflowDetailsPage: React.FC = () => {
   const [workflow, setWorkflow] = useState<TpmWorkflow | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [currentStep, setCurrentStep] = useState(1);
+  const [projects, setProjects] = useState<Project[]>([
+    {
+      id: "1",
+      name: "E-commerce Platform",
+      description: "Build a modern e-commerce platform with React and Node.js",
+      skills: ["React", "Node.js", "MongoDB", "Redux", "TypeScript"],
+      selected: false,
+    },
+    {
+      id: "2",
+      name: "Analytics Dashboard",
+      description:
+        "Create a real-time analytics dashboard with data visualization",
+      skills: ["React", "D3.js", "WebSocket", "TypeScript", "Python"],
+      selected: false,
+    },
+    {
+      id: "3",
+      name: "Mobile App",
+      description: "Develop a cross-platform mobile app using React Native",
+      skills: ["React Native", "Firebase", "Redux", "Jest", "TypeScript"],
+      selected: false,
+    },
+    {
+      id: "4",
+      name: "AI-Powered Chatbot",
+      description:
+        "Build an intelligent chatbot using natural language processing",
+      skills: ["Python", "TensorFlow", "NLP", "FastAPI", "Docker"],
+      selected: false,
+    },
+    {
+      id: "5",
+      name: "Cloud Migration Tool",
+      description: "Develop a tool to automate cloud infrastructure migration",
+      skills: ["AWS", "Terraform", "Python", "Docker", "Kubernetes"],
+      selected: false,
+    },
+    {
+      id: "6",
+      name: "Blockchain Explorer",
+      description:
+        "Create a web application to explore and analyze blockchain data",
+      skills: ["Web3.js", "Solidity", "React", "Node.js", "GraphQL"],
+      selected: false,
+    },
+    {
+      id: "7",
+      name: "IoT Monitoring System",
+      description: "Build a real-time monitoring system for IoT devices",
+      skills: ["Python", "MQTT", "React", "Node.js", "MongoDB"],
+      selected: false,
+    },
+    {
+      id: "8",
+      name: "Video Streaming Platform",
+      description: "Develop a video streaming platform with adaptive bitrate",
+      skills: ["FFmpeg", "Node.js", "React", "WebRTC", "Redis"],
+      selected: false,
+    },
+    {
+      id: "9",
+      name: "Machine Learning Pipeline",
+      description:
+        "Create an end-to-end ML pipeline for data processing and model training",
+      skills: ["Python", "PyTorch", "Pandas", "Scikit-learn", "Docker"],
+      selected: false,
+    },
+    {
+      id: "10",
+      name: "Cybersecurity Dashboard",
+      description:
+        "Build a dashboard for monitoring and analyzing security threats",
+      skills: ["Python", "React", "Elasticsearch", "Kibana", "Docker"],
+      selected: false,
+    },
+    {
+      id: "11",
+      name: "AR/VR Experience",
+      description: "Develop an immersive AR/VR experience for education",
+      skills: ["Unity", "C#", "3D Modeling", "WebXR", "Blender"],
+      selected: false,
+    },
+    {
+      id: "12",
+      name: "Microservices Platform",
+      description:
+        "Create a scalable microservices architecture with service mesh",
+      skills: ["Go", "Kubernetes", "gRPC", "Docker", "Istio"],
+      selected: false,
+    },
+  ]);
+  const [talents, setTalents] = useState<Talent[]>([
+    {
+      id: 1,
+      name: "John Doe",
+      resumeScore: 85,
+      assessmentScore: 88,
+      finalScore: 86.5,
+      allottedTeam: "Team A",
+      team: "Team A",
+      skills: ["React", "Node.js"],
+    },
+    {
+      id: 2,
+      name: "Jane Smith",
+      resumeScore: 82,
+      assessmentScore: 81,
+      finalScore: 81.5,
+      allottedTeam: "Team A",
+      team: "Team A",
+      skills: ["Python", "Django"],
+    },
+    {
+      id: 3,
+      name: "Mike Johnson",
+      resumeScore: 88,
+      assessmentScore: 90,
+      finalScore: 89,
+      allottedTeam: "Team A",
+      team: "Team A",
+      skills: ["Java", "Spring"],
+    },
+    {
+      id: 4,
+      name: "Sarah Williams",
+      resumeScore: 79,
+      assessmentScore: 85,
+      finalScore: 82,
+      allottedTeam: "Team A",
+      team: "Team A",
+      skills: ["React", "TypeScript"],
+    },
+    {
+      id: 5,
+      name: "David Brown",
+      resumeScore: 92,
+      assessmentScore: 88,
+      finalScore: 90,
+      allottedTeam: "Team B",
+      team: "Team B",
+      skills: ["Python", "ML"],
+    },
+    {
+      id: 6,
+      name: "Emily Davis",
+      resumeScore: 85,
+      assessmentScore: 87,
+      finalScore: 86,
+      allottedTeam: "Team B",
+      team: "Team B",
+      skills: ["React", "Node.js"],
+    },
+    {
+      id: 7,
+      name: "James Wilson",
+      resumeScore: 81,
+      assessmentScore: 83,
+      finalScore: 82,
+      allottedTeam: "Team B",
+      team: "Team B",
+      skills: ["Java", "Android"],
+    },
+    {
+      id: 8,
+      name: "Lisa Anderson",
+      resumeScore: 87,
+      assessmentScore: 89,
+      finalScore: 88,
+      allottedTeam: "Team B",
+      team: "Team B",
+      skills: ["Python", "Data Science"],
+    },
+    {
+      id: 9,
+      name: "Robert Taylor",
+      resumeScore: 84,
+      assessmentScore: 86,
+      finalScore: 85,
+      allottedTeam: "Team C",
+      team: "Team C",
+      skills: ["React", "GraphQL"],
+    },
+    {
+      id: 10,
+      name: "Jennifer Martinez",
+      resumeScore: 90,
+      assessmentScore: 92,
+      finalScore: 91,
+      allottedTeam: "Team C",
+      team: "Team C",
+      skills: ["Java", "Spring"],
+    },
+    {
+      id: 11,
+      name: "Michael Thompson",
+      resumeScore: 83,
+      assessmentScore: 85,
+      finalScore: 84,
+      allottedTeam: "Team C",
+      team: "Team C",
+      skills: ["Python", "Django"],
+    },
+    {
+      id: 12,
+      name: "Patricia Garcia",
+      resumeScore: 86,
+      assessmentScore: 88,
+      finalScore: 87,
+      allottedTeam: "Team C",
+      team: "Team C",
+      skills: ["React", "TypeScript"],
+    },
+    {
+      id: 13,
+      name: "William Robinson",
+      resumeScore: 89,
+      assessmentScore: 91,
+      finalScore: 90,
+      allottedTeam: "Team D",
+      team: "Team D",
+      skills: ["Java", "Spring"],
+    },
+    {
+      id: 14,
+      name: "Elizabeth Clark",
+      resumeScore: 82,
+      assessmentScore: 84,
+      finalScore: 83,
+      allottedTeam: "Team D",
+      team: "Team D",
+      skills: ["Python", "ML"],
+    },
+    {
+      id: 15,
+      name: "Richard Rodriguez",
+      resumeScore: 88,
+      assessmentScore: 90,
+      finalScore: 89,
+      allottedTeam: "Team D",
+      team: "Team D",
+      skills: ["React", "Node.js"],
+    },
+    {
+      id: 16,
+      name: "Susan Lewis",
+      resumeScore: 85,
+      assessmentScore: 87,
+      finalScore: 86,
+      allottedTeam: "Team D",
+      team: "Team D",
+      skills: ["Java", "Android"],
+    },
+    {
+      id: 17,
+      name: "Joseph Lee",
+      resumeScore: 91,
+      assessmentScore: 93,
+      finalScore: 92,
+      allottedTeam: "Team E",
+      team: "Team E",
+      skills: ["Python", "Data Science"],
+    },
+    {
+      id: 18,
+      name: "Margaret Walker",
+      resumeScore: 84,
+      assessmentScore: 86,
+      finalScore: 85,
+      allottedTeam: "Team E",
+      team: "Team E",
+      skills: ["React", "GraphQL"],
+    },
+    {
+      id: 19,
+      name: "Charles Hall",
+      resumeScore: 87,
+      assessmentScore: 89,
+      finalScore: 88,
+      allottedTeam: "Team E",
+      team: "Team E",
+      skills: ["Java", "Spring"],
+    },
+    {
+      id: 20,
+      name: "Nancy Allen",
+      resumeScore: 83,
+      assessmentScore: 85,
+      finalScore: 84,
+      allottedTeam: "Team E",
+      team: "Team E",
+      skills: ["Python", "Django"],
+    },
+    {
+      id: 21,
+      name: "Thomas Young",
+      resumeScore: 90,
+      assessmentScore: 92,
+      finalScore: 91,
+      allottedTeam: "Team F",
+      team: "Team F",
+      skills: ["React", "TypeScript"],
+    },
+    {
+      id: 22,
+      name: "Karen King",
+      resumeScore: 86,
+      assessmentScore: 88,
+      finalScore: 87,
+      allottedTeam: "Team F",
+      team: "Team F",
+      skills: ["Java", "Spring"],
+    },
+    {
+      id: 23,
+      name: "Christopher Wright",
+      resumeScore: 89,
+      assessmentScore: 91,
+      finalScore: 90,
+      allottedTeam: "Team F",
+      team: "Team F",
+      skills: ["Python", "ML"],
+    },
+    {
+      id: 24,
+      name: "Betty Lopez",
+      resumeScore: 85,
+      assessmentScore: 87,
+      finalScore: 86,
+      allottedTeam: "Team F",
+      team: "Team F",
+      skills: ["React", "Node.js"],
+    },
+    {
+      id: 25,
+      name: "Daniel Hill",
+      resumeScore: 88,
+      assessmentScore: 90,
+      finalScore: 89,
+      allottedTeam: "Team G",
+      team: "Team G",
+      skills: ["Java", "Android"],
+    },
+    {
+      id: 26,
+      name: "Helen Scott",
+      resumeScore: 82,
+      assessmentScore: 84,
+      finalScore: 83,
+      allottedTeam: "Team G",
+      team: "Team G",
+      skills: ["Python", "Data Science"],
+    },
+    {
+      id: 27,
+      name: "Paul Green",
+      resumeScore: 91,
+      assessmentScore: 93,
+      finalScore: 92,
+      allottedTeam: "Team G",
+      team: "Team G",
+      skills: ["React", "GraphQL"],
+    },
+    {
+      id: 28,
+      name: "Ruth Adams",
+      resumeScore: 87,
+      assessmentScore: 89,
+      finalScore: 88,
+      allottedTeam: "Team G",
+      team: "Team G",
+      skills: ["Java", "Spring"],
+    },
+    {
+      id: 29,
+      name: "Mark Baker",
+      resumeScore: 84,
+      assessmentScore: 86,
+      finalScore: 85,
+      allottedTeam: "Team H",
+      team: "Team H",
+      skills: ["Python", "Django"],
+    },
+    {
+      id: 30,
+      name: "Sharon Nelson",
+      resumeScore: 90,
+      assessmentScore: 92,
+      finalScore: 91,
+      allottedTeam: "Team H",
+      team: "Team H",
+      skills: ["React", "TypeScript"],
+    },
+  ]);
+
+  // Map workflow status to step number
+  const getStepFromStatus = (status: WorkflowStatus): number => {
+    switch (status) {
+      case WorkflowStatus.ASSESSMENTS:
+        return 1;
+      case WorkflowStatus.PROCESSING:
+        return 2;
+      case WorkflowStatus.RESULTS:
+        return 3;
+      case WorkflowStatus.PROJECT_ALLOTMENT:
+        return 4;
+      case WorkflowStatus.COMPLETED:
+        return 4;
+      default:
+        return 1;
+    }
+  };
 
   useEffect(() => {
     const fetchWorkflow = async () => {
@@ -426,6 +848,8 @@ const TpmWorkflowDetailsPage: React.FC = () => {
         const data = await getWorkflowById(workflowId);
         if (data) {
           setWorkflow(data);
+          // Set initial step based on workflow status
+          setCurrentStep(getStepFromStatus(data.status as WorkflowStatus));
         } else {
           showToastMessage(ToastType.ERROR, "Workflow not found");
           navigate(routes.tpmWorkflows.path);
@@ -440,6 +864,31 @@ const TpmWorkflowDetailsPage: React.FC = () => {
 
     fetchWorkflow();
   }, [workflowId, navigate]);
+
+  const handleProjectToggle = (projectId: string) => {
+    setProjects((prevProjects) =>
+      prevProjects.map((project) =>
+        project.id === projectId
+          ? { ...project, selected: !project.selected }
+          : project
+      )
+    );
+  };
+
+  const handleProjectSelection = () => {
+    const selectedProjects = projects.filter((p) => p.selected);
+    // TODO: Call API to update workflow with selected projects
+    console.log("Selected projects:", selectedProjects);
+    showToastMessage(ToastType.SUCCESS, "Projects selected successfully");
+  };
+
+  const handleTeamChange = (talentId: number, newTeam: string) => {
+    setTalents((prevTalents) =>
+      prevTalents.map((talent) =>
+        talent.id === talentId ? { ...talent, team: newTeam } : talent
+      )
+    );
+  };
 
   if (isLoading) {
     return (
@@ -524,69 +973,41 @@ const TpmWorkflowDetailsPage: React.FC = () => {
           <ResultsOverview
             teams={[
               { id: 1, name: "Team A", avgScore: 85, members: 4, skills: [] },
-              { id: 2, name: "Team B", avgScore: 82, members: 3, skills: [] },
+              { id: 2, name: "Team B", avgScore: 84, members: 4, skills: [] },
+              { id: 3, name: "Team C", avgScore: 87, members: 4, skills: [] },
+              { id: 4, name: "Team D", avgScore: 86, members: 4, skills: [] },
+              { id: 5, name: "Team E", avgScore: 85, members: 4, skills: [] },
+              { id: 6, name: "Team F", avgScore: 88, members: 4, skills: [] },
+              { id: 7, name: "Team G", avgScore: 86, members: 4, skills: [] },
+              { id: 8, name: "Team H", avgScore: 88, members: 2, skills: [] },
             ]}
-            talents={[
-              {
-                id: 1,
-                name: "John Doe",
-                resumeScore: 85,
-                assessmentScore: 88,
-                finalScore: 86.5,
-                team: "A",
-                skills: [],
-              },
-              {
-                id: 2,
-                name: "Jane Smith",
-                resumeScore: 82,
-                assessmentScore: 81,
-                finalScore: 81.5,
-                team: "B",
-                skills: [],
-              },
-            ]}
+            talents={talents}
             distribution={[
-              { range: "80-85", count: 3, height: "60%", color: "bg-blue-400" },
-              { range: "85-90", count: 4, height: "80%", color: "bg-blue-500" },
+              { range: "80-85", count: 8, height: "40%", color: "bg-blue-400" },
+              {
+                range: "85-90",
+                count: 12,
+                height: "60%",
+                color: "bg-blue-500",
+              },
+              {
+                range: "90-95",
+                count: 10,
+                height: "50%",
+                color: "bg-blue-600",
+              },
             ]}
             onNext={() => setCurrentStep(4)}
+            onTeamChange={handleTeamChange}
           />
         );
       case 4:
         return (
           <ProjectSelectionStep
-            projects={[
-              {
-                id: "1",
-                name: "E-commerce Platform",
-                description:
-                  "Build a modern e-commerce platform with React and Node.js",
-                skills: ["React", "Node.js", "MongoDB", "Redux"],
-                selected: false,
-              },
-              {
-                id: "2",
-                name: "Analytics Dashboard",
-                description:
-                  "Create a real-time analytics dashboard with data visualization",
-                skills: ["React", "D3.js", "WebSocket", "TypeScript"],
-                selected: false,
-              },
-              {
-                id: "3",
-                name: "Mobile App",
-                description:
-                  "Develop a cross-platform mobile app using React Native",
-                skills: ["React Native", "Firebase", "Redux", "Jest"],
-                selected: false,
-              },
-            ]}
-            requiredProjectCount={2} // This should match the number of teams
-            onProjectToggle={(projectId) => {
-              console.log("Project toggled:", projectId);
-            }}
-            onNext={() => console.log("Projects selected")}
+            projects={projects}
+            requiredProjectCount={workflow?.teamSize || 2} // Use teamSize from workflow
+            onProjectToggle={handleProjectToggle}
+            onNext={handleProjectSelection}
           />
         );
       default:
@@ -650,21 +1071,6 @@ const TpmWorkflowDetailsPage: React.FC = () => {
       <StepProgress steps={steps} current={currentStep} />
 
       {renderStepContent()}
-
-      <div className="flex justify-end gap-4 mt-6">
-        <SecondaryButton
-          onClick={() => setCurrentStep(currentStep - 1)}
-          disabled={currentStep === 1}
-        >
-          Back
-        </SecondaryButton>
-        <PrimaryButton
-          onClick={() => setCurrentStep(currentStep + 1)}
-          disabled={currentStep === steps.length}
-        >
-          Next
-        </PrimaryButton>
-      </div>
     </div>
   );
 };
