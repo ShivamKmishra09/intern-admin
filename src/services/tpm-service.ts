@@ -1,35 +1,73 @@
-import { TpmWorkflow } from "@/constraints/types/tpm-types";
+import {
+  TpmWorkflow,
+  CreateWorkflowPayload,
+} from "@/constraints/types/tpm-types";
 import { handleError } from "@/utils/error-utils";
-import { parseTpmWorkflow } from "@/utils/parsing-utils";
+import {
+  parseTpmWorkflow,
+  convertToWorkflowRequest,
+} from "@/utils/parsing-utils";
 import { routes } from "@/utils/api";
 import axios from "axios";
+import {
+  ParsedPaginatedData,
+  PaginatedData,
+} from "@/constraints/types/core-types";
 
 /**
  * Fetches all workflows with pagination support.
- * @param page The page number to fetch (default: 1)
+ * @param page The page number to fetch (1-based)
  * @param pageSize The number of items per page (default: 10)
- * @returns A Promise that resolves to an array of workflows.
+ * @returns A Promise that resolves to paginated workflow data with metadata.
  * @throws {Error} If the workflow retrieval fails or an unexpected error occurs.
  */
-export const getWorkflows = async (page = 1, pageSize = 10) => {
+export const getWorkflows = async (
+  page = 1,
+  pageSize = 10
+): Promise<ParsedPaginatedData<TpmWorkflow>> => {
   const config = {
     withCredentials: true,
   };
 
   try {
-    // Fetch workflows from the API
-    const response = await axios.get(
+    // Fetch workflows from the API with pagination
+    const response = await axios.get<{
+      data: PaginatedData<TpmWorkflow>;
+      status: string;
+    }>(
       `${routes.tpm.workflows.list}?page=${page}&pageSize=${pageSize}`,
       config
     );
 
-    return response.data;
+    const { metadata, data } = response.data.data;
+
+    // Parse each workflow in the response
+    const parsedWorkflows = data.map((workflow) => parseTpmWorkflow(workflow));
+
+    return {
+      data: parsedWorkflows,
+      metadata: {
+        currentPage: metadata.current_page,
+        pageSize: metadata.page_size,
+        totalRecords: metadata.total_records,
+        hasNextPage: metadata.has_next_page,
+      },
+    };
   } catch (error) {
+    console.error(error);
     handleError(
       error as Error,
       "An unexpected error occurred while fetching workflows"
     );
-    return [];
+    return {
+      data: [],
+      metadata: {
+        currentPage: page - 1,
+        pageSize,
+        totalRecords: 0,
+        hasNextPage: false,
+      },
+    };
   }
 };
 
@@ -84,6 +122,29 @@ export const getWorkflowById = async (
     handleError(
       error as Error,
       `An unexpected error occurred while fetching workflow ${workflowId}`
+    );
+  }
+};
+
+export const createWorkflow = async (
+  payload: CreateWorkflowPayload
+): Promise<TpmWorkflow | undefined> => {
+  const config = {
+    withCredentials: true,
+  };
+  const requestPayload = convertToWorkflowRequest(payload);
+
+  try {
+    const response = await axios.post(
+      routes.tpm.workflows.create,
+      requestPayload,
+      config
+    );
+    return parseTpmWorkflow(response.data);
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while creating workflow"
     );
   }
 };

@@ -56,3 +56,21 @@ export const stringToColour = (
 
   return colour;
 };
+
+/**
+ * Converts a percentage (0-100) to a decimal (0-1)
+ * @param percentage - The percentage value to convert
+ * @returns The decimal value
+ */
+export const percentageToDecimal = (percentage: number): number => {
+  return percentage / 100;
+};
+
+/**
+ * Converts a decimal (0-1) to a percentage (0-100)
+ * @param decimal - The decimal value to convert
+ * @returns The percentage value
+ */
+export const decimalToPercentage = (decimal: number): number => {
+  return decimal * 100;
+};

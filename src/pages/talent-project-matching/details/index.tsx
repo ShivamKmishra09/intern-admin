@@ -102,6 +102,7 @@ const WorkflowConfigCard: React.FC<{
   resumeConfig: ConfigItem[];
   assessmentConfig: ConfigItem[];
   teamStrategy: "similar" | "balanced";
+  teamSize: number;
   timestamps: WorkflowTimestamps;
   status: WorkflowStatus;
   cohort: Cohort;
@@ -111,6 +112,7 @@ const WorkflowConfigCard: React.FC<{
   resumeConfig,
   assessmentConfig,
   teamStrategy,
+  teamSize,
   timestamps,
   status,
   cohort,
@@ -187,7 +189,21 @@ const WorkflowConfigCard: React.FC<{
           </div>
 
           {/* Overview Section */}
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-4 gap-3">
+            <div className="bg-gray-50/50 p-3 rounded-lg hover:bg-gray-50/80 transition-colors">
+              <div className="flex items-center justify-between h-full">
+                <div className="flex flex-col">
+                  <div className="flex items-center gap-1.5 mb-1.5">
+                    <Users className="text-primary" size={14} />
+                    <span className="text-xs font-medium">Team Size</span>
+                  </div>
+                  <Badge variant="secondary" className="text-xs w-fit">
+                    {teamSize} talents
+                  </Badge>
+                </div>
+              </div>
+            </div>
+
             <div className="bg-gray-50/50 p-3 rounded-lg hover:bg-gray-50/80 transition-colors">
               <div className="flex items-center justify-between h-full">
                 <div className="flex flex-col">
@@ -424,7 +440,9 @@ const TpmWorkflowDetailsPage: React.FC = () => {
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   });
-  const [status, _setStatus] = useState<WorkflowStatus>(WorkflowStatus.CONFIG);
+  const [status, _setStatus] = useState<WorkflowStatus>(
+    WorkflowStatus.ASSESSMENTS
+  );
   const [selectedCohort, setSelectedCohort] = useState<Cohort>({
     id: "1",
     name: "Frontend Engineers 2024",
@@ -432,6 +450,7 @@ const TpmWorkflowDetailsPage: React.FC = () => {
     totalTalents: 50,
     createdAt: "2024-03-01",
   });
+  const [teamSize, _setTeamSize] = useState<number>(4);
 
   const steps: Step[] = [
     {
@@ -590,6 +609,7 @@ const TpmWorkflowDetailsPage: React.FC = () => {
         resumeConfig={resumeConfig}
         assessmentConfig={assessmentConfig}
         teamStrategy={teamStrategy}
+        teamSize={teamSize}
         timestamps={timestamps}
         status={status}
         cohort={selectedCohort}
