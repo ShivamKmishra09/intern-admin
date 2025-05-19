@@ -1,20 +1,9 @@
-import React, { useState, useRef, ChangeEvent, DragEvent } from "react";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-} from "@/components/ui/card";
-import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
+import React, { useState } from "react";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
 import SecondaryButton from "@/components/common/buttons/SecondaryButton";
 import {
-  UploadCloud,
-  FileText,
-  CheckCircle,
-  XCircle,
   BarChart2,
   Users,
   ArrowLeft,
@@ -22,15 +11,14 @@ import {
   UserCheck,
   Clock,
   RefreshCw,
+  FileText,
 } from "react-feather";
-import { Bot } from "lucide-react";
 import TextButton from "@/components/common/buttons/TextButton";
 import routes from "@/routes";
 import { useNavigate } from "react-router-dom";
 import ProcessingStep from "./components/ProcessingStep";
 import ResultsOverview from "./components/ResultsOverview";
 import AssessmentInvitationStep from "./components/AssessmentInvitationStep";
-import CopilotChatStep from "./components/CopilotChatStep";
 import {
   Dialog,
   DialogContent,
@@ -43,6 +31,7 @@ import {
   getWorkflowStatusColor,
   getWorkflowStatusLabel,
 } from "@/static/content/tpm-content";
+import { Cohort } from "@/components/talent-project-matching/CohortSelection";
 
 // --- Types --------------------------------------------------------
 
@@ -93,11 +82,7 @@ const StepProgress: React.FC<{ steps: Step[]; current: number }> = ({
                   : "bg-gray-200 text-gray-500"
             }`}
           >
-            {current > step.id ? (
-              <CheckCircle size={16} />
-            ) : (
-              step.icon || step.id
-            )}
+            {current > step.id ? <UserCheck size={16} /> : step.icon || step.id}
           </div>
         </div>
         <div className="mt-6 text-center">
@@ -111,100 +96,6 @@ const StepProgress: React.FC<{ steps: Step[]; current: number }> = ({
   </div>
 );
 
-// --- File Upload Card ---------------------------------------------
-const FileUploadStep: React.FC<{
-  file: File | null;
-  isDragging: boolean;
-  error: string | null;
-  onFileChange: (e: ChangeEvent<HTMLInputElement>) => void;
-  onDragOver: (e: DragEvent<HTMLDivElement>) => void;
-  onDragLeave: (e: DragEvent<HTMLDivElement>) => void;
-  onDrop: (e: DragEvent<HTMLDivElement>) => void;
-  onRemoveFile: () => void;
-}> = ({
-  file,
-  isDragging,
-  error,
-  onFileChange,
-  onDragOver,
-  onDragLeave,
-  onDrop,
-  onRemoveFile,
-}) => {
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  return (
-    <Card className="shadow-card border-0">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <FileText className="text-primary" size={20} />
-          Upload Talent Data
-        </CardTitle>
-        <CardDescription>Upload an Excel sheet (.xlsx / .xls)</CardDescription>
-      </CardHeader>
-      <CardContent>
-        {!file ? (
-          <div
-            onClick={() => inputRef.current?.click()}
-            onDragOver={(e) => {
-              e.preventDefault();
-              onDragOver(e);
-            }}
-            onDragLeave={(e) => {
-              e.preventDefault();
-              onDragLeave(e);
-            }}
-            onDrop={(e) => {
-              e.preventDefault();
-              onDrop(e);
-            }}
-            className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors flex flex-col items-center ${
-              isDragging
-                ? "border-primary bg-primary-light"
-                : "border-gray-300 hover:border-gray-400"
-            }`}
-          >
-            <input
-              type="file"
-              ref={inputRef}
-              onChange={onFileChange}
-              accept=".xlsx,.xls"
-              className="hidden"
-            />
-            <UploadCloud className="mx-auto text-primary" size={48} />
-            <p className="mt-4 text-sm text-gray-600">
-              Drag & drop or click to select
-            </p>
-            <SecondaryButton className="mt-4">Select File</SecondaryButton>
-          </div>
-        ) : (
-          <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-            <div className="flex items-center gap-3">
-              <div className="bg-primary/10 p-2 rounded">
-                <FileText className="text-primary" size={20} />
-              </div>
-              <div>
-                <p className="text-sm font-medium text-gray-900">{file.name}</p>
-                <p className="text-xs text-gray-500">
-                  {(file.size / 1024).toFixed(1)} KB
-                </p>
-              </div>
-            </div>
-            <TextButton text="Remove" onClick={onRemoveFile} error />
-          </div>
-        )}
-        {error && (
-          <Alert variant="destructive" className="mt-4">
-            <XCircle className="text-red-600" size={16} />
-            <AlertTitle>Error</AlertTitle>
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        )}
-      </CardContent>
-    </Card>
-  );
-};
-
 // --- Main Demo -----------------------------------------------------
 const WorkflowConfigCard: React.FC<{
   weightConfig: WeightConfig;
@@ -213,6 +104,8 @@ const WorkflowConfigCard: React.FC<{
   teamStrategy: "similar" | "balanced";
   timestamps: WorkflowTimestamps;
   status: WorkflowStatus;
+  cohort: Cohort;
+  onCohortChange: (cohort: Cohort) => void;
 }> = ({
   weightConfig,
   resumeConfig,
@@ -220,6 +113,7 @@ const WorkflowConfigCard: React.FC<{
   teamStrategy,
   timestamps,
   status,
+  cohort,
 }) => {
   const [openModal, setOpenModal] = useState<"resume" | "assessment" | null>(
     null
@@ -269,13 +163,36 @@ const WorkflowConfigCard: React.FC<{
       </CardHeader>
       <CardContent className="px-4 pt-3">
         <div className="space-y-4">
+          {/* Cohort Information */}
+          <div className="bg-gray-50/50 p-4 rounded-lg mb-4">
+            <div className="flex items-start justify-between">
+              <div>
+                <div className="flex items-center gap-2 mb-2">
+                  <Users className="text-primary" size={16} />
+                  <h3 className="font-medium">{cohort.name}</h3>
+                </div>
+                <p className="text-sm text-gray-600 mb-2">
+                  {cohort.description}
+                </p>
+                <div className="flex items-center gap-2">
+                  <Badge variant="secondary" className="text-xs">
+                    {cohort.totalTalents} talents
+                  </Badge>
+                  <span className="text-xs text-gray-500">
+                    Created {new Date(cohort.createdAt).toLocaleDateString()}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
           {/* Overview Section */}
           <div className="grid grid-cols-3 gap-3">
             <div className="bg-gray-50/50 p-3 rounded-lg hover:bg-gray-50/80 transition-colors">
               <div className="flex items-center justify-between h-full">
                 <div className="flex flex-col">
                   <div className="flex items-center gap-1.5 mb-1.5">
-                    <FileText className="text-primary" size={14} />
+                    <UserCheck className="text-primary" size={14} />
                     <span className="text-xs font-medium">
                       Resume Evaluation
                     </span>
@@ -337,7 +254,7 @@ const WorkflowConfigCard: React.FC<{
             <DialogTitle className="flex items-center gap-2">
               {openModal === "resume" ? (
                 <>
-                  <FileText className="text-primary" size={16} />
+                  <UserCheck className="text-primary" size={16} />
                   Resume Evaluation Components
                 </>
               ) : (
@@ -379,12 +296,89 @@ const WorkflowConfigCard: React.FC<{
   );
 };
 
+// Add new type for Project
+interface Project {
+  id: string;
+  name: string;
+  description: string;
+  skills: string[];
+  selected: boolean;
+}
+
+// Add ProjectSelectionStep component
+const ProjectSelectionStep: React.FC<{
+  projects: Project[];
+  requiredProjectCount: number;
+  onProjectToggle: (projectId: string) => void;
+  onNext: () => void;
+}> = ({ projects, requiredProjectCount, onProjectToggle, onNext }) => {
+  const selectedCount = projects.filter((p) => p.selected).length;
+
+  return (
+    <Card className="shadow-sm border-0">
+      <CardHeader>
+        <CardTitle className="text-lg">Select Projects for Teams</CardTitle>
+        <p className="text-sm text-gray-500">
+          Select exactly {requiredProjectCount} projects for the teams
+        </p>
+      </CardHeader>
+      <CardContent>
+        <div className="space-y-4">
+          <div className="flex items-center justify-between px-2">
+            <span className="text-sm font-medium">
+              Selected: {selectedCount}/{requiredProjectCount}
+            </span>
+          </div>
+          <div className="space-y-3">
+            {projects.map((project) => (
+              <div
+                key={project.id}
+                className={`p-4 rounded-lg border transition-colors cursor-pointer ${
+                  project.selected
+                    ? "border-primary bg-primary/5"
+                    : "border-gray-100 hover:bg-gray-50"
+                }`}
+                onClick={() => onProjectToggle(project.id)}
+              >
+                <div className="flex items-start justify-between">
+                  <div>
+                    <h3 className="font-medium">{project.name}</h3>
+                    <p className="text-sm text-gray-600 mt-1">
+                      {project.description}
+                    </p>
+                    <div className="flex flex-wrap gap-2 mt-2">
+                      {project.skills.map((skill, idx) => (
+                        <Badge
+                          key={idx}
+                          variant="secondary"
+                          className="text-xs"
+                        >
+                          {skill}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="flex justify-end mt-6">
+            <PrimaryButton
+              onClick={onNext}
+              disabled={selectedCount !== requiredProjectCount}
+            >
+              Continue
+            </PrimaryButton>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
 const TpmWorkflowDetailsPage: React.FC = () => {
   const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState(1);
-  const [file, setFile] = useState<File | null>(null);
-  const [isDragging, setIsDragging] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [weightConfig, _setWeightConfig] = useState<WeightConfig>({
     resumeWeight: 50,
     assessmentWeight: 50,
@@ -431,13 +425,20 @@ const TpmWorkflowDetailsPage: React.FC = () => {
     updatedAt: new Date().toISOString(),
   });
   const [status, _setStatus] = useState<WorkflowStatus>(WorkflowStatus.CONFIG);
+  const [selectedCohort, setSelectedCohort] = useState<Cohort>({
+    id: "1",
+    name: "Frontend Engineers 2024",
+    description: "Frontend engineering talents from top tech companies",
+    totalTalents: 50,
+    createdAt: "2024-03-01",
+  });
 
   const steps: Step[] = [
     {
       id: 1,
-      name: "Upload & Invite",
-      description: "Upload data and send invites",
-      icon: <UploadCloud size={16} />,
+      name: "Assessment Invites",
+      description: "Send assessment invites",
+      icon: <UserCheck size={16} />,
     },
     {
       id: 2,
@@ -453,85 +454,37 @@ const TpmWorkflowDetailsPage: React.FC = () => {
     },
     {
       id: 4,
-      name: "Copilot",
-      description: "AI-powered insights",
-      icon: <Bot size={16} />,
+      name: "Project Selection",
+      description: "Select projects for teams",
+      icon: <FileText size={16} />,
     },
   ];
-
-  // Handlers
-  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const f = e.target.files?.[0];
-    if (f) {
-      setFile(f);
-      setError(null);
-    }
-  };
-
-  const handleRemoveFile = () => {
-    setFile(null);
-    setError(null);
-  };
-
-  const handleDragOver = (e: DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    setIsDragging(true);
-  };
-  const handleDragLeave = (e: DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    setIsDragging(false);
-  };
-  const handleDrop = (e: DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    setIsDragging(false);
-    const f = e.dataTransfer.files?.[0];
-    if (f && (f.type.includes("excel") || f.name.match(/\.(xls|xlsx)$/))) {
-      setFile(f);
-      setError(null);
-    } else {
-      setError("Please upload a valid Excel file (.xlsx or .xls)");
-    }
-  };
 
   const renderStepContent = () => {
     switch (currentStep) {
       case 1:
         return (
-          <div className="space-y-6">
-            <FileUploadStep
-              file={file}
-              isDragging={isDragging}
-              error={error}
-              onFileChange={handleFileChange}
-              onDragOver={handleDragOver}
-              onDragLeave={handleDragLeave}
-              onDrop={handleDrop}
-              onRemoveFile={handleRemoveFile}
-            />
-            {file && (
-              <AssessmentInvitationStep
-                talents={[
-                  {
-                    id: 1,
-                    name: "John Doe",
-                    email: "john@example.com",
-                    status: "pending",
-                  },
-                  {
-                    id: 2,
-                    name: "Jane Smith",
-                    email: "jane@example.com",
-                    status: "pending",
-                  },
-                ]}
-                onInvite={(ids) => console.log("Inviting:", ids)}
-                onCompletionStatusChange={(completed) =>
-                  console.log("Completed:", completed)
-                }
-                onNext={() => setCurrentStep(2)}
-              />
-            )}
-          </div>
+          <AssessmentInvitationStep
+            talents={[
+              {
+                id: 1,
+                name: "John Doe",
+                email: "john@example.com",
+                status: "pending",
+              },
+              {
+                id: 2,
+                name: "Jane Smith",
+                email: "jane@example.com",
+                status: "pending",
+              },
+            ]}
+            onInvite={(ids) => console.log("Inviting:", ids)}
+            onCompletionStatusChange={(completed) =>
+              console.log("Completed:", completed)
+            }
+            onNext={() => setCurrentStep(2)}
+          />
         );
       case 2:
         return (
@@ -582,9 +535,38 @@ const TpmWorkflowDetailsPage: React.FC = () => {
         );
       case 4:
         return (
-          <CopilotChatStep
-            onProjectApproved={(project) => console.log("Approved:", project)}
-            onProjectRejected={(project) => console.log("Rejected:", project)}
+          <ProjectSelectionStep
+            projects={[
+              {
+                id: "1",
+                name: "E-commerce Platform",
+                description:
+                  "Build a modern e-commerce platform with React and Node.js",
+                skills: ["React", "Node.js", "MongoDB", "Redux"],
+                selected: false,
+              },
+              {
+                id: "2",
+                name: "Analytics Dashboard",
+                description:
+                  "Create a real-time analytics dashboard with data visualization",
+                skills: ["React", "D3.js", "WebSocket", "TypeScript"],
+                selected: false,
+              },
+              {
+                id: "3",
+                name: "Mobile App",
+                description:
+                  "Develop a cross-platform mobile app using React Native",
+                skills: ["React Native", "Firebase", "Redux", "Jest"],
+                selected: false,
+              },
+            ]}
+            requiredProjectCount={2} // This should match the number of teams
+            onProjectToggle={(projectId) => {
+              console.log("Project toggled:", projectId);
+            }}
+            onNext={() => console.log("Projects selected")}
           />
         );
       default:
@@ -610,6 +592,8 @@ const TpmWorkflowDetailsPage: React.FC = () => {
         teamStrategy={teamStrategy}
         timestamps={timestamps}
         status={status}
+        cohort={selectedCohort}
+        onCohortChange={setSelectedCohort}
       />
 
       <StepProgress steps={steps} current={currentStep} />

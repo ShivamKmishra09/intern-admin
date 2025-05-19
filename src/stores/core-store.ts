@@ -30,4 +30,5 @@ export const useCoreStore = create<CoreStore>((set, get) => ({
   selectTenant: (tenantIndex: number | null) => {
     selectTenantAction(set, tenantIndex);
   },
+  resetStore: () => set({ ...defaultInitialState }),
 }));
