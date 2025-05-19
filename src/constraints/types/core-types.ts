@@ -1,9 +1,10 @@
 import { UserType } from "../enums/core-enums";
+
 export type UserDetails = {
   id: string;
   name: string;
   email: string;
-  roles: string[];
+  roles: Roles[];
   accountStatus: string;
   userType: string;
   permissions: string[];
@@ -39,6 +40,7 @@ export type Roles = {
   id: string;
   name: string;
   userType: UserType;
+  displayName: string;
 };
 
 export type RoleState = {

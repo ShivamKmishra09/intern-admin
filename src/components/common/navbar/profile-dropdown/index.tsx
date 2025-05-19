@@ -35,7 +35,6 @@ function TenantProfile() {
   const userDetails = useCoreStore((state) => state.userDetails);
   const tenants = useCoreStore((state) => state.tenants);
   const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
-  const availableRoles = useRoleStore((state) => state.roles);
   const populateRoles = useRoleStore((state) => state.populateRoles);
   const selectedTenant =
     currentTenantIndex !== null && tenants.length > 0
@@ -49,17 +48,13 @@ function TenantProfile() {
     <div className="flex flex-row items-center gap-x-3.5 py-3 cursor-pointer">
       <div className="flex flex-col items-end">
         <div className="text-primary text-sm font-normal leading-5">
-          {selectedTenant
-            ? selectedTenant.companyName
-            : getTextByRoles(userDetails.roles, availableRoles)}
+          {selectedTenant ? selectedTenant.companyName : getTextByRoles()}
         </div>
         <div className="text-xs leading-4.5 font-normal text-primary">
           {selectedTenant ? (
             <>
               {userDetails.name}{" "}
-              <span className="text-grey">
-                ({getTextByRoles(userDetails.roles)})
-              </span>
+              <span className="text-grey">({getTextByRoles()})</span>
             </>
           ) : (
             <span className="text-grey">{userDetails.name}</span>
@@ -105,8 +100,6 @@ export default function ProfileDropdown() {
   const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
-  const availableRoles = useRoleStore((state) => state.roles);
-
   const selectedTenant =
     currentTenantIndex !== null && tenants.length > 0
       ? tenants[currentTenantIndex]
@@ -150,7 +143,7 @@ export default function ProfileDropdown() {
                   <div>
                     <div className="text-sm text-grey font-normal leading-5">{`${userDetails.name}`}</div>
                     <div className="text-xs text-grey-muted font-normal leading-4.5">
-                      {getTextByRoles(userDetails.roles, availableRoles)}
+                      {getTextByRoles()}
                     </div>
                   </div>
                 </div>

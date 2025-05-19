@@ -6,7 +6,6 @@ import { Search, Check, Shield } from "react-feather";
 import GenericAvatar from "../../avatars/GenericAvatar";
 import { getTextByRoles } from "@/utils/core-utils";
 import { useRoleStore } from "@/stores/roles-store";
-import { Roles } from "@/constraints/types/core-types";
 
 /**
  * Renders a tenant item in the dropdown list
@@ -58,13 +57,9 @@ const TenantItem = ({
 const GlobalAdminOption = ({
   isSelected,
   onClick,
-  availableRoles,
-  userRoleIds,
 }: {
   isSelected: boolean;
   onClick: () => void;
-  availableRoles: Roles[];
-  userRoleIds: string[];
 }) => {
   return (
     <div className="mb-2 border-b border-grey-border">
@@ -80,7 +75,7 @@ const GlobalAdminOption = ({
           </div>
           <div className="flex flex-col">
             <span className="text-sm font-medium text-grey-800">
-              {getTextByRoles(userRoleIds, availableRoles)}
+              {getTextByRoles()}
             </span>
             <span className="text-xs text-grey-muted">Role</span>
           </div>
@@ -192,8 +187,6 @@ export default function TenantAccordionBody() {
   const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
   const selectTenant = useCoreStore((state) => state.selectTenant);
   const populateTenants = useCoreStore((state) => state.populateTenants);
-  const availableRoles = useRoleStore((state) => state.roles);
-  const userDetails = useCoreStore((state) => state.userDetails);
   const [searchQuery, setSearchQuery] = useState("");
   const populateRoles = useRoleStore((state) => state.populateRoles);
 
@@ -216,11 +209,9 @@ export default function TenantAccordionBody() {
 
   useEffect(() => {
     populateTenants();
-  }, []);
-
-  if (!availableRoles.length) {
     populateRoles();
-  }
+  }, [populateTenants, populateRoles]);
+
   return (
     <div className="py-2 px-4">
       <SearchInput value={searchQuery} onChange={setSearchQuery} />
@@ -229,8 +220,6 @@ export default function TenantAccordionBody() {
         <GlobalAdminOption
           isSelected={currentTenantIndex === null}
           onClick={handleGlobalAdminSelect}
-          availableRoles={availableRoles}
-          userRoleIds={userDetails.roles}
         />
 
         <TenantListContent

@@ -278,8 +278,7 @@ export default function EditProfile() {
                         Role
                       </label>
                       <div className="px-3 py-2 bg-grey-50 rounded-md text-grey-600 capitalize">
-                        {getTextByRoles(userDetails.roles) ||
-                          "No role assigned"}
+                        {getTextByRoles() || "No role assigned"}
                       </div>
                       <p className="text-xs text-grey-500 mt-1">
                         Role is assigned by administrators

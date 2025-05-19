@@ -1,7 +1,7 @@
 import { TenantDetails, UserDetails } from "@/constraints/types/core-types";
 import { TpmWorkflow } from "@/constraints/types/tpm-types";
 import { Roles } from "@/constraints/types/core-types";
-import { mockUserDetails } from "@/mocks/core-mocks";
+import { mockUserDetails, mockRoles } from "@/mocks/core-mocks";
 
 /**
  * Parses raw user details into a UserDetails object.
@@ -11,7 +11,8 @@ import { mockUserDetails } from "@/mocks/core-mocks";
 export const parseUserDetails = (userDetails: any): UserDetails => {
   return {
     id: userDetails.id,
-    roles: userDetails.roles,
+    // roles: userDetails.roles,
+    roles: mockRoles as Roles[],
     name: userDetails.name,
     email: userDetails.email,
     accountStatus: userDetails.account_status,
@@ -70,6 +71,11 @@ export const parseRoles = (roles: any): Roles[] => {
     id: role._id,
     name: role.name,
     userType: role.user_type,
+    // displayName: role.display_name,
+    displayName:
+      role.name === "SUPER_ADMIN" || role.name === "TPA_ADMIN"
+        ? "Admin"
+        : "User",
   }));
 };
 

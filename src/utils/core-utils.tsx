@@ -6,7 +6,6 @@ import { useCoreStore } from "@/stores/core-store";
 import { useRoleStore } from "@/stores/roles-store";
 import { signOutService } from "@/services/auth-service";
 import routes from "@/routes";
-import { Roles } from "@/constraints/types/core-types";
 
 /**
  * Displays a toast message with appropriate styling based on the message type.
@@ -33,20 +32,16 @@ export const showToastMessage = (type: ToastType, message: string) => {
  * @param roleIds - Array of role IDs.
  * @param availableRoles - Array of available role objects.
  */
-export const getTextByRoles = (
-  roleIds: string[],
-  availableRoles: Roles[] = []
-) => {
-  if (!Array.isArray(availableRoles)) return "";
+export const getTextByRoles = () => {
+  const roles = useCoreStore.getState().userDetails?.roles || [];
 
-  const roleNames = roleIds
-    .map((id) => {
-      const role = availableRoles.find((role) => role.id === id);
-      return role ? role.name : null;
-    })
-    .filter(Boolean);
-
-  return roleNames.join(", ");
+  if (roles.find((role) => role.displayName === "Admin")) {
+    return "Admin";
+  }
+  if (roles.find((role) => role.displayName === "Payment Advisor")) {
+    return "Payment Advisor";
+  }
+  return "User";
 };
 
 /**

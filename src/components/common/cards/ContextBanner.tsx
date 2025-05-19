@@ -1,14 +1,12 @@
 import React from "react";
 import { Badge } from "@/components/ui/badge";
 import { Shield } from "react-feather";
-import { useCoreStore } from "@/stores/core-store";
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
 import { ContextBannerProps } from "@/constraints/types/dashboard-types";
 import { getTextByRoles } from "@/utils/core-utils";
 
 // Context Banner Component
 const ContextBanner: React.FC<ContextBannerProps> = ({ selectedTenant }) => {
-  const userDetails = useCoreStore((state) => state.userDetails);
   return (
     <div className="bg-white border border-gray-200 rounded-lg p-4 mb-6 flex items-center justify-between">
       <div className="flex items-center">
@@ -27,9 +25,7 @@ const ContextBanner: React.FC<ContextBannerProps> = ({ selectedTenant }) => {
         )}
         <div>
           <h2 className="text-lg font-semibold">
-            {!selectedTenant
-              ? getTextByRoles(userDetails.roles)
-              : selectedTenant?.companyName}
+            {!selectedTenant ? getTextByRoles() : selectedTenant?.companyName}
           </h2>
           <p className="text-sm text-gray-500">
             {!selectedTenant
