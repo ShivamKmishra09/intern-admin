@@ -9,7 +9,7 @@ import {
   requestPasswordResetService,
   resetPasswordService,
   verifyPasswordResetOtpService,
-} from "@/services/auth-services";
+} from "@/services/auth-service";
 
 const ForgotPassword = () => {
   const navigate = useNavigate();
@@ -20,15 +20,6 @@ const ForgotPassword = () => {
   const [isOtpVerified, setisOtpVerified] = useState(false);
   const [isResending, setIsResending] = useState(false);
   const [email, setEmail] = useState("");
-  // const {
-  //   handleSubmit,
-  //   setValue,
-  //   watch,
-  //   formState: { errors },
-  // } = useForm<{ email: string }>({
-  //   resolver: yupResolver(schema),
-  //   defaultValues: { email: "" },
-  // });
 
   const onSendOtp = async (email: string) => {
     setIsOtpSending(true);
