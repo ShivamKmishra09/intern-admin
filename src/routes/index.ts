@@ -11,6 +11,10 @@ const routes = {
     path: "/signin",
     generate: () => "/signin",
   },
+  forgotPassword: {
+    path: "/forgot-password",
+    generate: () => "/forgot-password",
+  },
   dashboard: {
     path: "/dashboard",
     generate: () => "/dashboard",

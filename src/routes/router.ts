@@ -22,6 +22,7 @@ import BlankLayout from "@/layout/BlankLayout";
 import DefaultLayout from "@/layout/DefaultLayout";
 import RolesManagement from "@/pages/roles";
 import CreateTpmWorkflow from "@/pages/talent-project-matching/create";
+import forgotPassword from "@/pages/forgot-password";
 
 // Define route configuration type
 interface RouteConfig {
@@ -49,6 +50,11 @@ const routesConfig: RouteConfig[] = [
   {
     path: routes.signin.path,
     element: Signin,
+    layout: LayoutType.BLANK,
+  },
+  {
+    path: routes.forgotPassword.path,
+    element: forgotPassword,
     layout: LayoutType.BLANK,
   },
   {

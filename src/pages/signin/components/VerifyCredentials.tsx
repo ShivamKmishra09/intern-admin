@@ -2,6 +2,9 @@ import { Button, Input, Typography } from "@trumio/trumio-design-system";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
+import routes from "@/routes";
+import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 interface VerifyCredentialsProps {
   onSubmit: (data: { email: string; password: string }) => Promise<void>;
@@ -36,6 +39,11 @@ const VerifyCredentials: React.FC<VerifyCredentialsProps> = ({
     },
   });
 
+  const navigate = useNavigate();
+  const handleForgotPassword = () => {
+    navigate(routes.forgotPassword.path);
+  };
+
   return (
     <form className="space-y-4">
       <Input
@@ -58,6 +66,7 @@ const VerifyCredentials: React.FC<VerifyCredentialsProps> = ({
           size="14"
           variant="regular"
           className="text-primary cursor-pointer"
+          onClick={handleForgotPassword}
         >
           Forgot Password?
         </Typography>
@@ -77,9 +86,12 @@ const VerifyCredentials: React.FC<VerifyCredentialsProps> = ({
       <div className="text-center mt-4">
         <Typography size="14" variant="regular" className="text-grey-500">
           Don't have an account?{" "}
-          <a href="/signup" className="text-primary font-medium">
+          <Link
+            to={routes.signup.path}
+            className="text-primary font-medium cursor-pointer"
+          >
             Sign Up
-          </a>
+          </Link>
         </Typography>
       </div>
     </form>
