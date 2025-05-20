@@ -17,6 +17,7 @@ import {
   Users,
   Calendar,
   ExternalLink,
+  GitPullRequest,
 } from "lucide-react";
 import { Project } from "@/constraints/types/project-types";
 import {
@@ -26,8 +27,6 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import MilestoneItem from "./MileStoneItems";
-import { GitPullRequestIcon } from "lucide-react";
-// import GitPullIcon from "@/assets/icons/core/gitPull.svg";
 
 const ProjectOverviewTab: React.FC<{ project: Project }> = ({ project }) => {
   // Calculate overall project completion percentage
@@ -184,7 +183,7 @@ const ProjectOverviewTab: React.FC<{ project: Project }> = ({ project }) => {
                   Pull Requests
                 </h3>
                 <div className="flex items-center gap-2">
-                  <GitPullRequestIcon size={16} className="text-gray-500" />
+                  <GitPullRequest size={16} className="text-gray-500" />
                   <p className="text-gray-900">
                     <span className="font-medium text-primary">
                       {project.openPRs}
