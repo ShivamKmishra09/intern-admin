@@ -7,6 +7,7 @@ import FeatureDetail from "./components/FeatureDetail";
 import MioCopilot from "./components/mio/MioCopilot";
 import { Navigate } from "react-router-dom";
 import routes from "@/routes";
+import GithubVisualizations from "./components/github-visualizations";
 
 // Remove all local component declarations (FeatureCard, FeatureList, FeatureTabs, FeatureDetail, etc.)
 // and keep only the Sandbox component
@@ -34,11 +35,7 @@ const Sandbox: React.FC = () => {
       title: "GitHub Visualizations",
       description: "Interactive repository metrics and activity dashboard",
       status: "experimental",
-      component: () => (
-        <div className="p-6 text-center text-muted-foreground">
-          GitHub Visualizations coming soon...
-        </div>
-      ),
+      component: GithubVisualizations,
     },
   ];
 
