@@ -24,7 +24,6 @@ const ForgotPassword = () => {
   const onSendOtp = async (email: string) => {
     setIsOtpSending(true);
     try {
-      console.log("Sending OTP to:", email);
       setEmail(email);
       const response = await requestPasswordResetService(email);
       if (!response) {
@@ -50,8 +49,6 @@ const ForgotPassword = () => {
     setIsVerifying(true);
     try {
       // Handle OTP verification logic here
-      console.log("OTP data:", otp);
-      console.log("Email:", email);
       const response = await verifyPasswordResetOtpService(email, otp);
       if (!response) {
         showToastMessage(ToastType.ERROR, "Error verifying OTP");
@@ -76,7 +73,6 @@ const ForgotPassword = () => {
     setIsResending(true);
     try {
       // Handle OTP resend logic here
-      console.log("Resending OTP to:");
       // Simulate API call
       const response = await requestPasswordResetService(email);
       if (!response) {
@@ -105,7 +101,6 @@ const ForgotPassword = () => {
     setIsSubmitting(true);
     try {
       // Handle password reset logic here
-      console.log("Resetting password to:", password);
       const response = await resetPasswordService(email, password);
       if (!response || response.status !== 200) {
         showToastMessage(
