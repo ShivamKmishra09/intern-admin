@@ -9,9 +9,16 @@ import {
   Users,
   Calendar as CalendarIcon,
   RefreshCw,
+  GitPullRequest,
 } from "lucide-react";
-import { Projects } from "@/constraints/types/project-types";
+import { ProjectListItem } from "@/constraints/types/project-types";
 import { ProjectStatus } from "@/constraints/enums/core-enums";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 // Map backend status to badge color and icon
 const statusMeta: Record<
@@ -75,21 +82,56 @@ const statusMeta: Record<
   },
 };
 
-const formatDate = (date: number | string) => {
-  if (!date) return "-";
-  const d = typeof date === "number" ? new Date(date) : new Date(Number(date));
-  return d.toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-};
+// const formatDate = (date: number | string) => {
+//   if (!date) return "-";
+//   const d = typeof date === "number" ? new Date(date) : new Date(Number(date));
+//   return d.toLocaleDateString(undefined, {
+//     month: "short",
+//     day: "numeric",
+//     year: "numeric",
+//   });
+// };
 
 // Project Card Component
 const ProjectCard: React.FC<{
-  project: Projects;
+  project: ProjectListItem;
 }> = ({ project }) => {
   const navigate = useNavigate();
+
+  // const statusColors = {
+  //   Active: "bg-primary-light text-primary-dark",
+  //   Completed: "bg-green-100 text-green-800",
+  //   "On Hold": "bg-amber-100 text-amber-800",
+  //   Milestone: "bg-purple-100 text-purple-800",
+  // };
+
+  const priorityColors = {
+    "Sign NDA": "bg-red-50 text-red-700 border-red-200",
+    Milestone: "bg-amber-50 text-amber-700 border-amber-200",
+    "Sign Requested": "bg-green-50 text-green-700 border-green-200",
+  };
+
+  // Format dates in a more readable way
+  const formatDate = (dateString: number) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffTime = Math.abs(now.getTime() - date.getTime());
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+    if (diffDays <= 1) {
+      return "Today";
+    } else if (diffDays <= 2) {
+      return "Yesterday";
+    } else if (diffDays <= 7) {
+      return `${diffDays} days ago`;
+    } else {
+      return date.toLocaleDateString(undefined, {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      });
+    }
+  };
 
   const handleClick = () => {
     navigate(`/projects/${project.id}`);
@@ -111,11 +153,11 @@ const ProjectCard: React.FC<{
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-1">
               <h3 className="text-lg font-semibold text-primary">
-                {project.details.name}
+                {project.name}
               </h3>
             </div>
             <p className="text-sm text-gray-600 mb-3 line-clamp-2">
-              {project.details.description}
+              {project.description}
             </p>
 
             <div className="flex flex-wrap gap-2 mb-4">
@@ -126,15 +168,58 @@ const ProjectCard: React.FC<{
                 {meta.icon}
                 {meta.label}
               </Badge>
-              {/* You can add more badges here if needed */}
+              {project.secondaryStatus && (
+                <Badge
+                  className={`border px-2 py-1 ${
+                    priorityColors[
+                      project.secondaryStatus as keyof typeof priorityColors
+                    ]
+                  }`}
+                  variant="outline"
+                >
+                  {project.secondaryStatus}
+                </Badge>
+              )}
+
+              {project.currentMilestone !== undefined && (
+                <Badge
+                  className="bg-purple-100 text-purple-800 px-2 py-1"
+                  variant="outline"
+                >
+                  Milestone {project.currentMilestone}/{project.totalMilestones}
+                </Badge>
+              )}
             </div>
           </div>
 
           <div className="flex flex-col items-end gap-2 ml-4">
-            <div className="flex items-center gap-2 text-sm text-gray-600 bg-gray-50 px-2 py-1 rounded-md">
-              <Users size={16} className="text-blue-500" />
-              <span>{project.memberCount}</span>
-            </div>
+            <TooltipProvider>
+              <Tooltip delayDuration={300}>
+                <TooltipTrigger asChild>
+                  <div className="flex items-center gap-2 text-sm text-gray-600 bg-gray-50 px-2 py-1 rounded-md">
+                    <GitPullRequest size={16} className="text-indigo-500" />
+                    <span>{project.openPRs} open</span>
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent side="left">
+                  {project.openPRs} open PRs, {project.closedPRs} closed PRs
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+
+            <TooltipProvider>
+              <Tooltip delayDuration={300}>
+                <TooltipTrigger asChild>
+                  <div className="flex items-center gap-2 text-sm text-gray-600 bg-gray-50 px-2 py-1 rounded-md">
+                    <Users size={16} className="text-blue-500" />
+                    <span>{project.memberCount}</span>
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent side="left">
+                  {project.memberCount} team members
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
           </div>
         </div>
 

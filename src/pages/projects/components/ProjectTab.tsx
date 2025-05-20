@@ -15,8 +15,7 @@ const ProjectTabs: React.FC<{
   isLoading: boolean;
   debouncedSearch: string;
   statusFilter: string;
-  orgSlugId: string; // Add this
-  updatedAtSort: boolean;
+  // updatedAtSort: boolean;
   applyFilter: boolean;
   setApplyFilter: (apply: boolean) => void;
 }> = ({
@@ -25,8 +24,7 @@ const ProjectTabs: React.FC<{
   statusCounts,
   debouncedSearch,
   statusFilter,
-  orgSlugId,
-  updatedAtSort,
+  // updatedAtSort,
   applyFilter,
   setApplyFilter,
 }) => {
@@ -63,8 +61,7 @@ const ProjectTabs: React.FC<{
         <ProjectList
           searchQuery={debouncedSearch}
           statusFilter={statusFilter}
-          orgSlugId={orgSlugId}
-          updatedAtSort={updatedAtSort}
+          // updatedAtSort={updatedAtSort}
           applyFilter={applyFilter}
           setApplyFilter={setApplyFilter}
         />
@@ -74,8 +71,7 @@ const ProjectTabs: React.FC<{
         <ProjectList
           searchQuery={debouncedSearch}
           statusFilter="ACTIVE"
-          orgSlugId={orgSlugId}
-          updatedAtSort={updatedAtSort}
+          // updatedAtSort={updatedAtSort}
           applyFilter={applyFilter}
           setApplyFilter={setApplyFilter}
         />
@@ -85,8 +81,7 @@ const ProjectTabs: React.FC<{
         <ProjectList
           searchQuery={debouncedSearch}
           statusFilter={statusFilter}
-          orgSlugId={orgSlugId}
-          updatedAtSort={true}
+          // updatedAtSort={true}
           applyFilter={applyFilter}
           setApplyFilter={setApplyFilter}
         />

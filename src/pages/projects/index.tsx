@@ -1,28 +1,21 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { useCoreStore } from "@/stores/core-store";
-import { useProjectStore } from "@/stores/project-store";
-import SearchAndFilterBar from "./components/Search&FilterBar";
-import ProjectTabs from "./components/ProjectTab";
+import SearchAndFilterBar from "./components/SearchAndFilterBar";
+import ProjectList from "./components/ProjectList";
 
 // Main Projects Page Component
 const ProjectsPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
-  const [orgSlugId, setOrgSlugId] = useState("");
-  const [updatedAtSort, setUpdatedAtSort] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState("all");
+  // const [updatedAtSort, setUpdatedAtSort] = useState(false);
+  // const [isLoading, setIsLoading] = useState(true);
   const [applyFilter, setApplyFilter] = useState(false);
 
   const tenants = useCoreStore((state) => state.tenants);
   const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
   const populateTenants = useCoreStore((state) => state.populateTenants);
 
-  const projectList = useProjectStore((state) => state.projectList);
-  const projectListMetadata = useProjectStore(
-    (state) => state.projectListMetadata
-  );
   // const populateProjectList = useProjectStore(
   //   (state) => state.populateProjectList
   // );
@@ -50,7 +43,7 @@ const ProjectsPage: React.FC = () => {
     populateTenants();
     // Simulate initial loading
     const timer = setTimeout(() => {
-      setIsLoading(false);
+      // setIsLoading(false);
     }, 1000);
 
     return () => clearTimeout(timer);
@@ -60,19 +53,19 @@ const ProjectsPage: React.FC = () => {
     currentTenantIndex !== null ? tenants[currentTenantIndex] : null;
 
   // Count of projects by status for the status badges
-  const statusCounts = useMemo(() => {
-    const recentThreshold = Date.now() - 7 * 24 * 60 * 60 * 1000;
-    return {
-      all: projectListMetadata?.totalRecords || 0,
-      active: projectList.filter((p) => p.status === "ACTIVE").length,
-      recent: projectList.filter((p) => p.updatedAt > recentThreshold).length,
-      // favorites: 0,
-    };
-  }, [projectList]);
+  // const statusCounts = useMemo(() => {
+  //   const recentThreshold = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  //   return {
+  //     all: projectListMetadata?.totalRecords || 0,
+  //     active: projectList.filter((p) => p.status === "ACTIVE").length,
+  //     recent: projectList.filter((p) => p.updatedAt > recentThreshold).length,
+  //     // favorites: 0,
+  //   };
+  // }, [projectList]);
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="container mx-auto px-4 py-6">
+      <div className="container mx-auto px-4 py-4">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
           <div>
             <h1 className="text-2xl font-bold text-gray-900">Projects</h1>
@@ -89,24 +82,29 @@ const ProjectsPage: React.FC = () => {
           setSearchQuery={setSearchQuery}
           statusFilter={statusFilter}
           setStatusFilter={setStatusFilter}
-          orgSlugId={orgSlugId}
-          setOrgSlugId={setOrgSlugId}
-          updatedAtSort={updatedAtSort}
-          setUpdatedAtSort={setUpdatedAtSort}
+          // updatedAtSort={updatedAtSort}
+          // setUpdatedAtSort={setUpdatedAtSort}
           setApplyFilter={setApplyFilter}
         />
 
         <Card className="border-none shadow-none">
-          <CardContent className="px-0 py-6">
-            <ProjectTabs
+          <CardContent className="px-0 py-0">
+            {/* <ProjectTabs
               activeTab={activeTab}
               setActiveTab={setActiveTab}
-              statusCounts={statusCounts}
+              // statusCounts={statusCounts}
               isLoading={isLoading}
               debouncedSearch={debouncedSearch}
               statusFilter={statusFilter}
               orgSlugId={orgSlugId}
               updatedAtSort={updatedAtSort}
+              applyFilter={applyFilter}
+              setApplyFilter={setApplyFilter}
+            /> */}
+            <ProjectList
+              searchQuery={debouncedSearch}
+              statusFilter={statusFilter}
+              // updatedAtSort={updatedAtSort}
               applyFilter={applyFilter}
               setApplyFilter={setApplyFilter}
             />

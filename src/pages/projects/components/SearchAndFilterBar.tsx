@@ -1,5 +1,5 @@
 import React from "react";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -10,7 +10,6 @@ import {
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Filter, Search } from "lucide-react";
-import { Toggle } from "@trumio/trumio-design-system";
 
 // Search and Filter Component
 const SearchAndFilterBar: React.FC<{
@@ -18,31 +17,27 @@ const SearchAndFilterBar: React.FC<{
   setSearchQuery: (query: string) => void;
   statusFilter: string;
   setStatusFilter: (status: string) => void;
-  orgSlugId: string;
-  setOrgSlugId: (id: string) => void;
-  updatedAtSort: boolean;
-  setUpdatedAtSort: (sort: boolean) => void;
+  // updatedAtSort: boolean;
+  // setUpdatedAtSort: (sort: boolean) => void;
   setApplyFilter: (apply: boolean) => void;
 }> = ({
   searchQuery,
   setSearchQuery,
   statusFilter,
   setStatusFilter,
-  orgSlugId,
-  setOrgSlugId,
-  updatedAtSort,
-  setUpdatedAtSort,
+  // updatedAtSort,
+  // setUpdatedAtSort,
   setApplyFilter,
 }) => {
   const handleApplyFilters = () => {
     setApplyFilter(true);
   };
   return (
-    <Card className="mb-2 border-none shadow-none">
-      <CardHeader className="pb-0">
+    <Card className="mb-2 border-none shadow-none py-0">
+      {/* <CardHeader className="pb-0">
         <h2 className="text-lg font-semibold">Search & Filter</h2>
-      </CardHeader>
-      <CardContent className="p-6">
+      </CardHeader> */}
+      <CardContent className="p-2">
         <div className="flex flex-col md:flex-row gap-4">
           <div className="relative flex-grow">
             <Search
@@ -56,12 +51,6 @@ const SearchAndFilterBar: React.FC<{
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
-          <Input
-            placeholder="Search by Org Slug ID"
-            value={orgSlugId}
-            onChange={(e) => setOrgSlugId(e.target.value)}
-            className="w-48"
-          />
           <div className="flex gap-2">
             <div className="w-48">
               <Select value={statusFilter} onValueChange={setStatusFilter}>
@@ -84,7 +73,7 @@ const SearchAndFilterBar: React.FC<{
                 </SelectContent>
               </Select>
             </div>
-            <div className="flex items-center gap-2">
+            {/* <div className="flex items-center gap-2">
               <Toggle
                 checked={updatedAtSort}
                 onClick={() => setUpdatedAtSort(!updatedAtSort)}
@@ -92,7 +81,7 @@ const SearchAndFilterBar: React.FC<{
               />
 
               <span className="text-sm text-gray-600">Recently Updated</span>
-            </div>
+            </div> */}
             <Button
               variant="default"
               className="flex items-center gap-2"

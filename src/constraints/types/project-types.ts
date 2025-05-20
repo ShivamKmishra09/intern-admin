@@ -1,7 +1,9 @@
 // Types
 import { ProjectStatus, Duration, Priority } from "../enums/core-enums";
 
-export interface ProjectDetails {
+export interface ProjectListItem {
+  id: string;
+  isDeleted: boolean;
   name: string;
   description: string;
   expectedDuration: {
@@ -17,11 +19,6 @@ export interface ProjectDetails {
     size: number;
     createdAt: number;
   }>;
-}
-export interface Projects {
-  id: string;
-  isDeleted: boolean;
-  details: ProjectDetails;
   status: ProjectStatus;
   listingDetails: {
     startDate: string;
@@ -41,12 +38,12 @@ export interface Projects {
   clientUserId?: string | null;
   postedAt?: number | null;
   // primaryStatus: "Active" | "Completed" | "On Hold" | "Ongoing";
-  // secondaryStatus: string;
-  // currentMilestone?: number;
-  // totalMilestones: number;
+  secondaryStatus: string;
+  currentMilestone?: number;
+  totalMilestones: number;
   // githubRepo: string;
-  // openPRs: number;
-  // closedPRs: number;
+  openPRs: number;
+  closedPRs: number;
   // teamSize: number;
   createdAt: number;
   updatedAt: number;
@@ -77,26 +74,6 @@ export interface Project {
   todos?: Todo[];
   id: string;
 }
-
-export type ProjectState = {
-  isProjectListLoading: boolean;
-  projectList: Projects[];
-  projectListMetadata?: {
-    currentPage: number;
-    pageSize: number;
-    totalRecords: number;
-    hasNextPage: boolean;
-  };
-};
-
-export type ProjectActions = {
-  populateProjectList: (
-    options?: { force?: boolean },
-    metaData?: any
-  ) => Promise<void>;
-  resetStore: () => void;
-};
-export type ProjectStore = ProjectState & ProjectActions;
 
 export type ParsedPaginatedData<T = any> = {
   metadata: {
@@ -237,3 +214,23 @@ export interface SortableTodoItemProps {
   openEditDialog: (todo: Todo) => void;
   project: Project;
 }
+
+export type ProjectListMeta = {
+  page?: number;
+  pageSize?: number;
+  search_query?: string;
+  filterStatus?: string;
+  updatedAtSort?: boolean;
+};
+
+export type ProjectListMetadata = {
+  currentPage: number;
+  pageSize: number;
+  totalRecords: number;
+  hasNextPage: boolean;
+};
+
+export type ProjectListResult = {
+  data: ProjectListItem[];
+  metadata: ProjectListMetadata;
+};

@@ -9,8 +9,9 @@ import {
   percentageToDecimal,
   decimalToPercentage,
 } from "@/utils/miscellaneous-utils";
-import { Projects } from "@/constraints/types/project-types";
+import { ProjectListItem } from "@/constraints/types/project-types";
 import { ProjectStatus } from "@/constraints/types/mio";
+import { mockProjects } from "@/mocks/project-mocks";
 
 /**
  * Parses raw user details into a UserDetails object.
@@ -136,29 +137,27 @@ export const parseRoles = (roles: any): Roles[] => {
   }));
 };
 
-export const parseProjectList = (projectList: any): Projects[] => {
+export const parseProjectList = (projectList: any): ProjectListItem[] => {
   return projectList.map((project: any) => ({
     id: project._id,
     isDeleted: project.is_deleted,
-    details: {
-      name: project.details.name,
-      description: project.details.description,
-      expectedDuration: {
-        duration: project.details.expected_duration.duration,
-        durationType: project.details.expected_duration.duration_type,
-        hoursPerWeek: project.details.expected_duration.hours_per_week,
-      },
-      expectedStartDate: project.details.expected_start_date,
-      documents: Array.isArray(project.details.documents)
-        ? project.details.documents.map((document: any) => ({
-            fileName: document.file_name,
-            fileKey: document.file_key,
-            downloadUrl: document.download_url,
-            size: document.size,
-            createdAt: document.created_at,
-          }))
-        : [],
+    name: project.details.name,
+    description: project.details.description,
+    expectedDuration: {
+      duration: project.details.expected_duration.duration,
+      durationType: project.details.expected_duration.duration_type,
+      hoursPerWeek: project.details.expected_duration.hours_per_week,
     },
+    expectedStartDate: project.details.expected_start_date,
+    documents: Array.isArray(project.details.documents)
+      ? project.details.documents.map((document: any) => ({
+          fileName: document.file_name,
+          fileKey: document.file_key,
+          downloadUrl: document.download_url,
+          size: document.size,
+          createdAt: document.created_at,
+        }))
+      : [],
     status: project.status as ProjectStatus,
     listingDetails: project.listing_details
       ? {
@@ -187,5 +186,10 @@ export const parseProjectList = (projectList: any): Projects[] => {
     postedAt: project.posted_at ?? null,
     createdAt: project.created_at,
     updatedAt: project.updated_at,
+    secondaryStatus: mockProjects[0].secondaryStatus,
+    currentMilestone: mockProjects[0].currentMilestone,
+    totalMilestones: mockProjects[0].totalMilestones,
+    openPRs: mockProjects[0].openPRs,
+    closedPRs: mockProjects[0].closedPRs,
   }));
 };
