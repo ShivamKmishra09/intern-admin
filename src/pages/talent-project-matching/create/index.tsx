@@ -23,9 +23,6 @@ import PrimaryButton from "@/components/common/buttons/PrimaryButton";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
 import routes from "@/routes";
-import CohortSelection, {
-  Cohort,
-} from "@/components/talent-project-matching/CohortSelection";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Slider } from "@/components/ui/slider";
 import { Badge } from "@/components/ui/badge";
@@ -38,18 +35,20 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-
-interface ConfigItem {
-  name: string;
-  weight: number;
-  description: string;
-}
-
+import { defaultCohort } from "@/mocks/tpm-mocks";
+import { createWorkflow } from "@/services/tpm-service";
+import {
+  CreateWorkflowPayload,
+  TeamFormationMethod,
+  ResumeCompetencyConfig,
+  AssessmentSectionConfig,
+} from "@/constraints/types/tpm-types";
+import { TpmCohort } from "@/constraints/types/tpm-types";
 const WeightConfigModal: React.FC<{
   title: string;
   description: string;
   icon: React.ReactNode;
-  configs: ConfigItem[];
+  configs: ResumeCompetencyConfig[] | AssessmentSectionConfig[];
   onConfigChange: (idx: number, val: number) => void;
 }> = ({ title, description, icon, configs, onConfigChange }) => {
   const totalWeight = configs.reduce((sum, cfg) => sum + cfg.weight, 0);
@@ -81,7 +80,9 @@ const WeightConfigModal: React.FC<{
               onValueChange={(v) => onConfigChange(i, v[0])}
               className="accent-primary"
             />
-            <p className="mt-1 text-xs text-gray-500">{cfg.description}</p>
+            {"expectations" in cfg && (
+              <p className="mt-1 text-xs text-gray-500">{cfg.expectations}</p>
+            )}
           </div>
         ))}
         {totalWeight !== 100 && (
@@ -100,54 +101,58 @@ const WeightConfigModal: React.FC<{
 
 const CreateWorkflowPage: React.FC = () => {
   const navigate = useNavigate();
-  const [selectedCohort, setSelectedCohort] = useState<Cohort | null>(null);
-  const [formData, setFormData] = useState({
+  const [selectedCohort] = useState<TpmCohort>(defaultCohort);
+  const [formData, setFormData] = useState<{
+    name: string;
+    description: string;
+    teamFormationMethod: TeamFormationMethod;
+    resumeWeight: number;
+    assessmentWeight: number;
+    teamSize: number;
+  }>({
     name: "",
     description: "",
-    teamStrategy: "balanced",
+    teamFormationMethod: "greedy",
     resumeWeight: 50,
     assessmentWeight: 50,
+    teamSize: 4,
   });
-  const [resumeConfig, setResumeConfig] = useState<ConfigItem[]>([
+  const [resumeConfig, setResumeConfig] = useState<ResumeCompetencyConfig[]>([
     {
       name: "Technical Skills",
+      expectations: "Evaluation of technical skills and expertise",
       weight: 40,
-      description: "Evaluation of technical skills and expertise",
     },
     {
       name: "Experience",
+      expectations: "Relevant work experience and projects",
       weight: 30,
-      description: "Relevant work experience and projects",
     },
     {
       name: "Education",
+      expectations: "Academic background and qualifications",
       weight: 30,
-      description: "Academic background and qualifications",
     },
   ]);
-  const [assessmentConfig, setAssessmentConfig] = useState<ConfigItem[]>([
+  const [assessmentConfig, setAssessmentConfig] = useState<
+    AssessmentSectionConfig[]
+  >([
     {
       name: "Problem Solving",
       weight: 40,
-      description: "Ability to solve complex problems",
     },
     {
       name: "Technical Knowledge",
       weight: 30,
-      description: "Understanding of technical concepts",
     },
     {
       name: "Communication",
       weight: 30,
-      description: "Clear communication of solutions",
     },
   ]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = () => {
-    if (!selectedCohort) {
-      showToastMessage(ToastType.ERROR, "Please select a cohort");
-      return;
-    }
+  const handleSubmit = async () => {
     if (formData.resumeWeight + formData.assessmentWeight !== 100) {
       showToastMessage(ToastType.ERROR, "Overall weights must sum to 100%");
       return;
@@ -164,15 +169,38 @@ const CreateWorkflowPage: React.FC = () => {
       );
       return;
     }
-    // Handle form submission
-    console.log({
-      ...formData,
-      cohort: selectedCohort,
-      resumeConfig,
-      assessmentConfig,
-    });
-    showToastMessage(ToastType.SUCCESS, "Workflow created successfully!");
-    navigate(routes.tpmWorkflows.path);
+
+    try {
+      setIsSubmitting(true);
+      const payload: CreateWorkflowPayload = {
+        name: formData.name,
+        description: formData.description,
+        cohortId: selectedCohort.id,
+        teamSize: formData.teamSize,
+        teamFormationMethod: formData.teamFormationMethod,
+        config: {
+          resumeEvaluationConfig: {
+            resumeWeight: formData.resumeWeight,
+            competencies: resumeConfig,
+          },
+          assessmentEvaluationConfig: {
+            assessmentWeight: formData.assessmentWeight,
+            sections: assessmentConfig,
+          },
+        },
+      };
+      await createWorkflow(payload);
+      showToastMessage(ToastType.SUCCESS, "Workflow created successfully!");
+      navigate(routes.tpmWorkflows.generate());
+    } catch (error) {
+      console.error("Failed to create workflow:", error);
+      showToastMessage(
+        ToastType.ERROR,
+        "Failed to create workflow. Please try again."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleResumeConfigChange = (idx: number, value: number) => {
@@ -185,6 +213,13 @@ const CreateWorkflowPage: React.FC = () => {
     setAssessmentConfig((prev) =>
       prev.map((item, i) => (i === idx ? { ...item, weight: value } : item))
     );
+  };
+
+  const handleTeamSizeChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const value = parseInt(e.target.value);
+    if (!isNaN(value) && value > 0) {
+      setFormData({ ...formData, teamSize: value });
+    }
   };
 
   return (
@@ -207,30 +242,33 @@ const CreateWorkflowPage: React.FC = () => {
         </CardHeader>
         <CardContent>
           <div className="space-y-6">
-            {/* Cohort Selection */}
+            {/* Current Cohort */}
             <div className="space-y-2">
-              <Label>Select Cohort</Label>
-              <CohortSelection
-                selectedCohort={selectedCohort}
-                onCohortSelect={setSelectedCohort}
-              />
-              {selectedCohort && (
-                <div className="mt-2 p-3 bg-gray-50 rounded-lg">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="font-medium">{selectedCohort.name}</p>
-                      <p className="text-sm text-gray-600 mt-1">
-                        {selectedCohort.description}
-                      </p>
+              <Label>Current Cohort</Label>
+              <div className="bg-gray-50/50 p-4 rounded-lg">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <div className="flex items-center gap-2 mb-2">
+                      <Users className="text-primary" size={16} />
+                      <h3 className="font-medium">{selectedCohort.name}</h3>
                     </div>
-                    <TextButton
-                      text="Change"
-                      onClick={() => setSelectedCohort(null)}
-                      className="text-xs"
-                    />
+                    <p className="text-sm text-gray-600 mb-2">
+                      {selectedCohort.description}
+                    </p>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="secondary" className="text-xs">
+                        {selectedCohort.totalTalents} talents
+                      </Badge>
+                      <span className="text-xs text-gray-500">
+                        Created{" "}
+                        {new Date(
+                          selectedCohort.createdAt
+                        ).toLocaleDateString()}
+                      </span>
+                    </div>
                   </div>
                 </div>
-              )}
+              </div>
             </div>
 
             {/* Basic Information */}
@@ -264,37 +302,58 @@ const CreateWorkflowPage: React.FC = () => {
 
             {/* Configuration */}
             <div className="space-y-6">
+              {/* Team Size */}
+              <div className="space-y-2">
+                <Label htmlFor="teamSize">Team Size</Label>
+                <div className="flex items-center gap-4">
+                  <Input
+                    id="teamSize"
+                    type="number"
+                    min={2}
+                    max={10}
+                    value={formData.teamSize}
+                    onChange={handleTeamSizeChange}
+                    className="w-24"
+                  />
+                  <p className="text-sm text-gray-500">
+                    Number of talents per team (2-10)
+                  </p>
+                </div>
+              </div>
+
+              {/* Team Formation Strategy */}
               <div className="space-y-2">
                 <Label>Team Formation Strategy</Label>
                 <RadioGroup
-                  value={formData.teamStrategy}
-                  onValueChange={(value) =>
-                    setFormData({ ...formData, teamStrategy: value })
+                  value={formData.teamFormationMethod}
+                  onValueChange={(value: TeamFormationMethod) =>
+                    setFormData({ ...formData, teamFormationMethod: value })
                   }
                   className="space-y-3"
                 >
                   <div
                     className={`flex items-start space-x-3 p-4 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer border ${
-                      formData.teamStrategy === "similar"
+                      formData.teamFormationMethod === "kmeans"
                         ? "border-primary bg-primary/5"
                         : "border-gray-100"
                     }`}
                   >
                     <RadioGroupItem
-                      value="similar"
-                      id="similar"
+                      value="kmeans"
+                      id="kmeans"
                       className="mt-1"
                     />
                     <div className="flex-1">
                       <Label
-                        htmlFor="similar"
+                        htmlFor="kmeans"
                         className="flex flex-col items-start cursor-pointer w-full"
                       >
                         <span className="font-medium text-lg mb-1.5">
-                          Clusters of Similar Scores
+                          K-Means Clustering
                         </span>
                         <span className="text-sm text-gray-600">
-                          Group talents with similar skill levels together
+                          Group talents with similar skill levels together using
+                          K-Means algorithm
                         </span>
                         <div className="mt-3 flex items-center gap-2">
                           <div className="bg-blue-100 p-2 rounded-full">
@@ -310,23 +369,23 @@ const CreateWorkflowPage: React.FC = () => {
 
                   <div
                     className={`flex items-start space-x-3 p-4 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer border ${
-                      formData.teamStrategy === "balanced"
+                      formData.teamFormationMethod === "greedy"
                         ? "border-primary bg-primary/5"
                         : "border-gray-100"
                     }`}
                   >
                     <RadioGroupItem
-                      value="balanced"
-                      id="balanced"
+                      value="greedy"
+                      id="greedy"
                       className="mt-1"
                     />
                     <div className="flex-1">
                       <Label
-                        htmlFor="balanced"
+                        htmlFor="greedy"
                         className="flex flex-col items-start cursor-pointer w-full"
                       >
                         <span className="font-medium text-lg mb-1.5">
-                          Balanced Teams
+                          Greedy Algorithm
                         </span>
                         <span className="text-sm text-gray-600">
                           Distribute talents evenly across teams to ensure
@@ -464,8 +523,12 @@ const CreateWorkflowPage: React.FC = () => {
             </div>
 
             <div className="pt-4">
-              <PrimaryButton onClick={handleSubmit} className="w-full">
-                Create Workflow
+              <PrimaryButton
+                onClick={handleSubmit}
+                className="w-full"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? "Creating..." : "Create Workflow"}
               </PrimaryButton>
             </div>
           </div>

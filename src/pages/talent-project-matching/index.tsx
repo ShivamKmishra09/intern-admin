@@ -1,15 +1,13 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Plus, ArrowRight, Search, ArrowLeft } from "lucide-react";
 import { TpmWorkflow } from "@/constraints/types/tpm-types";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { getReadableTimeDifference } from "@/utils/date-utils";
-import { mockWorkflows } from "@/mocks/tpm-mocks";
-// import { getWorkflows } from "@/services/tpm-service";
+import { getWorkflows } from "@/services/tpm-service";
 import TextButton from "@/components/common/buttons/TextButton";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
 import routes from "@/routes";
@@ -17,24 +15,16 @@ import {
   getWorkflowStatusColor,
   getWorkflowStatusLabel,
 } from "@/static/content/tpm-content";
+import PaginatedList from "@/components/common/lists/PaginatedList";
+import { ParsedPaginatedData } from "@/constraints/types/core-types";
+import { cn } from "@/lib/utils";
+import { BoxSkeleton } from "@trumio/trumio-design-system";
 
 // Loading skeleton component
 const WorkflowSkeleton: React.FC = () => (
   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-    {[1, 2, 3, 4, 5, 6].map((i) => (
-      <Card
-        key={i}
-        className="cursor-pointer hover:shadow-md transition-shadow border-none shadow-card h-full"
-      >
-        <CardHeader className="pb-2">
-          <Skeleton className="h-6 w-3/4 mb-2" />
-          <Skeleton className="h-4 w-1/2" />
-        </CardHeader>
-        <CardContent className="flex flex-col flex-1">
-          <Skeleton className="h-4 w-full mb-2" />
-          <Skeleton className="h-4 w-2/3" />
-        </CardContent>
-      </Card>
+    {Array.from({ length: 3 }).map((_, i) => (
+      <BoxSkeleton key={i} className="w-100 max-w-[350px] h-52" />
     ))}
   </div>
 );
@@ -47,23 +37,18 @@ const ErrorState: React.FC<{ error: string }> = ({ error }) => (
   </div>
 );
 
-// Empty state component
-const EmptyState: React.FC = () => (
-  <div className="text-center py-10">
-    <p className="text-gray-500 mb-4">
-      No workflows found. Create your first one!
-    </p>
-  </div>
-);
-
 // Workflow card component
 const WorkflowCard: React.FC<{
   workflow: TpmWorkflow;
   onClick: (id: string) => void;
-}> = ({ workflow, onClick }) => (
+  className?: string;
+}> = ({ workflow, onClick, className }) => (
   <Card
     key={workflow.id}
-    className="cursor-pointer hover:shadow-md transition-shadow border-none shadow-card h-full flex flex-col hover:border hover:border-primary-light"
+    className={cn(
+      "cursor-pointer hover:shadow-md transition-shadow border-none shadow-card h-full flex flex-col hover:border hover:border-primary-light w-100 max-w-[350px]",
+      className
+    )}
     onClick={() => onClick(workflow.id)}
   >
     <CardHeader className="pb-2">
@@ -158,37 +143,37 @@ const PageHeader: React.FC<{ onCreateNew: () => void }> = ({ onCreateNew }) => {
 };
 
 const TalentProjectMatchingPage: React.FC = () => {
-  const [workflows, setWorkflows] = useState<TpmWorkflow[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
   const navigate = useNavigate();
 
-  useEffect(() => {
-    const fetchWorkflows = async () => {
-      try {
-        setIsLoading(true);
-        // Mock data from tpm-mocks.ts
-        const mockData: TpmWorkflow[] = mockWorkflows;
-
-        setWorkflows(mockData);
-      } catch (err) {
-        setError("Failed to load workflows. Please try again later.");
-        console.error(err);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchWorkflows();
-  }, []);
-
   const handleCreateNew = () => {
-    navigate(routes.createTpmWorkflow.generate());
+    navigate(routes.createTpmWorkflow.path);
   };
 
   const handleWorkflowClick = (workflowId: string) => {
     navigate(`${routes.tpmWorkflowDetails.generate(workflowId)}`);
+  };
+
+  const loadWorkflows = async (
+    page: number,
+    pageSize: number
+  ): Promise<ParsedPaginatedData<TpmWorkflow>> => {
+    try {
+      // The service now returns the paginated data directly
+      return await getWorkflows(page, pageSize); // Convert 0-based to 1-based page number
+    } catch (err) {
+      setError("Failed to load workflows. Please try again later.");
+      console.error(err);
+      return {
+        data: [],
+        metadata: {
+          currentPage: page,
+          pageSize,
+          totalRecords: 0,
+          hasNextPage: false,
+        },
+      };
+    }
   };
 
   return (
@@ -196,22 +181,18 @@ const TalentProjectMatchingPage: React.FC = () => {
       <PageHeader onCreateNew={handleCreateNew} />
       <SearchBar />
 
-      {isLoading && <WorkflowSkeleton />}
+      {error && <ErrorState error={error} />}
 
-      {!isLoading && error && <ErrorState error={error} />}
-
-      {!isLoading && !error && workflows.length === 0 && <EmptyState />}
-
-      {!isLoading && !error && workflows.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {workflows.map((workflow) => (
-            <WorkflowCard
-              key={workflow.id}
-              workflow={workflow}
-              onClick={handleWorkflowClick}
-            />
-          ))}
-        </div>
+      {!error && (
+        <PaginatedList
+          loadMore={loadWorkflows}
+          renderItem={(workflow) => (
+            <WorkflowCard workflow={workflow} onClick={handleWorkflowClick} />
+          )}
+          pageSize={9} // Show 3 rows of 3 cards each
+          loader={<WorkflowSkeleton />}
+          className="flex flex-row gap-6 py-6 flex-wrap" // Adjust height to leave space for header and search
+        />
       )}
     </div>
   );

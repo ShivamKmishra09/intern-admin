@@ -1,28 +1,97 @@
 import { WorkflowStatus } from "../enums/tpm-enums";
 
-export interface TpmWorkflow {
-  id: string;
+export type TeamFormationMethod = "kmeans" | "greedy";
+
+export interface ResumeCompetencyConfig {
   name: string;
-  status: WorkflowStatus;
-  createdAt: number;
-  updatedAt: number;
-  isDeleted: boolean;
+  expectations: string;
+  weight: number;
+}
+
+export interface AssessmentSectionConfig {
+  name: string;
+  weight: number;
+}
+
+export interface ResumeEvaluationConfig {
+  resumeWeight: number;
+  competencies: ResumeCompetencyConfig[];
+}
+
+export interface AssessmentEvaluationConfig {
+  assessmentWeight: number;
+  sections: AssessmentSectionConfig[];
+}
+
+export interface WorkflowConfig {
+  resumeEvaluationConfig: ResumeEvaluationConfig;
+  assessmentEvaluationConfig: AssessmentEvaluationConfig;
+}
+
+// Frontend types (camelCase)
+export interface CreateWorkflowPayload {
+  name: string;
+  description: string;
+  cohortId: string;
+  config: WorkflowConfig;
+  teamSize: number;
+  teamFormationMethod: TeamFormationMethod;
+}
+
+// Backend types (snake_case)
+export interface CreateWorkflowRequest {
+  name: string;
+  description: string;
+  cohort_id: string;
   config: {
-    resumeEvaluationConfig: {
-      resumeWeight: number;
+    resume_evaluation_config: {
+      resume_weight: number;
       competencies: Array<{
         name: string;
         expectations: string;
         weight: number;
       }>;
     };
-    assessmentEvaluationConfig: {
-      assessmentWeight: number;
+    assessment_evaluation_config: {
+      assessment_weight: number;
       sections: Array<{
         name: string;
         weight: number;
       }>;
     };
-    teamFormationStrategy: "similar" | "balanced";
   };
+  team_size: number;
+  team_formation_method: TeamFormationMethod;
 }
+
+export interface TpmCohort {
+  id: string;
+  name: string;
+  description: string;
+  createdAt: string;
+  updatedAt: string;
+  totalTalents: number;
+}
+
+export interface TpmWorkflow {
+  id: string;
+  name: string;
+  description: string;
+  cohort: TpmCohort;
+  status: WorkflowStatus;
+  createdAt: string;
+  updatedAt: string;
+  isDeleted: boolean;
+  teamSize: number;
+  teamFormationMethod: TeamFormationMethod;
+  createdBy: string;
+  config: WorkflowConfig;
+}
+
+export interface ConfigItem {
+  name: string;
+  weight: number;
+  description: string;
+}
+
+export type TeamStrategy = "similar" | "balanced";

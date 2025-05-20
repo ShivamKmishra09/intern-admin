@@ -1,6 +1,14 @@
 import { UserDetails } from "@/constraints/types/core-types";
-import { TpmWorkflow } from "@/constraints/types/tpm-types";
+import {
+  TpmWorkflow,
+  CreateWorkflowPayload,
+  CreateWorkflowRequest,
+} from "@/constraints/types/tpm-types";
 import { Roles } from "@/constraints/types/core-types";
+import {
+  percentageToDecimal,
+  decimalToPercentage,
+} from "@/utils/miscellaneous-utils";
 
 /**
  * Parses raw user details into a UserDetails object.
@@ -19,41 +27,96 @@ export const parseUserDetails = (userDetails: any): UserDetails => {
 };
 
 /**
- * Parses a raw TPM workflow object into a TpmWorkflow object.
- * @param tpmWorkflow - The raw TPM workflow object.
- * @returns The parsed TpmWorkflow object.
+ * Converts a frontend workflow payload to a backend request format.
+ * @param payload - The frontend workflow payload in camelCase with percentage weights.
+ * @returns The backend request format in snake_case with decimal weights.
  */
-export const parseTpmWorkflow = (tpmWorkflow: any): TpmWorkflow => {
+export const convertToWorkflowRequest = (
+  payload: CreateWorkflowPayload
+): CreateWorkflowRequest => {
   return {
-    id: tpmWorkflow._id,
-    name: tpmWorkflow.name,
-    status: tpmWorkflow.status,
-    createdAt: tpmWorkflow.created_at,
-    updatedAt: tpmWorkflow.updated_at,
-    isDeleted: tpmWorkflow.is_deleted,
+    name: payload.name,
+    description: payload.description,
+    cohort_id: payload.cohortId,
     config: {
-      resumeEvaluationConfig: {
-        resumeWeight: tpmWorkflow.config.resume_evaluation_config.resume_weight,
-        competencies:
-          tpmWorkflow.config.resume_evaluation_config.competencies.map(
-            (competency: any) => ({
-              name: competency.name,
-              expectations: competency.expectations,
-              weight: competency.weight,
-            })
-          ),
-      },
-      assessmentEvaluationConfig: {
-        assessmentWeight:
-          tpmWorkflow.config.assessment_evaluation_config.assessment_weight,
-        sections: tpmWorkflow.config.assessment_evaluation_config.sections.map(
-          (section: any) => ({
-            name: section.name,
-            weight: section.weight,
+      resume_evaluation_config: {
+        resume_weight: percentageToDecimal(
+          payload.config.resumeEvaluationConfig.resumeWeight
+        ),
+        competencies: payload.config.resumeEvaluationConfig.competencies.map(
+          (comp) => ({
+            name: comp.name,
+            expectations: comp.expectations,
+            weight: percentageToDecimal(comp.weight),
           })
         ),
       },
-      teamFormationStrategy: tpmWorkflow.config.team_formation_strategy,
+      assessment_evaluation_config: {
+        assessment_weight: percentageToDecimal(
+          payload.config.assessmentEvaluationConfig.assessmentWeight
+        ),
+        sections: payload.config.assessmentEvaluationConfig.sections.map(
+          (section) => ({
+            name: section.name,
+            weight: percentageToDecimal(section.weight),
+          })
+        ),
+      },
+    },
+    team_size: payload.teamSize,
+    team_formation_method: payload.teamFormationMethod,
+  };
+};
+
+/**
+ * Converts a backend workflow response to a frontend format.
+ * @param workflow - The backend workflow response in snake_case with decimal weights.
+ * @returns The frontend workflow format in camelCase with percentage weights.
+ */
+export const parseTpmWorkflow = (workflow: any): TpmWorkflow => {
+  return {
+    id: workflow._id,
+    name: workflow.name,
+    description: workflow.description,
+    cohort: {
+      id: workflow.cohort._id,
+      name: workflow.cohort.name,
+      description: workflow.cohort.description,
+      totalTalents: workflow.cohort.talents_count,
+      createdAt: workflow.cohort.created_at,
+      updatedAt: workflow.cohort.updated_at,
+    },
+    status: workflow.status,
+    createdAt: workflow.created_at,
+    updatedAt: workflow.updated_at,
+    isDeleted: workflow.is_deleted,
+    teamSize: workflow.team_size,
+    teamFormationMethod: workflow.team_formation_method,
+    createdBy: workflow.created_by,
+    config: {
+      resumeEvaluationConfig: {
+        resumeWeight: decimalToPercentage(
+          workflow.config.resume_evaluation_config.resume_weight
+        ),
+        competencies: workflow.config.resume_evaluation_config.competencies.map(
+          (competency: any) => ({
+            name: competency.name,
+            expectations: competency.expectations,
+            weight: decimalToPercentage(competency.weight),
+          })
+        ),
+      },
+      assessmentEvaluationConfig: {
+        assessmentWeight: decimalToPercentage(
+          workflow.config.assessment_evaluation_config.assessment_weight
+        ),
+        sections: workflow.config.assessment_evaluation_config.sections.map(
+          (section: any) => ({
+            name: section.name,
+            weight: decimalToPercentage(section.weight),
+          })
+        ),
+      },
     },
   };
 };
