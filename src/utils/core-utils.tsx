@@ -5,7 +5,7 @@ import { v4 as uuidv4 } from "uuid";
 import { useCoreStore } from "@/stores/core-store";
 import { useRoleStore } from "@/stores/roles-store";
 import { signOutService } from "@/services/auth-service";
-import routes from "@/routes";
+// import routes from "@/routes";
 
 /**
  * Displays a toast message with appropriate styling based on the message type.
@@ -32,16 +32,10 @@ export const showToastMessage = (type: ToastType, message: string) => {
  * @param roleIds - Array of role IDs.
  * @param availableRoles - Array of available role objects.
  */
-export const getTextByRoles = () => {
+export const getUserRoleDisplayName = () => {
   const roles = useCoreStore.getState().userDetails?.roles || [];
 
-  if (roles.find((role) => role.displayName === "Admin")) {
-    return "Admin";
-  }
-  if (roles.find((role) => role.displayName === "Payment Advisor")) {
-    return "Payment Advisor";
-  }
-  return "User";
+  return roles[0]?.displayName || "User";
 };
 
 /**
@@ -50,7 +44,7 @@ export const getTextByRoles = () => {
  * @param setIsLoggingOut - Optional setter for loading state.
  */
 export const logout = async (
-  navigate: (path: string) => void,
+  success: () => void,
   setIsLoggingOut?: (val: boolean) => void
 ) => {
   if (setIsLoggingOut) setIsLoggingOut(true);
@@ -72,7 +66,8 @@ export const logout = async (
     useRoleStore.getState().resetStore?.();
     localStorage.clear();
     sessionStorage.clear();
-    navigate(routes.signin.path);
+    // navigate(routes.signin.path);
+    success();
   } catch (error: unknown) {
     showToastMessage(
       ToastType.ERROR,

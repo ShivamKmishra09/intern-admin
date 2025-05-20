@@ -9,7 +9,7 @@ import {
   percentageToDecimal,
   decimalToPercentage,
 } from "@/utils/miscellaneous-utils";
-import { mockUserDetails, mockRoles } from "@/mocks/core-mocks";
+import { mockUserDetails, mockRoles, mockTenants } from "@/mocks/core-mocks";
 
 /**
  * Parses raw user details into a UserDetails object.
@@ -148,5 +148,6 @@ export const parseTenants = (tenants: any): TenantDetails[] => {
     companyName: tenant.company_name,
     createdAt: tenant.created_at,
     updatedAt: tenant.updated_at,
+    deploymentUrl: mockTenants[0].deployment_url,
   }));
 };

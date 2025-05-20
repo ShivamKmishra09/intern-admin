@@ -15,6 +15,7 @@ export type TenantDetails = {
   companyName: string;
   createdAt: number;
   updatedAt: number;
+  deploymentUrl: string;
 };
 
 export type CoreState = {

@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useCoreStore } from "@/stores/core-store";
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
-import { getTextByRoles } from "@/utils/core-utils";
+import { getUserRoleDisplayName } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
 import { showToastMessage } from "@/utils/core-utils";
 import { useForm } from "react-hook-form";
@@ -278,7 +278,7 @@ export default function EditProfile() {
                         Role
                       </label>
                       <div className="px-3 py-2 bg-grey-50 rounded-md text-grey-600 capitalize">
-                        {getTextByRoles() || "No role assigned"}
+                        {getUserRoleDisplayName() || "No role assigned"}
                       </div>
                       <p className="text-xs text-grey-500 mt-1">
                         Role is assigned by administrators

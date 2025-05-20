@@ -4,7 +4,7 @@ import { TenantDetails } from "@/constraints/types/core-types";
 import { Input } from "@/components/ui/input";
 import { Search, Check, Shield } from "react-feather";
 import GenericAvatar from "../../avatars/GenericAvatar";
-import { getTextByRoles } from "@/utils/core-utils";
+import { getUserRoleDisplayName } from "@/utils/core-utils";
 import { useRoleStore } from "@/stores/roles-store";
 
 /**
@@ -75,7 +75,7 @@ const GlobalAdminOption = ({
           </div>
           <div className="flex flex-col">
             <span className="text-sm font-medium text-grey-800">
-              {getTextByRoles()}
+              {getUserRoleDisplayName()}
             </span>
             <span className="text-xs text-grey-muted">Role</span>
           </div>

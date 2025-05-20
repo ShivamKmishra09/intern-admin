@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Shield } from "react-feather";
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
 import { ContextBannerProps } from "@/constraints/types/dashboard-types";
-import { getTextByRoles } from "@/utils/core-utils";
+import { getUserRoleDisplayName } from "@/utils/core-utils";
 
 // Context Banner Component
 const ContextBanner: React.FC<ContextBannerProps> = ({ selectedTenant }) => {
@@ -25,7 +25,9 @@ const ContextBanner: React.FC<ContextBannerProps> = ({ selectedTenant }) => {
         )}
         <div>
           <h2 className="text-lg font-semibold">
-            {!selectedTenant ? getTextByRoles() : selectedTenant?.companyName}
+            {!selectedTenant
+              ? getUserRoleDisplayName()
+              : selectedTenant?.companyName}
           </h2>
           <p className="text-sm text-gray-500">
             {!selectedTenant

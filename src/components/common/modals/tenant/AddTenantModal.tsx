@@ -19,7 +19,10 @@ interface AddTenantModalProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   onAdd: (
-    newTenant: Omit<TenantDetails, "orgSlugId" | "createdAt" | "updatedAt">
+    newTenant: Omit<
+      TenantDetails,
+      "orgSlugId" | "createdAt" | "updatedAt" | "deploymentUrl"
+    >
   ) => void;
 }
 

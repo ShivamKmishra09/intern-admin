@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/accordion";
 import { useCoreStore } from "@/stores/core-store";
 import { Link } from "react-router-dom";
-import { getTextByRoles } from "@/utils/core-utils";
+import { getUserRoleDisplayName } from "@/utils/core-utils";
 import { useEffect, useState } from "react";
 import GenericAvatar from "../../avatars/GenericAvatar";
 import {
@@ -48,13 +48,15 @@ function TenantProfile() {
     <div className="flex flex-row items-center gap-x-3.5 py-3 cursor-pointer">
       <div className="flex flex-col items-end">
         <div className="text-primary text-sm font-normal leading-5">
-          {selectedTenant ? selectedTenant.companyName : getTextByRoles()}
+          {selectedTenant
+            ? selectedTenant.companyName
+            : getUserRoleDisplayName()}
         </div>
         <div className="text-xs leading-4.5 font-normal text-primary">
           {selectedTenant ? (
             <>
               {userDetails.name}{" "}
-              <span className="text-grey">({getTextByRoles()})</span>
+              <span className="text-grey">({getUserRoleDisplayName()})</span>
             </>
           ) : (
             <span className="text-grey">{userDetails.name}</span>
@@ -99,7 +101,9 @@ export default function ProfileDropdown() {
   const tenants = useCoreStore((state) => state.tenants);
   const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-
+  const onLogout = () => {
+    navigate(routes.signin.path);
+  };
   const selectedTenant =
     currentTenantIndex !== null && tenants.length > 0
       ? tenants[currentTenantIndex]
@@ -107,7 +111,7 @@ export default function ProfileDropdown() {
 
   const handleLogout = (event: Event): void => {
     event.preventDefault();
-    logout(navigate, setIsLoggingOut);
+    logout(onLogout, setIsLoggingOut);
   };
 
   return (
@@ -143,7 +147,7 @@ export default function ProfileDropdown() {
                   <div>
                     <div className="text-sm text-grey font-normal leading-5">{`${userDetails.name}`}</div>
                     <div className="text-xs text-grey-muted font-normal leading-4.5">
-                      {getTextByRoles()}
+                      {getUserRoleDisplayName()}
                     </div>
                   </div>
                 </div>
