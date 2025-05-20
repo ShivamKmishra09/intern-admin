@@ -9,24 +9,11 @@ const ProjectsPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   // const [updatedAtSort, setUpdatedAtSort] = useState(false);
-  // const [isLoading, setIsLoading] = useState(true);
   const [applyFilter, setApplyFilter] = useState(false);
 
   const tenants = useCoreStore((state) => state.tenants);
   const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
   const populateTenants = useCoreStore((state) => state.populateTenants);
-
-  // const populateProjectList = useProjectStore(
-  //   (state) => state.populateProjectList
-  // );
-  // const metaData = {
-  //   page: 1,
-  //   pageSize: 50,
-  // };
-  // Remove this initial load since PaginatedList will handle it
-  // useEffect(() => {
-  //   populateProjectList({}, metaData);
-  // }, [populateProjectList]);
 
   // Debounced search
   const [debouncedSearch, setDebouncedSearch] = useState(searchQuery);
@@ -51,17 +38,6 @@ const ProjectsPage: React.FC = () => {
 
   const selectedTenant =
     currentTenantIndex !== null ? tenants[currentTenantIndex] : null;
-
-  // Count of projects by status for the status badges
-  // const statusCounts = useMemo(() => {
-  //   const recentThreshold = Date.now() - 7 * 24 * 60 * 60 * 1000;
-  //   return {
-  //     all: projectListMetadata?.totalRecords || 0,
-  //     active: projectList.filter((p) => p.status === "ACTIVE").length,
-  //     recent: projectList.filter((p) => p.updatedAt > recentThreshold).length,
-  //     // favorites: 0,
-  //   };
-  // }, [projectList]);
 
   return (
     <div className="min-h-screen bg-gray-50">
