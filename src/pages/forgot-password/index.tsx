@@ -1,0 +1,163 @@
+import { useState } from "react";
+import VerifyOtp from "./components/VerifyOtp";
+import SendOtp from "./components/SendOtp";
+import ResetPassword from "./components/ResetPassword";
+import { useNavigate } from "react-router-dom";
+import { showToastMessage } from "@/utils/core-utils";
+import { ToastType } from "@/constraints/enums/core-enums";
+import {
+  requestPasswordResetService,
+  resetPasswordService,
+  verifyPasswordResetOtpService,
+} from "@/services/auth-service";
+
+const ForgotPassword = () => {
+  const navigate = useNavigate();
+  const [isOtpSent, setIsOtpSent] = useState(false);
+  const [isOtpSending, setIsOtpSending] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isVerifying, setIsVerifying] = useState(false);
+  const [isOtpVerified, setisOtpVerified] = useState(false);
+  const [isResending, setIsResending] = useState(false);
+  const [email, setEmail] = useState("");
+
+  const onSendOtp = async (email: string) => {
+    setIsOtpSending(true);
+    try {
+      setEmail(email);
+      const response = await requestPasswordResetService(email);
+      if (!response) {
+        showToastMessage(ToastType.ERROR, "Error sending OTP");
+        setIsOtpSending(false);
+        return;
+      }
+      if (response.status === 200) {
+        setIsOtpSent(true);
+        showToastMessage(ToastType.SUCCESS, response.data.message);
+      } else {
+        showToastMessage(ToastType.ERROR, response.data.message);
+      }
+    } catch (error) {
+      console.error("Error sending OTP:", error);
+      showToastMessage(ToastType.ERROR, "Error sending OTP");
+    } finally {
+      setIsOtpSending(false);
+    }
+  };
+
+  const onSubmitOtp = async (otp: string) => {
+    setIsVerifying(true);
+    try {
+      // Handle OTP verification logic here
+      const response = await verifyPasswordResetOtpService(email, otp);
+      if (!response) {
+        showToastMessage(ToastType.ERROR, "Error verifying OTP");
+        setIsVerifying(false);
+        return;
+      }
+      if (response.status === 200) {
+        showToastMessage(ToastType.SUCCESS, response.data.message);
+      } else {
+        showToastMessage(ToastType.ERROR, response.data.message);
+      }
+      setisOtpVerified(true);
+    } catch (error) {
+      console.error("OTP verification error:", error);
+      showToastMessage(ToastType.ERROR, "Error verifying OTP");
+    } finally {
+      setIsVerifying(false);
+    }
+  };
+
+  const resendOtp = async () => {
+    setIsResending(true);
+    try {
+      // Handle OTP resend logic here
+      // Simulate API call
+      const response = await requestPasswordResetService(email);
+      if (!response) {
+        showToastMessage(ToastType.ERROR, "Error resending OTP");
+        setIsResending(false);
+        return;
+      }
+      if (response.status === 200) {
+        showToastMessage(ToastType.SUCCESS, response.data.message);
+      } else {
+        showToastMessage(ToastType.ERROR, response.data.message);
+      }
+    } catch (error) {
+      console.error("OTP resend error:", error);
+      showToastMessage(ToastType.ERROR, "Error resending OTP");
+    } finally {
+      setIsResending(false);
+    }
+  };
+
+  const handleBackToSignin = () => {
+    navigate("/signin");
+  };
+
+  const onResetPassword = async (password: string) => {
+    setIsSubmitting(true);
+    try {
+      // Handle password reset logic here
+      const response = await resetPasswordService(email, password);
+      if (!response || response.status !== 200) {
+        showToastMessage(
+          ToastType.ERROR,
+          response?.data?.message || "Error resetting password"
+        );
+        setIsSubmitting(false);
+        return;
+      }
+      setisOtpVerified(false);
+      setIsOtpSent(false);
+      setEmail("");
+      setIsVerifying(false);
+      showToastMessage(
+        ToastType.SUCCESS,
+        "Password reset successfully. Please sign in."
+      );
+      // Redirect to signin page after successful password reset
+      navigate("/signin");
+    } catch (error) {
+      console.error("Password reset error:", error);
+      showToastMessage(ToastType.ERROR, "Error resetting password");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+  return (
+    <div className="h-screen flex items-center justify-center bg-grey-50">
+      <div className="w-full max-w-md p-8 bg-white rounded-lg shadow-md">
+        <div className="space-y-4">
+          {!isOtpSent && !isOtpVerified && (
+            <SendOtp
+              onSubmit={onSendOtp}
+              onBackToSignIn={handleBackToSignin}
+              isSubmitting={isOtpSending}
+            />
+          )}
+          {isOtpSent && !isOtpVerified && (
+            <VerifyOtp
+              onSubmit={onSubmitOtp}
+              onResendOtp={resendOtp}
+              onBackToSignIn={handleBackToSignin}
+              isSubmitting={isVerifying}
+              isResending={isResending}
+            />
+          )}
+          {isOtpVerified && (
+            <ResetPassword
+              onSubmit={onResetPassword}
+              onBackToSignIn={handleBackToSignin}
+              isSubmitting={isSubmitting}
+            />
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ForgotPassword;
