@@ -1,4 +1,4 @@
-import { ParsedPaginatedData } from "@/constraints/types/project-types";
+import { ParsedPaginatedData } from "@/constraints/types/core-types";
 import { cn } from "@/lib/utils";
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import GenericSpinner from "@/components/common/spinners/GenericSpinner";

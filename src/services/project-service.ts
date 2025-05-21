@@ -3,9 +3,10 @@ import { routes } from "@/utils/api";
 import { handleError } from "@/utils/error-utils";
 import { parseProjectList } from "@/utils/parsing-utils";
 import {
+  ProjectListItem,
   ProjectListMeta,
-  ProjectListResult,
 } from "@/constraints/types/project-types";
+import { ParsedPaginatedData } from "@/constraints/types/core-types";
 
 /**
  * Fetch a paginated list of projects.
@@ -14,23 +15,17 @@ import {
  */
 export const getProjectListService = async (
   metaData: ProjectListMeta
-): Promise<ProjectListResult> => {
+): Promise<ParsedPaginatedData<ProjectListItem>> => {
   try {
-    const params = new URLSearchParams();
+    const params: Record<string, any> = {};
+    if (metaData.page !== undefined) params.page = metaData.page;
+    if (metaData.pageSize !== undefined) params.page_size = metaData.pageSize;
+    if (metaData.search_query) params.search_query = metaData.search_query;
+    if (metaData.filterStatus) params.filter_status = metaData.filterStatus;
 
-    if (metaData?.page !== undefined)
-      params.append("page", String(metaData.page));
-    if (metaData?.pageSize !== undefined)
-      params.append("page_size", String(metaData.pageSize));
-    if (metaData?.search_query)
-      params.append("search_query", metaData.search_query);
-    if (metaData?.filterStatus)
-      params.append("filter_status", metaData.filterStatus);
-    // if (metaData?.updatedAtSort !== false)
-    //   params.append("updated_at_sort", String(metaData.updatedAtSort));
-
-    const url = `${routes.flexAdmin.projectListing.list}?${params.toString()}`;
-    const response = await axios.get(url);
+    const response = await axios.get(routes.flexAdmin.projectListing.list, {
+      params,
+    });
 
     return {
       data: parseProjectList(response.data.data),

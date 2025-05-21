@@ -12,70 +12,72 @@ import {
   GitPullRequest,
 } from "lucide-react";
 import { ProjectListItem } from "@/constraints/types/project-types";
-import { ProjectStatus } from "@/constraints/enums/core-enums";
+import { ProjectPrimaryStatus } from "@/constraints/enums/core-enums";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { formatEpochToHumanReadable } from "@/utils/date-utils";
+import routes from "@/routes";
 
 // Map backend status to badge color and icon
 const statusMeta: Record<
-  ProjectStatus,
+  ProjectPrimaryStatus,
   { color: string; icon: React.ReactNode; label: string }
 > = {
-  [ProjectStatus.ACTIVE]: {
+  [ProjectPrimaryStatus.ACTIVE]: {
     color: "bg-primary-light text-primary-dark",
     icon: <Clock size={14} />,
     label: "Active",
   },
-  [ProjectStatus.COMPLETED]: {
+  [ProjectPrimaryStatus.COMPLETED]: {
     color: "bg-green-100 text-green-800",
     icon: <CheckCircle size={14} />,
     label: "Completed",
   },
-  [ProjectStatus.DRAFT]: {
+  [ProjectPrimaryStatus.DRAFT]: {
     color: "bg-gray-100 text-gray-700",
     icon: <AlertCircle size={14} />,
     label: "Draft",
   },
-  [ProjectStatus.OPEN]: {
+  [ProjectPrimaryStatus.OPEN]: {
     color: "bg-blue-100 text-blue-700",
     icon: <Clock size={14} />,
     label: "Open",
   },
-  [ProjectStatus.ON_GOING]: {
+  [ProjectPrimaryStatus.ON_GOING]: {
     color: "bg-yellow-100 text-yellow-700",
     icon: <Clock size={14} />,
     label: "Ongoing",
   },
-  [ProjectStatus.CLOSED]: {
+  [ProjectPrimaryStatus.CLOSED]: {
     color: "bg-gray-200 text-gray-600",
     icon: <CheckCircle size={14} />,
     label: "Closed",
   },
-  [ProjectStatus.TERMINATED]: {
+  [ProjectPrimaryStatus.TERMINATED]: {
     color: "bg-red-100 text-red-700",
     icon: <AlertCircle size={14} />,
     label: "Terminated",
   },
-  [ProjectStatus.WITHDRAWN]: {
+  [ProjectPrimaryStatus.WITHDRAWN]: {
     color: "bg-orange-100 text-orange-700",
     icon: <AlertCircle size={14} />,
     label: "Withdrawn",
   },
-  [ProjectStatus.TO_BE_LISTED]: {
+  [ProjectPrimaryStatus.TO_BE_LISTED]: {
     color: "bg-purple-100 text-purple-700",
     icon: <Clock size={14} />,
     label: "To Be Listed",
   },
-  [ProjectStatus.EXPIRED]: {
+  [ProjectPrimaryStatus.EXPIRED]: {
     color: "bg-gray-300 text-gray-700",
     icon: <AlertCircle size={14} />,
     label: "Expired",
   },
-  [ProjectStatus.IN_REVIEW]: {
+  [ProjectPrimaryStatus.IN_REVIEW]: {
     color: "bg-indigo-100 text-indigo-700",
     icon: <Clock size={14} />,
     label: "In Review",
@@ -112,29 +114,29 @@ const ProjectCard: React.FC<{
   };
 
   // Format dates in a more readable way
-  const formatDate = (dateString: number) => {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffTime = Math.abs(now.getTime() - date.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  // const formatDate = (dateString: number) => {
+  //   const date = new Date(dateString);
+  //   const now = new Date();
+  //   const diffTime = Math.abs(now.getTime() - date.getTime());
+  //   const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
-    if (diffDays <= 1) {
-      return "Today";
-    } else if (diffDays <= 2) {
-      return "Yesterday";
-    } else if (diffDays <= 7) {
-      return `${diffDays} days ago`;
-    } else {
-      return date.toLocaleDateString(undefined, {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      });
-    }
-  };
+  //   if (diffDays <= 1) {
+  //     return "Today";
+  //   } else if (diffDays <= 2) {
+  //     return "Yesterday";
+  //   } else if (diffDays <= 7) {
+  //     return `${diffDays} days ago`;
+  //   } else {
+  //     return date.toLocaleDateString(undefined, {
+  //       month: "short",
+  //       day: "numeric",
+  //       year: "numeric",
+  //     });
+  //   }
+  // };
 
   const handleClick = () => {
-    navigate(`/projects/${project.id}`);
+    navigate(routes.projects.path);
   };
 
   const meta = statusMeta[project.status] || {
@@ -229,7 +231,7 @@ const ProjectCard: React.FC<{
             <div>
               <p className="text-xs text-gray-500">Created</p>
               <p className="text-sm font-medium">
-                {formatDate(project.createdAt)}
+                {formatEpochToHumanReadable(project.createdAt)}
               </p>
             </div>
           </div>
@@ -239,7 +241,7 @@ const ProjectCard: React.FC<{
             <div>
               <p className="text-xs text-gray-500">Updated</p>
               <p className="text-sm font-medium">
-                {formatDate(project.updatedAt)}
+                {formatEpochToHumanReadable(project.updatedAt)}
               </p>
             </div>
           </div>

@@ -34,7 +34,7 @@ export enum UserType {
   CLIENT = "Client",
 }
 
-export enum ProjectStatus {
+export enum ProjectPrimaryStatus {
   DRAFT = "DRAFT",
   OPEN = "OPEN",
   ON_GOING = "ON_GOING",
@@ -52,4 +52,12 @@ export enum Duration {
   WEEK = "WEEK",
   MONTH = "MONTH",
   YEAR = "YEAR",
+}
+
+export interface Document {
+  fileName: string;
+  fileKey: string;
+  downloadUrl: string;
+  size: number;
+  createdAt: number;
 }

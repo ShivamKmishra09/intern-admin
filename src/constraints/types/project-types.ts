@@ -1,6 +1,26 @@
 // Types
-import { ProjectStatus, Duration, Priority } from "../enums/core-enums";
+import {
+  ProjectPrimaryStatus,
+  Duration,
+  Priority,
+  Document,
+} from "../enums/core-enums";
 
+export interface ProjectRole {
+  roleId?: string;
+  proficiency: {
+    skills: string[];
+    tools: string[];
+  };
+  count: number;
+}
+
+export interface ProjectListingDetails {
+  startDate: string;
+  endDate: string;
+  startDateEpoch: number;
+  endDateEpoch: number;
+}
 export interface ProjectListItem {
   id: string;
   isDeleted: boolean;
@@ -12,46 +32,20 @@ export interface ProjectListItem {
     hoursPerWeek: number;
   };
   expectedStartDate: number;
-  documents: Array<{
-    fileName: string;
-    fileKey: string;
-    downloadUrl: string;
-    size: number;
-    createdAt: number;
-  }>;
-  status: ProjectStatus;
-  listingDetails: {
-    startDate: string;
-    endDate: string;
-    startDateEpoch: number;
-    endDateEpoch: number;
-  } | null;
-  roles: Array<{
-    roleId?: string;
-    proficiency: {
-      skills: string[];
-      tools: string[];
-    };
-    count: number;
-  }>;
+  documents: Document[];
+  status: ProjectPrimaryStatus;
+  listingDetails: ProjectListingDetails | [];
+  roles: ProjectRole[];
   memberCount: number;
   clientUserId?: string | null;
   postedAt?: number | null;
-  // primaryStatus: "Active" | "Completed" | "On Hold" | "Ongoing";
   secondaryStatus: string;
   currentMilestone?: number;
   totalMilestones: number;
-  // githubRepo: string;
   openPRs: number;
   closedPRs: number;
-  // teamSize: number;
   createdAt: number;
   updatedAt: number;
-  // milestones?: Milestone[];
-  // team?: TeamMember[];
-  // pullRequests?: PullRequest[];
-  // scrumMeetings?: ScrumMeeting[];
-  // todos?: Todo[];
 }
 
 export interface Project {
@@ -74,16 +68,6 @@ export interface Project {
   todos?: Todo[];
   id: string;
 }
-
-export type ParsedPaginatedData<T = any> = {
-  metadata: {
-    currentPage: number;
-    pageSize: number;
-    totalRecords: number;
-    hasNextPage: boolean;
-  };
-  data: T[];
-};
 
 export interface Todo {
   id: string;
@@ -220,7 +204,6 @@ export type ProjectListMeta = {
   pageSize?: number;
   search_query?: string;
   filterStatus?: string;
-  updatedAtSort?: boolean;
 };
 
 export type ProjectListMetadata = {
@@ -228,9 +211,4 @@ export type ProjectListMetadata = {
   pageSize: number;
   totalRecords: number;
   hasNextPage: boolean;
-};
-
-export type ProjectListResult = {
-  data: ProjectListItem[];
-  metadata: ProjectListMetadata;
 };
