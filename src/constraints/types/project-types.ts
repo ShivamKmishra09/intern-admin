@@ -21,6 +21,34 @@ export interface Project {
   todos?: Todo[];
 }
 
+export interface ProjectDetailItem {
+  id: string;
+  name: string;
+  description: string;
+  primaryStatus: string;
+  secondaryStatus: string;
+  ndaSigned: boolean;
+  completedMilestone?: number;
+  totalMilestones: number;
+  github: {
+    repoUrl: string | null;
+    branch: string;
+  };
+  pullRequestCount: {
+    open: number;
+    closed: number;
+    merged: number;
+    total: number;
+  };
+  teamSize: number;
+  createdAt: number;
+  updatedAt: number;
+  milestones?: Milestone[];
+  team?: TeamMember[];
+  // pullRequests?: PullRequest[];
+  // scrumMeetings?: ScrumMeeting[];
+  // todos?: Todo[];
+}
 export interface Todo {
   id: string;
   text: string;
@@ -34,8 +62,10 @@ export interface Milestone {
   id: string;
   name: string;
   description: string;
+  sequence: number;
   status: "Completed" | "In Progress" | "Not Started" | "In Review";
-  dueDate: string;
+  startDate: number;
+  endDate: number;
   completedMembers: Array<{
     id: string;
     name: string;
@@ -50,11 +80,15 @@ export interface Milestone {
 
 export interface MilestoneSubmission {
   id: string;
-  title: string;
+  type: string;
+  status: string;
+  description?: string;
+  milestoneId: string;
+  isDeleted: boolean;
+  userId: string;
   submittedBy: string;
   submittedAt: string;
-  description?: string;
-  pdfUrl?: string;
+  submittedByName: string;
   externalUrl?: string;
 }
 
@@ -150,3 +184,18 @@ export interface SortableTodoItemProps {
   openEditDialog: (todo: Todo) => void;
   project: Project;
 }
+
+export type ProjectDetailState = {
+  isLoading: boolean;
+  project: ProjectDetailItem;
+};
+
+export type ProjectDetailActions = {
+  fetchProjectDetails: (
+    projectId: string,
+    options?: { force?: boolean }
+  ) => void;
+  resetProjectDetails: () => void;
+};
+
+export type ProjectDetailStore = ProjectDetailState & ProjectDetailActions;

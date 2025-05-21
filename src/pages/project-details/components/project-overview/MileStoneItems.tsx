@@ -17,7 +17,7 @@ import {
   EyeOff,
   ChevronDown,
   Link,
-  Download,
+  // Download,
 } from "lucide-react";
 import { Milestone } from "@/constraints/types/project-types";
 import {
@@ -51,7 +51,7 @@ const MilestoneItem: React.FC<{
       : 0;
 
   // Format due date
-  const formattedDueDate = new Date(milestone.dueDate).toLocaleDateString(
+  const formattedDueDate = new Date(milestone.endDate).toLocaleDateString(
     undefined,
     {
       year: "numeric",
@@ -63,7 +63,7 @@ const MilestoneItem: React.FC<{
   // Calculate if milestone is overdue
   const isOverdue =
     milestone.status !== "Completed" &&
-    new Date(milestone.dueDate) < new Date();
+    new Date(milestone.endDate) < new Date();
 
   // Determine card styling based on status
   const getCardStyle = () => {
@@ -299,7 +299,7 @@ const MilestoneItem: React.FC<{
                   className="p-3 bg-white border rounded-md hover:shadow-sm transition-shadow"
                 >
                   <div className="flex justify-between items-start">
-                    <h5 className="font-medium text-sm">{submission.title}</h5>
+                    {/* <h5 className="font-medium text-sm">{submission.title}</h5> */}
                     <Badge variant="outline" className="text-xs">
                       <Calendar size={12} className="mr-1" />
                       {new Date(submission.submittedAt).toLocaleDateString(
@@ -336,7 +336,7 @@ const MilestoneItem: React.FC<{
                   )}
 
                   <div className="flex gap-2 mt-3">
-                    {submission.pdfUrl && (
+                    {/* {submission.pdfUrl && (
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
@@ -384,7 +384,7 @@ const MilestoneItem: React.FC<{
                           </TooltipContent>
                         </Tooltip>
                       </TooltipProvider>
-                    )}
+                    )} */}
 
                     {submission.externalUrl && (
                       <TooltipProvider>

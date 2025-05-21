@@ -8,7 +8,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
-import { Project } from "@/constraints/types/project-types";
+import { ProjectDetailItem } from "@/constraints/types/project-types";
 import {
   Tooltip,
   TooltipContent,
@@ -17,7 +17,9 @@ import {
 } from "@/components/ui/tooltip";
 import { Badge } from "@/components/ui/badge";
 
-const ProjectTeamTab: React.FC<{ project: Project }> = ({ project }) => {
+const ProjectTeamTab: React.FC<{ project: ProjectDetailItem }> = ({
+  project,
+}) => {
   const [searchTerm, setSearchTerm] = useState("");
 
   const filteredTeam = project.team?.filter(

@@ -19,7 +19,7 @@ import {
   ExternalLink,
   GitPullRequest,
 } from "lucide-react";
-import { Project } from "@/constraints/types/project-types";
+import { ProjectDetailItem } from "@/constraints/types/project-types";
 import {
   Tooltip,
   TooltipContent,
@@ -28,7 +28,9 @@ import {
 } from "@/components/ui/tooltip";
 import MilestoneItem from "./MileStoneItems";
 
-const ProjectOverviewTab: React.FC<{ project: Project }> = ({ project }) => {
+const ProjectOverviewTab: React.FC<{ project: ProjectDetailItem }> = ({
+  project,
+}) => {
   // Calculate overall project completion percentage
   const totalMilestones = project.milestones?.length || 0;
   const completedMilestones =
@@ -136,7 +138,7 @@ const ProjectOverviewTab: React.FC<{ project: Project }> = ({ project }) => {
                             variant="secondary"
                             className="flex items-center gap-1"
                           >
-                            Milestone {project.currentMilestone} of{" "}
+                            Milestone {project.completedMilestone} of{" "}
                             {project.totalMilestones}
                           </Badge>
                         </TooltipTrigger>
@@ -150,22 +152,26 @@ const ProjectOverviewTab: React.FC<{ project: Project }> = ({ project }) => {
               </div>
 
               <div className="mt-4">
-                <h3 className="text-sm font-medium text-gray-500 mb-1">
-                  GitHub Repository
-                </h3>
-                <a
-                  href={`https://${project.githubRepo}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-primary hover:underline flex items-center gap-1 group"
-                >
-                  <Github size={16} />
-                  <span>{project.githubRepo}</span>
-                  <ExternalLink
-                    size={14}
-                    className="opacity-0 group-hover:opacity-100 transition-opacity"
-                  />
-                </a>
+                {project.github.repoUrl && (
+                  <>
+                    <h3 className="text-sm font-medium text-gray-500 mb-1">
+                      GitHub Repository
+                    </h3>
+                    <a
+                      href={`https://${project.github.repoUrl}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-primary hover:underline flex items-center gap-1 group"
+                    >
+                      <Github size={16} />
+                      <span>{project.github.repoUrl}</span>
+                      <ExternalLink
+                        size={14}
+                        className="opacity-0 group-hover:opacity-100 transition-opacity"
+                      />
+                    </a>
+                  </>
+                )}
               </div>
             </div>
 
@@ -186,11 +192,11 @@ const ProjectOverviewTab: React.FC<{ project: Project }> = ({ project }) => {
                   <GitPullRequest size={16} className="text-gray-500" />
                   <p className="text-gray-900">
                     <span className="font-medium text-primary">
-                      {project.openPRs}
+                      {project.pullRequestCount.open}
                     </span>{" "}
                     open /
                     <span className="font-medium text-success ml-1">
-                      {project.closedPRs}
+                      {project.pullRequestCount.closed}
                     </span>{" "}
                     closed PRs
                   </p>

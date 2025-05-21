@@ -9,6 +9,11 @@ import {
   percentageToDecimal,
   decimalToPercentage,
 } from "@/utils/miscellaneous-utils";
+import {
+  ProjectDetailItem,
+  Milestone,
+  MilestoneSubmission,
+} from "@/constraints/types/project-types";
 
 /**
  * Parses raw user details into a UserDetails object.
@@ -132,4 +137,90 @@ export const parseRoles = (roles: any): Roles[] => {
     name: role.name,
     userType: role.user_type,
   }));
+};
+
+export const parseProject = (project: any): ProjectDetailItem => {
+  return {
+    id: project.project_id,
+    name: project.name,
+    description: project.description,
+    primaryStatus: project.status?.project_status ?? "",
+    secondaryStatus: project.status?.secondary_status ?? "",
+    ndaSigned: !!project.status?.nda_signed,
+    completedMilestone: project.milestones_progress?.completed_milestones ?? 0,
+    totalMilestones: project.milestones_progress?.total_milestones ?? 0,
+    github: {
+      repoUrl: project.github?.repository,
+      branch: project.github?.branch ?? "",
+    },
+    pullRequestCount: {
+      open: project.pull_requests?.open ?? 0,
+      closed: project.pull_requests?.closed ?? 0,
+      merged: project.pull_requests?.merged ?? 0,
+      total: project.pull_requests?.total ?? 0,
+    },
+    teamSize: project.team?.size ?? 0,
+    createdAt: project.timeline?.created_at ?? 0,
+    updatedAt: project.timeline?.updated_at ?? 0,
+    milestones: Array.isArray(project.milestones_overview)
+      ? project.milestones_overview.map((m: any): Milestone => {
+          // Parse team members
+          const completedMembers = Array.isArray(m.team_members)
+            ? m.team_members
+                .filter((tm: any) => tm.marked_complete)
+                .map((tm: any) => ({
+                  id: tm.user_id,
+                  name: tm.name,
+                  completedAt: tm.submitted_at ? String(tm.submitted_at) : "",
+                }))
+            : [];
+          const pendingMembers = Array.isArray(m.team_members)
+            ? m.team_members
+                .filter((tm: any) => !tm.marked_complete)
+                .map((tm: any) => ({
+                  id: tm.user_id,
+                  name: tm.name,
+                }))
+            : [];
+
+          // Parse submissions
+          const submissions: MilestoneSubmission[] = Array.isArray(
+            m.submissions
+          )
+            ? m.submissions.map((s: any) => ({
+                id: s._id,
+                type: s.type,
+                status: s.status,
+                description: s.description,
+                milestoneId: s.milestone_id,
+                isDeleted: !!s.is_deleted,
+                userId: s.user_id,
+                submittedBy: s.uploaded_by,
+                submittedAt: s.uploaded_at ? String(s.uploaded_at) : "",
+                submittedByName: s.uploaded_by_name ?? s.uploaded_by_name ?? "",
+                externalUrl: s.metadata?.url ?? "",
+              }))
+            : [];
+
+          return {
+            id: m.milestone_id,
+            name: m.name,
+            description: m.description,
+            sequence: m.seq ?? m.sequence ?? 0,
+            status: m.status,
+            startDate: m.start_date,
+            endDate: m.end_date,
+            completedMembers,
+            pendingMembers,
+            submissions,
+          };
+        })
+      : [],
+    team: Array.isArray(project.team?.members)
+      ? project.team.members.map((member: any) => ({
+          id: member.user_id,
+          role: member.role,
+        }))
+      : [],
+  };
 };
