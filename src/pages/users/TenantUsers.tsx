@@ -127,7 +127,7 @@ function TenantUsers() {
               </div>
               <CardDescription>
                 {selectedTenant
-                  ? `Manage users for ${selectedTenant?.name}`
+                  ? `Manage users for ${selectedTenant?.companyName}`
                   : "Manage tenant users"}
               </CardDescription>
             </CardHeader>

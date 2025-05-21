@@ -4,9 +4,8 @@ import { TenantDetails } from "@/constraints/types/core-types";
 import { Input } from "@/components/ui/input";
 import { Search, Check, Shield } from "react-feather";
 import GenericAvatar from "../../avatars/GenericAvatar";
-import { getTextByRoles } from "@/utils/core-utils";
-// import { useNavigate } from "react-router-dom";
-// import routes from "@/routes";
+import { getUserRoleDisplayName } from "@/utils/core-utils";
+import { useRoleStore } from "@/stores/roles-store";
 
 /**
  * Renders a tenant item in the dropdown list
@@ -28,10 +27,12 @@ const TenantItem = ({
       onClick={onClick}
     >
       <div className="flex items-center gap-x-3">
-        <GenericAvatar name={tenant.name} imageUri={tenant.logo} size="sm" />
+        {/* <GenericAvatar name={tenant.name} imageUri={tenant.logo} size="sm" /> */}
+        <GenericAvatar name={tenant.companyName} size="sm" />
+
         <div className="flex flex-col">
           <span className="text-sm font-medium text-grey-800">
-            {tenant.name}
+            {tenant.companyName}
           </span>
           <span className="text-xs text-grey-muted">{"Organization"}</span>
         </div>
@@ -60,7 +61,6 @@ const GlobalAdminOption = ({
   isSelected: boolean;
   onClick: () => void;
 }) => {
-  const userDetails = useCoreStore((state) => state.userDetails);
   return (
     <div className="mb-2 border-b border-grey-border">
       <div
@@ -75,7 +75,7 @@ const GlobalAdminOption = ({
           </div>
           <div className="flex flex-col">
             <span className="text-sm font-medium text-grey-800">
-              {getTextByRoles(userDetails.roles)}
+              {getUserRoleDisplayName()}
             </span>
             <span className="text-xs text-grey-muted">Role</span>
           </div>
@@ -157,12 +157,14 @@ const TenantListContent = ({
     <>
       {tenants.map((tenant: TenantDetails) => {
         // Find the index of this tenant in the full list
-        const indexInFullList = allTenants.findIndex((t) => t.id === tenant.id);
+        const indexInFullList = allTenants.findIndex(
+          (t) => t.orgSlugId === tenant.orgSlugId
+        );
         const isSelected = currentTenantIndex === indexInFullList;
 
         return (
           <TenantItem
-            key={tenant.id}
+            key={tenant.orgSlugId}
             tenant={tenant}
             isSelected={isSelected}
             onClick={() => onTenantSelect(indexInFullList)}
@@ -186,31 +188,29 @@ export default function TenantAccordionBody() {
   const selectTenant = useCoreStore((state) => state.selectTenant);
   const populateTenants = useCoreStore((state) => state.populateTenants);
   const [searchQuery, setSearchQuery] = useState("");
-
-  // const navigate = useNavigate();
+  const populateRoles = useRoleStore((state) => state.populateRoles);
 
   // Filter tenants based on search query
   const filteredTenants = tenants.filter((tenant) =>
-    tenant.name.toLowerCase().includes(searchQuery.toLowerCase())
+    tenant.companyName.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   // Handle tenant selection
   const handleTenantSelect = (tenantIndex: number) => {
     if (currentTenantIndex === tenantIndex) return;
-    // if(currentTenantIndex === null) navigate(routes.dashboard.generate()); // if switching from global admin
     selectTenant(tenantIndex);
   };
 
   // Handle global admin selection
   const handleGlobalAdminSelect = () => {
     if (currentTenantIndex === null) return;
-    // if(currentTenantIndex >= 0) navigate(routes.dashboard.generate()); // if switching from tenant
     selectTenant(null);
   };
 
   useEffect(() => {
     populateTenants();
-  }, []);
+    populateRoles();
+  }, [populateTenants, populateRoles]);
 
   return (
     <div className="py-2 px-4">

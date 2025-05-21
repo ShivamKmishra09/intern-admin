@@ -10,19 +10,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { AlertCircle } from "lucide-react";
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
-
-// Tenant type definition based on the mock data structure
-interface Tenant {
-  id: string;
-  name: string;
-  createdAt: string;
-}
+import { TenantDetails } from "@/constraints/types/core-types";
 
 // Delete Tenant Modal Component
 interface DeleteTenantModalProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  tenant: Tenant | null;
+  tenant: TenantDetails | null;
   onConfirm: (tenantId: string) => void;
 }
 
@@ -34,7 +28,7 @@ const DeleteTenantModal: React.FC<DeleteTenantModalProps> = ({
 }) => {
   const handleConfirm = () => {
     if (tenant) {
-      onConfirm(tenant.id);
+      onConfirm(tenant.orgSlugId);
       onOpenChange(false);
     }
   };
@@ -55,10 +49,10 @@ const DeleteTenantModal: React.FC<DeleteTenantModalProps> = ({
         <div className="mt-4 p-4 border rounded-md bg-gray-50">
           {tenant && (
             <div className="flex items-center gap-3">
-              <GenericAvatar name={tenant.name} size="md" />
+              <GenericAvatar name={tenant.companyName} size="md" />
               <div>
-                <p className="font-medium">{tenant.name}</p>
-                <p className="text-sm text-gray-500">ID: {tenant.id}</p>
+                <p className="font-medium">{tenant.companyName}</p>
+                <p className="text-sm text-gray-500">ID: {tenant.orgSlugId}</p>
                 <p className="text-xs text-gray-500 mt-1">
                   Created: {new Date(tenant.createdAt).toLocaleDateString()}
                 </p>

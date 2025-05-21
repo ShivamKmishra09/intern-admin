@@ -11,19 +11,13 @@ import GenericAvatar from "@/components/common/avatars/GenericAvatar";
 import PermissionWrapper from "@/components/common/wrappers/PermissionWrapper";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
-
-// Tenant type definition based on the mock data structure
-interface Tenant {
-  id: string;
-  name: string;
-  createdAt: string;
-}
+import { TenantDetails } from "@/constraints/types/core-types";
 
 // Tenant Card Component
 interface TenantCardProps {
-  tenant: Tenant;
-  onEdit: (tenant: Tenant) => void;
-  onDelete: (tenant: Tenant) => void;
+  tenant: TenantDetails;
+  onEdit: (tenant: TenantDetails) => void;
+  onDelete: (tenant: TenantDetails) => void;
 }
 
 const TenantCard: React.FC<TenantCardProps> = ({
@@ -36,8 +30,8 @@ const TenantCard: React.FC<TenantCardProps> = ({
     showToastMessage(ToastType.SUCCESS, "Copied to clipboard");
   };
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
+  const formatDate = (dateValue: string | number) => {
+    const date = new Date(dateValue);
     return new Intl.DateTimeFormat("en-US", {
       month: "short",
       day: "numeric",
@@ -49,16 +43,16 @@ const TenantCard: React.FC<TenantCardProps> = ({
     <div className="bg-white p-4 rounded-lg mb-4 shadow-card">
       <div className="flex items-center justify-between">
         <div className="flex items-center">
-          <GenericAvatar name={tenant.name} size="md" />
+          <GenericAvatar name={tenant.companyName} size="md" />
           <div className="ml-3">
-            <h3 className="font-medium">{tenant.name}</h3>
+            <h3 className="font-medium">{tenant.companyName}</h3>
             <div className="flex items-center text-sm text-gray-500">
-              <span className="mr-1">ID: {tenant.id}</span>
+              <span className="mr-1">ID: {tenant.orgSlugId}</span>
               <TooltipProvider>
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <button
-                      onClick={() => copyToClipboard(tenant.id)}
+                      onClick={() => copyToClipboard(tenant.orgSlugId)}
                       className="text-gray-400 hover:text-gray-600"
                     >
                       <Copy size={14} />

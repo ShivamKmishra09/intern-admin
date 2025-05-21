@@ -47,7 +47,7 @@ const ProjectsPage: React.FC = () => {
             <h1 className="text-2xl font-bold text-gray-900">Projects</h1>
             <p className="text-gray-600">
               {selectedTenant
-                ? `Manage projects for ${selectedTenant.name}`
+                ? `Manage projects for ${selectedTenant.companyName}`
                 : "Manage all projects across tenants"}
             </p>
           </div>

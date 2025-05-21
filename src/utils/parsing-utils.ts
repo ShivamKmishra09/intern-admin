@@ -1,4 +1,4 @@
-import { UserDetails } from "@/constraints/types/core-types";
+import { TenantDetails, UserDetails } from "@/constraints/types/core-types";
 import {
   TpmWorkflow,
   CreateWorkflowPayload,
@@ -9,8 +9,8 @@ import {
   percentageToDecimal,
   decimalToPercentage,
 } from "@/utils/miscellaneous-utils";
+import { mockUserDetails, mockRoles, mockTenants } from "@/mocks/core-mocks";
 import { ProjectListItem } from "@/constraints/types/project-types";
-import { ProjectStatus } from "@/constraints/types/mio";
 import { mockProjects } from "@/mocks/project-mocks";
 
 /**
@@ -21,11 +21,13 @@ import { mockProjects } from "@/mocks/project-mocks";
 export const parseUserDetails = (userDetails: any): UserDetails => {
   return {
     id: userDetails.id,
-    roles: userDetails.roles,
+    // roles: userDetails.roles,
+    roles: mockRoles as Roles[],
     name: userDetails.name,
     email: userDetails.email,
-    imageUri: userDetails.imageUri,
-    permissions: userDetails.permissions,
+    accountStatus: userDetails.account_status,
+    userType: userDetails.user_type,
+    permissions: mockUserDetails.permissions,
   };
 };
 
@@ -134,6 +136,21 @@ export const parseRoles = (roles: any): Roles[] => {
     id: role._id,
     name: role.name,
     userType: role.user_type,
+    // displayName: role.display_name,
+    displayName:
+      role.name === "SUPER_ADMIN" || role.name === "TPA_ADMIN"
+        ? "Admin"
+        : "User",
+  }));
+};
+
+export const parseTenants = (tenants: any): TenantDetails[] => {
+  return tenants.map((tenant: any) => ({
+    orgSlugId: tenant.org_slug_id,
+    companyName: tenant.company_name,
+    createdAt: tenant.created_at,
+    updatedAt: tenant.updated_at,
+    deploymentUrl: mockTenants[0].deployment_url,
   }));
 };
 
@@ -158,7 +175,7 @@ export const parseProjectList = (projectList: any): ProjectListItem[] => {
           createdAt: document.created_at,
         }))
       : [],
-    status: project.status as ProjectStatus,
+    status: project.status,
     listingDetails: project.listing_details
       ? {
           startDate: project.listing_details.start_date,

@@ -23,7 +23,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
-
+import { cn } from "@/lib/utils";
 interface BarChartProps {
   data: any[];
   config: ChartConfig;
@@ -33,6 +33,7 @@ interface BarChartProps {
   footerText?: string;
   trendValue?: string;
   xAxisKey?: string;
+  className?: string;
 }
 
 const BarChart = ({
@@ -44,9 +45,10 @@ const BarChart = ({
   footerText,
   trendValue,
   xAxisKey = "month",
+  className,
 }: BarChartProps) => {
   return (
-    <Card className="border-none h-full">
+    <Card className={cn("border-none h-full", className)}>
       <CardHeader>
         <CardTitle>{title}</CardTitle>
         {description && <CardDescription>{description}</CardDescription>}

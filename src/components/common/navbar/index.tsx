@@ -27,8 +27,9 @@ export default function Navbar() {
   const isUserDetailsLoading = useCoreStore(
     (state) => state.isUserDetailsLoading
   );
-  const tenants = useCoreStore((state) => state.tenants);
+  // const tenants = useCoreStore((state) => state.tenants);
   const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
+  const tenants = useCoreStore((state) => state.tenants);
   const populateUserDetails = useCoreStore(
     (state) => state.populateUserDetails
   );
@@ -61,15 +62,15 @@ export default function Navbar() {
         </Link>
         {/* External Link */}
         {!isUserContext && (
-          <a
-            href={tenants[currentTenantIndex].deployment_url}
+          <Link
+            to={tenants[currentTenantIndex].deploymentUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center text-grey-800 hover:text-primary cursor-pointer"
             aria-label="Visit Trumio website"
           >
             <ExternalLink size={18} />
-          </a>
+          </Link>
         )}
         {/* Desktop Navigation */}
         <div className="w-0.5 bg-grey-border my-4 h-7 self-center hidden lg:block" />

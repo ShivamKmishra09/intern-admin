@@ -28,6 +28,12 @@ export const routes = {
       verify: `${serviceUrls.flexAdmin}/verify-otp-forgot-password`,
       reset: `${serviceUrls.flexAdmin}/reset-password`,
     },
+    mongoCheck: {
+      tenantUpdate: `${serviceUrls.flexAdmin}/tenant`,
+    },
+    organization: {
+      getTenants: `${serviceUrls.flexAdmin}/org_identifier`,
+    },
     projectListing: {
       list: `${serviceUrls.flexAdmin}/projects/list/paginated`,
     },
@@ -39,6 +45,10 @@ export const routes = {
       getById: (workflowId: string) =>
         `${serviceUrls.tpm}/workflows/${workflowId}`,
       create: `${serviceUrls.tpm}/workflows`,
+    },
+    analytics: {
+      getByProjectId: (projectId: string) =>
+        `${serviceUrls.tpm}/analytics/pull-request/${projectId}`,
     },
   },
 };
