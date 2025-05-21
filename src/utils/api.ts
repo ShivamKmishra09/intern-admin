@@ -37,5 +37,9 @@ export const routes = {
         `${serviceUrls.tpm}/workflows/${workflowId}`,
       create: `${serviceUrls.tpm}/workflows`,
     },
+    analytics: {
+      getByProjectId: (projectId: string) =>
+        `${serviceUrls.tpm}/analytics/pull-request/${projectId}`,
+    },
   },
 };
