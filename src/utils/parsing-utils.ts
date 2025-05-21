@@ -13,6 +13,7 @@ import {
   ProjectDetailItem,
   Milestone,
   MilestoneSubmission,
+  TeamMember,
 } from "@/constraints/types/project-types";
 
 /**
@@ -209,7 +210,7 @@ export const parseProject = (project: any): ProjectDetailItem => {
             sequence: m.seq ?? m.sequence ?? 0,
             status: m.status,
             startDate: m.start_date,
-            endDate: m.end_date,
+            dueDate: m.end_date,
             completedMembers,
             pendingMembers,
             submissions,
@@ -223,4 +224,16 @@ export const parseProject = (project: any): ProjectDetailItem => {
         }))
       : [],
   };
+};
+
+export const parseProjectTeam = (team: any): TeamMember[] => {
+  return team.map((member: any) => ({
+    id: member.id,
+    name: member.name,
+    role: member.role,
+    skill: member.skill,
+    tool: member.tool,
+    avtarUrl: member.avatar_url,
+    email: member.email,
+  }));
 };

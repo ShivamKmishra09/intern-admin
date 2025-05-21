@@ -25,7 +25,7 @@ export const getProjectTeamService = async (projectId: string) => {
     const response = await axios.get(
       routes.flexAdmin.team.projectTeam.replace(":projectId", projectId)
     );
-    return response;
+    return response.data.data;
   } catch (error) {
     handleError(
       error as Error,

@@ -2,7 +2,10 @@ import {
   ProjectDetailState,
   ProjectDetailStore,
 } from "@/constraints/types/project-types";
-import { getprojectDetailService } from "@/services/project-service";
+import {
+  getprojectDetailService,
+  getProjectTeamService,
+} from "@/services/project-service";
 import { isEmpty } from "lodash";
 
 export const fetchProjectDetailsAction = async (
@@ -20,4 +23,21 @@ export const fetchProjectDetailsAction = async (
   const project = await getprojectDetailService(projectId);
 
   set({ isLoading: false, project });
+};
+
+export const fetchProjectTeamDetailsAction = async (
+  set: (state: Partial<ProjectDetailState>) => void,
+  get: () => ProjectDetailStore,
+  projectId: string,
+  options?: { force?: boolean }
+): Promise<void> => {
+  const store = get();
+
+  if (!isEmpty(store.teamMembers) && !options?.force) return;
+
+  set({ isLoading: true });
+
+  const teamMembers = await getProjectTeamService(projectId);
+
+  set({ isLoading: false, teamMembers });
 };

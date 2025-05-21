@@ -51,7 +51,7 @@ const MilestoneItem: React.FC<{
       : 0;
 
   // Format due date
-  const formattedDueDate = new Date(milestone.endDate).toLocaleDateString(
+  const formattedDueDate = new Date(milestone.dueDate).toLocaleDateString(
     undefined,
     {
       year: "numeric",
@@ -63,7 +63,7 @@ const MilestoneItem: React.FC<{
   // Calculate if milestone is overdue
   const isOverdue =
     milestone.status !== "Completed" &&
-    new Date(milestone.endDate) < new Date();
+    new Date(milestone.dueDate) < new Date();
 
   // Determine card styling based on status
   const getCardStyle = () => {

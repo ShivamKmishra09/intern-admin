@@ -65,7 +65,7 @@ export interface Milestone {
   sequence: number;
   status: "Completed" | "In Progress" | "Not Started" | "In Review";
   startDate: number;
-  endDate: number;
+  dueDate: number;
   completedMembers: Array<{
     id: string;
     name: string;
@@ -80,15 +80,17 @@ export interface Milestone {
 
 export interface MilestoneSubmission {
   id: string;
-  type: string;
-  status: string;
+  type?: string;
+  title?: string;
+  pdfUrl?: string;
+  status?: string;
   description?: string;
-  milestoneId: string;
-  isDeleted: boolean;
-  userId: string;
+  milestoneId?: string;
+  isDeleted?: boolean;
+  userId?: string;
   submittedBy: string;
   submittedAt: string;
-  submittedByName: string;
+  // submittedByName: string;
   externalUrl?: string;
 }
 
@@ -97,6 +99,8 @@ export interface TeamMember {
   name: string;
   role: string;
   avatarUrl?: string;
+  skills?: string[];
+  tools?: string[];
   email: string;
 }
 
@@ -188,10 +192,15 @@ export interface SortableTodoItemProps {
 export type ProjectDetailState = {
   isLoading: boolean;
   project: ProjectDetailItem;
+  teamMembers: TeamMember[];
 };
 
 export type ProjectDetailActions = {
   fetchProjectDetails: (
+    projectId: string,
+    options?: { force?: boolean }
+  ) => void;
+  fetchProjectTeamDetails: (
     projectId: string,
     options?: { force?: boolean }
   ) => void;
