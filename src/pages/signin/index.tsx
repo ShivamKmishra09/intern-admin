@@ -27,8 +27,6 @@ const Signin = () => {
     setIsSubmitting(true);
     try {
       // Handle signin logic here
-      console.log("Credentials data:", data);
-      // Simulate API call
       setEmail(data.email);
       setPassword(data.password);
       const response = await signInService(data.email, data.password);
@@ -59,8 +57,6 @@ const Signin = () => {
     setIsSubmitting(true);
     try {
       // Handle OTP verification logic here
-      console.log("OTP data:", otp);
-      console.log("Email:", email);
 
       const response = await verifySignInOtpService(email, otp);
       if (response && response.status === 200) {
@@ -91,7 +87,6 @@ const Signin = () => {
     setIsSubmitting(true);
     try {
       // Handle OTP resend logic here
-      console.log("Resending OTP to:", email);
 
       const response = await signInService(email, password);
       if (response && response.status === 200) {

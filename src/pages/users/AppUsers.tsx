@@ -223,7 +223,7 @@ const AppUsersPage: React.FC = () => {
               <CardDescription>
                 {isUserContext
                   ? "Manage all users across the platform"
-                  : `Manage users for ${selectedTenant?.name}`}
+                  : `Manage users for ${selectedTenant?.companyName}`}
               </CardDescription>
             </CardHeader>
             <CardContent>

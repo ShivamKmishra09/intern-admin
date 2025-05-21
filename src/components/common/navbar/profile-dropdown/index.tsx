@@ -13,8 +13,8 @@ import {
 } from "@/components/ui/accordion";
 import { useCoreStore } from "@/stores/core-store";
 import { Link } from "react-router-dom";
-import { getTextByRoles } from "@/utils/core-utils";
-import { useState } from "react";
+import { getUserRoleDisplayName } from "@/utils/core-utils";
+import { useEffect, useState } from "react";
 import GenericAvatar from "../../avatars/GenericAvatar";
 import {
   Edit,
@@ -29,32 +29,34 @@ import TenantAccordionBody from "./TenantAccordionBody";
 import routes from "@/routes";
 import { useNavigate } from "react-router-dom";
 import { logout } from "@/utils/core-utils";
+import { useRoleStore } from "@/stores/roles-store";
 
 function TenantProfile() {
   const userDetails = useCoreStore((state) => state.userDetails);
   const tenants = useCoreStore((state) => state.tenants);
   const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
-
+  const populateRoles = useRoleStore((state) => state.populateRoles);
   const selectedTenant =
     currentTenantIndex !== null && tenants.length > 0
       ? tenants[currentTenantIndex]
       : null;
 
+  useEffect(() => {
+    populateRoles();
+  }, []);
   return (
     <div className="flex flex-row items-center gap-x-3.5 py-3 cursor-pointer">
       <div className="flex flex-col items-end">
         <div className="text-primary text-sm font-normal leading-5">
           {selectedTenant
-            ? selectedTenant.name
-            : getTextByRoles(userDetails.roles)}
+            ? selectedTenant.companyName
+            : getUserRoleDisplayName()}
         </div>
         <div className="text-xs leading-4.5 font-normal text-primary">
           {selectedTenant ? (
             <>
               {userDetails.name}{" "}
-              <span className="text-grey">
-                ({getTextByRoles(userDetails.roles)})
-              </span>
+              <span className="text-grey">({getUserRoleDisplayName()})</span>
             </>
           ) : (
             <span className="text-grey">{userDetails.name}</span>
@@ -63,8 +65,8 @@ function TenantProfile() {
       </div>
       {selectedTenant ? (
         <GenericAvatar
-          name={selectedTenant.name}
-          imageUri={selectedTenant.logo}
+          name={selectedTenant.companyName}
+          // imageUri={selectedTenant.logo}
           size="sm"
         />
       ) : (
@@ -99,7 +101,9 @@ export default function ProfileDropdown() {
   const tenants = useCoreStore((state) => state.tenants);
   const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-
+  const onLogout = () => {
+    navigate(routes.signin.path);
+  };
   const selectedTenant =
     currentTenantIndex !== null && tenants.length > 0
       ? tenants[currentTenantIndex]
@@ -107,7 +111,7 @@ export default function ProfileDropdown() {
 
   const handleLogout = (event: Event): void => {
     event.preventDefault();
-    logout(navigate, setIsLoggingOut);
+    logout(onLogout, setIsLoggingOut);
   };
 
   return (
@@ -143,7 +147,7 @@ export default function ProfileDropdown() {
                   <div>
                     <div className="text-sm text-grey font-normal leading-5">{`${userDetails.name}`}</div>
                     <div className="text-xs text-grey-muted font-normal leading-4.5">
-                      {getTextByRoles(userDetails.roles)}
+                      {getUserRoleDisplayName()}
                     </div>
                   </div>
                 </div>
@@ -180,7 +184,7 @@ export default function ProfileDropdown() {
                     </div>
                     {selectedTenant && (
                       <div className="flex items-center ml-2 text-xs text-primary-dark font-medium bg-primary-lighter px-2 py-0.5 rounded-full">
-                        {selectedTenant.name}
+                        {selectedTenant.companyName}
                       </div>
                     )}
                   </div>
