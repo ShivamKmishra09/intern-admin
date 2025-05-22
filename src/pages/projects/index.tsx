@@ -12,7 +12,7 @@ const ProjectsPage: React.FC = () => {
   const [applyFilter, setApplyFilter] = useState(false);
 
   const tenants = useCoreStore((state) => state.tenants);
-  const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
+  const userDetails = useCoreStore((state) => state.userDetails);
   const populateTenants = useCoreStore((state) => state.populateTenants);
 
   // Debounced search
@@ -37,7 +37,10 @@ const ProjectsPage: React.FC = () => {
   }, [populateTenants]);
 
   const selectedTenant =
-    currentTenantIndex !== null ? tenants[currentTenantIndex] : null;
+    tenants.length > 0 && userDetails.selectedTenantId
+      ? tenants.find((tenant) => tenant.id === userDetails.selectedTenantId) ||
+        null
+      : null;
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -47,7 +50,7 @@ const ProjectsPage: React.FC = () => {
             <h1 className="text-2xl font-bold text-gray-900">Projects</h1>
             <p className="text-gray-600">
               {selectedTenant
-                ? `Manage projects for ${selectedTenant.companyName}`
+                ? `Manage projects for ${selectedTenant.name}`
                 : "Manage all projects across tenants"}
             </p>
           </div>

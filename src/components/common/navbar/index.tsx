@@ -28,13 +28,13 @@ export default function Navbar() {
     (state) => state.isUserDetailsLoading
   );
   // const tenants = useCoreStore((state) => state.tenants);
-  const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
+  // const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
   const tenants = useCoreStore((state) => state.tenants);
   const populateUserDetails = useCoreStore(
     (state) => state.populateUserDetails
   );
 
-  const isUserContext = currentTenantIndex === null;
+  const isUserContext = userDetails.selectedTenantId === null;
   const navItems = isUserContext ? USER_NAVBAR_ITEMS : TENANT_NAVBAR_ITEMS;
 
   useEffect(() => {
@@ -42,6 +42,11 @@ export default function Navbar() {
   }, []);
 
   if (isUserDetailsLoading) return null;
+  const selectedTenant =
+    tenants.length > 0 && userDetails.selectedTenantId
+      ? tenants.find((tenant) => tenant.id === userDetails.selectedTenantId) ||
+        null
+      : null;
 
   const isActiveRoute = (path: string) => {
     return window.location.pathname.startsWith(path);
@@ -63,7 +68,7 @@ export default function Navbar() {
         {/* External Link */}
         {!isUserContext && (
           <Link
-            to={tenants[currentTenantIndex].deploymentUrl}
+            to={selectedTenant?.deploymentUrl || ""}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center text-grey-800 hover:text-primary cursor-pointer"

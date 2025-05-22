@@ -11,7 +11,8 @@ import ContextBanner from "../../components/common/cards/ContextBanner.tsx";
 
 const Dashboard: React.FC = () => {
   const tenants = useCoreStore((state) => state.tenants);
-  const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
+  const userDetails = useCoreStore((state) => state.userDetails);
+  // const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
   const populateTenants = useCoreStore((state) => state.populateTenants);
 
   useEffect(() => {
@@ -19,9 +20,12 @@ const Dashboard: React.FC = () => {
   }, [populateTenants]);
 
   const selectedTenant =
-    currentTenantIndex !== null ? tenants[currentTenantIndex] : null;
+    tenants.length > 0 && userDetails.selectedTenantId
+      ? tenants.find((tenant) => tenant.id === userDetails.selectedTenantId) ||
+        null
+      : null;
 
-  const isUserContext = currentTenantIndex === null;
+  const isUserContext = userDetails.selectedTenantId === null;
   const statsData = isUserContext ? globalStatsData : tenantStatsData;
   const tabItems = isUserContext ? globalTabItems : tenantTabItems;
 

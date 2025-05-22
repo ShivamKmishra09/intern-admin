@@ -11,8 +11,8 @@ export const routes = {
   flexAdmin: {
     auth: {
       inviteUser: `${serviceUrls.flexAdmin}/invite-user`,
-      createOtp: `${serviceUrls.flexAdmin}/create-otp`,
-      verifyOtp: `${serviceUrls.flexAdmin}/verify-otp`,
+      createSignUpOtp: `${serviceUrls.flexAdmin}/signup/create-otp`,
+      verifySignUpOtp: `${serviceUrls.flexAdmin}/signup/verify-otp`,
       signIn: `${serviceUrls.flexAdmin}/admin/sign-in`,
       verifySignInOtp: `${serviceUrls.flexAdmin}/admin/sign-in/verify-otp`,
       signOut: `${serviceUrls.flexAdmin}/admin/sign-out`,
@@ -28,11 +28,9 @@ export const routes = {
       verify: `${serviceUrls.flexAdmin}/verify-otp-forgot-password`,
       reset: `${serviceUrls.flexAdmin}/reset-password`,
     },
-    mongoCheck: {
-      tenantUpdate: `${serviceUrls.flexAdmin}/tenant`,
-    },
-    organization: {
-      getTenants: `${serviceUrls.flexAdmin}/org_identifier`,
+    tenant: {
+      selectTenant: `${serviceUrls.flexAdmin}/tenant/select`,
+      getTenants: `${serviceUrls.flexAdmin}/tenants`,
     },
     projectListing: {
       list: `${serviceUrls.flexAdmin}/projects/list/paginated`,

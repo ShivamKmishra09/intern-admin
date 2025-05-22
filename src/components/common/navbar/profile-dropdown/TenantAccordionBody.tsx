@@ -27,12 +27,10 @@ const TenantItem = ({
       onClick={onClick}
     >
       <div className="flex items-center gap-x-3">
-        {/* <GenericAvatar name={tenant.name} imageUri={tenant.logo} size="sm" /> */}
-        <GenericAvatar name={tenant.companyName} size="sm" />
-
+        <GenericAvatar name={tenant.name} imageUri={tenant.logo} size="sm" />
         <div className="flex flex-col">
           <span className="text-sm font-medium text-grey-800">
-            {tenant.companyName}
+            {tenant.name}
           </span>
           <span className="text-xs text-grey-muted">{"Organization"}</span>
         </div>
@@ -127,15 +125,15 @@ const SearchInput = ({
 const TenantListContent = ({
   isLoading,
   tenants,
-  currentTenantIndex,
-  allTenants,
+  // allTenants,
   onTenantSelect,
+  selectedTenantId,
 }: {
   isLoading: boolean;
   tenants: TenantDetails[];
-  currentTenantIndex: number | null;
-  allTenants: TenantDetails[];
-  onTenantSelect: (index: number) => void;
+  // allTenants: TenantDetails[];
+  onTenantSelect: (id: string) => void;
+  selectedTenantId: string | null;
 }) => {
   if (isLoading) {
     return (
@@ -156,18 +154,13 @@ const TenantListContent = ({
   return (
     <>
       {tenants.map((tenant: TenantDetails) => {
-        // Find the index of this tenant in the full list
-        const indexInFullList = allTenants.findIndex(
-          (t) => t.orgSlugId === tenant.orgSlugId
-        );
-        const isSelected = currentTenantIndex === indexInFullList;
-
+        const isSelected = tenant.id === selectedTenantId;
         return (
           <TenantItem
             key={tenant.orgSlugId}
             tenant={tenant}
             isSelected={isSelected}
-            onClick={() => onTenantSelect(indexInFullList)}
+            onClick={() => onTenantSelect(tenant.id)}
           />
         );
       })}
@@ -184,33 +177,37 @@ const TenantListContent = ({
 export default function TenantAccordionBody() {
   const tenants = useCoreStore((state) => state.tenants);
   const isTenantsLoading = useCoreStore((state) => state.isTenantsLoading);
-  const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
   const selectTenant = useCoreStore((state) => state.selectTenant);
   const populateTenants = useCoreStore((state) => state.populateTenants);
   const [searchQuery, setSearchQuery] = useState("");
   const populateRoles = useRoleStore((state) => state.populateRoles);
+  const userDetails = useCoreStore((state) => state.userDetails);
+  const populateUserDetails = useCoreStore(
+    (state) => state.populateUserDetails
+  );
 
   // Filter tenants based on search query
   const filteredTenants = tenants.filter((tenant) =>
-    tenant.companyName.toLowerCase().includes(searchQuery.toLowerCase())
+    tenant.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   // Handle tenant selection
-  const handleTenantSelect = (tenantIndex: number) => {
-    if (currentTenantIndex === tenantIndex) return;
-    selectTenant(tenantIndex);
+  const handleTenantSelect = (tenantId: string) => {
+    if (userDetails.selectedTenantId === tenantId) return;
+    selectTenant(tenantId);
   };
 
   // Handle global admin selection
   const handleGlobalAdminSelect = () => {
-    if (currentTenantIndex === null) return;
-    selectTenant(null);
+    if (userDetails.selectedTenantId === null) return;
+    selectTenant(null as unknown as string);
   };
 
   useEffect(() => {
     populateTenants();
     populateRoles();
-  }, [populateTenants, populateRoles]);
+    populateUserDetails();
+  }, [populateTenants, populateRoles, populateUserDetails]);
 
   return (
     <div className="py-2 px-4">
@@ -218,16 +215,16 @@ export default function TenantAccordionBody() {
 
       <div className="max-h-60 overflow-y-auto">
         <GlobalAdminOption
-          isSelected={currentTenantIndex === null}
+          isSelected={userDetails.selectedTenantId === null}
           onClick={handleGlobalAdminSelect}
         />
 
         <TenantListContent
           isLoading={isTenantsLoading}
           tenants={filteredTenants}
-          currentTenantIndex={currentTenantIndex}
-          allTenants={tenants}
+          // allTenants={tenants}
           onTenantSelect={handleTenantSelect}
+          selectedTenantId={userDetails.selectedTenantId}
         />
       </div>
     </div>

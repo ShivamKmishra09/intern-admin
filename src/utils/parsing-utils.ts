@@ -9,7 +9,7 @@ import {
   percentageToDecimal,
   decimalToPercentage,
 } from "@/utils/miscellaneous-utils";
-import { mockUserDetails, mockRoles, mockTenants } from "@/mocks/core-mocks";
+import { mockTenants, mockUserDetails } from "@/mocks/core-mocks";
 import { ProjectListItem } from "@/constraints/types/project-types";
 import { mockProjects } from "@/mocks/project-mocks";
 
@@ -20,14 +20,14 @@ import { mockProjects } from "@/mocks/project-mocks";
  */
 export const parseUserDetails = (userDetails: any): UserDetails => {
   return {
-    id: userDetails.id,
-    // roles: userDetails.roles,
-    roles: mockRoles as Roles[],
+    id: userDetails._id,
+    roles: userDetails.roles,
     name: userDetails.name,
     email: userDetails.email,
     accountStatus: userDetails.account_status,
-    userType: userDetails.user_type,
-    permissions: mockUserDetails.permissions,
+    permissions: userDetails.permissions,
+    selectedTenantId: userDetails.selected_tenant_id,
+    logo: mockUserDetails.image_uri,
   };
 };
 
@@ -135,22 +135,22 @@ export const parseRoles = (roles: any): Roles[] => {
   return roles.map((role: any) => ({
     id: role._id,
     name: role.name,
-    userType: role.user_type,
-    // displayName: role.display_name,
-    displayName:
-      role.name === "SUPER_ADMIN" || role.name === "TPA_ADMIN"
-        ? "Admin"
-        : "User",
+    displayName: role.display_name,
   }));
 };
 
 export const parseTenants = (tenants: any): TenantDetails[] => {
   return tenants.map((tenant: any) => ({
+    id: tenant._id,
     orgSlugId: tenant.org_slug_id,
-    companyName: tenant.company_name,
+    name: tenant.name,
+    abbreviation: tenant.abbreviation,
     createdAt: tenant.created_at,
     updatedAt: tenant.updated_at,
-    deploymentUrl: mockTenants[0].deployment_url,
+    isDeleted: tenant.is_deleted,
+    deploymentUrl: tenant.deployment_url,
+    logo: mockTenants[0].logo,
+    createdBy: tenant.create_by,
   }));
 };
 

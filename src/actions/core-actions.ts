@@ -8,8 +8,10 @@ import { isEmpty } from "lodash";
 import {
   getUserDetailsService,
   getUserTenantsService,
+  selectUserTenantsService,
 } from "@/services/user-service";
 import { getRolesService } from "@/services/auth-service";
+import { showToastMessage } from "@/utils/core-utils";
 
 /**
  * Fetches user details from the mock data
@@ -65,11 +67,22 @@ export const populateTenantsAction = async (
  * @param tenantIndex The index of the tenant to select in the tenants array
  * @returns void
  */
-export const selectTenantAction = (
+export const selectTenantAction = async (
   set: (state: Partial<CoreState>) => void,
-  tenantIndex: number | null
-): void => {
-  set({ currentTenantIndex: tenantIndex });
+  get: () => CoreStore,
+  tenantId: string | null
+): Promise<void> => {
+  const store = get();
+  set({ isSelectingTanent: true });
+  const response = await selectUserTenantsService(tenantId);
+  showToastMessage(response.data.status, response.data.message);
+  set({
+    isSelectingTanent: false,
+    userDetails: {
+      ...store.userDetails,
+      selectedTenantId: tenantId,
+    },
+  });
 };
 
 export const populateRolesAction = async (

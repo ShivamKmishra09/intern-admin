@@ -17,17 +17,15 @@ const ContextBanner: React.FC<ContextBannerProps> = ({ selectedTenant }) => {
         ) : (
           <div className="mr-3">
             <GenericAvatar
-              // imageUri={selectedTenant?.logo}
-              name={selectedTenant?.companyName}
+              imageUri={selectedTenant?.logo}
+              name={selectedTenant?.name}
               size="lg"
             />
           </div>
         )}
         <div>
           <h2 className="text-lg font-semibold">
-            {!selectedTenant
-              ? getUserRoleDisplayName()
-              : selectedTenant?.companyName}
+            {!selectedTenant ? getUserRoleDisplayName() : selectedTenant?.name}
           </h2>
           <p className="text-sm text-gray-500">
             {!selectedTenant

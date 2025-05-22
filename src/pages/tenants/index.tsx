@@ -108,15 +108,16 @@ const TenantsPage: React.FC = () => {
 
   const filteredTenants = tenants.filter(
     (tenant) =>
-      tenant.companyName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      tenant.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       tenant.orgSlugId.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const handleAddTenant = (
-    newTenant: Omit<
-      TenantDetails,
-      "orgSlugId" | "createdAt" | "updatedAt" | "deploymentUrl"
-    >
+    // newTenant: Omit<
+    //   TenantDetails,
+    //   "orgSlugId" | "createdAt" | "updatedAt" | "deploymentUrl"
+    // >
+    newTenant: { name: string; tenantId: string }
   ) => {
     // const tenant: TenantDetails = {
     //   // orgSlugId: `tenant-${Math.floor(Math.random() * 1000)}-${Math.random().toString(36).substring(2, 5)}`,

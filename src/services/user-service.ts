@@ -11,7 +11,7 @@ export const getUserDetailsService = async () => {
   const config = { withCredentials: true };
   try {
     const response = await axios.get(routes.flexAdmin.user.me, config);
-    return parseUserDetails(response.data);
+    return parseUserDetails(response.data.data);
   } catch (error) {
     console.error("Error fetching user details:", error);
   }
@@ -23,10 +23,33 @@ export const getUserDetailsService = async () => {
  * @throws {Error} If the tenant retrieval fails or an unexpected error occurs.
  */
 export const getUserTenantsService = async () => {
+  const config = { withCredentials: true };
   try {
     // Simulate fetching tenants from an API
-    const response = await axios.get(routes.flexAdmin.organization.getTenants);
+    const response = await axios.get(
+      routes.flexAdmin.tenant.getTenants,
+      config
+    );
     return parseTenants(response.data.data);
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while fetching user tenants"
+    );
+    return [];
+  }
+};
+
+export const selectUserTenantsService = async (tenant_id: string | null) => {
+  const config = { withCredentials: true, params: { tenant_id } };
+  try {
+    // Simulate fetching tenants from an API
+    const response = await axios.put(
+      routes.flexAdmin.tenant.selectTenant,
+      {},
+      config
+    );
+    return response.data;
   } catch (error) {
     handleError(
       error as Error,

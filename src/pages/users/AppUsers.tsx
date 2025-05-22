@@ -112,7 +112,6 @@ const AppUsersPage: React.FC = () => {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
   const tenants = useCoreStore((state) => state.tenants);
-  const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
   const populateTenants = useCoreStore((state) => state.populateTenants);
 
   const navigate = useNavigate();
@@ -122,10 +121,14 @@ const AppUsersPage: React.FC = () => {
     // In a real application, you would fetch users here
   }, [populateTenants]);
 
-  const selectedTenant =
-    currentTenantIndex !== null ? tenants[currentTenantIndex] : null;
+  const userDetails = useCoreStore((state) => state.userDetails);
 
-  const isUserContext = currentTenantIndex === null;
+  const selectedTenant =
+    tenants.length > 0 && userDetails.selectedTenantId
+      ? tenants.find((tenant) => tenant.id === userDetails.selectedTenantId) ||
+        null
+      : null;
+  const isUserContext = userDetails.selectedTenantId === null;
 
   const filteredUsers = users.filter(
     (user) =>
@@ -223,7 +226,7 @@ const AppUsersPage: React.FC = () => {
               <CardDescription>
                 {isUserContext
                   ? "Manage all users across the platform"
-                  : `Manage users for ${selectedTenant?.companyName}`}
+                  : `Manage users for ${selectedTenant?.name}`}
               </CardDescription>
             </CardHeader>
             <CardContent>
