@@ -1,6 +1,6 @@
 import { ReactNode, useEffect } from "react";
 import { useCoreStore } from "@/stores/core-store";
-import { useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import routes from "@/routes";
 import { isEmpty } from "lodash";
 import GenericSpinner from "../spinners/GenericSpinner";
@@ -52,6 +52,10 @@ const PermissionWrapper = ({
         <GenericSpinner className="size-10" />
       </div>
     );
+  }
+
+  if (!userDetails) {
+    return <Navigate to={routes.signin.generate()} />;
   }
 
   // Check if user has any of the allowed roles

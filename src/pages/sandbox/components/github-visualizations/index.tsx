@@ -68,7 +68,7 @@ export default function GithubVisualizations() {
               className="h-full justify-end"
             />
           ) : (
-            <Card className="h-full flex items-center justify-center p-4">
+            <Card className="h-full flex items-center justify-center p-4 border-none">
               <p className="text-sm text-gray-500">Loading team data...</p>
             </Card>
           )}
