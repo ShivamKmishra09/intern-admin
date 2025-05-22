@@ -1,7 +1,7 @@
 import axios from "axios";
 import { routes } from "@/utils/api";
 import { handleError } from "@/utils/error-utils";
-import { parseProject } from "@/utils/parsing-utils";
+import { parseProject, parseProjectTeam } from "@/utils/parsing-utils";
 
 export const getprojectDetailService = async (projectId: string) => {
   const config = { withCredentials: true };
@@ -25,7 +25,7 @@ export const getProjectTeamService = async (projectId: string) => {
     const response = await axios.get(
       routes.flexAdmin.team.projectTeam.replace(":projectId", projectId)
     );
-    return response.data.data;
+    return parseProjectTeam(response.data.data.members);
   } catch (error) {
     handleError(
       error as Error,

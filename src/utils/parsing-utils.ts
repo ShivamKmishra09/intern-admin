@@ -228,12 +228,12 @@ export const parseProject = (project: any): ProjectDetailItem => {
 
 export const parseProjectTeam = (team: any): TeamMember[] => {
   return team.map((member: any) => ({
-    id: member.id,
+    id: member.user_id,
     name: member.name,
     role: member.role,
     skill: member.skill,
     tool: member.tool,
-    avtarUrl: member.avatar_url,
-    email: member.email,
+    avtarUrl: member?.avatar_url ?? "",
+    email: member.email ?? "",
   }));
 };
