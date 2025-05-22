@@ -34,12 +34,14 @@ function PaginatedList<T>({
   pageSize = 10,
   loader = <GenericSpinner className="size-10" />,
   className,
+  reset,
 }: {
   renderItem: (item: T) => React.ReactNode;
   loadMore: (page: number, pageSize: number) => Promise<ParsedPaginatedData<T>>;
   pageSize?: number;
   loader?: React.ReactNode;
   className?: string;
+  reset?: boolean;
 }) {
   /** Default metadata state for pagination */
   const DEFAULT_METADATA: PaginationMetadata = {
@@ -60,12 +62,13 @@ function PaginatedList<T>({
    * Updates the data and metadata state with new values
    */
   const fetchData = async () => {
-    if (isLoading || !metadata.hasNextPage) return;
-
+    const currentPage = reset ? 0 : metadata.currentPage;
+    const hasNextPage = reset ? true : metadata.hasNextPage;
+    if (isLoading || !hasNextPage) return;
     setIsLoading(true);
     try {
       const { data: newData, metadata: newMetadata } = await loadMore(
-        metadata.currentPage + 1,
+        currentPage + 1,
         pageSize
       );
       setData((cur) => [...cur, ...newData]);
@@ -80,29 +83,40 @@ function PaginatedList<T>({
    * Triggers loading of more data when scrolled to bottom
    */
   const handleScroll = useCallback(() => {
-    if (!containerRef.current) return;
+    if (isLoading || !metadata.hasNextPage) return;
 
-    const { scrollTop, scrollHeight, clientHeight } = containerRef.current;
-    const isAtBottom = Math.abs(scrollHeight - scrollTop - clientHeight) < 1;
+    const scrollPosition = window.scrollY + window.innerHeight;
+    const scrollThreshold = document.documentElement.scrollHeight - 200; // 200px from bottom
 
-    if (isAtBottom) {
+    if (scrollPosition > scrollThreshold) {
       fetchData();
     }
-  }, [fetchData]);
+  }, [isLoading, metadata.hasNextPage, fetchData]);
+
+  // Setup window scroll listener instead of container
+  useEffect(() => {
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [handleScroll]);
 
   // Initial data load
   useEffect(() => {
     fetchData();
   }, []);
 
-  // Setup scroll event listener
   useEffect(() => {
-    const container = containerRef.current;
-    if (container) {
-      container.addEventListener("scroll", handleScroll);
-      return () => container.removeEventListener("scroll", handleScroll);
+    if (reset) {
+      setData([]);
+      setMetadata({
+        currentPage: 0,
+        pageSize,
+        totalRecords: 0,
+        hasNextPage: true,
+      });
+      setIsLoading(false);
+      fetchData();
     }
-  }, [handleScroll]);
+  }, [reset]);
 
   return (
     <div ref={containerRef} className={cn("overflow-y-auto", className)}>
@@ -110,6 +124,14 @@ function PaginatedList<T>({
         <div key={index}>{renderItem(item)}</div>
       ))}
       {isLoading && <div className="p-4">{loader}</div>}
+      {!isLoading && !data.length && (
+        <div className="p-4 text-center text-gray-500">No items found.</div>
+      )}
+      {data.length > 0 && !metadata.hasNextPage && (
+        <div className="p-4 text-center text-gray-500">
+          No more items to load.
+        </div>
+      )}
     </div>
   );
 }

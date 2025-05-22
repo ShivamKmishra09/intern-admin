@@ -124,7 +124,7 @@ const Signup = () => {
     populateUserDetails();
     if (userDetails && userDetails.id === userId) {
       showToastMessage(ToastType.SUCCESS, "Account already exists");
-      navigate("/dashboard");
+      navigate(routes.dashboard.path);
     }
 
     const onSuccess = () => {
@@ -157,7 +157,7 @@ const Signup = () => {
           ToastType.SUCCESS,
           response.data.message || "Account created successfully"
         );
-        navigate("/signin");
+        navigate(routes.signin.path);
       } else {
         showToastMessage(
           ToastType.ERROR,
