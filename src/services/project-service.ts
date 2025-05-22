@@ -17,14 +17,19 @@ export const getProjectListService = async (
   metaData: ProjectListMeta
 ): Promise<ParsedPaginatedData<ProjectListItem>> => {
   try {
-    const params: Record<string, any> = {};
-    if (metaData.page !== undefined) params.page = metaData.page;
-    if (metaData.pageSize !== undefined) params.page_size = metaData.pageSize;
-    if (metaData.search_query) params.search_query = metaData.search_query;
-    if (metaData.filterStatus) params.filter_status = metaData.filterStatus;
+    const params = {
+      page: metaData.page,
+      page_size: metaData.pageSize,
+      search_query: metaData.searchQuery,
+      filter_status: metaData.filterStatus,
+    };
+    const config = {
+      withCredentials: true,
+    };
 
     const response = await axios.get(routes.flexAdmin.projectListing.list, {
       params,
+      ...config,
     });
 
     return {

@@ -202,7 +202,7 @@ export interface SortableTodoItemProps {
 export type ProjectListMeta = {
   page?: number;
   pageSize?: number;
-  search_query?: string;
+  searchQuery?: string;
   filterStatus?: string;
 };
 

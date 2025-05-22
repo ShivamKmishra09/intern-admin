@@ -23,7 +23,7 @@ const ProjectList: React.FC<{
       const metaData = {
         page,
         pageSize,
-        search_query: searchQuery || undefined,
+        searchQuery: searchQuery || undefined,
         filterStatus: statusFilter !== "All" ? statusFilter : undefined,
         // updatedAtSort,
       };
