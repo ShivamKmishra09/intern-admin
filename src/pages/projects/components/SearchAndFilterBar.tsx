@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Filter, Search } from "lucide-react";
+import { ProjectPrimaryStatus } from "@/constraints/enums/core-enums";
 
 // Search and Filter Component
 const SearchAndFilterBar: React.FC<{
@@ -59,17 +60,39 @@ const SearchAndFilterBar: React.FC<{
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="All">All Statuses</SelectItem>
-                  <SelectItem value="ACTIVE">Active</SelectItem>
-                  <SelectItem value="COMPLETED">Completed</SelectItem>
-                  <SelectItem value="DRAFT">Draft</SelectItem>
-                  <SelectItem value="OPEN">Open</SelectItem>
-                  <SelectItem value="ON_GOING">On Going</SelectItem>
-                  <SelectItem value="CLOSED">Closed</SelectItem>
-                  <SelectItem value="TERMINATED">Terminated</SelectItem>
-                  <SelectItem value="WITHDRAWN">Withdrawn</SelectItem>
-                  <SelectItem value="TO_BE_LISTED">To Be Listed</SelectItem>
-                  <SelectItem value="EXPIRED">Expired</SelectItem>
-                  <SelectItem value="IN_REVIEW">In Review</SelectItem>
+                  <SelectItem value={ProjectPrimaryStatus.ACTIVE}>
+                    Active
+                  </SelectItem>
+                  <SelectItem value={ProjectPrimaryStatus.COMPLETED}>
+                    Completed
+                  </SelectItem>
+                  <SelectItem value={ProjectPrimaryStatus.DRAFT}>
+                    Draft
+                  </SelectItem>
+                  <SelectItem value={ProjectPrimaryStatus.OPEN}>
+                    Open
+                  </SelectItem>
+                  <SelectItem value={ProjectPrimaryStatus.ON_GOING}>
+                    On Going
+                  </SelectItem>
+                  <SelectItem value={ProjectPrimaryStatus.CLOSED}>
+                    Closed
+                  </SelectItem>
+                  <SelectItem value={ProjectPrimaryStatus.TERMINATED}>
+                    Terminated
+                  </SelectItem>
+                  <SelectItem value={ProjectPrimaryStatus.WITHDRAWN}>
+                    Withdrawn
+                  </SelectItem>
+                  <SelectItem value={ProjectPrimaryStatus.TO_BE_LISTED}>
+                    To Be Listed
+                  </SelectItem>
+                  <SelectItem value={ProjectPrimaryStatus.EXPIRED}>
+                    Expired
+                  </SelectItem>
+                  <SelectItem value={ProjectPrimaryStatus.IN_REVIEW}>
+                    In Review
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>

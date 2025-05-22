@@ -84,56 +84,17 @@ const statusMeta: Record<
   },
 };
 
-// const formatDate = (date: number | string) => {
-//   if (!date) return "-";
-//   const d = typeof date === "number" ? new Date(date) : new Date(Number(date));
-//   return d.toLocaleDateString(undefined, {
-//     month: "short",
-//     day: "numeric",
-//     year: "numeric",
-//   });
-// };
-
 // Project Card Component
 const ProjectCard: React.FC<{
   project: ProjectListItem;
 }> = ({ project }) => {
   const navigate = useNavigate();
 
-  // const statusColors = {
-  //   Active: "bg-primary-light text-primary-dark",
-  //   Completed: "bg-green-100 text-green-800",
-  //   "On Hold": "bg-amber-100 text-amber-800",
-  //   Milestone: "bg-purple-100 text-purple-800",
-  // };
-
   const priorityColors = {
     "Sign NDA": "bg-red-50 text-red-700 border-red-200",
     Milestone: "bg-amber-50 text-amber-700 border-amber-200",
     "Sign Requested": "bg-green-50 text-green-700 border-green-200",
   };
-
-  // Format dates in a more readable way
-  // const formatDate = (dateString: number) => {
-  //   const date = new Date(dateString);
-  //   const now = new Date();
-  //   const diffTime = Math.abs(now.getTime() - date.getTime());
-  //   const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-  //   if (diffDays <= 1) {
-  //     return "Today";
-  //   } else if (diffDays <= 2) {
-  //     return "Yesterday";
-  //   } else if (diffDays <= 7) {
-  //     return `${diffDays} days ago`;
-  //   } else {
-  //     return date.toLocaleDateString(undefined, {
-  //       month: "short",
-  //       day: "numeric",
-  //       year: "numeric",
-  //     });
-  //   }
-  // };
 
   const handleClick = () => {
     navigate(routes.projects.path);

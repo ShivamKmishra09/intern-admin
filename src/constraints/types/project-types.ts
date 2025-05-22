@@ -34,7 +34,7 @@ export interface ProjectListItem {
   expectedStartDate: number;
   documents: Document[];
   status: ProjectPrimaryStatus;
-  listingDetails: ProjectListingDetails | [];
+  listingDetails: ProjectListingDetails;
   roles: ProjectRole[];
   memberCount: number;
   clientUserId?: string | null;

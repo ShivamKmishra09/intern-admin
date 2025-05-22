@@ -25,12 +25,13 @@ export const getProjectListService = async (
     };
     const config = {
       withCredentials: true,
+      params,
     };
 
-    const response = await axios.get(routes.flexAdmin.projectListing.list, {
-      params,
-      ...config,
-    });
+    const response = await axios.get(
+      routes.flexAdmin.projectListing.list,
+      config
+    );
 
     return {
       data: parseProjectList(response.data.data),
