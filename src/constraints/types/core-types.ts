@@ -1,18 +1,21 @@
-import { UserRole, UserType } from "../enums/core-enums";
+import { UserType } from "../enums/core-enums";
+
 export type UserDetails = {
   id: string;
   name: string;
   email: string;
-  roles: UserRole[];
-  imageUri: string;
+  roles: Roles[];
+  accountStatus: string;
+  userType: string;
   permissions: string[];
 };
 
 export type TenantDetails = {
-  id: string;
-  name: string;
-  logo: string;
-  deployment_url: string;
+  orgSlugId: string;
+  companyName: string;
+  createdAt: number;
+  updatedAt: number;
+  deploymentUrl: string;
 };
 
 export type CoreState = {
@@ -31,10 +34,14 @@ export type CoreActions = {
   resetStore: () => void;
 };
 
+export type CoreStore = CoreState & CoreActions;
+
+// Role Types
 export type Roles = {
   id: string;
   name: string;
   userType: UserType;
+  displayName: string;
 };
 
 export type RoleState = {
@@ -48,8 +55,6 @@ export type RoleActions = {
 };
 
 export type RoleStore = RoleState & RoleActions;
-
-export type CoreStore = CoreState & CoreActions;
 
 // Paginated Data Types
 

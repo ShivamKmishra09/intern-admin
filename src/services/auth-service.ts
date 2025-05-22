@@ -1,7 +1,7 @@
 import axios from "axios";
 import { routes } from "@/utils/api";
 import { handleError } from "@/utils/error-utils";
-import { parseUserDetails, parseRoles } from "@/utils/parsing-utils";
+import { parseRoles } from "@/utils/parsing-utils";
 
 /**
  * Sends a request to create an OTP for the given user ID.
@@ -88,23 +88,6 @@ export const getRolesService = async () => {
     const response = await axios.get(routes.flexAdmin.role.getRoles, config);
     const roles = parseRoles(response.data);
     return roles;
-  } catch (error) {
-    handleError(
-      error as Error,
-      "An unexpected error occurred while fetching roles"
-    );
-  }
-};
-
-/**
- * Fetches the details of the currently authenticated user.
- * @returns The parsed user details or undefined if an error occurs.
- */
-export const getUserDetailsService = async () => {
-  const config = { withCredentials: true };
-  try {
-    const response = await axios.get(routes.flexAdmin.user.me, config);
-    return parseUserDetails(response.data);
   } catch (error) {
     handleError(
       error as Error,

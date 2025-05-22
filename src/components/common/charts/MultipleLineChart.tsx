@@ -1,5 +1,5 @@
 import { TrendingUp } from "lucide-react";
-import { CartesianGrid, Line, LineChart, XAxis } from "recharts";
+import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
 
 import {
   Card,
@@ -69,6 +69,12 @@ const MultipleLineChart: React.FC<MultipleLineChartProps> = ({
               axisLine={false}
               tickMargin={8}
               tickFormatter={(value) => value.slice(0, 3)}
+            />
+            <YAxis
+              domain={[0, (dataMax: number) => Math.ceil(dataMax * 1.1)]} // Adds 10% above the maximum data value
+              axisLine={false}
+              tickLine={false}
+              tickFormatter={(value) => value.toString()}
             />
             <ChartTooltip
               cursor={false}

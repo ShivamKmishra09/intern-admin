@@ -5,7 +5,10 @@ import {
   RoleStore,
 } from "@/constraints/types/core-types";
 import { isEmpty } from "lodash";
-import { getUserDetails, getUserTenants } from "@/services/user-service";
+import {
+  getUserDetailsService,
+  getUserTenantsService,
+} from "@/services/user-service";
 import { getRolesService } from "@/services/auth-service";
 
 /**
@@ -27,7 +30,7 @@ export const populateUserDetailsAction = async (
 
   set({ isUserDetailsLoading: true });
 
-  const userDetails = await getUserDetails();
+  const userDetails = await getUserDetailsService();
 
   set({ isUserDetailsLoading: false, userDetails });
 };
@@ -51,7 +54,7 @@ export const populateTenantsAction = async (
 
   set({ isTenantsLoading: true });
 
-  const tenants = await getUserTenants();
+  const tenants = await getUserTenantsService();
 
   set({ isTenantsLoading: false, tenants });
 };

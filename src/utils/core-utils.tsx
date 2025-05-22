@@ -1,11 +1,11 @@
 import { toast, ToastOptions } from "react-hot-toast";
-import { ToastType, UserRole } from "@/constraints/enums/core-enums";
+import { ToastType } from "@/constraints/enums/core-enums";
 import CustomToast from "@/components/common/toasts/CustomToast";
 import { v4 as uuidv4 } from "uuid";
 import { useCoreStore } from "@/stores/core-store";
 import { useRoleStore } from "@/stores/roles-store";
 import { signOutService } from "@/services/auth-service";
-import routes from "@/routes";
+// import routes from "@/routes";
 
 /**
  * Displays a toast message with appropriate styling based on the message type.
@@ -27,14 +27,15 @@ export const showToastMessage = (type: ToastType, message: string) => {
   );
 };
 
-export const getTextByRoles = (roles: UserRole[]) => {
-  if (roles.includes(UserRole.ADMIN)) {
-    return "Admin";
-  }
-  if (roles.includes(UserRole.PROJECT_ADVISOR)) {
-    return "Project Advisor";
-  }
-  return "User";
+/**
+ * Returns a comma-separated string of role names for the given role IDs.
+ * @param roleIds - Array of role IDs.
+ * @param availableRoles - Array of available role objects.
+ */
+export const getUserRoleDisplayName = () => {
+  const roles = useCoreStore.getState().userDetails?.roles || [];
+
+  return roles[0]?.displayName || "User";
 };
 
 /**
@@ -43,7 +44,7 @@ export const getTextByRoles = (roles: UserRole[]) => {
  * @param setIsLoggingOut - Optional setter for loading state.
  */
 export const logout = async (
-  navigate: (path: string) => void,
+  success: () => void,
   setIsLoggingOut?: (val: boolean) => void
 ) => {
   if (setIsLoggingOut) setIsLoggingOut(true);
@@ -65,7 +66,8 @@ export const logout = async (
     useRoleStore.getState().resetStore?.();
     localStorage.clear();
     sessionStorage.clear();
-    navigate(routes.signin.path);
+    // navigate(routes.signin.path);
+    success();
   } catch (error: unknown) {
     showToastMessage(
       ToastType.ERROR,

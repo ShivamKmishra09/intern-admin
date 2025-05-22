@@ -12,12 +12,12 @@ const TenantRow: React.FC<TenantRowProps> = ({ tenant }) => {
         <div className="flex items-center">
           <div className="mr-2">
             <GenericAvatar
-              imageUri={tenant.logo}
-              name={tenant.name}
+              // imageUri={tenant.logo}
+              name={tenant.companyName}
               size="sm"
             />
           </div>
-          <span>{tenant.name}</span>
+          <span>{tenant.companyName}</span>
         </div>
       </td>
       <td className="py-3 px-4">

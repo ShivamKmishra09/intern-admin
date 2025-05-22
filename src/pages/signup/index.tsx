@@ -19,6 +19,7 @@ import { useNavigate } from "react-router-dom";
 import VerifyOtp from "./components/VeriftyOtp";
 import { Link } from "react-router-dom";
 import routes from "@/routes/index";
+import { logout } from "@/utils/core-utils";
 
 interface InvitationTokenPayload {
   email: string;
@@ -83,9 +84,12 @@ const Signup = () => {
   });
 
   const userDetails = useCoreStore((state) => state.userDetails);
-  if (userDetails) {
-    //logout
-  }
+  const populateUserDetails = useCoreStore(
+    (state) => state.populateUserDetails
+  );
+  const isUserDetailsLoading = useCoreStore(
+    (state) => state.isUserDetailsLoading
+  );
 
   const localFormData = useWatch({ control });
   const queryParams = new URLSearchParams(location.search);
@@ -94,7 +98,7 @@ const Signup = () => {
   useEffect(() => {
     if (requestToken) {
       const decodedToken = jwtDecode<InvitationTokenPayload>(requestToken);
-      console.log(decodedToken);
+      // console.log(decodedToken);
       if (decodedToken) {
         const { email, user_id } = decodedToken;
         const expiryDate = decodedToken.exp
@@ -116,6 +120,22 @@ const Signup = () => {
     }
   }, [requestToken, setValue, localFormData?.email]);
 
+  useEffect(() => {
+    populateUserDetails();
+    if (userDetails && userDetails.id === userId) {
+      showToastMessage(ToastType.SUCCESS, "Account already exists");
+      navigate(routes.dashboard.path);
+    }
+
+    const onSuccess = () => {
+      showToastMessage(ToastType.SUCCESS, "Logged out successfully");
+    };
+
+    if (!isUserDetailsLoading && userDetails && userDetails.id !== userId) {
+      logout(onSuccess);
+    }
+  }, [populateUserDetails, userId]);
+
   const onVerifyOtp = async (otp: string) => {
     setOtp(otp);
     await handleSubmit(onSubmit)();
@@ -128,16 +148,16 @@ const Signup = () => {
     }
     try {
       const name = data.firstName + " " + data.lastName;
-      console.log(otp, name, userId, data.password);
+      // console.log(otp, name, userId, data.password);
       const response = await verifyOtpService(userId, otp, name, data.password);
-      console.log("OTP verification response:", response);
+      // console.log("OTP verification response:", response);
       if (response && response.status === 200) {
         setIsOtpVerified(true);
         showToastMessage(
           ToastType.SUCCESS,
           response.data.message || "Account created successfully"
         );
-        navigate("/signin");
+        navigate(routes.signin.path);
       } else {
         showToastMessage(
           ToastType.ERROR,
@@ -155,7 +175,7 @@ const Signup = () => {
     setIsOtpLoading(true);
     try {
       const response = await createOtpService(userId);
-      console.log("OTP response:", response);
+      // console.log("OTP response:", response);
       // Check for a successful response (customize as per your service's return shape)
       if (response && response.status === 200) {
         setIsOtpSent(true);

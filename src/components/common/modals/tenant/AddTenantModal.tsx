@@ -12,19 +12,19 @@ import { Label } from "@/components/ui/label";
 import { AlertCircle } from "lucide-react";
 import SecondaryButton from "../../buttons/SecondaryButton";
 import PrimaryButton from "../../buttons/PrimaryButton";
+import { TenantDetails } from "@/constraints/types/core-types";
 
 // Add Tenant Modal Component
 interface AddTenantModalProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  onAdd: (newTenant: Omit<Tenant, "id" | "createdAt">) => void;
+  onAdd: (
+    newTenant: Omit<
+      TenantDetails,
+      "orgSlugId" | "createdAt" | "updatedAt" | "deploymentUrl"
+    >
+  ) => void;
 }
-
-type Tenant = {
-  id: string;
-  name: string;
-  createdAt: string;
-};
 
 const AddTenantModal: React.FC<AddTenantModalProps> = ({
   isOpen,
@@ -48,8 +48,7 @@ const AddTenantModal: React.FC<AddTenantModalProps> = ({
     }
 
     const newTenant = {
-      name,
-      id: tenantId,
+      companyName: name,
     };
 
     onAdd(newTenant);

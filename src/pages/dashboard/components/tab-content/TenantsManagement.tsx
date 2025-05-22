@@ -44,7 +44,7 @@ const TenantsManagement: React.FC = () => {
             </thead>
             <tbody>
               {tenants.map((tenant) => (
-                <TenantRow key={tenant.id} tenant={tenant} />
+                <TenantRow key={tenant.orgSlugId} tenant={tenant} />
               ))}
             </tbody>
           </table>

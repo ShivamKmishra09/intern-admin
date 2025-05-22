@@ -1,7 +1,54 @@
 // Types
-import { Priority } from "../enums/core-enums";
-export interface Project {
+import {
+  ProjectPrimaryStatus,
+  Duration,
+  Priority,
+  Document,
+} from "../enums/core-enums";
+
+export interface ProjectRole {
+  roleId?: string;
+  proficiency: {
+    skills: string[];
+    tools: string[];
+  };
+  count: number;
+}
+
+export interface ProjectListingDetails {
+  startDate: string;
+  endDate: string;
+  startDateEpoch: number;
+  endDateEpoch: number;
+}
+export interface ProjectListItem {
   id: string;
+  isDeleted: boolean;
+  name: string;
+  description: string;
+  expectedDuration: {
+    duration: number;
+    durationType: Duration;
+    hoursPerWeek: number;
+  };
+  expectedStartDate: number;
+  documents: Document[];
+  status: ProjectPrimaryStatus;
+  listingDetails: ProjectListingDetails;
+  roles: ProjectRole[];
+  memberCount: number;
+  clientUserId?: string | null;
+  postedAt?: number | null;
+  secondaryStatus: string;
+  currentMilestone?: number;
+  totalMilestones: number;
+  openPRs: number;
+  closedPRs: number;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface Project {
   name: string;
   description: string;
   primaryStatus: "Active" | "Completed" | "On Hold" | "Ongoing";
@@ -19,6 +66,7 @@ export interface Project {
   pullRequests?: PullRequest[];
   scrumMeetings?: ScrumMeeting[];
   todos?: Todo[];
+  id: string;
 }
 
 export interface ProjectDetailItem {
@@ -188,6 +236,20 @@ export interface SortableTodoItemProps {
   openEditDialog: (todo: Todo) => void;
   project: Project;
 }
+
+export type ProjectListMeta = {
+  page?: number;
+  pageSize?: number;
+  searchQuery?: string;
+  filterStatus?: string;
+};
+
+export type ProjectListMetadata = {
+  currentPage: number;
+  pageSize: number;
+  totalRecords: number;
+  hasNextPage: boolean;
+};
 
 export type ProjectDetailState = {
   isLoading: boolean;

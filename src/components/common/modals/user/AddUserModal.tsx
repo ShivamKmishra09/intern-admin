@@ -58,6 +58,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
     setValue,
     formState: { errors },
     watch,
+    clearErrors,
   } = useForm<AddUserFormData>({
     resolver: yupResolver(schema),
     defaultValues: {
@@ -69,8 +70,16 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
   useEffect(() => {
     if (isOpen) {
       populateRoles();
+      reset();
+      clearErrors();
     }
   }, [isOpen]);
+
+  const handleClose = () => {
+    reset();
+    clearErrors();
+    onOpenChange(false);
+  };
 
   useEffect(() => {
     if (!isOpen) {
@@ -141,7 +150,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                         className={`cursor-pointer ${field.value.includes(role.id) ? "bg-primary-light text-primary-dark" : "border-grey-muted text-grey-500"}`}
                         onClick={() => handleRoleToggle(role.id)}
                       >
-                        {role.name}
+                        {role.displayName}
                       </Badge>
                     ))}
                   </div>
@@ -155,9 +164,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
             </div>
           </div>
           <DialogFooter className="mt-6">
-            <SecondaryButton onClick={() => onOpenChange(false)}>
-              Cancel
-            </SecondaryButton>
+            <SecondaryButton onClick={handleClose}>Cancel</SecondaryButton>
             <PrimaryButton>Add User</PrimaryButton>
           </DialogFooter>
         </form>

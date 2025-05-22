@@ -149,3 +149,30 @@ export const mockTenantUsers = [
     userType: "CLIENT",
   },
 ];
+
+export const mockRoles = [
+  {
+    id: "67177344ff0b22f42a165d5a",
+    name: "ADMIN",
+    userType: "CLIENT",
+    displayName: "Admin",
+  },
+  {
+    id: "6717739bff0b22f42a165d5b",
+    name: "SUPER_ADMIN",
+    userType: "CLIENT",
+    displaName: "Super Admin",
+  },
+  {
+    id: "6704a4a03d73406673945adc",
+    name: "FLEXTERN_CLIENT",
+    userType: "CLIENT",
+    displayName: "Flextern Client",
+  },
+  {
+    id: "66c7827e9c4c43fbee4f0bd6",
+    name: "TALENT",
+    userType: "TALENT",
+    displayName: "Talent",
+  },
+];

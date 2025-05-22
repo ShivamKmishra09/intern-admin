@@ -144,3 +144,36 @@ export const createWorkflow = async (
     );
   }
 };
+
+/**
+ * Fetches pull request analytics for a project.
+ * @param projectId The ID of the project to fetch analytics for
+ * @param userId Optional user ID to filter analytics by user
+ * @returns A Promise that resolves to the analytics data.
+ * @throws {Error} If the analytics retrieval fails or an unexpected error occurs.
+ */
+export const getPullRequestAnalytics = async (
+  projectId: string,
+  userId?: string
+) => {
+  const config = {
+    withCredentials: true,
+    params: {
+      user_id: userId,
+    },
+  };
+
+  try {
+    const response = await axios.get(
+      routes.tpm.analytics.getByProjectId(projectId),
+      config
+    );
+
+    return response.data.data;
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while fetching pull request analytics"
+    );
+  }
+};
