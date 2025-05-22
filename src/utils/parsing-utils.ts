@@ -10,6 +10,8 @@ import {
   decimalToPercentage,
 } from "@/utils/miscellaneous-utils";
 import { mockUserDetails, mockRoles, mockTenants } from "@/mocks/core-mocks";
+import { ProjectListItem } from "@/constraints/types/project-types";
+import { mockProjects } from "@/mocks/project-mocks";
 
 /**
  * Parses raw user details into a UserDetails object.
@@ -149,5 +151,62 @@ export const parseTenants = (tenants: any): TenantDetails[] => {
     createdAt: tenant.created_at,
     updatedAt: tenant.updated_at,
     deploymentUrl: mockTenants[0].deployment_url,
+  }));
+};
+
+export const parseProjectList = (projectList: any): ProjectListItem[] => {
+  return projectList.map((project: any) => ({
+    id: project._id,
+    isDeleted: project.is_deleted,
+    name: project.details.name,
+    description: project.details.description,
+    expectedDuration: {
+      duration: project.details.expected_duration.duration,
+      durationType: project.details.expected_duration.duration_type,
+      hoursPerWeek: project.details.expected_duration.hours_per_week,
+    },
+    expectedStartDate: project.details.expected_start_date,
+    documents: Array.isArray(project.details.documents)
+      ? project.details.documents.map((document: any) => ({
+          fileName: document.file_name,
+          fileKey: document.file_key,
+          downloadUrl: document.download_url,
+          size: document.size,
+          createdAt: document.created_at,
+        }))
+      : [],
+    status: project.status,
+    listingDetails: project.listing_details
+      ? {
+          startDate: project.listing_details.start_date,
+          endDate: project.listing_details.end_date,
+          startDateEpoch: project.listing_details.start_date_epoch,
+          endDateEpoch: project.listing_details.end_date_epoch,
+        }
+      : null,
+    roles: Array.isArray(project.roles)
+      ? project.roles.map((role: any) => ({
+          roleId: role.role_id, // may be undefined
+          proficiency: {
+            skills: Array.isArray(role.proficiency?.skills)
+              ? role.proficiency.skills
+              : [],
+            tools: Array.isArray(role.proficiency?.tools)
+              ? role.proficiency.tools
+              : [],
+          },
+          count: role.count,
+        }))
+      : [],
+    memberCount: project.member_count,
+    clientUserId: project.client_user_id ?? null,
+    postedAt: project.posted_at ?? null,
+    createdAt: project.created_at,
+    updatedAt: project.updated_at,
+    secondaryStatus: mockProjects[0].secondaryStatus,
+    currentMilestone: mockProjects[0].currentMilestone,
+    totalMilestones: mockProjects[0].totalMilestones,
+    openPRs: mockProjects[0].openPRs,
+    closedPRs: mockProjects[0].closedPRs,
   }));
 };

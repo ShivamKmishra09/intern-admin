@@ -34,6 +34,9 @@ export const routes = {
     organization: {
       getTenants: `${serviceUrls.flexAdmin}/org_identifier`,
     },
+    projectListing: {
+      list: `${serviceUrls.flexAdmin}/projects/list/paginated`,
+    },
   },
   tpm: {
     workflows: {

@@ -2,65 +2,93 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import {
+  Clock,
+  CheckCircle,
+  AlertCircle,
+  Users,
+  Calendar as CalendarIcon,
+  RefreshCw,
+  GitPullRequest,
+} from "lucide-react";
+import { ProjectListItem } from "@/constraints/types/project-types";
+import { ProjectPrimaryStatus } from "@/constraints/enums/core-enums";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import {
-  Clock,
-  CheckCircle,
-  AlertCircle,
-  Users,
-  Bookmark,
-  BookmarkCheck,
-  GitPullRequest,
-  Calendar as CalendarIcon,
-  RefreshCw,
-} from "lucide-react";
+import { formatEpochToHumanReadable } from "@/utils/date-utils";
+import routes from "@/routes";
 
-// Types
-interface Project {
-  id: string;
-  name: string;
-  description: string;
-  primaryStatus: string;
-  secondaryStatus: string;
-  currentMilestone?: number;
-  totalMilestones: number;
-  githubRepo: string;
-  openPRs: number;
-  closedPRs: number;
-  teamSize: number;
-  createdAt: string;
-  updatedAt: string;
-  isFavorite?: boolean;
-}
+// Map backend status to badge color and icon
+const statusMeta: Record<
+  ProjectPrimaryStatus,
+  { color: string; icon: React.ReactNode; label: string }
+> = {
+  [ProjectPrimaryStatus.ACTIVE]: {
+    color: "bg-primary-light text-primary-dark",
+    icon: <Clock size={14} />,
+    label: "Active",
+  },
+  [ProjectPrimaryStatus.COMPLETED]: {
+    color: "bg-green-100 text-green-800",
+    icon: <CheckCircle size={14} />,
+    label: "Completed",
+  },
+  [ProjectPrimaryStatus.DRAFT]: {
+    color: "bg-gray-100 text-gray-700",
+    icon: <AlertCircle size={14} />,
+    label: "Draft",
+  },
+  [ProjectPrimaryStatus.OPEN]: {
+    color: "bg-blue-100 text-blue-700",
+    icon: <Clock size={14} />,
+    label: "Open",
+  },
+  [ProjectPrimaryStatus.ON_GOING]: {
+    color: "bg-yellow-100 text-yellow-700",
+    icon: <Clock size={14} />,
+    label: "Ongoing",
+  },
+  [ProjectPrimaryStatus.CLOSED]: {
+    color: "bg-gray-200 text-gray-600",
+    icon: <CheckCircle size={14} />,
+    label: "Closed",
+  },
+  [ProjectPrimaryStatus.TERMINATED]: {
+    color: "bg-red-100 text-red-700",
+    icon: <AlertCircle size={14} />,
+    label: "Terminated",
+  },
+  [ProjectPrimaryStatus.WITHDRAWN]: {
+    color: "bg-orange-100 text-orange-700",
+    icon: <AlertCircle size={14} />,
+    label: "Withdrawn",
+  },
+  [ProjectPrimaryStatus.TO_BE_LISTED]: {
+    color: "bg-purple-100 text-purple-700",
+    icon: <Clock size={14} />,
+    label: "To Be Listed",
+  },
+  [ProjectPrimaryStatus.EXPIRED]: {
+    color: "bg-gray-300 text-gray-700",
+    icon: <AlertCircle size={14} />,
+    label: "Expired",
+  },
+  [ProjectPrimaryStatus.IN_REVIEW]: {
+    color: "bg-indigo-100 text-indigo-700",
+    icon: <Clock size={14} />,
+    label: "In Review",
+  },
+};
 
 // Project Card Component
 const ProjectCard: React.FC<{
-  project: Project;
-  onToggleFavorite: (id: string) => void;
-}> = ({ project, onToggleFavorite }) => {
+  project: ProjectListItem;
+}> = ({ project }) => {
   const navigate = useNavigate();
-
-  const handleClick = () => {
-    navigate(`/projects/${project.id}`);
-  };
-
-  const handleFavoriteClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    onToggleFavorite(project.id);
-  };
-
-  const statusColors = {
-    Active: "bg-primary-light text-primary-dark",
-    Completed: "bg-green-100 text-green-800",
-    "On Hold": "bg-amber-100 text-amber-800",
-    Milestone: "bg-purple-100 text-purple-800",
-  };
 
   const priorityColors = {
     "Sign NDA": "bg-red-50 text-red-700 border-red-200",
@@ -68,26 +96,14 @@ const ProjectCard: React.FC<{
     "Sign Requested": "bg-green-50 text-green-700 border-green-200",
   };
 
-  // Format dates in a more readable way
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffTime = Math.abs(now.getTime() - date.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  const handleClick = () => {
+    navigate(routes.projects.path);
+  };
 
-    if (diffDays <= 1) {
-      return "Today";
-    } else if (diffDays <= 2) {
-      return "Yesterday";
-    } else if (diffDays <= 7) {
-      return `${diffDays} days ago`;
-    } else {
-      return date.toLocaleDateString(undefined, {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      });
-    }
+  const meta = statusMeta[project.status] || {
+    color: "bg-gray-100 text-gray-700",
+    icon: <AlertCircle size={14} />,
+    label: project.status,
   };
 
   return (
@@ -102,40 +118,6 @@ const ProjectCard: React.FC<{
               <h3 className="text-lg font-semibold text-primary">
                 {project.name}
               </h3>
-              <TooltipProvider>
-                <Tooltip delayDuration={300}>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="p-0 h-auto hover:bg-transparent"
-                      onClick={handleFavoriteClick}
-                      aria-label={
-                        project.isFavorite
-                          ? "Remove from favorites"
-                          : "Add to favorites"
-                      }
-                    >
-                      {project.isFavorite ? (
-                        <BookmarkCheck
-                          size={18}
-                          className="text-blue-500 hover:text-blue-600"
-                        />
-                      ) : (
-                        <Bookmark
-                          size={18}
-                          className="text-gray-400 hover:text-blue-500"
-                        />
-                      )}
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent side="top">
-                    {project.isFavorite
-                      ? "Remove from favorites"
-                      : "Add to favorites"}
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
             </div>
             <p className="text-sm text-gray-600 mb-3 line-clamp-2">
               {project.description}
@@ -143,19 +125,12 @@ const ProjectCard: React.FC<{
 
             <div className="flex flex-wrap gap-2 mb-4">
               <Badge
-                className={`flex items-center gap-1 ${statusColors[project.primaryStatus as keyof typeof statusColors]} px-2 py-1`}
+                className={`flex items-center gap-1 ${meta.color} px-2 py-1`}
                 variant="outline"
               >
-                {project.primaryStatus === "Active" && <Clock size={14} />}
-                {project.primaryStatus === "Completed" && (
-                  <CheckCircle size={14} />
-                )}
-                {project.primaryStatus === "On Hold" && (
-                  <AlertCircle size={14} />
-                )}
-                {project.primaryStatus}
+                {meta.icon}
+                {meta.label}
               </Badge>
-
               {project.secondaryStatus && (
                 <Badge
                   className={`border px-2 py-1 ${
@@ -200,11 +175,11 @@ const ProjectCard: React.FC<{
                 <TooltipTrigger asChild>
                   <div className="flex items-center gap-2 text-sm text-gray-600 bg-gray-50 px-2 py-1 rounded-md">
                     <Users size={16} className="text-blue-500" />
-                    <span>{project.teamSize}</span>
+                    <span>{project.memberCount}</span>
                   </div>
                 </TooltipTrigger>
                 <TooltipContent side="left">
-                  {project.teamSize} team members
+                  {project.memberCount} team members
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
@@ -217,7 +192,7 @@ const ProjectCard: React.FC<{
             <div>
               <p className="text-xs text-gray-500">Created</p>
               <p className="text-sm font-medium">
-                {formatDate(project.createdAt)}
+                {formatEpochToHumanReadable(project.createdAt)}
               </p>
             </div>
           </div>
@@ -227,7 +202,7 @@ const ProjectCard: React.FC<{
             <div>
               <p className="text-xs text-gray-500">Updated</p>
               <p className="text-sm font-medium">
-                {formatDate(project.updatedAt)}
+                {formatEpochToHumanReadable(project.updatedAt)}
               </p>
             </div>
           </div>
