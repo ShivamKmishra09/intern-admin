@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -7,68 +7,68 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { Input } from "@trumio/trumio-design-system";
 import { Label } from "@/components/ui/label";
-import { AlertCircle } from "lucide-react";
 import SecondaryButton from "../../buttons/SecondaryButton";
 import PrimaryButton from "../../buttons/PrimaryButton";
-// import { TenantDetails } from "@/constraints/types/core-types";
+import { useForm, Controller } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import { TenantFormFields } from "@/constraints/types/core-types";
+import { AddTenantSchema } from "@/schemas/tenant-schemas";
 
-// Add Tenant Modal Component
 interface AddTenantModalProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  onAdd: (
-    // newTenant: Omit<
-    //   TenantDetails,
-    //   "orgSlugId" | "createdAt" | "updatedAt" | "deploymentUrl" | ""
-    // >
-    newTenant: { name: string; tenantId: string }
-  ) => void;
+  onAdd: (newTenant: TenantFormFields) => void;
+  isAdding: boolean;
 }
 
 const AddTenantModal: React.FC<AddTenantModalProps> = ({
   isOpen,
   onOpenChange,
   onAdd,
+  isAdding,
 }) => {
-  const [name, setName] = useState("");
-  const [tenantId, setTenantId] = useState("");
-  const [error, setError] = useState("");
+  const {
+    handleSubmit,
+    control,
+    reset,
+    formState: { errors },
+    clearErrors,
+  } = useForm<TenantFormFields>({
+    resolver: yupResolver(AddTenantSchema),
+    defaultValues: {
+      name: "",
+      orgSlugId: "",
+      abbreviation: "",
+      deploymentUrl: "",
+    },
+  });
 
-  const handleAdd = () => {
-    // Simple validation
-    if (!name.trim()) {
-      setError("Tenant name is required");
-      return;
+  useEffect(() => {
+    if (isOpen) {
+      reset();
+      clearErrors();
     }
-
-    if (!tenantId.trim()) {
-      setError("Tenant ID is required");
-      return;
-    }
-
-    const newTenant = {
-      name: name,
-      tenantId: tenantId,
-    };
-
-    onAdd(newTenant);
-    resetForm();
-    onOpenChange(false);
-  };
-
-  const resetForm = () => {
-    setName("");
-    setTenantId("");
-    setError("");
-  };
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) {
-      resetForm();
+      reset();
     }
-  }, [isOpen]);
+  }, [isOpen, reset]);
+
+  const handleClose = () => {
+    reset();
+    clearErrors();
+    onOpenChange(false);
+  };
+
+  const onSubmitForm = (data: TenantFormFields) => {
+    onAdd(data);
+    reset();
+    onOpenChange(false);
+  };
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -79,38 +79,82 @@ const AddTenantModal: React.FC<AddTenantModalProps> = ({
             Create a new tenant and configure its database connection
           </DialogDescription>
         </DialogHeader>
-        <div className="space-y-4 mt-4">
-          {error && (
-            <div className="bg-red-50 text-red-600 p-3 rounded-md text-sm flex items-center">
-              <AlertCircle size={16} className="mr-2" />
-              {error}
+        <form onSubmit={handleSubmit(onSubmitForm)}>
+          <div className="space-y-4 mt-4">
+            <div className="space-y-2">
+              <Label htmlFor="name">Tenant Name</Label>
+              <Controller
+                name="name"
+                control={control}
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    placeholder="Enter name"
+                    onchange={field.onChange}
+                    disabled={isAdding}
+                    hasError={!!errors.name}
+                    errorMessage={errors.name?.message}
+                  />
+                )}
+              />
             </div>
-          )}
-          <div className="space-y-2">
-            <Label htmlFor="name">Tenant Name</Label>
-            <Input
-              id="name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Acme Corporation"
-            />
+            <div className="space-y-2">
+              <Label htmlFor="orgSlugId">Organization Slug ID</Label>
+              <Controller
+                name="orgSlugId"
+                control={control}
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    placeholder="Enter Org slug id"
+                    disabled={isAdding}
+                    onchange={field.onChange}
+                    hasError={!!errors.orgSlugId}
+                    errorMessage={errors.orgSlugId?.message}
+                  />
+                )}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="abbreviation">Abbreviation</Label>
+              <Controller
+                name="abbreviation"
+                control={control}
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    placeholder="Enter abbreviation"
+                    disabled={isAdding}
+                    onchange={field.onChange}
+                    hasError={!!errors.abbreviation}
+                    errorMessage={errors.abbreviation?.message}
+                  />
+                )}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="deploymentUrl">Deployment URL</Label>
+              <Controller
+                name="deploymentUrl"
+                control={control}
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    placeholder="Enter Deployment Url"
+                    onchange={field.onChange}
+                    disabled={isAdding}
+                    hasError={!!errors.deploymentUrl}
+                    errorMessage={errors.deploymentUrl?.message}
+                  />
+                )}
+              />
+            </div>
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="tenantId">Tenant ID</Label>
-            <Input
-              id="tenantId"
-              value={tenantId}
-              onChange={(e) => setTenantId(e.target.value)}
-              placeholder="tenant-001-abc"
-            />
-          </div>
-        </div>
-        <DialogFooter className="mt-6 gap-x-3">
-          <SecondaryButton onClick={() => onOpenChange(false)}>
-            Cancel
-          </SecondaryButton>
-          <PrimaryButton onClick={handleAdd}>Add Tenant</PrimaryButton>
-        </DialogFooter>
+          <DialogFooter className="mt-6 gap-x-3">
+            <SecondaryButton onClick={handleClose}>Cancel</SecondaryButton>
+            <PrimaryButton disabled={isAdding}>Add Tenant</PrimaryButton>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );

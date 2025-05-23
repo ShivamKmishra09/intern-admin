@@ -76,6 +76,11 @@ const PermissionWrapper = ({
   }
 
   if (showAccessDenied) {
+    // If access is denied due to context, redirect to dashboard
+    if (!hasContextPermission)
+      return <Navigate to={routes.dashboard.generate()} />;
+
+    // If access is denied due to component permission, show access denied message
     return (
       <div className="flex flex-col h-screen">
         <div className="flex flex-col items-center justify-center p-8 text-center grow">
@@ -83,9 +88,8 @@ const PermissionWrapper = ({
             Access Denied
           </h2>
           <p className="text-grey-600 max-w-[500px] mb-6">
-            {!hasComponentPermission
-              ? "You don't have permission to access this content. Please contact your administrator."
-              : "You can't access this with the current app context. Please switch context to access."}
+            You don't have permission to access this content. Please contact
+            your administrator.
           </p>
           <PrimaryButton onClick={() => navigate(routes.dashboard.path)}>
             Back to Home

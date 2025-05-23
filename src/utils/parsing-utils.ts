@@ -27,7 +27,11 @@ import {
 export const parseUserDetails = (userDetails: any): UserDetails => {
   return {
     id: userDetails._id,
-    roles: userDetails.roles,
+    roles: userDetails.roles.map((role: any) => ({
+      id: role._id,
+      name: role.name,
+      displayName: role.display_name,
+    })),
     name: userDetails.name,
     email: userDetails.email,
     accountStatus: userDetails.account_status,
