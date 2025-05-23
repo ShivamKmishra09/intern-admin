@@ -49,9 +49,13 @@ const DeleteTenantModal: React.FC<DeleteTenantModalProps> = ({
         <div className="mt-4 p-4 border rounded-md bg-gray-50">
           {tenant && (
             <div className="flex items-center gap-3">
-              <GenericAvatar name={tenant.companyName} size="md" />
+              <GenericAvatar
+                name={tenant.name}
+                imageUri={tenant.logo}
+                size="md"
+              />
               <div>
-                <p className="font-medium">{tenant.companyName}</p>
+                <p className="font-medium">{tenant.name}</p>
                 <p className="text-sm text-gray-500">ID: {tenant.orgSlugId}</p>
                 <p className="text-xs text-gray-500 mt-1">
                   Created: {new Date(tenant.createdAt).toLocaleDateString()}

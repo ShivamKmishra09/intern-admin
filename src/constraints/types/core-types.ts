@@ -1,21 +1,33 @@
-import { UserType } from "../enums/core-enums";
-
 export type UserDetails = {
   id: string;
   name: string;
   email: string;
   roles: Roles[];
   accountStatus: string;
-  userType: string;
   permissions: string[];
+  selectedTenant: SelectedTenantDetails | null;
+  logo: string;
+};
+
+export type SelectedTenantDetails = {
+  id: string;
+  name: string;
+  abbreviation: string;
+  deploymentUrl: string;
+  logo: string;
 };
 
 export type TenantDetails = {
+  id: string;
+  name: string;
+  abbreviation: string;
   orgSlugId: string;
-  companyName: string;
   createdAt: number;
   updatedAt: number;
   deploymentUrl: string;
+  isDeleted: boolean;
+  logo: string;
+  createdBy: string;
 };
 
 export type CoreState = {
@@ -24,13 +36,13 @@ export type CoreState = {
 
   isTenantsLoading: boolean;
   tenants: TenantDetails[];
-  currentTenantIndex: number | null;
+  isSelectingTenant: boolean;
 };
 
 export type CoreActions = {
   populateUserDetails: (options?: { force?: boolean }) => void;
   populateTenants: (options?: { force?: boolean }) => void;
-  selectTenant: (tenantIndex: number | null) => void;
+  selectTenant: (tenantId: string | null) => void;
   resetStore: () => void;
 };
 
@@ -40,7 +52,6 @@ export type CoreStore = CoreState & CoreActions;
 export type Roles = {
   id: string;
   name: string;
-  userType: UserType;
   displayName: string;
 };
 

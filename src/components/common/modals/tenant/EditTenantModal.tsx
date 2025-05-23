@@ -32,7 +32,7 @@ const EditTenantModal: React.FC<EditTenantModalProps> = ({
 
   useEffect(() => {
     if (tenant) {
-      setName(tenant.companyName);
+      setName(tenant.name);
     }
   }, [tenant]);
 

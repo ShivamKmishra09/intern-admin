@@ -8,8 +8,11 @@ import { isEmpty } from "lodash";
 import {
   getUserDetailsService,
   getUserTenantsService,
+  selectUserTenantsService,
 } from "@/services/user-service";
 import { getRolesService } from "@/services/auth-service";
+import { showToastMessage } from "@/utils/core-utils";
+import { ToastType } from "@/constraints/enums/core-enums";
 
 /**
  * Fetches user details from the mock data
@@ -65,11 +68,23 @@ export const populateTenantsAction = async (
  * @param tenantIndex The index of the tenant to select in the tenants array
  * @returns void
  */
-export const selectTenantAction = (
+export const selectTenantAction = async (
   set: (state: Partial<CoreState>) => void,
-  tenantIndex: number | null
-): void => {
-  set({ currentTenantIndex: tenantIndex });
+  get: () => CoreStore,
+  tenantId: string | null
+): Promise<void> => {
+  const store = get();
+  set({ isSelectingTenant: true });
+  try {
+    const response = await selectUserTenantsService(tenantId);
+    showToastMessage(ToastType.SUCCESS, response.data.message);
+
+    await store.populateUserDetails({ force: true });
+  } catch (error) {
+    showToastMessage(ToastType.ERROR, "Failed to select tenant");
+  } finally {
+    set({ isSelectingTenant: false });
+  }
 };
 
 export const populateRolesAction = async (

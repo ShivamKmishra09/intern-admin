@@ -43,9 +43,9 @@ const TenantCard: React.FC<TenantCardProps> = ({
     <div className="bg-white p-4 rounded-lg mb-4 shadow-card">
       <div className="flex items-center justify-between">
         <div className="flex items-center">
-          <GenericAvatar name={tenant.companyName} size="md" />
+          <GenericAvatar name={tenant.name} size="md" />
           <div className="ml-3">
-            <h3 className="font-medium">{tenant.companyName}</h3>
+            <h3 className="font-medium">{tenant.name}</h3>
             <div className="flex items-center text-sm text-gray-500">
               <span className="mr-1">ID: {tenant.orgSlugId}</span>
               <TooltipProvider>

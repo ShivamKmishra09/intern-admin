@@ -6,6 +6,7 @@ import { Search, Check, Shield } from "react-feather";
 import GenericAvatar from "../../avatars/GenericAvatar";
 import { getUserRoleDisplayName } from "@/utils/core-utils";
 import { useRoleStore } from "@/stores/roles-store";
+import { BoxSkeleton } from "@trumio/trumio-design-system";
 
 /**
  * Renders a tenant item in the dropdown list
@@ -14,9 +15,11 @@ const TenantItem = ({
   tenant,
   isSelected,
   onClick,
+  isLoading,
 }: {
   tenant: TenantDetails;
   isSelected: boolean;
+  isLoading: boolean;
   onClick: () => void;
 }) => {
   return (
@@ -27,17 +30,19 @@ const TenantItem = ({
       onClick={onClick}
     >
       <div className="flex items-center gap-x-3">
-        {/* <GenericAvatar name={tenant.name} imageUri={tenant.logo} size="sm" /> */}
-        <GenericAvatar name={tenant.companyName} size="sm" />
-
+        <GenericAvatar name={tenant.name} imageUri={tenant.logo} size="sm" />
         <div className="flex flex-col">
           <span className="text-sm font-medium text-grey-800">
-            {tenant.companyName}
+            {tenant.name}
           </span>
           <span className="text-xs text-grey-muted">{"Organization"}</span>
         </div>
       </div>
-      {isSelected ? (
+      {isLoading ? (
+        <span className="text-xs px-2 py-0.5 rounded-full flex items-center bg-gray-200">
+          <BoxSkeleton className="h-[20px] w-[48px]" />
+        </span>
+      ) : isSelected ? (
         <span className="text-xs bg-primary text-white px-2 py-0.5 rounded-full flex items-center">
           <Check size={12} className="mr-1" />
           Selected
@@ -57,9 +62,11 @@ const TenantItem = ({
 const GlobalAdminOption = ({
   isSelected,
   onClick,
+  isLoading,
 }: {
   isSelected: boolean;
   onClick: () => void;
+  isLoading: boolean;
 }) => {
   return (
     <div className="mb-2 border-b border-grey-border">
@@ -80,7 +87,11 @@ const GlobalAdminOption = ({
             <span className="text-xs text-grey-muted">Role</span>
           </div>
         </div>
-        {isSelected ? (
+        {isLoading ? (
+          <span className="text-xs px-2 py-0.5 rounded-full flex items-center bg-gray-200">
+            <BoxSkeleton className="h-[20px] w-[48px]" />
+          </span>
+        ) : isSelected ? (
           <span className="text-xs bg-primary text-white px-2 py-0.5 rounded-full flex items-center">
             <Check size={12} className="mr-1" />
             Selected
@@ -127,15 +138,15 @@ const SearchInput = ({
 const TenantListContent = ({
   isLoading,
   tenants,
-  currentTenantIndex,
-  allTenants,
+  // allTenants,
+  isSelectingTenant,
   onTenantSelect,
 }: {
   isLoading: boolean;
   tenants: TenantDetails[];
-  currentTenantIndex: number | null;
-  allTenants: TenantDetails[];
-  onTenantSelect: (index: number) => void;
+  isSelectingTenant: boolean;
+  // allTenants: TenantDetails[];
+  onTenantSelect: (id: string) => void;
 }) => {
   if (isLoading) {
     return (
@@ -152,22 +163,19 @@ const TenantListContent = ({
       </div>
     );
   }
-
+  const userDetails = useCoreStore((state) => state.userDetails);
+  const selectedTenantId = userDetails?.selectedTenant?.id ?? null;
   return (
     <>
       {tenants.map((tenant: TenantDetails) => {
-        // Find the index of this tenant in the full list
-        const indexInFullList = allTenants.findIndex(
-          (t) => t.orgSlugId === tenant.orgSlugId
-        );
-        const isSelected = currentTenantIndex === indexInFullList;
-
+        const isSelected = tenant.id === selectedTenantId;
         return (
           <TenantItem
             key={tenant.orgSlugId}
             tenant={tenant}
             isSelected={isSelected}
-            onClick={() => onTenantSelect(indexInFullList)}
+            onClick={() => onTenantSelect(tenant.id)}
+            isLoading={isSelectingTenant}
           />
         );
       })}
@@ -184,33 +192,43 @@ const TenantListContent = ({
 export default function TenantAccordionBody() {
   const tenants = useCoreStore((state) => state.tenants);
   const isTenantsLoading = useCoreStore((state) => state.isTenantsLoading);
-  const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
   const selectTenant = useCoreStore((state) => state.selectTenant);
+  const isSelectingTenant = useCoreStore((state) => state.isSelectingTenant);
   const populateTenants = useCoreStore((state) => state.populateTenants);
   const [searchQuery, setSearchQuery] = useState("");
   const populateRoles = useRoleStore((state) => state.populateRoles);
+  const userDetails = useCoreStore((state) => state.userDetails);
+  const populateUserDetails = useCoreStore(
+    (state) => state.populateUserDetails
+  );
 
   // Filter tenants based on search query
   const filteredTenants = tenants.filter((tenant) =>
-    tenant.companyName.toLowerCase().includes(searchQuery.toLowerCase())
+    tenant.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   // Handle tenant selection
-  const handleTenantSelect = (tenantIndex: number) => {
-    if (currentTenantIndex === tenantIndex) return;
-    selectTenant(tenantIndex);
+  const handleTenantSelect = (tenantId: string) => {
+    if (
+      userDetails.selectedTenant &&
+      userDetails.selectedTenant.id === tenantId
+    )
+      return;
+    if (isSelectingTenant) return;
+    selectTenant(tenantId);
   };
 
   // Handle global admin selection
   const handleGlobalAdminSelect = () => {
-    if (currentTenantIndex === null) return;
+    if (userDetails.selectedTenant === null || isSelectingTenant) return;
     selectTenant(null);
   };
 
   useEffect(() => {
     populateTenants();
     populateRoles();
-  }, [populateTenants, populateRoles]);
+    populateUserDetails();
+  }, [populateTenants, populateRoles, populateUserDetails]);
 
   return (
     <div className="py-2 px-4">
@@ -218,16 +236,17 @@ export default function TenantAccordionBody() {
 
       <div className="max-h-60 overflow-y-auto">
         <GlobalAdminOption
-          isSelected={currentTenantIndex === null}
+          isSelected={userDetails.selectedTenant === null}
           onClick={handleGlobalAdminSelect}
+          isLoading={isSelectingTenant}
         />
 
         <TenantListContent
           isLoading={isTenantsLoading}
           tenants={filteredTenants}
-          currentTenantIndex={currentTenantIndex}
-          allTenants={tenants}
+          // allTenants={tenants}
           onTenantSelect={handleTenantSelect}
+          isSelectingTenant={isSelectingTenant}
         />
       </div>
     </div>
