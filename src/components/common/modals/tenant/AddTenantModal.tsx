@@ -18,22 +18,25 @@ import PrimaryButton from "../../buttons/PrimaryButton";
 interface AddTenantModalProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  onAdd: (
-    // newTenant: Omit<
-    //   TenantDetails,
-    //   "orgSlugId" | "createdAt" | "updatedAt" | "deploymentUrl" | ""
-    // >
-    newTenant: { name: string; tenantId: string }
-  ) => void;
+  onAdd: (newTenant: {
+    name: string;
+    orgSlugId: string;
+    abbreviation: string;
+    deploymentUrl: string;
+  }) => void;
+  isAdding: boolean;
 }
 
 const AddTenantModal: React.FC<AddTenantModalProps> = ({
   isOpen,
   onOpenChange,
   onAdd,
+  isAdding,
 }) => {
   const [name, setName] = useState("");
-  const [tenantId, setTenantId] = useState("");
+  const [orgSlugId, setOrgSlugId] = useState("");
+  const [abbreviation, setAbbreviation] = useState("");
+  const [deploymentUrl, setDeploymentUrl] = useState("");
   const [error, setError] = useState("");
 
   const handleAdd = () => {
@@ -42,15 +45,24 @@ const AddTenantModal: React.FC<AddTenantModalProps> = ({
       setError("Tenant name is required");
       return;
     }
-
-    if (!tenantId.trim()) {
-      setError("Tenant ID is required");
+    if (!orgSlugId.trim()) {
+      setError("Organization Slug ID is required");
+      return;
+    }
+    if (!abbreviation.trim()) {
+      setError("Abbreviation is required");
+      return;
+    }
+    if (!deploymentUrl.trim()) {
+      setError("Deployment URL is required");
       return;
     }
 
     const newTenant = {
-      name: name,
-      tenantId: tenantId,
+      name,
+      orgSlugId,
+      abbreviation,
+      deploymentUrl,
     };
 
     onAdd(newTenant);
@@ -60,7 +72,9 @@ const AddTenantModal: React.FC<AddTenantModalProps> = ({
 
   const resetForm = () => {
     setName("");
-    setTenantId("");
+    setOrgSlugId("");
+    setAbbreviation("");
+    setDeploymentUrl("");
     setError("");
   };
 
@@ -92,16 +106,34 @@ const AddTenantModal: React.FC<AddTenantModalProps> = ({
               id="name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Acme Corporation"
+              placeholder="Enter name"
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="tenantId">Tenant ID</Label>
+            <Label htmlFor="orgSlugId">Organization Slug ID</Label>
             <Input
-              id="tenantId"
-              value={tenantId}
-              onChange={(e) => setTenantId(e.target.value)}
-              placeholder="tenant-001-abc"
+              id="orgSlugId"
+              value={orgSlugId}
+              onChange={(e) => setOrgSlugId(e.target.value)}
+              placeholder="Enter Org slug id"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="abbreviation">Abbreviation</Label>
+            <Input
+              id="abbreviation"
+              value={abbreviation}
+              onChange={(e) => setAbbreviation(e.target.value)}
+              placeholder="Enter abbreviation"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="deploymentUrl">Deployment URL</Label>
+            <Input
+              id="deploymentUrl"
+              value={deploymentUrl}
+              onChange={(e) => setDeploymentUrl(e.target.value)}
+              placeholder="Enter Deployment Url"
             />
           </div>
         </div>
@@ -109,7 +141,9 @@ const AddTenantModal: React.FC<AddTenantModalProps> = ({
           <SecondaryButton onClick={() => onOpenChange(false)}>
             Cancel
           </SecondaryButton>
-          <PrimaryButton onClick={handleAdd}>Add Tenant</PrimaryButton>
+          <PrimaryButton onClick={handleAdd} disabled={isAdding}>
+            Add Tenant
+          </PrimaryButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>
