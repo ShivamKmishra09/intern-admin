@@ -1,6 +1,6 @@
 import logo from "@/assets/images/ic_trumio_logo.png";
 import ProfileDropdown from "./profile-dropdown";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import routes from "@/routes";
 import { useEffect } from "react";
 import { isEmpty } from "lodash";
@@ -40,6 +40,7 @@ export default function Navbar() {
   }, []);
 
   if (isUserDetailsLoading) return null;
+  if (!userDetails) return <Navigate to={routes.signin.generate()} />;
   const selectedTenant = userDetails.selectedTenant;
 
   const isActiveRoute = (path: string) => {
