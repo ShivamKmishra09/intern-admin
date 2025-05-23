@@ -90,7 +90,7 @@ export const createTenantService = async (
   try {
     const response = await axios.post(
       routes.flexAdmin.tenant.createTenant,
-      { payload },
+      payload,
       config
     );
     if (response.status !== 200) {
