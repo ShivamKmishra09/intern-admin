@@ -12,6 +12,7 @@ import {
 } from "@/services/user-service";
 import { getRolesService } from "@/services/auth-service";
 import { showToastMessage } from "@/utils/core-utils";
+import { ToastType } from "@/constraints/enums/core-enums";
 
 /**
  * Fetches user details from the mock data
@@ -73,16 +74,17 @@ export const selectTenantAction = async (
   tenantId: string | null
 ): Promise<void> => {
   const store = get();
-  set({ isSelectingTanent: true });
-  const response = await selectUserTenantsService(tenantId);
-  showToastMessage(response.data.status, response.data.message);
-  set({
-    isSelectingTanent: false,
-    userDetails: {
-      ...store.userDetails,
-      selectedTenantId: tenantId,
-    },
-  });
+  set({ isSelectingTenant: true });
+  try {
+    const response = await selectUserTenantsService(tenantId);
+    showToastMessage(ToastType.SUCCESS, response.data.message);
+
+    await store.populateUserDetails({ force: true });
+  } catch (error) {
+    showToastMessage(ToastType.ERROR, "Failed to select tenant");
+  } finally {
+    set({ isSelectingTenant: false });
+  }
 };
 
 export const populateRolesAction = async (

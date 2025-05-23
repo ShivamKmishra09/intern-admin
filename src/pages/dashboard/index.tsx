@@ -10,7 +10,6 @@ import StatsOverview from "./components/StatsOverview";
 import ContextBanner from "../../components/common/cards/ContextBanner.tsx";
 
 const Dashboard: React.FC = () => {
-  const tenants = useCoreStore((state) => state.tenants);
   const userDetails = useCoreStore((state) => state.userDetails);
   // const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
   const populateTenants = useCoreStore((state) => state.populateTenants);
@@ -19,13 +18,9 @@ const Dashboard: React.FC = () => {
     populateTenants();
   }, [populateTenants]);
 
-  const selectedTenant =
-    tenants.length > 0 && userDetails.selectedTenantId
-      ? tenants.find((tenant) => tenant.id === userDetails.selectedTenantId) ||
-        null
-      : null;
+  const selectedTenant = userDetails.selectedTenant;
 
-  const isUserContext = userDetails.selectedTenantId === null;
+  const isUserContext = userDetails.selectedTenant === null;
   const statsData = isUserContext ? globalStatsData : tenantStatsData;
   const tabItems = isUserContext ? globalTabItems : tenantTabItems;
 

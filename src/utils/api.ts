@@ -29,7 +29,7 @@ export const routes = {
       reset: `${serviceUrls.flexAdmin}/reset-password`,
     },
     tenant: {
-      selectTenant: `${serviceUrls.flexAdmin}/tenant/select`,
+      selectTenant: `${serviceUrls.flexAdmin}/tenants/select`,
       getTenants: `${serviceUrls.flexAdmin}/tenants`,
     },
     projectListing: {

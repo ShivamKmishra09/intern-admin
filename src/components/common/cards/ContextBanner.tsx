@@ -28,9 +28,7 @@ const ContextBanner: React.FC<ContextBannerProps> = ({ selectedTenant }) => {
             {!selectedTenant ? getUserRoleDisplayName() : selectedTenant?.name}
           </h2>
           <p className="text-sm text-gray-500">
-            {!selectedTenant
-              ? "Role"
-              : `Tenant ID: ${selectedTenant.orgSlugId}`}
+            {!selectedTenant ? "Role" : `Tenant ID: ${selectedTenant.id}`}
           </p>
         </div>
       </div>

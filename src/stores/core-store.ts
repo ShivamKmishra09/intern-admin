@@ -16,7 +16,7 @@ const defaultInitialState: CoreState = {
   tenants: [] as TenantDetails[],
   isUserDetailsLoading: true,
   isTenantsLoading: true,
-  isSelectingTanent: false,
+  isSelectingTenant: false,
 };
 
 export const useCoreStore = create<CoreStore>((set, get) => ({

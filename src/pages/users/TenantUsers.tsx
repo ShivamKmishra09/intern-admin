@@ -76,7 +76,6 @@ function TenantUsers() {
   const [users, _setUsers] = useState<TenantUser[]>(mockTenantUsers);
   const [searchTerm, setSearchTerm] = useState("");
 
-  const tenants = useCoreStore((state) => state.tenants);
   // const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
   const populateTenants = useCoreStore((state) => state.populateTenants);
 
@@ -87,11 +86,7 @@ function TenantUsers() {
 
   const userDetails = useCoreStore((state) => state.userDetails);
 
-  const selectedTenant =
-    tenants.length > 0 && userDetails.selectedTenantId
-      ? tenants.find((tenant) => tenant.id === userDetails.selectedTenantId) ||
-        null
-      : null;
+  const selectedTenant = userDetails.selectedTenant;
 
   const filteredUsers = users.filter(
     (user) =>

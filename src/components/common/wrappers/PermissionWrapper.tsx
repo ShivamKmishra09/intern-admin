@@ -39,7 +39,7 @@ const PermissionWrapper = ({
     (state) => state.populateUserDetails
   );
   const isTenantSelected = useCoreStore(
-    (state) => state.userDetails.selectedTenantId !== null
+    (state) => state.userDetails.selectedTenant !== null
   );
 
   useEffect(() => {

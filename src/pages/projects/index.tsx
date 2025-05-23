@@ -11,7 +11,6 @@ const ProjectsPage: React.FC = () => {
   // const [updatedAtSort, setUpdatedAtSort] = useState(false);
   const [applyFilter, setApplyFilter] = useState(false);
 
-  const tenants = useCoreStore((state) => state.tenants);
   const userDetails = useCoreStore((state) => state.userDetails);
   const populateTenants = useCoreStore((state) => state.populateTenants);
 
@@ -36,11 +35,7 @@ const ProjectsPage: React.FC = () => {
     return () => clearTimeout(timer);
   }, [populateTenants]);
 
-  const selectedTenant =
-    tenants.length > 0 && userDetails.selectedTenantId
-      ? tenants.find((tenant) => tenant.id === userDetails.selectedTenantId) ||
-        null
-      : null;
+  const selectedTenant = userDetails.selectedTenant;
 
   return (
     <div className="min-h-screen bg-gray-50">

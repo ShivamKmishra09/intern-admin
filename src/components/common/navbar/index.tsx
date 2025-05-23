@@ -27,14 +27,12 @@ export default function Navbar() {
   const isUserDetailsLoading = useCoreStore(
     (state) => state.isUserDetailsLoading
   );
-  // const tenants = useCoreStore((state) => state.tenants);
-  // const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
-  const tenants = useCoreStore((state) => state.tenants);
+
   const populateUserDetails = useCoreStore(
     (state) => state.populateUserDetails
   );
 
-  const isUserContext = userDetails.selectedTenantId === null;
+  const isUserContext = userDetails?.selectedTenant === null;
   const navItems = isUserContext ? USER_NAVBAR_ITEMS : TENANT_NAVBAR_ITEMS;
 
   useEffect(() => {
@@ -42,11 +40,7 @@ export default function Navbar() {
   }, []);
 
   if (isUserDetailsLoading) return null;
-  const selectedTenant =
-    tenants.length > 0 && userDetails.selectedTenantId
-      ? tenants.find((tenant) => tenant.id === userDetails.selectedTenantId) ||
-        null
-      : null;
+  const selectedTenant = userDetails.selectedTenant;
 
   const isActiveRoute = (path: string) => {
     return window.location.pathname.startsWith(path);

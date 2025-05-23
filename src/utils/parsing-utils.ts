@@ -9,7 +9,7 @@ import {
   percentageToDecimal,
   decimalToPercentage,
 } from "@/utils/miscellaneous-utils";
-import { mockTenants, mockUserDetails } from "@/mocks/core-mocks";
+import { mockTenants } from "@/mocks/core-mocks";
 import { ProjectListItem } from "@/constraints/types/project-types";
 import { mockProjects } from "@/mocks/project-mocks";
 
@@ -26,8 +26,16 @@ export const parseUserDetails = (userDetails: any): UserDetails => {
     email: userDetails.email,
     accountStatus: userDetails.account_status,
     permissions: userDetails.permissions,
-    selectedTenantId: userDetails.selected_tenant_id,
-    logo: mockUserDetails.image_uri,
+    selectedTenant: userDetails.selected_tenant
+      ? {
+          id: userDetails.selected_tenant._id,
+          name: userDetails.selected_tenant.name,
+          abbreviation: userDetails.selected_tenant.abbreviation,
+          deploymentUrl: userDetails.selected_tenant.deployment_url,
+          logo: mockTenants[0].logo,
+        }
+      : null,
+    logo: userDetails.image_url,
   };
 };
 

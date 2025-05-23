@@ -33,13 +33,8 @@ import { useRoleStore } from "@/stores/roles-store";
 
 function TenantProfile() {
   const userDetails = useCoreStore((state) => state.userDetails);
-  const tenants = useCoreStore((state) => state.tenants);
   const populateRoles = useRoleStore((state) => state.populateRoles);
-  const selectedTenant =
-    tenants.length > 0 && userDetails.selectedTenantId
-      ? tenants.find((tenant) => tenant.id === userDetails.selectedTenantId) ||
-        null
-      : null;
+  const selectedTenant = userDetails.selectedTenant;
 
   useEffect(() => {
     populateRoles();
@@ -96,16 +91,11 @@ function TenantProfile() {
 export default function ProfileDropdown() {
   const navigate = useNavigate();
   const userDetails = useCoreStore((state) => state.userDetails);
-  const tenants = useCoreStore((state) => state.tenants);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const onLogout = () => {
     navigate(routes.signin.path);
   };
-  const selectedTenant =
-    tenants.length > 0 && userDetails.selectedTenantId
-      ? tenants.find((tenant) => tenant.id === userDetails.selectedTenantId) ||
-        null
-      : null;
+  const selectedTenant = userDetails.selectedTenant;
 
   const handleLogout = (event: Event): void => {
     event.preventDefault();

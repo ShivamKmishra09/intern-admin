@@ -111,7 +111,6 @@ const AppUsersPage: React.FC = () => {
   // Add user state
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
-  const tenants = useCoreStore((state) => state.tenants);
   const populateTenants = useCoreStore((state) => state.populateTenants);
 
   const navigate = useNavigate();
@@ -123,12 +122,8 @@ const AppUsersPage: React.FC = () => {
 
   const userDetails = useCoreStore((state) => state.userDetails);
 
-  const selectedTenant =
-    tenants.length > 0 && userDetails.selectedTenantId
-      ? tenants.find((tenant) => tenant.id === userDetails.selectedTenantId) ||
-        null
-      : null;
-  const isUserContext = userDetails.selectedTenantId === null;
+  const selectedTenant = userDetails.selectedTenant;
+  const isUserContext = userDetails.selectedTenant === null;
 
   const filteredUsers = users.filter(
     (user) =>

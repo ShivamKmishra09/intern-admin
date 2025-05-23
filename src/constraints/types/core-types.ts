@@ -5,9 +5,14 @@ export type UserDetails = {
   roles: Roles[];
   accountStatus: string;
   permissions: string[];
-  selectedTenantId: string | null;
+  selectedTenant: SelectedTenantDetails | null;
   logo: string;
 };
+
+export type SelectedTenantDetails = Pick<
+  TenantDetails,
+  "id" | "name" | "abbreviation" | "deploymentUrl" | "logo"
+>;
 
 export type TenantDetails = {
   id: string;
@@ -28,7 +33,7 @@ export type CoreState = {
 
   isTenantsLoading: boolean;
   tenants: TenantDetails[];
-  isSelectingTanent: boolean;
+  isSelectingTenant: boolean;
 };
 
 export type CoreActions = {
