@@ -10,12 +10,12 @@ const serviceUrls = {
 export const routes = {
   flexAdmin: {
     auth: {
-      inviteUser: `${serviceUrls.flexAdmin}/invite-user`,
-      createSignUpOtp: `${serviceUrls.flexAdmin}/signup/create-otp`,
-      verifySignUpOtp: `${serviceUrls.flexAdmin}/signup/verify-otp`,
-      signIn: `${serviceUrls.flexAdmin}/admin/sign-in`,
-      verifySignInOtp: `${serviceUrls.flexAdmin}/admin/sign-in/verify-otp`,
-      signOut: `${serviceUrls.flexAdmin}/admin/sign-out`,
+      inviteUser: `${serviceUrls.flexAdmin}/users/invite`,
+      createSignUpOtp: `${serviceUrls.flexAdmin}/auth/signup/create-otp`,
+      verifySignUpOtp: `${serviceUrls.flexAdmin}/auth/signup/verify-otp`,
+      signIn: `${serviceUrls.flexAdmin}/auth/sign-in`,
+      verifySignInOtp: `${serviceUrls.flexAdmin}/auth/sign-in/verify-otp`,
+      signOut: `${serviceUrls.flexAdmin}/auth/sign-out`,
     },
     role: {
       getRoles: `${serviceUrls.flexAdmin}/roles`,
