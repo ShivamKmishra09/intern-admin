@@ -12,9 +12,9 @@ import { Label } from "@/components/ui/label";
 import SecondaryButton from "../../buttons/SecondaryButton";
 import PrimaryButton from "../../buttons/PrimaryButton";
 import { useForm, Controller } from "react-hook-form";
-import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { TenantFormFields } from "@/constraints/types/core-types";
+import { AddTenantSchema } from "@/schemas/tenant-schemas";
 
 interface AddTenantModalProps {
   isOpen: boolean;
@@ -22,13 +22,6 @@ interface AddTenantModalProps {
   onAdd: (newTenant: TenantFormFields) => void;
   isAdding: boolean;
 }
-
-const schema = yup.object().shape({
-  name: yup.string().trim().required("Tenant name is required"),
-  orgSlugId: yup.string().trim().required("Organization Slug ID is required"),
-  abbreviation: yup.string().trim().required("Abbreviation is required"),
-  deploymentUrl: yup.string().trim().required("Deployment URL is required"),
-});
 
 const AddTenantModal: React.FC<AddTenantModalProps> = ({
   isOpen,
@@ -43,7 +36,7 @@ const AddTenantModal: React.FC<AddTenantModalProps> = ({
     formState: { errors },
     clearErrors,
   } = useForm<TenantFormFields>({
-    resolver: yupResolver(schema),
+    resolver: yupResolver(AddTenantSchema),
     defaultValues: {
       name: "",
       orgSlugId: "",
