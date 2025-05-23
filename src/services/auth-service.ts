@@ -10,7 +10,7 @@ import { parseRoles } from "@/utils/parsing-utils";
  */
 export const createOtpService = async (id: string) => {
   try {
-    const response = await axios.post(routes.flexAdmin.auth.createOtp, {
+    const response = await axios.post(routes.flexAdmin.auth.createSignUpOtp, {
       id: id,
     });
     return response;
@@ -37,7 +37,7 @@ export const verifyOtpService = async (
   password: string
 ) => {
   try {
-    const response = await axios.post(routes.flexAdmin.auth.verifyOtp, {
+    const response = await axios.post(routes.flexAdmin.auth.verifySignUpOtp, {
       id: id,
       otp: otp,
       name: name,
@@ -86,7 +86,7 @@ export const getRolesService = async () => {
   const config = { withCredentials: true };
   try {
     const response = await axios.get(routes.flexAdmin.role.getRoles, config);
-    const roles = parseRoles(response.data);
+    const roles = parseRoles(response.data.data);
     return roles;
   } catch (error) {
     handleError(

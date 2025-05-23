@@ -76,8 +76,7 @@ function TenantUsers() {
   const [users, _setUsers] = useState<TenantUser[]>(mockTenantUsers);
   const [searchTerm, setSearchTerm] = useState("");
 
-  const tenants = useCoreStore((state) => state.tenants);
-  const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
+  // const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
   const populateTenants = useCoreStore((state) => state.populateTenants);
 
   useEffect(() => {
@@ -85,8 +84,9 @@ function TenantUsers() {
     // In a real application, you would fetch users here
   }, [populateTenants]);
 
-  const selectedTenant =
-    currentTenantIndex !== null ? tenants[currentTenantIndex] : null;
+  const userDetails = useCoreStore((state) => state.userDetails);
+
+  const selectedTenant = userDetails.selectedTenant;
 
   const filteredUsers = users.filter(
     (user) =>
@@ -127,7 +127,7 @@ function TenantUsers() {
               </div>
               <CardDescription>
                 {selectedTenant
-                  ? `Manage users for ${selectedTenant?.companyName}`
+                  ? `Manage users for ${selectedTenant?.name}`
                   : "Manage tenant users"}
               </CardDescription>
             </CardHeader>

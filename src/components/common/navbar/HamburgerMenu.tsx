@@ -26,8 +26,8 @@ export default function HamburgerMenu() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
-  const isUserContext = currentTenantIndex === null;
+  const userDetails = useCoreStore((state) => state.userDetails);
+  const isUserContext = userDetails.selectedTenant === null;
   const navItems = isUserContext ? USER_NAVBAR_ITEMS : TENANT_NAVBAR_ITEMS;
   /**
    * Checks if the current route matches the given path

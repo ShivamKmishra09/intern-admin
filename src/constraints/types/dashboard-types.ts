@@ -1,4 +1,4 @@
-import { TenantDetails } from "./core-types";
+import { SelectedTenantDetails, TenantDetails } from "./core-types";
 
 // Stats types
 export interface StatChange {
@@ -18,7 +18,7 @@ export interface StatsOverviewProps {
 
 // Context Banner types
 export interface ContextBannerProps {
-  selectedTenant: TenantDetails | null;
+  selectedTenant: SelectedTenantDetails | null;
 }
 
 // Tab types

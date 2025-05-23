@@ -33,13 +33,8 @@ import { useRoleStore } from "@/stores/roles-store";
 
 function TenantProfile() {
   const userDetails = useCoreStore((state) => state.userDetails);
-  const tenants = useCoreStore((state) => state.tenants);
-  const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
   const populateRoles = useRoleStore((state) => state.populateRoles);
-  const selectedTenant =
-    currentTenantIndex !== null && tenants.length > 0
-      ? tenants[currentTenantIndex]
-      : null;
+  const selectedTenant = userDetails.selectedTenant;
 
   useEffect(() => {
     populateRoles();
@@ -48,9 +43,7 @@ function TenantProfile() {
     <div className="flex flex-row items-center gap-x-3.5 py-3 cursor-pointer">
       <div className="flex flex-col items-end">
         <div className="text-primary text-sm font-normal leading-5">
-          {selectedTenant
-            ? selectedTenant.companyName
-            : getUserRoleDisplayName()}
+          {selectedTenant ? selectedTenant.name : getUserRoleDisplayName()}
         </div>
         <div className="text-xs leading-4.5 font-normal text-primary">
           {selectedTenant ? (
@@ -65,8 +58,8 @@ function TenantProfile() {
       </div>
       {selectedTenant ? (
         <GenericAvatar
-          name={selectedTenant.companyName}
-          // imageUri={selectedTenant.logo}
+          name={selectedTenant.name}
+          imageUri={selectedTenant.logo}
           size="sm"
         />
       ) : (
@@ -98,16 +91,11 @@ function TenantProfile() {
 export default function ProfileDropdown() {
   const navigate = useNavigate();
   const userDetails = useCoreStore((state) => state.userDetails);
-  const tenants = useCoreStore((state) => state.tenants);
-  const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const onLogout = () => {
     navigate(routes.signin.path);
   };
-  const selectedTenant =
-    currentTenantIndex !== null && tenants.length > 0
-      ? tenants[currentTenantIndex]
-      : null;
+  const selectedTenant = userDetails.selectedTenant;
 
   const handleLogout = (event: Event): void => {
     event.preventDefault();
@@ -184,7 +172,7 @@ export default function ProfileDropdown() {
                     </div>
                     {selectedTenant && (
                       <div className="flex items-center ml-2 text-xs text-primary-dark font-medium bg-primary-lighter px-2 py-0.5 rounded-full">
-                        {selectedTenant.companyName}
+                        {selectedTenant.name}
                       </div>
                     )}
                   </div>
