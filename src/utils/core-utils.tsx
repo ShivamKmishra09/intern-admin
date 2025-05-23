@@ -44,7 +44,7 @@ export const getUserRoleDisplayName = () => {
  * @param setIsLoggingOut - Optional setter for loading state.
  */
 export const logout = async (
-  success: () => void,
+  success?: () => void,
   setIsLoggingOut?: (val: boolean) => void
 ) => {
   if (setIsLoggingOut) setIsLoggingOut(true);
@@ -66,8 +66,7 @@ export const logout = async (
     useRoleStore.getState().resetStore?.();
     localStorage.clear();
     sessionStorage.clear();
-    // navigate(routes.signin.path);
-    success();
+    success?.();
   } catch (error: unknown) {
     showToastMessage(
       ToastType.ERROR,
