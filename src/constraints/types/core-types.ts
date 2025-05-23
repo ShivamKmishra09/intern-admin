@@ -30,6 +30,13 @@ export type TenantDetails = {
   createdBy: string;
 };
 
+export type TenantFormFields = {
+  name: string;
+  orgSlugId: string;
+  abbreviation: string;
+  deploymentUrl: string;
+};
+
 export type CoreState = {
   isUserDetailsLoading: boolean;
   userDetails: UserDetails;

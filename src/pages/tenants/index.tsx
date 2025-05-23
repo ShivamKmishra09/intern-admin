@@ -16,8 +16,12 @@ import { createTenantService } from "@/services/user-service";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
 import SearchBar from "./components/SearchBar";
-import ContextBanner from "./components/ContextBanner";
 import { BoxSkeleton } from "@trumio/trumio-design-system";
+import { TenantFormFields } from "@/constraints/types/core-types";
+import PermissionWrapper from "@/components/common/wrappers/PermissionWrapper";
+import PrimaryButton from "@/components/common/buttons/PrimaryButton";
+import { Plus, Database } from "lucide-react";
+import GenericContextBanner from "@/components/common/cards/GenericContextBanner";
 
 // Main Tenants Page Component
 const TenantsPage: React.FC = () => {
@@ -45,12 +49,7 @@ const TenantsPage: React.FC = () => {
       tenant.orgSlugId.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const handleAddTenant = async (newTenant: {
-    name: string;
-    orgSlugId: string;
-    abbreviation: string;
-    deploymentUrl: string;
-  }) => {
+  const handleAddTenant = async (newTenant: TenantFormFields) => {
     try {
       setIsTenantAdding(true);
       await createTenantService(
@@ -94,7 +93,11 @@ const TenantsPage: React.FC = () => {
       <div className="flex flex-col">
         <main className="flex-1 p-4 md:p-6 max-w-7xl mx-auto w-full">
           {/* Context Banner */}
-          <ContextBanner />
+          <GenericContextBanner
+            icon={<Database size={16} />}
+            title="Tenant Management"
+            description="Manage all tenants across the platform"
+          />
 
           {/* Tenants Card */}
           <Card className="border-none shadow-none">
@@ -109,13 +112,21 @@ const TenantsPage: React.FC = () => {
             <CardContent>
               {/* Search and Add - Only show when not loading */}
               {!isLoading && (
-                <SearchBar
-                  searchTerm={searchTerm}
-                  setSearchTerm={setSearchTerm}
-                  onAddClick={() => setIsAddModalOpen(true)}
-                />
+                <div className="flex items-center mb-4 gap-x-4">
+                  <div className="flex-1 mt-4">
+                    <SearchBar
+                      searchTerm={searchTerm}
+                      setSearchTerm={setSearchTerm}
+                    />
+                  </div>
+                  <PermissionWrapper allowedPermissions={["users.create"]}>
+                    <PrimaryButton onClick={() => setIsAddModalOpen(true)}>
+                      <Plus size={16} />
+                      <span className="hidden sm:inline">Add Tenant</span>
+                    </PrimaryButton>
+                  </PermissionWrapper>
+                </div>
               )}
-
               {/* Tenants List */}
               <div className="space-y-4">
                 {isLoading ? (
