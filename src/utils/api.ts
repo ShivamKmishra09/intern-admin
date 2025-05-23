@@ -31,6 +31,7 @@ export const routes = {
     tenant: {
       selectTenant: `${serviceUrls.flexAdmin}/tenants/select`,
       getTenants: `${serviceUrls.flexAdmin}/tenants`,
+      createTenant: `${serviceUrls.flexAdmin}/tenants`,
     },
     projectListing: {
       list: `${serviceUrls.flexAdmin}/projects/list/paginated`,

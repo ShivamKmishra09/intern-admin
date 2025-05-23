@@ -9,10 +9,13 @@ export type UserDetails = {
   logo: string;
 };
 
-export type SelectedTenantDetails = Pick<
-  TenantDetails,
-  "id" | "name" | "abbreviation" | "deploymentUrl" | "logo"
->;
+export type SelectedTenantDetails = {
+  id: string;
+  name: string;
+  abbreviation: string;
+  deploymentUrl: string;
+  logo: string;
+};
 
 export type TenantDetails = {
   id: string;
@@ -39,7 +42,7 @@ export type CoreState = {
 export type CoreActions = {
   populateUserDetails: (options?: { force?: boolean }) => void;
   populateTenants: (options?: { force?: boolean }) => void;
-  selectTenant: (tenantId: string) => void;
+  selectTenant: (tenantId: string | null) => void;
   resetStore: () => void;
 };
 

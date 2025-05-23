@@ -141,14 +141,12 @@ const TenantListContent = ({
   // allTenants,
   isSelectingTenant,
   onTenantSelect,
-  selectedTenantId,
 }: {
   isLoading: boolean;
   tenants: TenantDetails[];
   isSelectingTenant: boolean;
   // allTenants: TenantDetails[];
   onTenantSelect: (id: string) => void;
-  selectedTenantId: string | null;
 }) => {
   if (isLoading) {
     return (
@@ -165,7 +163,8 @@ const TenantListContent = ({
       </div>
     );
   }
-
+  const userDetails = useCoreStore((state) => state.userDetails);
+  const selectedTenantId = userDetails?.selectedTenant?.id ?? null;
   return (
     <>
       {tenants.map((tenant: TenantDetails) => {
@@ -222,7 +221,7 @@ export default function TenantAccordionBody() {
   // Handle global admin selection
   const handleGlobalAdminSelect = () => {
     if (userDetails.selectedTenant === null || isSelectingTenant) return;
-    selectTenant(null as unknown as string);
+    selectTenant(null);
   };
 
   useEffect(() => {
@@ -247,9 +246,6 @@ export default function TenantAccordionBody() {
           tenants={filteredTenants}
           // allTenants={tenants}
           onTenantSelect={handleTenantSelect}
-          selectedTenantId={
-            userDetails.selectedTenant ? userDetails.selectedTenant.id : null
-          }
           isSelectingTenant={isSelectingTenant}
         />
       </div>

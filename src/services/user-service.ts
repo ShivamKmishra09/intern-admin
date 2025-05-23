@@ -25,7 +25,6 @@ export const getUserDetailsService = async () => {
 export const getUserTenantsService = async () => {
   const config = { withCredentials: true };
   try {
-    // Simulate fetching tenants from an API
     const response = await axios.get(
       routes.flexAdmin.tenant.getTenants,
       config
@@ -40,16 +39,56 @@ export const getUserTenantsService = async () => {
   }
 };
 
+/**
+ * Selects a tenant for the current user.
+ * @param {string | null} tenant_id - The ID of the tenant to select (or null for global admin).
+ * @returns The API response with status and message.
+ */
 export const selectUserTenantsService = async (tenant_id: string | null) => {
   const config = { withCredentials: true, params: { tenant_id } };
   try {
-    // Simulate fetching tenants from an API
     const response = await axios.put(
       routes.flexAdmin.tenant.selectTenant,
       {},
       config
     );
     return response.data;
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while fetching user tenants"
+    );
+    return [];
+  }
+};
+
+/**
+ * Creates a new tenant.
+ * @param {string} name - The name of the tenant.
+ * @param {string} abbreviation - The abbreviation for the tenant.
+ * @param {string} org_slug_id - The organization slug ID.
+ * @param {string} deployment_url - The deployment URL for the tenant.
+ * @returns  Created tenant's data.
+ */
+export const createTenantService = async (
+  name: string,
+  abbreviation: string,
+  org_slug_id: string,
+  deployment_url: string
+) => {
+  const config = { withCredentials: true };
+  try {
+    const response = await axios.post(
+      routes.flexAdmin.tenant.createTenant,
+      {
+        name,
+        abbreviation,
+        org_slug_id,
+        deployment_url,
+      },
+      config
+    );
+    return parseTenants(response.data.data);
   } catch (error) {
     handleError(
       error as Error,
