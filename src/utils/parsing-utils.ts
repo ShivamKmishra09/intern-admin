@@ -162,6 +162,21 @@ export const parseTenants = (tenants: any): TenantDetails[] => {
   }));
 };
 
+export const parseTenant = (tenant: any): TenantDetails => {
+  return {
+    id: tenant._id,
+    orgSlugId: tenant.org_slug_id,
+    name: tenant.name,
+    abbreviation: tenant.abbreviation,
+    createdAt: tenant.created_at,
+    updatedAt: tenant.updated_at,
+    isDeleted: tenant.is_deleted,
+    deploymentUrl: tenant.deployment_url,
+    logo: mockTenants[0].logo,
+    createdBy: tenant.create_by,
+  };
+};
+
 export const parseProjectList = (projectList: any): ProjectListItem[] => {
   return projectList.map((project: any) => ({
     id: project._id,
