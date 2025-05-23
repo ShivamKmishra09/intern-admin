@@ -21,7 +21,7 @@ export const routes = {
       getRoles: `${serviceUrls.flexAdmin}/roles`,
     },
     user: {
-      me: `${serviceUrls.flexAdmin}/me`,
+      me: `${serviceUrls.flexAdmin}/users/me`,
     },
     passwordReset: {
       request: `${serviceUrls.flexAdmin}/forgot-password`,
