@@ -1,5 +1,9 @@
 import { handleError } from "@/utils/error-utils";
-import { parseUserDetails, parseTenants } from "@/utils/parsing-utils";
+import {
+  parseUserDetails,
+  parseTenants,
+  parseTenant,
+} from "@/utils/parsing-utils";
 import axios from "axios";
 import { routes } from "@/utils/api";
 
@@ -44,8 +48,8 @@ export const getUserTenantsService = async () => {
  * @param {string | null} tenant_id - The ID of the tenant to select (or null for global admin).
  * @returns The API response with status and message.
  */
-export const selectUserTenantsService = async (tenant_id: string | null) => {
-  const config = { withCredentials: true, params: { tenant_id } };
+export const selectUserTenantsService = async (tenantId: string | null) => {
+  const config = { withCredentials: true, params: { tenant_id: tenantId } };
   try {
     const response = await axios.put(
       routes.flexAdmin.tenant.selectTenant,
@@ -73,22 +77,26 @@ export const selectUserTenantsService = async (tenant_id: string | null) => {
 export const createTenantService = async (
   name: string,
   abbreviation: string,
-  org_slug_id: string,
-  deployment_url: string
+  orgSlugId: string,
+  deploymentUrl: string
 ) => {
   const config = { withCredentials: true };
+  const payload = {
+    name: name,
+    abbreviation: abbreviation,
+    org_slug_id: orgSlugId,
+    deployment_url: deploymentUrl,
+  };
   try {
     const response = await axios.post(
       routes.flexAdmin.tenant.createTenant,
-      {
-        name,
-        abbreviation,
-        org_slug_id,
-        deployment_url,
-      },
+      { payload },
       config
     );
-    return parseTenants(response.data.data);
+    if (response.status !== 200) {
+      console.error(response.data);
+    }
+    return parseTenant(response.data.data);
   } catch (error) {
     handleError(
       error as Error,
