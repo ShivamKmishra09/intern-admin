@@ -19,6 +19,12 @@ export const TENANT_NAVBAR_ITEMS = [
     activeTabMatch: routes.tenant_users.path,
     allowedPermissions: ["pages.tenant_users"],
   },
+  {
+    path: routes.sandbox.path,
+    label: "Sandbox",
+    activeTabMatch: routes.sandbox.path,
+    allowedPermissions: ["pages.sandbox"],
+  },
 ];
 
 export const USER_NAVBAR_ITEMS = [

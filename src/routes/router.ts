@@ -100,25 +100,21 @@ const routesConfig: RouteConfig[] = [
     path: routes.sandbox.path,
     element: Sandbox,
     allowedPermissions: ["pages.sandbox"],
-    allowedContexts: [ApplicationContext.USER],
   },
   {
     path: routes.tpmWorkflows.path,
     element: TpmWorkflows,
     allowedPermissions: ["pages.talent_project_matching"],
-    allowedContexts: [ApplicationContext.USER],
   },
   {
     path: routes.createTpmWorkflow.path,
     element: CreateTpmWorkflow,
     allowedPermissions: ["pages.talent_project_matching"],
-    allowedContexts: [ApplicationContext.USER],
   },
   {
     path: routes.tpmWorkflowDetails.path,
     element: TpmWorkflowDetails,
     allowedPermissions: ["pages.talent_project_matching"],
-    allowedContexts: [ApplicationContext.USER],
   },
   {
     path: routes.tenants.path,
