@@ -24,6 +24,9 @@ import routes from "@/routes";
 import { inviteUserService } from "@/services/auth-service";
 import { showToastMessage } from "@/utils/core-utils";
 import { mockUsers } from "@/mocks/user-mocks";
+import { deleteUserService } from "@/services/user-service";
+import RestoreUserModal from "@/components/common/modals/user/RestoreUserModal";
+// import { getAllUsersService } from "@/services/user-service";
 
 type User = (typeof mockUsers)[0];
 
@@ -111,8 +114,11 @@ const AppUsersPage: React.FC = () => {
   // Add user state
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
-  const populateTenants = useCoreStore((state) => state.populateTenants);
+  // Restore user state
+  const [isRestoreModalOpen, setIsRestoreModalOpen] = useState(false);
+  const [userToRestore, setUserToRestore] = useState<User | null>(null);
 
+  const populateTenants = useCoreStore((state) => state.populateTenants);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -121,7 +127,6 @@ const AppUsersPage: React.FC = () => {
   }, [populateTenants]);
 
   const userDetails = useCoreStore((state) => state.userDetails);
-
   const selectedTenant = userDetails.selectedTenant;
   const isUserContext = userDetails.selectedTenant === null;
 
@@ -152,8 +157,13 @@ const AppUsersPage: React.FC = () => {
   };
 
   const handleEditUser = (user: User) => {
-    setUserToEdit(user);
-    setIsEditModalOpen(true);
+    if (user.status === "Restricted") {
+      setUserToRestore(user);
+      setIsRestoreModalOpen(true);
+    } else {
+      setUserToEdit(user);
+      setIsEditModalOpen(true);
+    }
   };
 
   const handleDeleteUser = (user: User) => {
@@ -167,8 +177,21 @@ const AppUsersPage: React.FC = () => {
     );
   };
 
-  const handleConfirmDelete = (userId: number) => {
-    setUsers(users.filter((user) => user.id !== userId));
+  const handleConfirmDelete = async (userId: number) => {
+    try {
+      const response = await deleteUserService(userId.toString());
+      if (response && response.status === 200) {
+        showToastMessage(ToastType.SUCCESS, response.data.data.message);
+        setUsers(users.filter((user) => user.id !== userId));
+      } else {
+        showToastMessage(ToastType.ERROR, "Failed to delete user");
+      }
+    } catch (error) {
+      showToastMessage(
+        ToastType.ERROR,
+        "An error occurred while deleting user"
+      );
+    }
   };
 
   const handleAddUser = async (email: string, roles: string[]) => {
@@ -191,6 +214,15 @@ const AppUsersPage: React.FC = () => {
       setIsAddModalOpen(false);
     }
   };
+
+  const handleRestoreUser = (userId: number) => {
+    setUsers(
+      users.map((user) =>
+        user.id === userId ? { ...user, status: "Active" } : user
+      )
+    );
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="flex flex-col">
@@ -275,6 +307,14 @@ const AppUsersPage: React.FC = () => {
         onOpenChange={setIsDeleteModalOpen}
         user={userToDelete}
         onConfirm={handleConfirmDelete}
+      />
+
+      {/* Restore User Modal */}
+      <RestoreUserModal
+        isOpen={isRestoreModalOpen}
+        onOpenChange={setIsRestoreModalOpen}
+        user={userToRestore}
+        onRestore={handleRestoreUser}
       />
     </div>
   );

@@ -161,3 +161,49 @@ export const searchUsersService = async (searchTerm: string) => {
     );
   }
 };
+
+/**
+ * Fetches all users from the backend.
+ * @param page - The page number (default: 1)
+ * @param pageSize - Number of items per page (default: 10)
+ * @returns The Axios response or undefined if an error occurs
+ */
+export const getAllUsersService = async (
+  page: number = 1,
+  pageSize: number = 10
+) => {
+  const config = { withCredentials: true };
+  try {
+    const response = await axios.get(
+      routes.flexAdmin.user.search("", page, pageSize),
+      config
+    );
+    return response;
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while fetching users"
+    );
+  }
+};
+
+/**
+ * Deletes a user by their ID.
+ * @param userId - The ID of the user to delete
+ * @returns The Axios response or undefined if an error occurs
+ */
+export const deleteUserService = async (userId: string) => {
+  const config = { withCredentials: true };
+  try {
+    const response = await axios.delete(
+      routes.flexAdmin.user.delete(userId),
+      config
+    );
+    return response;
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while deleting user"
+    );
+  }
+};

@@ -1,7 +1,15 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Edit, Trash2, Key, ChevronRight, Mail, Calendar } from "react-feather";
+import {
+  Edit,
+  Trash2,
+  Key,
+  ChevronRight,
+  Mail,
+  Calendar,
+  Lock,
+} from "react-feather";
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
 import PermissionWrapper from "@/components/common/wrappers/PermissionWrapper";
 import RoleBadge from "@/components/common/badges/RoleBadge";
@@ -57,7 +65,14 @@ const UserCard: React.FC<UserCardProps> = ({
     <div className="rounded-lg p-4 mb-3 bg-white shadow-card">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-3">
-          <GenericAvatar name={user.name} size="md" />
+          <div className="relative">
+            <GenericAvatar name={user.name} size="md" />
+            {user.status === "Restricted" && (
+              <div className="absolute -top-1 -right-1 bg-red-100 p-1 rounded-full">
+                <Lock size={12} className="text-red-600" />
+              </div>
+            )}
+          </div>
           <div>
             <h3 className="font-medium">{user.name}</h3>
             <div className="flex items-center text-sm text-gray-500">
@@ -74,7 +89,11 @@ const UserCard: React.FC<UserCardProps> = ({
               className="h-8 w-8 p-0"
               onClick={() => onEditUser(user)}
             >
-              <Edit size={16} />
+              {user.status === "Restricted" ? (
+                <Lock size={16} className="text-red-600" />
+              ) : (
+                <Edit size={16} />
+              )}
             </Button>
           </PermissionWrapper>
           <PermissionWrapper allowedPermissions={["users.delete"]}>
