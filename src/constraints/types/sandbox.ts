@@ -1,4 +1,5 @@
 import { ReactNode } from "react";
+import { ApplicationContext } from "../enums/core-enums";
 
 export type SandboxFeatureStatus =
   | "concept"
@@ -12,6 +13,7 @@ export interface Feature {
   description: string;
   status: SandboxFeatureStatus;
   component: React.ComponentType;
+  contexts?: ApplicationContext[];
 }
 
 export interface FeatureCardProps {
@@ -22,23 +24,13 @@ export interface FeatureCardProps {
 }
 
 export interface FeatureListProps {
-  features: Array<{
-    id: string;
-    title: string;
-    description: string;
-    status: SandboxFeatureStatus;
-  }>;
+  features: Array<Feature>;
   filter?: string;
   onFeatureClick: (id: string) => void;
 }
 
 export interface FeatureTabsProps {
-  features: Array<{
-    id: string;
-    title: string;
-    description: string;
-    status: SandboxFeatureStatus;
-  }>;
+  features: Array<Feature>;
   onFeatureClick: (id: string) => void;
 }
 

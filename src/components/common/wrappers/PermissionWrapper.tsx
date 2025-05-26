@@ -7,12 +7,12 @@ import GenericSpinner from "../spinners/GenericSpinner";
 import { ApplicationContext } from "@/constraints/enums/core-enums";
 import PrimaryButton from "../buttons/PrimaryButton";
 
-interface PermissionWrapperProps {
-  allowedPermissions: string[];
+type PermissionWrapperProps = {
+  allowedPermissions?: string[];
   showAccessDenied?: boolean;
   allowedContexts?: ApplicationContext[];
   children: ReactNode;
-}
+};
 
 /**
  * A wrapper component that conditionally renders children based on user permissions and application context
@@ -60,10 +60,11 @@ const PermissionWrapper = ({
 
   // Check if user has any of the allowed roles
   const hasComponentPermission =
-    !isEmpty(userDetails.permissions) &&
-    userDetails.permissions.some((permission) =>
-      allowedPermissions.includes(permission)
-    );
+    !allowedPermissions ||
+    (!isEmpty(userDetails.permissions) &&
+      userDetails.permissions.some((permission) =>
+        allowedPermissions.includes(permission)
+      ));
 
   const currentContext = isTenantSelected
     ? ApplicationContext.TENANT

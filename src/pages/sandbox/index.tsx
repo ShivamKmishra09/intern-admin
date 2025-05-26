@@ -8,6 +8,7 @@ import MioCopilot from "./components/mio/MioCopilot";
 import { Navigate } from "react-router-dom";
 import routes from "@/routes";
 import GithubVisualizations from "./components/github-visualizations";
+import { ApplicationContext } from "@/constraints/enums/core-enums";
 
 // Remove all local component declarations (FeatureCard, FeatureList, FeatureTabs, FeatureDetail, etc.)
 // and keep only the Sandbox component
@@ -22,6 +23,7 @@ const Sandbox: React.FC = () => {
       description: "AI-powered assistant for workflow automation and insights",
       status: "experimental",
       component: MioCopilot,
+      contexts: [ApplicationContext.USER],
     },
     {
       id: "tpm-demo",
@@ -29,6 +31,7 @@ const Sandbox: React.FC = () => {
       description: "Next-generation team creator & project matcher",
       status: "demo" as const,
       component: () => <Navigate to={routes.tpmWorkflows.generate()} />,
+      contexts: [ApplicationContext.TENANT],
     },
     {
       id: "github-visualizations",
@@ -36,6 +39,7 @@ const Sandbox: React.FC = () => {
       description: "Interactive repository metrics and activity dashboard",
       status: "experimental",
       component: GithubVisualizations,
+      contexts: [ApplicationContext.TENANT],
     },
   ];
 
