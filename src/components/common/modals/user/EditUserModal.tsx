@@ -18,6 +18,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { updateUserService } from "@/services/user-service";
+import { showToastMessage } from "@/utils/core-utils";
+import { ToastType } from "@/constraints/enums/core-enums";
 
 // User type definition based on the mock data structure
 type User = {
@@ -47,6 +50,7 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
   const [email, setEmail] = useState("");
   const [roles, setRoles] = useState<string[]>([]);
   const [status, setStatus] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
   const availableRoles = [
     "Admin",
@@ -64,17 +68,40 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
     }
   }, [user]);
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (user) {
-      const updatedUser = {
-        ...user,
-        name,
-        email,
-        roles,
-        status,
-      };
-      onSave(updatedUser);
-      onOpenChange(false);
+      setIsLoading(true);
+      try {
+        console.log("User data : ", user);
+        // const searchResponse = await searchUsersService(user.email);
+        // if (!searchResponse?.data?.data?.data?.[0]?._id) {
+        //   showToastMessage(ToastType.ERROR, "Could not find user in the system");
+        //   return;
+        // }
+        // const userID = searchResponse.data.data.data[0]._id;
+
+        const response = await updateUserService(user.id.toString(), {
+          name,
+          app_roles: roles,
+          account_status: status,
+        });
+
+        if (response && response.data.status === "SUCCESS") {
+          const updatedUser = {
+            ...user,
+            name,
+            roles,
+            status,
+          };
+          onSave(updatedUser);
+          showToastMessage(ToastType.SUCCESS, "User updated successfully");
+          onOpenChange(false);
+        }
+      } catch (error) {
+        showToastMessage(ToastType.ERROR, "Failed to update user");
+      } finally {
+        setIsLoading(false);
+      }
     }
   };
 
@@ -151,8 +178,11 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button onClick={handleSave} disabled={roles.length === 0}>
-            Save Changes
+          <Button
+            onClick={handleSave}
+            disabled={roles.length === 0 || isLoading}
+          >
+            {isLoading ? "Saving..." : "Save Changes"}
           </Button>
         </DialogFooter>
       </DialogContent>

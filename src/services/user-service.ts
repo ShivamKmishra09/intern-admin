@@ -108,3 +108,56 @@ export const createTenantService = async (
     return [];
   }
 };
+
+/**
+ * Updates a user's profile information.
+ * @param userId - The ID of the user to update
+ * @param updateData - The data to update (name, app_roles, user_type, account_status)
+ * @returns The Axios response or undefined if an error occurs
+ */
+export const updateUserService = async (
+  userId: string,
+  updateData: {
+    name?: string;
+    app_roles?: string[];
+    user_type?: string;
+    account_status?: string;
+  }
+) => {
+  const config = { withCredentials: true };
+  try {
+    console.log("Data to be updated : ", updateData, "\nID : ", userId);
+    const response = await axios.put(
+      routes.flexAdmin.user.update(userId),
+      updateData,
+      config
+    );
+    return response;
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while updating user"
+    );
+  }
+};
+
+/**
+ * Searches for users based on a search term.
+ * @param searchTerm - The term to search for (name or email)
+ * @returns The Axios response or undefined if an error occurs
+ */
+export const searchUsersService = async (searchTerm: string) => {
+  const config = { withCredentials: true };
+  try {
+    const response = await axios.get(
+      routes.flexAdmin.user.search(searchTerm),
+      config
+    );
+    return response;
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while searching users"
+    );
+  }
+};
