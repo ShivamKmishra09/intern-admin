@@ -42,6 +42,12 @@ export const routes = {
     project: {
       getProject: `${serviceUrls.flexAdmin}/project/overview/:projectId`,
     },
+    todo: {
+      createTodo: `${serviceUrls.flexAdmin}/todos/todo`,
+      getTodos: `${serviceUrls.flexAdmin}/todos/todo`,
+      updateTodo: `${serviceUrls.flexAdmin}/todos/:todoId`,
+      deleteTodo: `${serviceUrls.flexAdmin}/todos/:todoId`,
+    },
   },
   tpm: {
     workflows: {

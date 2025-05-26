@@ -6,11 +6,11 @@ import {
   ArrowLeft,
   Github,
   ExternalLink,
-  // BarChart,
+  BarChart,
   Users,
   // Code,
   // Video,
-  // CheckSquare,
+  CheckSquare,
 } from "lucide-react";
 // import { Project } from "@/constraints/types/project-types";
 // import { findProjectById } from "@/mocks/project-mocks";
@@ -19,21 +19,21 @@ import SecondaryButton from "@/components/common/buttons/SecondaryButton";
 import TextButton from "@/components/common/buttons/TextButton";
 import { useProjectStore } from "@/stores/project-store";
 // Import component files
-// import ProjectOverview from "./components/project-overview/ProjectOverviewTab";
+import ProjectOverview from "./components/project-overview/ProjectOverviewTab";
 import ProjectTeam from "./components/project-team/ProjectTeamTab";
 // import ProjectCode from "./components/project-code/ProjectCodeTab";
 // import MeetingsTab from "./components/project-meetings/ProjectMeetingsTab";
-// import ProjectTodos from "./components/project-todos/ProjectTodosTab";
+import ProjectTodos from "./components/project-todos/ProjectTodosTab";
 
 // Tab configuration
 const tabItems = [
-  // {
-  //   id: "overview",
-  //   label: "Overview",
-  //   description: "Project metrics and status",
-  //   icon: BarChart,
-  //   component: ProjectOverview,
-  // },
+  {
+    id: "overview",
+    label: "Overview",
+    description: "Project metrics and status",
+    icon: BarChart,
+    component: ProjectOverview,
+  },
   {
     id: "team",
     label: "Team",
@@ -41,13 +41,13 @@ const tabItems = [
     icon: Users,
     component: ProjectTeam,
   },
-  // {
-  //   id: "todo",
-  //   label: "Todo",
-  //   description: "Task checklist and progress",
-  //   icon: CheckSquare,
-  //   component: ProjectTodos,
-  // },
+  {
+    id: "todo",
+    label: "Todo",
+    description: "Task checklist and progress",
+    icon: CheckSquare,
+    component: ProjectTodos,
+  },
   // {
   //   id: "code",
   //   label: "Code",
@@ -81,7 +81,7 @@ const ProjectDetails: React.FC = () => {
     if (projectId) {
       fetchProject(projectId);
     }
-    if (!loading && projectId) console.log(project);
+    // if (!loading && projectId) console.log(project);
   }, [projectId]);
 
   // useEffect(() => {

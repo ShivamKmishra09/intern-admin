@@ -100,7 +100,7 @@ export const createTenantService = async (
   } catch (error) {
     handleError(
       error as Error,
-      "An unexpected error occurred while fetching user tenants"
+      "An unexpected error occurred while creating tenant"
     );
     return [];
   }

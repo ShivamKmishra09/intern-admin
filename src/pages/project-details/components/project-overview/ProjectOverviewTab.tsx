@@ -27,11 +27,17 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import MilestoneItem from "./MileStoneItems";
+import { useProjectStore } from "@/stores/project-store";
+import { BoxSkeleton } from "@trumio/trumio-design-system";
 
-const ProjectOverviewTab: React.FC<{ project: ProjectDetailItem }> = ({
-  project,
-}) => {
+const ProjectOverviewTab: React.FC<{ project: ProjectDetailItem }> = (
+  {
+    // project,
+  }
+) => {
   // Calculate overall project completion percentage
+  const project = useProjectStore((state) => state.project);
+  const isLoading = useProjectStore((state) => state.isLoading);
   const totalMilestones = project.milestones?.length || 0;
   const completedMilestones =
     project.milestones?.filter((m) => m.status === "Completed").length || 0;
@@ -40,6 +46,14 @@ const ProjectOverviewTab: React.FC<{ project: ProjectDetailItem }> = ({
       ? Math.round((completedMilestones / totalMilestones) * 100)
       : 0;
 
+  if (isLoading || !project) {
+    return (
+      <div className="space-y-6">
+        <BoxSkeleton className="h-[320px] rounded-lg w-full mb-4" />
+        <BoxSkeleton className="h-[220px] rounded-lg w-full" />
+      </div>
+    );
+  }
   return (
     <div className="space-y-6">
       <Card className="bg-white border-none">
@@ -152,7 +166,7 @@ const ProjectOverviewTab: React.FC<{ project: ProjectDetailItem }> = ({
               </div>
 
               <div className="mt-4">
-                {project.github.repoUrl && (
+                {project.github && project.github.repoUrl && (
                   <>
                     <h3 className="text-sm font-medium text-gray-500 mb-1">
                       GitHub Repository
@@ -183,26 +197,28 @@ const ProjectOverviewTab: React.FC<{ project: ProjectDetailItem }> = ({
                 <Users size={16} className="text-gray-500" />
                 <p className="text-gray-900">{project.teamSize} members</p>
               </div>
-
-              <div className="mt-4">
-                <h3 className="text-sm font-medium text-gray-500 mb-1">
-                  Pull Requests
-                </h3>
-                <div className="flex items-center gap-2">
-                  <GitPullRequest size={16} className="text-gray-500" />
-                  <p className="text-gray-900">
-                    <span className="font-medium text-primary">
-                      {project.pullRequestCount.open}
-                    </span>{" "}
-                    open /
-                    <span className="font-medium text-success ml-1">
-                      {project.pullRequestCount.closed}
-                    </span>{" "}
-                    closed PRs
-                  </p>
-                </div>
-              </div>
-
+              {project.pullRequestCount && (
+                <>
+                  <div className="mt-4">
+                    <h3 className="text-sm font-medium text-gray-500 mb-1">
+                      Pull Requests
+                    </h3>
+                    <div className="flex items-center gap-2">
+                      <GitPullRequest size={16} className="text-gray-500" />
+                      <p className="text-gray-900">
+                        <span className="font-medium text-primary">
+                          {project.pullRequestCount.open}
+                        </span>{" "}
+                        open /
+                        <span className="font-medium text-success ml-1">
+                          {project.pullRequestCount.closed}
+                        </span>{" "}
+                        closed PRs
+                      </p>
+                    </div>
+                  </div>
+                </>
+              )}
               <div className="mt-4">
                 <h3 className="text-sm font-medium text-gray-500 mb-1">
                   Timeline

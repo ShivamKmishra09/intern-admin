@@ -5,18 +5,25 @@ import { CSS } from "@dnd-kit/utilities";
 import PriorityBadge from "./PriorityBadge";
 import DateDisplay from "./DateDisplay";
 import ActionButton from "./ActionButton";
-import { SortableTodoItemProps } from "@/constraints/types/project-types";
+import { ProjectTodo } from "@/constraints/types/project-types";
 
-// Todo item component
+interface SortableTodoItemProps {
+  todo: ProjectTodo;
+  index?: number;
+  onToggleCompletion: (
+    id: string,
+    isChecked: boolean,
+    milestoneId: string | null
+  ) => void;
+  confirmDeleteTodo: (todo: ProjectTodo) => void;
+  openEditDialog: (todo: ProjectTodo) => void;
+}
 
 const SortableTodoItem: React.FC<SortableTodoItemProps> = ({
   todo,
-  //   index,
-  toggleTodoCompletion,
+  onToggleCompletion,
   confirmDeleteTodo,
-  //   changePriority,
   openEditDialog,
-  //   project,
 }) => {
   const {
     attributes,
@@ -39,7 +46,7 @@ const SortableTodoItem: React.FC<SortableTodoItemProps> = ({
       ref={setNodeRef}
       style={style}
       className={`flex items-start gap-3 p-3 rounded-md border transition-all ${
-        todo.completed
+        todo.isChecked
           ? "bg-gray-50 border-gray-200"
           : "bg-white border-gray-200 hover:border-primary"
       }`}
@@ -53,29 +60,31 @@ const SortableTodoItem: React.FC<SortableTodoItemProps> = ({
       </div>
 
       <button
-        onClick={() => toggleTodoCompletion(todo.id)}
+        onClick={() =>
+          onToggleCompletion(todo.id, todo.isChecked, todo.milestoneId)
+        }
         className={`flex-shrink-0 mt-1 h-5 w-5 rounded border flex items-center justify-center transition-colors ${
-          todo.completed
+          todo.isChecked
             ? "bg-success border-success text-white"
             : "border-gray-300 hover:border-primary hover:bg-primary/10"
         }`}
-        aria-label={todo.completed ? "Mark as incomplete" : "Mark as complete"}
+        aria-label={todo.isChecked ? "Mark as incomplete" : "Mark as complete"}
       >
-        {todo.completed && <Check size={12} />}
+        {todo.isChecked && <Check size={12} />}
       </button>
 
       <div className="flex-grow min-w-0">
         <div>
           <p
             className={`text-sm ${
-              todo.completed ? "text-gray-500 line-through" : "text-gray-800"
+              todo.isChecked ? "text-gray-500 line-through" : "text-gray-800"
             }`}
           >
-            {todo.text}
+            {todo.name}
           </p>
           <div className="flex flex-wrap items-center gap-2 mt-1">
             <PriorityBadge priority={todo.priority} />
-            <DateDisplay date={todo.createdAt.toString()} />
+            <DateDisplay date={todo.createdAt} />
           </div>
         </div>
       </div>
@@ -91,7 +100,7 @@ const SortableTodoItem: React.FC<SortableTodoItemProps> = ({
         <ActionButton
           icon={<Trash2 size={16} />}
           label="Delete todo"
-          onClick={() => confirmDeleteTodo(todo.id)}
+          onClick={() => confirmDeleteTodo(todo)}
           className="text-error opacity-70 hover:opacity-100"
         />
       </div>

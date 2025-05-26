@@ -24,9 +24,10 @@ export enum LayoutType {
 }
 
 export enum Priority {
-  High = "High",
-  Medium = "Medium",
-  Low = "Low",
+  ALL = "All",
+  HIGH = "HIGH",
+  MEDIUM = "MEDIUM",
+  LOW = "LOW",
 }
 
 export enum UserType {
@@ -60,4 +61,21 @@ export interface Document {
   downloadUrl: string;
   size: number;
   createdAt: number;
+}
+
+export enum AccordionType {
+  SINGLE = "single",
+  MULTIPLE = "multiple",
+}
+
+export enum ProjectTodoStatus {
+  ALL = "All",
+  PENDING = "Pending",
+  COMPLETED = "Completed",
+}
+
+export enum ProjectTodoSortBy {
+  DEFAULT = "default",
+  PRIORITY = "priority",
+  DATE = "date",
 }

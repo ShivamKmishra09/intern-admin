@@ -104,7 +104,22 @@ export interface Todo {
   priority: "High" | "Medium" | "Low";
   assignee?: string;
   createdAt: Date;
+  milestoneId?: string | null;
+  projectId?: string | null;
 }
+
+export type ProjectTodo = {
+  id: string;
+  name: string;
+  priority: string;
+  isChecked: boolean;
+  seq: number;
+  projectId: string;
+  milestoneId: string | null;
+  createdAt: number;
+  updatedAt: number;
+  isDeleted: boolean;
+};
 
 export interface Milestone {
   id: string;
@@ -228,13 +243,13 @@ export interface ProjectMeetingsProps {
 }
 
 export interface SortableTodoItemProps {
-  todo: Todo;
+  todo: ProjectTodo;
   index: number;
   toggleTodoCompletion: (id: string) => void;
   confirmDeleteTodo: (id: string) => void;
   changePriority: (id: string, priority: Priority) => void;
   openEditDialog: (todo: Todo) => void;
-  project: Project;
+  project: ProjectDetailItem;
 }
 
 export type ProjectListMeta = {
@@ -251,10 +266,42 @@ export type ProjectListMetadata = {
   hasNextPage: boolean;
 };
 
+export type UpdateTodo = {
+  name?: string;
+  priority?: string;
+  isChecked?: boolean;
+  milestoneId?: string | null;
+  projectId?: string | null;
+  todoId: string;
+};
+
+export type AddTodo = {
+  name: string;
+  priority: string;
+  milestoneId?: string | null;
+  projectId?: string | null;
+};
+
+export type ProjectTodos = {
+  data: ProjectTodo[];
+  isLoading: boolean;
+};
+
+export type MilestoneTodos = {
+  data: ProjectTodo[];
+  milestoneId: string;
+  isLoading: boolean;
+};
+
 export type ProjectDetailState = {
   isLoading: boolean;
   project: ProjectDetailItem;
+
+  isTeamLoading: boolean;
   teamMembers: TeamMember[];
+
+  projectTodos: ProjectTodos;
+  milestoneTodos: MilestoneTodos[];
 };
 
 export type ProjectDetailActions = {
@@ -267,6 +314,18 @@ export type ProjectDetailActions = {
     options?: { force?: boolean }
   ) => void;
   resetProjectDetails: () => void;
+  fetchProjectTodos: (
+    projectId: string | null,
+    milestoneId?: string | null,
+    options?: { force?: boolean }
+  ) => void;
+  createProjectTodo: (todo: AddTodo) => void;
+  updateProjectTodo: (update: UpdateTodo) => void;
+  deleteProjectTodo: (
+    todoId: string,
+    projectId: string,
+    milestoneId?: string | null
+  ) => void;
 };
 
 export type ProjectDetailStore = ProjectDetailState & ProjectDetailActions;

@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Card,
   CardContent,
@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { CheckSquare } from "lucide-react";
-import { Project, Todo } from "@/constraints/types/project-types";
+import { ProjectDetailItem } from "@/constraints/types/project-types";
 import {
   DndContext,
   closestCenter,
@@ -16,10 +16,10 @@ import {
   PointerSensor,
   useSensor,
   useSensors,
-  DragEndEvent,
+  // DragEndEvent,
 } from "@dnd-kit/core";
 import {
-  arrayMove,
+  // arrayMove,
   SortableContext,
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
@@ -32,47 +32,51 @@ import SortableTodoItem from "./components/SortableTodoItem";
 import AddTodoForm from "./components/AddTodoForm";
 import TodoProgress from "./components/TodoProgress";
 import SearchInput from "./components/SearchInput";
+import { CustomAccordion } from "@trumio/trumio-design-system";
+import { AccordionType } from "@/constraints/enums/core-enums";
+import { ProjectTodo } from "@/constraints/types/project-types";
+import { useProjectStore } from "@/stores/project-store";
+import { BoxSkeleton } from "@trumio/trumio-design-system";
+import {
+  Priority,
+  ProjectTodoStatus,
+  ProjectTodoSortBy,
+} from "@/constraints/enums/core-enums";
 
-const ProjectTodosTab: React.FC<{ project: Project }> = ({ project }) => {
-  const [todos, setTodos] = useState<Todo[]>(
-    project.todos || [
-      {
-        id: "1",
-        text: "Set up project repository",
-        completed: true,
-        priority: "High",
-        createdAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
-      },
-      {
-        id: "2",
-        text: "Create initial wireframes",
-        completed: false,
-        priority: "Medium",
-        createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
-      },
-      {
-        id: "3",
-        text: "Implement authentication flow",
-        completed: false,
-        priority: "High",
-        createdAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
-      },
-    ]
-  );
+const ProjectTodosTab: React.FC<{ project: ProjectDetailItem }> = ({
+  project,
+}) => {
+  // Store selectors - only using active features
+  const {
+    projectTodos,
+    milestoneTodos,
+    fetchProjectTodos,
+    createProjectTodo,
+    updateProjectTodo,
+    deleteProjectTodo,
+  } = useProjectStore();
 
-  const [newTodoText, setNewTodoText] = useState("");
-  const [editingTodo, setEditingTodo] = useState<Todo | null>(null);
+  const [editingTodo, setEditingTodo] = useState<ProjectTodo | null>(null);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
-  const [editingText, setEditingText] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
-  const [priorityFilter, setPriorityFilter] = useState<string>("All");
-  const [statusFilter, setStatusFilter] = useState<string>("All");
-  const [todoToDelete, setTodoToDelete] = useState<string | null>(null);
+  const [priorityFilter, setPriorityFilter] = useState("All");
+  const [statusFilter, setStatusFilter] = useState("All");
+  const [todoToDelete, setTodoToDelete] = useState<ProjectTodo | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [sortOrder, setSortOrder] = useState<"default" | "priority" | "date">(
     "default"
   );
-  const newTodoInputRef = useRef<HTMLInputElement | null>(null);
+  const [showForm, setShowForm] = useState(false);
+
+  useEffect(() => {
+    // Fetch project-level todos
+    fetchProjectTodos(project.id, null);
+
+    // Fetch todos for each milestone
+    (project.milestones || []).forEach((milestone) => {
+      fetchProjectTodos(project.id, milestone.id);
+    });
+  }, [project.id, project.milestones?.length, fetchProjectTodos]);
 
   // DnD sensors setup
   const sensors = useSensors(
@@ -86,50 +90,13 @@ const ProjectTodosTab: React.FC<{ project: Project }> = ({ project }) => {
     })
   );
 
-  const addTodo = () => {
-    if (newTodoText.trim() === "") {
-      return;
-    }
-
-    const newTodo: Todo = {
-      id: Date.now().toString(),
-      text: newTodoText,
-      completed: false,
-      priority: "Medium",
-      createdAt: new Date(),
-    };
-
-    setTodos([...todos, newTodo]);
-    setNewTodoText("");
-  };
-
-  const confirmDeleteTodo = (id: string) => {
-    setTodoToDelete(id);
+  const confirmDeleteTodo = (todo: ProjectTodo) => {
+    setTodoToDelete(todo);
     setIsDeleteDialogOpen(true);
   };
 
-  const deleteTodo = () => {
-    if (todoToDelete) {
-      setTodos(todos.filter((todo) => todo.id !== todoToDelete));
-      setIsDeleteDialogOpen(false);
-      setTodoToDelete(null);
-    }
-  };
-
-  const toggleTodoCompletion = (id: string) => {
-    setTodos(
-      todos.map((todo) => {
-        if (todo.id === id) {
-          return { ...todo, completed: !todo.completed };
-        }
-        return todo;
-      })
-    );
-  };
-
-  const openEditDialog = (todo: Todo) => {
+  const openEditDialog = (todo: ProjectTodo) => {
     setEditingTodo(todo);
-    setEditingText(todo.text);
     setIsEditDialogOpen(true);
   };
 
@@ -138,253 +105,347 @@ const ProjectTodosTab: React.FC<{ project: Project }> = ({ project }) => {
     setEditingTodo(null);
   };
 
-  const saveEditing = () => {
-    if (editingText.trim() === "" || !editingTodo) {
-      return;
-    }
-
-    setTodos(
-      todos.map((todo) =>
-        todo.id === editingTodo.id ? { ...todo, text: editingText } : todo
-      )
-    );
-    closeEditDialog();
-  };
-
-  const changePriority = (id: string, priority: "High" | "Medium" | "Low") => {
-    setTodos(
-      todos.map((todo) => {
-        if (todo.id === id) {
-          return { ...todo, priority };
-        }
-        return todo;
-      })
-    );
-  };
-
-  const handleDragEnd = (event: DragEndEvent) => {
-    const { active, over } = event;
-
-    if (over && active.id !== over.id) {
-      setTodos((items) => {
-        const oldIndex = items.findIndex((item) => item.id === active.id);
-        const newIndex = items.findIndex((item) => item.id === over.id);
-
-        return arrayMove(items, oldIndex, newIndex);
-      });
-    }
-  };
-
-  const sortTodos = (todos: Todo[]) => {
+  // Filtering and sorting functions
+  const sortTodos = (todos: ProjectTodo[]) => {
     const todosCopy = [...todos];
-
     const sortStrategies = {
       priority: () =>
         todosCopy.sort((a, b) => {
-          const priorityOrder = { High: 0, Medium: 1, Low: 2 };
+          const priorityOrder = { HIGH: 0, MEDIUM: 1, LOW: 2 };
           return (
             priorityOrder[a.priority as keyof typeof priorityOrder] -
             priorityOrder[b.priority as keyof typeof priorityOrder]
           );
         }),
-      date: () =>
-        todosCopy.sort(
-          (a, b) =>
-            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-        ),
+      date: () => todosCopy.sort((a, b) => b.createdAt - a.createdAt),
       default: () => todosCopy,
     };
-
     return sortStrategies[sortOrder]();
   };
 
-  const filteredTodos = sortTodos(
-    todos.filter((todo) => {
-      const matchesSearch = todo.text
-        .toLowerCase()
-        .includes(searchTerm.toLowerCase());
-      const matchesPriority =
-        priorityFilter === "All" || todo.priority === priorityFilter;
-      const matchesStatus =
-        statusFilter === "All" ||
-        (statusFilter === "Completed" && todo.completed) ||
-        (statusFilter === "Pending" && !todo.completed);
+  const filterTodos = (todos: ProjectTodo[]) => {
+    return sortTodos(
+      todos.filter((todo) => {
+        const matchesSearch = todo.name
+          .toLowerCase()
+          .includes(searchTerm.toLowerCase());
+        const matchesPriority =
+          priorityFilter === ProjectTodoStatus.ALL ||
+          todo.priority === priorityFilter;
+        const matchesStatus =
+          statusFilter === ProjectTodoStatus.ALL ||
+          (statusFilter === ProjectTodoStatus.COMPLETED && todo.isChecked) ||
+          (statusFilter === ProjectTodoStatus.PENDING && !todo.isChecked);
+        return matchesSearch && matchesPriority && matchesStatus;
+      })
+    );
+  };
 
-      return matchesSearch && matchesPriority && matchesStatus;
-    })
-  );
-
-  const completedCount = todos.filter((todo) => todo.completed).length;
-
-  const focusNewTodoInput = () => {
-    if (newTodoInputRef.current) {
-      newTodoInputRef.current.focus();
-    }
+  const handleCreateTodo = () => {
+    setShowForm(true);
   };
 
   // Priority filter options
   const priorityOptions = [
-    { value: "All", label: "All" },
+    { value: Priority.ALL, label: Priority.ALL },
     {
-      value: "High",
-      label: "High",
-      badge: (
-        <Badge variant="destructive" className="mr-2">
-          High
-        </Badge>
-      ),
+      value: Priority.HIGH,
+      label: Priority.HIGH,
+      badge: <Badge variant="destructive">High</Badge>,
     },
     {
-      value: "Medium",
-      label: "Medium",
-      badge: (
-        <Badge variant="default" className="mr-2">
-          Medium
-        </Badge>
-      ),
+      value: Priority.MEDIUM,
+      label: Priority.MEDIUM,
+      badge: <Badge variant="secondary">Medium</Badge>,
     },
     {
-      value: "Low",
-      label: "Low",
-      badge: (
-        <Badge variant="secondary" className="mr-2">
-          Low
-        </Badge>
-      ),
+      value: Priority.LOW,
+      label: Priority.LOW,
+      badge: <Badge variant="outline">Low</Badge>,
     },
   ];
 
   // Status filter options
   const statusOptions = [
-    { value: "All", label: "All" },
-    { value: "Completed", label: "Completed" },
-    { value: "Pending", label: "Pending" },
+    { value: ProjectTodoStatus.ALL, label: ProjectTodoStatus.ALL },
+    { value: ProjectTodoStatus.COMPLETED, label: ProjectTodoStatus.COMPLETED },
+    { value: ProjectTodoStatus.PENDING, label: ProjectTodoStatus.PENDING },
   ];
 
   // Sort options
   const sortOptions = [
-    { value: "default", label: "Default" },
-    { value: "priority", label: "Priority" },
-    { value: "date", label: "Date" },
+    { value: ProjectTodoSortBy.DEFAULT, label: ProjectTodoSortBy.DEFAULT },
+    { value: ProjectTodoSortBy.PRIORITY, label: ProjectTodoSortBy.PRIORITY },
+    { value: ProjectTodoSortBy.DATE, label: ProjectTodoSortBy.DATE },
+  ];
+
+  const handleAddTodo = (
+    data: { name: string; priority: Priority },
+    milestoneId: string | null
+  ) => {
+    createProjectTodo({
+      name: data.name,
+      priority: data.priority,
+      milestoneId,
+      projectId: project.id,
+    });
+  };
+
+  const handleEditTodo = (data: { name?: string; priority?: Priority }) => {
+    if (editingTodo) {
+      updateProjectTodo({
+        todoId: editingTodo.id,
+        name: data.name || editingTodo.name,
+        priority: data.priority || editingTodo.priority,
+        milestoneId: editingTodo.milestoneId,
+        projectId: project.id,
+      });
+      closeEditDialog();
+    }
+  };
+
+  const handleToggleTodoCompletion = (
+    id: string,
+    isChecked: boolean,
+    milestoneId: string | null
+  ) => {
+    updateProjectTodo({
+      todoId: id,
+      isChecked: !isChecked,
+      milestoneId: milestoneId,
+      projectId: project.id,
+    });
+  };
+  const handleDeleteTodo = () => {
+    if (todoToDelete) {
+      deleteProjectTodo(todoToDelete.id, project.id, todoToDelete.milestoneId);
+      setTodoToDelete(null);
+      setIsDeleteDialogOpen(false);
+    }
+  };
+  // Get filtered project todos
+  const filteredProjectTodos = filterTodos(projectTodos.data || []);
+  const completedProjectTodos = filteredProjectTodos.filter(
+    (todo) => todo.isChecked
+  ).length;
+
+  // Milestone sections with filtered todos
+  const sortedMilestoneSections = (project.milestones || [])
+    .slice()
+    .sort((a, b) => a.sequence - b.sequence)
+    .map((milestone) => {
+      const milestoneTodoEntry = milestoneTodos.find(
+        (m) => m.milestoneId === milestone.id
+      );
+      const todos = milestoneTodoEntry ? milestoneTodoEntry.data : [];
+      const isLoading = milestoneTodoEntry
+        ? milestoneTodoEntry.isLoading
+        : false;
+      const filteredTodos = filterTodos(todos);
+      return {
+        milestone,
+        todos: filteredTodos,
+        isLoading,
+        completedCount: filteredTodos.filter((todo) => todo.isChecked).length,
+        totalCount: filteredTodos.length,
+      };
+    });
+
+  const renderProgressIndicator = (completed: number, total: number) => {
+    if (total === 0) {
+      return (
+        <div className="flex items-center gap-2">
+          <Badge variant="outline" className="text-xs">
+            No todos
+          </Badge>
+        </div>
+      );
+    }
+    return <TodoProgress completed={completed} total={total} />;
+  };
+
+  const milestoneSections = sortedMilestoneSections.map(
+    ({ milestone, todos, isLoading, completedCount, totalCount }) => ({
+      value: milestone.id,
+      trigger: (
+        <div className="flex items-center justify-between w-full">
+          <span>{milestone.name}</span>
+          <div className="flex items-center gap-2">
+            {renderProgressIndicator(completedCount, totalCount)}
+          </div>
+        </div>
+      ),
+      content: (
+        <>
+          {todos.length > 0 && (
+            <AddTodoForm onAdd={(data) => handleAddTodo(data, milestone.id)} />
+          )}
+          {isLoading ? (
+            <div className="flex flex-col gap-2 p-4">
+              <BoxSkeleton className="h-10 w-full rounded-md" />
+              <BoxSkeleton className="h-10 w-full rounded-md" />
+              <BoxSkeleton className="h-10 w-full rounded-md" />
+            </div>
+          ) : todos.length === 0 ? (
+            <>
+              <EmptyTodoState
+                hasTodos={false}
+                onCreateTodo={handleCreateTodo}
+              />
+              {showForm && (
+                <AddTodoForm
+                  onAdd={(data) => handleAddTodo(data, milestone.id)}
+                />
+              )}
+            </>
+          ) : (
+            <DndContext
+              sensors={sensors}
+              collisionDetection={closestCenter}
+              // onDragEnd={handleDragEnd} // Commented out for now
+            >
+              <SortableContext
+                items={todos.map((todo) => todo.id)}
+                strategy={verticalListSortingStrategy}
+              >
+                {todos.map((todo, index) => (
+                  <SortableTodoItem
+                    key={todo.id}
+                    todo={todo}
+                    index={index}
+                    onToggleCompletion={handleToggleTodoCompletion}
+                    confirmDeleteTodo={confirmDeleteTodo}
+                    openEditDialog={openEditDialog}
+                  />
+                ))}
+              </SortableContext>
+            </DndContext>
+          )}
+        </>
+      ),
+    })
+  );
+
+  const accordionSections = [
+    {
+      value: "project-todos",
+      trigger: (
+        <div className="flex items-center justify-between w-full">
+          <span>Project Todos</span>
+          <div className="flex items-center gap-2">
+            {renderProgressIndicator(
+              completedProjectTodos,
+              filteredProjectTodos.length
+            )}
+          </div>
+        </div>
+      ),
+      content: (
+        <>
+          {filteredProjectTodos.length > 0 && (
+            <AddTodoForm onAdd={(data) => handleAddTodo(data, null)} />
+          )}
+          {projectTodos.isLoading ? (
+            <div className="flex flex-col gap-2 p-4">
+              <BoxSkeleton className="h-10 w-full rounded-md" />
+              <BoxSkeleton className="h-10 w-full rounded-md" />
+              <BoxSkeleton className="h-10 w-full rounded-md" />
+            </div>
+          ) : filteredProjectTodos.length === 0 ? (
+            <>
+              <EmptyTodoState
+                hasTodos={false}
+                onCreateTodo={handleCreateTodo}
+              />
+              {showForm && (
+                <AddTodoForm onAdd={(data) => handleAddTodo(data, null)} />
+              )}
+            </>
+          ) : (
+            <DndContext
+              sensors={sensors}
+              collisionDetection={closestCenter}
+              // onDragEnd={handleDragEnd} // Commented out for now
+            >
+              <SortableContext
+                items={filteredProjectTodos.map((todo) => todo.id)}
+                strategy={verticalListSortingStrategy}
+              >
+                {filteredProjectTodos.map((todo, index) => (
+                  <SortableTodoItem
+                    key={todo.id}
+                    todo={todo}
+                    index={index}
+                    onToggleCompletion={handleToggleTodoCompletion}
+                    confirmDeleteTodo={confirmDeleteTodo}
+                    openEditDialog={openEditDialog}
+                  />
+                ))}
+              </SortableContext>
+            </DndContext>
+          )}
+        </>
+      ),
+    },
+    ...milestoneSections,
   ];
 
   return (
-    <div className="space-y-6">
-      <Card className="h-full bg-white border-none">
-        <CardHeader className="pb-2">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <CardTitle className="flex items-center gap-2 text-primary">
-                <CheckSquare size={20} />
-                Todo List
-              </CardTitle>
-              <CardDescription>Track and manage project tasks</CardDescription>
-            </div>
-            <div className="mt-2 sm:mt-0">
-              <TodoProgress completed={completedCount} total={todos.length} />
-            </div>
-          </div>
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <CheckSquare className="h-5 w-5" />
+          Todo List
+        </CardTitle>
+        <CardDescription>Track and manage project tasks</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {/* Search and Filters */}
+        <div className="flex flex-wrap gap-2">
+          <SearchInput value={searchTerm} onChange={setSearchTerm} />
+          <FilterDropdown
+            label="Priority"
+            options={priorityOptions}
+            currentValue={priorityFilter}
+            onChange={setPriorityFilter}
+          />
+          <FilterDropdown
+            options={statusOptions}
+            currentValue={statusFilter}
+            onChange={setStatusFilter}
+            label="Status"
+          />
+          <FilterDropdown
+            options={sortOptions}
+            currentValue={sortOrder}
+            onChange={(value) => setSortOrder(value as ProjectTodoSortBy)}
+            label="Sort by"
+          />
+        </div>
 
-          <div className="mt-4 flex flex-col sm:flex-row gap-3">
-            <SearchInput value={searchTerm} onChange={setSearchTerm} />
-            <div className="flex gap-2 flex-wrap">
-              <FilterDropdown
-                label="Priority"
-                currentValue={priorityFilter}
-                options={priorityOptions}
-                onChange={setPriorityFilter}
-              />
+        <CustomAccordion
+          type={AccordionType.MULTIPLE}
+          sections={accordionSections}
+        />
 
-              <FilterDropdown
-                label="Status"
-                currentValue={statusFilter}
-                options={statusOptions}
-                onChange={setStatusFilter}
-              />
+        <EditTodoModal
+          isOpen={isEditDialogOpen}
+          onClose={closeEditDialog}
+          todo={editingTodo}
+          saveEditing={(data) => {
+            handleEditTodo(data);
+          }}
+        />
 
-              <FilterDropdown
-                label="Sort"
-                currentValue={
-                  sortOrder.charAt(0).toUpperCase() + sortOrder.slice(1)
-                }
-                options={sortOptions}
-                onChange={(value) =>
-                  setSortOrder(value as "default" | "priority" | "date")
-                }
-              />
-            </div>
-          </div>
-
-          <div className="mt-4">
-            <AddTodoForm
-              newTodoText={newTodoText}
-              setNewTodoText={setNewTodoText}
-              addTodo={addTodo}
-              inputRef={newTodoInputRef}
-            />
-          </div>
-        </CardHeader>
-
-        <CardContent>
-          <div className="space-y-2">
-            {filteredTodos.length === 0 ? (
-              <EmptyTodoState
-                hasTodos={todos.length > 0}
-                onCreateTodo={focusNewTodoInput}
-              />
-            ) : (
-              <DndContext
-                sensors={sensors}
-                collisionDetection={closestCenter}
-                onDragEnd={handleDragEnd}
-              >
-                <SortableContext
-                  items={filteredTodos.map((todo) => todo.id)}
-                  strategy={verticalListSortingStrategy}
-                >
-                  <div className="space-y-2">
-                    {filteredTodos.map((todo, index) => (
-                      <SortableTodoItem
-                        key={todo.id}
-                        todo={todo}
-                        index={index}
-                        toggleTodoCompletion={toggleTodoCompletion}
-                        confirmDeleteTodo={confirmDeleteTodo}
-                        changePriority={changePriority}
-                        openEditDialog={openEditDialog}
-                        project={project}
-                      />
-                    ))}
-                  </div>
-                </SortableContext>
-              </DndContext>
-            )}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Edit Todo Modal */}
-      <EditTodoModal
-        isOpen={isEditDialogOpen}
-        onClose={closeEditDialog}
-        todo={editingTodo}
-        editingText={editingText}
-        setEditingText={setEditingText}
-        saveEditing={saveEditing}
-        changePriority={changePriority}
-      />
-
-      {/* Delete Confirmation Modal */}
-      <DeleteConfirmationModal
-        isOpen={isDeleteDialogOpen}
-        onOpenChange={setIsDeleteDialogOpen}
-        onConfirm={deleteTodo}
-        title="Confirm Deletion"
-        description="Are you sure you want to delete this todo? This action cannot be undone."
-        cancelText="Cancel"
-        confirmText="Delete"
-      />
-    </div>
+        <DeleteConfirmationModal
+          isOpen={isDeleteDialogOpen}
+          onOpenChange={() => setIsDeleteDialogOpen(false)}
+          onConfirm={() => handleDeleteTodo()}
+          title="Delete Todo"
+          description="Are you sure you want to delete this todo? This action cannot be undone."
+        />
+      </CardContent>
+    </Card>
   );
 };
 

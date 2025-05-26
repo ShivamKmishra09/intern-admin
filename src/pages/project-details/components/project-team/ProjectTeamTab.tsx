@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Users, Mail } from "lucide-react";
 import {
   Card,
@@ -16,13 +16,30 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Badge } from "@/components/ui/badge";
+import { useProjectStore } from "@/stores/project-store";
+import { useParams } from "react-router-dom";
+import { BoxSkeleton } from "@trumio/trumio-design-system";
 
 const ProjectTeamTab: React.FC<{ project: ProjectDetailItem }> = ({
   project,
 }) => {
+  const { projectId } = useParams<{ projectId: string }>();
+  // const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
+  const teamMembers = useProjectStore((state) => state.teamMembers);
+  const fetchMembers = useProjectStore(
+    (state) => state.fetchProjectTeamDetails
+  );
+  const loading = useProjectStore((store) => store.isTeamLoading);
+  useEffect(() => {
+    // Fetch project data
+    if (projectId) {
+      fetchMembers(projectId);
+    }
+    if (!loading && projectId) console.log(project);
+  }, [projectId]);
 
-  const filteredTeam = project.team?.filter(
+  const filteredTeam = teamMembers?.filter(
     (member) =>
       member.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       member.role.toLowerCase().includes(searchTerm.toLowerCase())
@@ -56,7 +73,13 @@ const ProjectTeamTab: React.FC<{ project: ProjectDetailItem }> = ({
         </div>
       </CardHeader>
       <CardContent>
-        {filteredTeam?.length === 0 ? (
+        {loading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {[...Array(3)].map((_, idx) => (
+              <BoxSkeleton key={idx} className="h-[120px] rounded-lg w-full" />
+            ))}
+          </div>
+        ) : filteredTeam?.length === 0 ? (
           <div className="text-center py-8 text-gray-500">
             No team members found matching your search.
           </div>

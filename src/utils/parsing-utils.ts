@@ -17,6 +17,7 @@ import {
   Milestone,
   MilestoneSubmission,
   TeamMember,
+  ProjectTodo,
 } from "@/constraints/types/project-types";
 
 /**
@@ -339,5 +340,20 @@ export const parseProjectTeam = (team: any): TeamMember[] => {
     tool: member.tool,
     avtarUrl: member?.avatar_url ?? "",
     email: member.email ?? "",
+  }));
+};
+
+export const parseProjectTodos = (todos: any[]): ProjectTodo[] => {
+  return todos.map((todo: any) => ({
+    id: todo._id,
+    name: todo.name,
+    priority: todo.priority,
+    isChecked: todo.is_checked,
+    seq: todo.seq,
+    projectId: todo.project_id,
+    milestoneId: todo.milestone_id ?? null,
+    createdAt: todo.created_at,
+    updatedAt: todo.updated_at,
+    isDeleted: todo.is_deleted,
   }));
 };

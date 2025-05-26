@@ -497,3 +497,85 @@ export const mockProjects: Project[] = Array.from({ length: 20 }, (_, i) => ({
     Date.now() - Math.floor(Math.random() * 1000000000)
   ).toISOString(),
 }));
+
+export const mockProject = {
+  data: {
+    project_id: "proj-1",
+    name: "Project 1",
+    description: "A real project description",
+    status: {
+      nda_signed: true,
+      secondary_status: "SIGN_CONTRACT",
+      project_status: "DRAFT",
+    },
+    github: {
+      repository: "github.com/org/project-1",
+      branch: "main",
+    },
+    team: {
+      size: 5,
+      members: [],
+    },
+    pull_requests: {
+      total: 10,
+      open: 2,
+      closed: 8,
+      merged: 5,
+    },
+    timeline: {
+      created_at: 1710000000,
+      updated_at: 1711000000,
+    },
+    milestones_progress: {
+      completed_milestones: 2,
+      total_milestones: 5,
+    },
+    milestones_overview: [
+      {
+        milestone_id: "m1",
+        name: "Design",
+        description: "Design phase",
+        seq: 1,
+        status: "Completed",
+        start_date: 1710000000,
+        end_date: 1710100000,
+        team_members: [],
+        submissions: [],
+      },
+    ],
+  },
+};
+
+export const mockProjectTeam = {
+  project_id: "67220e9db2f3469fd917186d",
+  members: [
+    {
+      user_id: "64e373744556ff69c1e31be5",
+      email: "test1@gmail.com",
+      name: "test1",
+      image_uri: "https://example.com/test1.jpg",
+      role: "Developer",
+      skills: ["6486a65e34730cac6a48042b"],
+      tools: ["6486a6c33cf46b7a02d8bde2"],
+    },
+    {
+      user_id: "64e3774eddb6aade15392441",
+      email: "test2@gmail.com",
+      name: "test2",
+      image_uri: "https://example.com/test2.jpg",
+      role: "Developer",
+      skills: [".NET Framework", "C#"],
+      tools: ["Visual Studio", "SQL Server"],
+    },
+    {
+      user_id: "64e3794eddb6aade15392442",
+      email: "test3@gmail.com",
+      name: "test3",
+      image_uri: "https://example.com/test3.jpg",
+      role: "Developer",
+      skills: [".NET Framework", "C#"],
+      tools: ["Visual Studio", "SQL Server"],
+    },
+  ],
+  is_deleted: false,
+};

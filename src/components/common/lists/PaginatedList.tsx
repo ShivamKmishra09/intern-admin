@@ -1,8 +1,8 @@
 import { ParsedPaginatedData } from "@/constraints/types/core-types";
 import { cn } from "@/lib/utils";
 import React, { useEffect, useState, useRef, useCallback } from "react";
-import GenericSpinner from "@/components/common/spinners/GenericSpinner";
-
+// import GenericSpinner from "@/components/common/spinners/GenericSpinner";
+import { BoxSkeleton } from "@trumio/trumio-design-system";
 /**
  * Metadata for pagination state
  */
@@ -32,7 +32,13 @@ function PaginatedList<T>({
   renderItem,
   loadMore,
   pageSize = 10,
-  loader = <GenericSpinner className="size-10" />,
+  loader = (
+    <div className="flex flex-col gap-2">
+      {[...Array(2)].map((_, idx) => (
+        <BoxSkeleton key={idx} className="h-65 w-full rounded-lg" />
+      ))}
+    </div>
+  ),
   className,
   reset,
 }: {
