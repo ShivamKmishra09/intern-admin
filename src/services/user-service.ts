@@ -17,7 +17,10 @@ export const getUserDetailsService = async () => {
     const response = await axios.get(routes.flexAdmin.user.me, config);
     return parseUserDetails(response.data.data);
   } catch (error) {
-    console.error("Error fetching user details:", error);
+    handleError(
+      error as Error,
+      "An unexpected error occurred while fetching user details"
+    );
   }
 };
 
