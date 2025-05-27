@@ -49,13 +49,11 @@ const FilterSortBar: React.FC<FilterSortBarProps> = ({
     "Support Agent",
   ];
   const statusOptions = [
-    { value: "", label: "All Status" },
     { value: "ACTIVE", label: "Active" },
     { value: "INACTIVE", label: "Inactive" },
   ];
 
   const sortOptions = [
-    { value: "", label: "Default" },
     { value: "name", label: "Name (A-Z)" },
     { value: "last_active", label: "Last Active" },
   ];
@@ -126,11 +124,11 @@ const FilterSortBar: React.FC<FilterSortBarProps> = ({
               <div>
                 <h4 className="font-medium mb-2">Filter by Status</h4>
                 <Select
-                  value={selectedStatus}
-                  onValueChange={setSelectedStatus}
+                  value={selectedStatus || undefined}
+                  onValueChange={(value) => setSelectedStatus(value || "")}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select status" />
+                    <SelectValue placeholder="All Status" />
                   </SelectTrigger>
                   <SelectContent>
                     {statusOptions.map((option) => (
@@ -145,11 +143,14 @@ const FilterSortBar: React.FC<FilterSortBarProps> = ({
           </DropdownMenuContent>
         </DropdownMenu>
 
-        <Select value={sortBy} onValueChange={setSortBy}>
+        <Select
+          value={sortBy || undefined}
+          onValueChange={(value) => setSortBy(value || "")}
+        >
           <SelectTrigger className="w-48">
             <div className="flex items-center gap-2">
               <ArrowUp size={16} />
-              <SelectValue placeholder="Sort by" />
+              <SelectValue placeholder="Default Sort" />
             </div>
           </SelectTrigger>
           <SelectContent>
@@ -174,7 +175,7 @@ const FilterSortBar: React.FC<FilterSortBarProps> = ({
         )}
       </div>
 
-      {(selectedRoles.length > 0 || selectedStatus) && (
+      {(selectedRoles.length > 0 || selectedStatus || sortBy) && (
         <div className="flex items-center gap-2">
           {selectedRoles.map((role) => (
             <Badge
@@ -198,6 +199,16 @@ const FilterSortBar: React.FC<FilterSortBarProps> = ({
                 size={12}
                 className="cursor-pointer hover:text-red-500"
                 onClick={() => setSelectedStatus("")}
+              />
+            </Badge>
+          )}
+          {sortBy && (
+            <Badge variant="secondary" className="flex items-center gap-1">
+              Sort: {sortOptions.find((s) => s.value === sortBy)?.label}
+              <X
+                size={12}
+                className="cursor-pointer hover:text-red-500"
+                onClick={() => setSortBy("")}
               />
             </Badge>
           )}

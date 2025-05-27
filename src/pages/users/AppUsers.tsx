@@ -334,7 +334,7 @@ const AppUsersPage: React.FC = () => {
               />
 
               {/* Users List */}
-              <div className="block">
+              <div className="block mt-6">
                 {isLoading ? (
                   <div className="text-center py-8 text-gray-500">
                     Loading users...
