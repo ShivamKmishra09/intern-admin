@@ -6,13 +6,12 @@ interface UserStatusBadgeProps {
 }
 
 const UserStatusBadge: React.FC<UserStatusBadgeProps> = ({ status }) => {
+  const isActive = status === "Active" || status === "ACTIVE";
   return (
     <Badge
-      variant={status === "Active" ? "default" : "outline"}
+      variant={isActive ? "default" : "outline"}
       className={
-        status === "Active"
-          ? "bg-green-100 text-green-800"
-          : "bg-gray-100 text-gray-800"
+        isActive ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"
       }
     >
       {status}
