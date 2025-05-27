@@ -22,15 +22,19 @@ import { updateUserService } from "@/services/user-service";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
 
-// User type definition based on the mock data structure
+// User type definition based on the backend data structure
 type User = {
-  id: number;
+  id: string;
   name: string;
   email: string;
   roles: string[];
   status: string;
-  lastLogin: string;
-  permissions: string[];
+  lastLogin: number;
+  permissions: string[][];
+  _id: string;
+  image_url: string | null;
+  created_at: number;
+  last_active: number;
 };
 
 interface EditUserModalProps {

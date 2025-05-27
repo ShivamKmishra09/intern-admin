@@ -1,0 +1,210 @@
+import React, { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Filter, ArrowUp, X, Search } from "react-feather";
+
+interface FilterSortBarProps {
+  searchTerm: string;
+  setSearchTerm: (term: string) => void;
+  selectedRoles: string[];
+  setSelectedRoles: (roles: string[]) => void;
+  selectedStatus: string;
+  setSelectedStatus: (status: string) => void;
+  sortBy: string;
+  setSortBy: (sort: string) => void;
+  onClearFilters: () => void;
+}
+
+const FilterSortBar: React.FC<FilterSortBarProps> = ({
+  searchTerm,
+  setSearchTerm,
+  selectedRoles,
+  setSelectedRoles,
+  selectedStatus,
+  setSelectedStatus,
+  sortBy,
+  setSortBy,
+  onClearFilters,
+}) => {
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
+
+  // hardcoding for now
+  const availableRoles = [
+    "Admin",
+    "Project Advisor",
+    "Tenant Manager",
+    "Support Agent",
+  ];
+  const statusOptions = [
+    { value: "", label: "All Status" },
+    { value: "ACTIVE", label: "Active" },
+    { value: "INACTIVE", label: "Inactive" },
+  ];
+
+  const sortOptions = [
+    { value: "", label: "Default" },
+    { value: "name", label: "Name (A-Z)" },
+    { value: "last_active", label: "Last Active" },
+  ];
+
+  const handleRoleToggle = (role: string) => {
+    if (selectedRoles.includes(role)) {
+      setSelectedRoles(selectedRoles.filter((r) => r !== role));
+    } else {
+      setSelectedRoles([...selectedRoles, role]);
+    }
+  };
+
+  const hasActiveFilters = selectedRoles.length > 0 || selectedStatus || sortBy;
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center">
+        <div className="relative flex-1">
+          <Search
+            className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
+            size={18}
+          />
+          <Input
+            placeholder="Search users..."
+            className="pl-10"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
+      </div>
+
+      <div className="flex items-center gap-3">
+        <DropdownMenu open={isFilterOpen} onOpenChange={setIsFilterOpen}>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" className="flex items-center gap-2">
+              <Filter size={16} />
+              Filter
+              {(selectedRoles.length > 0 || selectedStatus) && (
+                <Badge
+                  variant="secondary"
+                  className="ml-1 h-5 w-5 p-0 flex items-center justify-center"
+                >
+                  {selectedRoles.length + (selectedStatus ? 1 : 0)}
+                </Badge>
+              )}
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent className="w-80" align="start">
+            <div className="p-4 space-y-4">
+              <div>
+                <h4 className="font-medium mb-2">Filter by Role</h4>
+                <div className="flex flex-wrap gap-2">
+                  {availableRoles.map((role) => (
+                    <Badge
+                      key={role}
+                      variant={
+                        selectedRoles.includes(role) ? "default" : "outline"
+                      }
+                      className="cursor-pointer"
+                      onClick={() => handleRoleToggle(role)}
+                    >
+                      {role}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <h4 className="font-medium mb-2">Filter by Status</h4>
+                <Select
+                  value={selectedStatus}
+                  onValueChange={setSelectedStatus}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {statusOptions.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        <Select value={sortBy} onValueChange={setSortBy}>
+          <SelectTrigger className="w-48">
+            <div className="flex items-center gap-2">
+              <ArrowUp size={16} />
+              <SelectValue placeholder="Sort by" />
+            </div>
+          </SelectTrigger>
+          <SelectContent>
+            {sortOptions.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        {hasActiveFilters && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onClearFilters}
+            className="flex items-center gap-1 text-gray-500 hover:text-gray-700"
+          >
+            <X size={14} />
+            Clear
+          </Button>
+        )}
+      </div>
+
+      {(selectedRoles.length > 0 || selectedStatus) && (
+        <div className="flex items-center gap-2">
+          {selectedRoles.map((role) => (
+            <Badge
+              key={role}
+              variant="secondary"
+              className="flex items-center gap-1"
+            >
+              {role}
+              <X
+                size={12}
+                className="cursor-pointer hover:text-red-500"
+                onClick={() => handleRoleToggle(role)}
+              />
+            </Badge>
+          ))}
+          {selectedStatus && (
+            <Badge variant="secondary" className="flex items-center gap-1">
+              Status:{" "}
+              {statusOptions.find((s) => s.value === selectedStatus)?.label}
+              <X
+                size={12}
+                className="cursor-pointer hover:text-red-500"
+                onClick={() => setSelectedStatus("")}
+              />
+            </Badge>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default FilterSortBar;

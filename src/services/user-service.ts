@@ -166,16 +166,44 @@ export const searchUsersService = async (searchTerm: string) => {
  * Fetches all users from the backend.
  * @param page - The page number (default: 1)
  * @param pageSize - Number of items per page (default: 10)
+ * @param search - Optional search term
+ * @param roles - Optional array of roles
+ * @param accountStatus - Optional account status
+ * @param sortBy - Optional sort by field
  * @returns The Axios response or undefined if an error occurs
  */
 export const getAllUsersService = async (
   page: number = 1,
-  pageSize: number = 10
+  pageSize: number = 10,
+  search?: string,
+  roles?: string[],
+  accountStatus?: string,
+  sortBy?: string
 ) => {
   const config = { withCredentials: true };
   try {
+    const params = new URLSearchParams();
+    params.append("page", page.toString());
+    params.append("page_size", pageSize.toString());
+
+    if (search) {
+      params.append("search", search);
+    }
+
+    if (roles && roles.length > 0) {
+      roles.forEach((role) => params.append("roles", role));
+    }
+
+    if (accountStatus) {
+      params.append("account_status", accountStatus);
+    }
+
+    if (sortBy) {
+      params.append("sort_by", sortBy);
+    }
+
     const response = await axios.get(
-      routes.flexAdmin.user.search("", page, pageSize),
+      `${routes.flexAdmin.user.search("", 1, 10).split("?")[0]}?${params.toString()}`,
       config
     );
     return response;

@@ -16,7 +16,7 @@ import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
 
 interface User {
-  id: number;
+  id: string;
   name: string;
   email: string;
   roles: string[];
@@ -26,7 +26,7 @@ interface RestoreUserModalProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   user: User | null;
-  onRestore: (userId: number) => void;
+  onRestore: (userId: string) => void;
 }
 
 const RestoreUserModal: React.FC<RestoreUserModalProps> = ({

@@ -13,7 +13,7 @@ import GenericAvatar from "@/components/common/avatars/GenericAvatar";
 import RoleBadge from "@/components/common/badges/RoleBadge";
 
 interface User {
-  id: number;
+  id: string;
   name: string;
   email: string;
   roles: string[];
@@ -23,7 +23,7 @@ interface DeleteUserModalProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   user: User | null;
-  onConfirm: (userId: number) => void;
+  onConfirm: (userId: string) => void;
 }
 
 const DeleteUserModal: React.FC<DeleteUserModalProps> = ({

@@ -36,13 +36,17 @@ const StatusBadge: React.FC<StatusBadgeProps> = ({ status }) => {
 
 // User type from the parent component
 type User = {
-  id: number;
+  id: string;
   name: string;
   email: string;
   roles: string[];
   status: string;
-  lastLogin: string;
-  permissions: string[];
+  lastLogin: number;
+  permissions: string[][];
+  _id: string;
+  image_url: string | null;
+  created_at: number;
+  last_active: number;
 };
 
 // User Card Component for Mobile View
@@ -66,7 +70,11 @@ const UserCard: React.FC<UserCardProps> = ({
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-3">
           <div className="relative">
-            <GenericAvatar name={user.name} size="md" />
+            <GenericAvatar
+              name={user.name}
+              size="md"
+              imageUri={user.image_url || undefined}
+            />
             {user.status === "Restricted" && (
               <div className="absolute -top-1 -right-1 bg-red-100 p-1 rounded-full">
                 <Lock size={12} className="text-red-600" />
@@ -113,7 +121,7 @@ const UserCard: React.FC<UserCardProps> = ({
         <div>
           <div className="text-xs text-gray-500 mb-1">Roles</div>
           <div className="flex flex-wrap gap-1">
-            {user.roles.map((role, index) => (
+            {(user.roles || []).map((role, index) => (
               <RoleBadge key={index} role={role} />
             ))}
           </div>
@@ -127,7 +135,7 @@ const UserCard: React.FC<UserCardProps> = ({
       <div className="flex items-center justify-between border-t border-gray-300 pt-3 mt-2">
         <div className="text-xs text-gray-500 flex items-center">
           <Calendar size={12} className="mr-1" />
-          Last login: {formatDate(user.lastLogin)}
+          Last login: {formatDate(user.lastLogin.toString())}
         </div>
         <PermissionWrapper allowedPermissions={["users.permissions.view"]}>
           <Button
