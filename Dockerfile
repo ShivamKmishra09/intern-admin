@@ -16,7 +16,7 @@ COPY . .
 # Build the app
 RUN npm run build
 
-# -------- Production stage --------
+#-------- Production stage --------
 FROM node:20-alpine AS production-stage
 
 WORKDIR /app
