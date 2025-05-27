@@ -14,10 +14,10 @@ pipeline {
 	GITHUB_TOKEN = credentials('github_pat')
     }
 
-    parameters {
-        choice(name: 'ENVIRONMENT', choices: ['tru-dev', 'tru-qa'], description: 'Select deployment environment')
-	string(name: 'BRANCH', defaultValue: 'dev', description: 'Git branch to deploy')
-    }
+    parameters { 
+	    choice(name: 'ENVIRONMENT', choices: ['tru-dev', 'tru-qa'], description: 'Select deployment environment'); 
+	    [$class: 'GitParameterDefinition', name: 'BRANCH', type: 'PT_BRANCH', defaultValue: 'dev', description: 'Git branch to deploy'] 
+	}
 
     stages {
         stage('Checkout') {
