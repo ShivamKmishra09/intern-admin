@@ -126,7 +126,6 @@ export const updateUserService = async (
 ) => {
   const config = { withCredentials: true };
   try {
-    console.log("Data to be updated : ", updateData, "\nID : ", userId);
     const response = await axios.put(
       routes.flexAdmin.user.update(userId),
       updateData,

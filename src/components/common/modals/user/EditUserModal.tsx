@@ -77,7 +77,6 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
     if (user) {
       setIsLoading(true);
       try {
-        console.log("User data : ", user);
         const backendStatus = status === "Active" ? "ACTIVE" : "Inactive";
 
         let roleIds: string[] = [];
@@ -103,8 +102,6 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
             "No original app_roles data available, sending display names"
           );
         }
-
-        console.log("Sending role IDs to backend:", roleIds);
 
         const response = await updateUserService(user.id.toString(), {
           name,

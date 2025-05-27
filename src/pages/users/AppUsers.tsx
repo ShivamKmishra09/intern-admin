@@ -130,7 +130,6 @@ const AppUsersPage: React.FC = () => {
             const permissionStrings = (user.permissions || []).map(
               (perm: any) => perm.permission
             );
-            console.log("user :", user);
             let roles = [];
             let AppRoles = [];
 
@@ -176,7 +175,6 @@ const AppUsersPage: React.FC = () => {
             };
           });
           setUsers(formattedUsers);
-          console.log("formattedUsers :", formattedUsers);
           setPaginationMetadata(metadata);
         }
       } catch (error) {
