@@ -4,6 +4,7 @@ import {
   Duration,
   Priority,
   Document,
+  MilestoneStatus,
 } from "../enums/core-enums";
 
 export interface ProjectRole {
@@ -37,8 +38,8 @@ export interface ProjectListItem {
   listingDetails: ProjectListingDetails;
   roles: ProjectRole[];
   memberCount: number;
-  clientUserId?: string | null;
-  postedAt?: number | null;
+  clientUserId?: string;
+  postedAt?: number;
   secondaryStatus: string;
   currentMilestone?: number;
   totalMilestones: number;
@@ -79,7 +80,7 @@ export interface ProjectDetailItem {
   completedMilestone?: number;
   totalMilestones: number;
   github: {
-    repoUrl: string | null;
+    repoUrl?: string;
     branch: string;
   };
   pullRequestCount: {
@@ -101,11 +102,11 @@ export interface Todo {
   id: string;
   text: string;
   completed: boolean;
-  priority: "High" | "Medium" | "Low";
+  priority: Priority;
   assignee?: string;
   createdAt: Date;
-  milestoneId?: string | null;
-  projectId?: string | null;
+  milestoneId?: string;
+  projectId?: string;
 }
 
 export type ProjectTodo = {
@@ -115,7 +116,7 @@ export type ProjectTodo = {
   isChecked: boolean;
   seq: number;
   projectId: string;
-  milestoneId: string | null;
+  milestoneId?: string;
   createdAt: number;
   updatedAt: number;
   isDeleted: boolean;
@@ -126,7 +127,7 @@ export interface Milestone {
   name: string;
   description: string;
   sequence: number;
-  status: "Completed" | "In Progress" | "Not Started" | "In Review";
+  status: MilestoneStatus;
   startDate: number;
   dueDate: number;
   completedMembers: Array<{
@@ -270,26 +271,22 @@ export type UpdateTodo = {
   name?: string;
   priority?: string;
   isChecked?: boolean;
-  milestoneId?: string | null;
-  projectId?: string | null;
+  milestoneId?: string;
+  projectId?: string;
   todoId: string;
 };
 
 export type AddTodo = {
   name: string;
   priority: string;
-  milestoneId?: string | null;
-  projectId?: string | null;
+  milestoneId?: string;
+  projectId?: string;
 };
 
-export type ProjectTodos = {
+export type Todos = {
   data: ProjectTodo[];
-  isLoading: boolean;
-};
-
-export type MilestoneTodos = {
-  data: ProjectTodo[];
-  milestoneId: string;
+  milestoneId?: string;
+  projectId?: string;
   isLoading: boolean;
 };
 
@@ -300,31 +297,20 @@ export type ProjectDetailState = {
   isTeamLoading: boolean;
   teamMembers: TeamMember[];
 
-  projectTodos: ProjectTodos;
-  milestoneTodos: MilestoneTodos[];
+  todos: Todos[];
 };
 
 export type ProjectDetailActions = {
-  fetchProjectDetails: (
-    projectId: string,
-    options?: { force?: boolean }
-  ) => void;
-  fetchProjectTeamDetails: (
-    projectId: string,
-    options?: { force?: boolean }
-  ) => void;
+  fetchProjectDetails: (projectId: string) => void;
+  fetchProjectTeamDetails: (projectId: string) => void;
   resetProjectDetails: () => void;
-  fetchProjectTodos: (
-    projectId: string | null,
-    milestoneId?: string | null,
-    options?: { force?: boolean }
-  ) => void;
+  fetchProjectTodos: (projectId?: string, milestoneId?: string) => void;
   createProjectTodo: (todo: AddTodo) => void;
   updateProjectTodo: (update: UpdateTodo) => void;
   deleteProjectTodo: (
     todoId: string,
-    projectId: string,
-    milestoneId?: string | null
+    projectId?: string,
+    milestoneId?: string
   ) => void;
 };
 

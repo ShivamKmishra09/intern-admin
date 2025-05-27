@@ -13,7 +13,6 @@ import {
 import classNames from "classnames";
 import PermissionWrapper from "../wrappers/PermissionWrapper";
 import HamburgerMenu from "./HamburgerMenu";
-import { useNavigate } from "react-router-dom";
 
 /**
  * Main navigation bar component for the Flexternships application.
@@ -24,7 +23,6 @@ import { useNavigate } from "react-router-dom";
  * @returns {JSX.Element | null} The rendered Navbar component or null if user details are loading
  */
 export default function Navbar() {
-  const navigate = useNavigate();
   const userDetails = useCoreStore((state) => state.userDetails);
   const isUserDetailsLoading = useCoreStore(
     (state) => state.isUserDetailsLoading
@@ -33,7 +31,6 @@ export default function Navbar() {
   const populateUserDetails = useCoreStore(
     (state) => state.populateUserDetails
   );
-  if (!userDetails) navigate(routes.signin.path);
   const isUserContext = userDetails?.selectedTenant === null;
   const navItems = isUserContext ? USER_NAVBAR_ITEMS : TENANT_NAVBAR_ITEMS;
 

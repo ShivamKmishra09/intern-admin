@@ -3,8 +3,10 @@ import { routes } from "@/utils/api";
 import { handleError } from "@/utils/error-utils";
 import { parseProjectList, parseProjectTodos } from "@/utils/parsing-utils";
 import {
+  AddTodo,
   ProjectListItem,
   ProjectListMeta,
+  UpdateTodo,
 } from "@/constraints/types/project-types";
 import { ParsedPaginatedData } from "@/constraints/types/core-types";
 import { parseProject, parseProjectTeam } from "@/utils/parsing-utils";
@@ -101,18 +103,13 @@ export const getProjectTeamService = async (projectId: string) => {
  * @param {string | null} projectId - The project ID (nullable).
  * @returns {Promise<any>} The created todo response.
  **/
-export const createProjectTodoService = async (
-  name: string,
-  priority: string,
-  milestoneId: string | null,
-  projectId: string | null
-) => {
+export const createProjectTodoService = async (params: AddTodo) => {
   const config = { withCredentials: true };
   const payload = {
-    name: name,
-    priority: priority,
-    milestone_id: milestoneId,
-    project_id: projectId,
+    name: params.name,
+    priority: params.priority,
+    milestone_id: params.milestoneId,
+    project_id: params.projectId,
   };
   try {
     const response = await axios.post(
@@ -139,15 +136,15 @@ export const createProjectTodoService = async (
  * @param {string | null} milestoneId - The milestone ID.
  * @returns {Promise<any>} The parsed todos response.
  */
-export const getprojectTodoService = async (
-  projectId: string | null,
-  milestoneId: string | null
-) => {
+export const getprojectTodoService = async (options: {
+  projectId?: string;
+  milestoneId?: string;
+}) => {
   const config = {
     withCredentials: true,
     params: {
-      project_id: projectId,
-      milestone_id: milestoneId,
+      project_id: options.projectId,
+      milestone_id: options.milestoneId,
     },
   };
 
@@ -168,14 +165,7 @@ export const getprojectTodoService = async (
  * @param {Object} updates - The fields to update (name, priority, is_checked).
  * @returns {Promise<any>} The updated todo response.
  */
-export const updateProjectTodoService = async (
-  todoId: string,
-  updates: {
-    name?: string;
-    priority?: string;
-    isChecked?: boolean;
-  }
-) => {
+export const updateProjectTodoService = async (updates: UpdateTodo) => {
   const config = { withCredentials: true };
   const payload = {
     name: updates?.name,
@@ -184,7 +174,7 @@ export const updateProjectTodoService = async (
   };
   try {
     const response = await axios.put(
-      routes.flexAdmin.todo.updateTodo.replace(":todoId", todoId),
+      routes.flexAdmin.todo.updateTodo.replace(":todoId", updates.todoId),
       payload,
       config
     );

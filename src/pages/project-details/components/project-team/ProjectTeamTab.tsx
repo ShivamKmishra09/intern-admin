@@ -36,7 +36,7 @@ const ProjectTeamTab: React.FC<{ project: ProjectDetailItem }> = ({
     if (projectId) {
       fetchMembers(projectId);
     }
-    if (!loading && projectId) console.log(project);
+    // if (!loading && projectId) console.log(project);
   }, [projectId]);
 
   const filteredTeam = teamMembers?.filter(

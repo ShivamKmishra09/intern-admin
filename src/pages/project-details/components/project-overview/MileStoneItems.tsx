@@ -17,7 +17,7 @@ import {
   EyeOff,
   ChevronDown,
   Link,
-  // Download,
+  Download,
 } from "lucide-react";
 import { Milestone } from "@/constraints/types/project-types";
 import {
@@ -27,6 +27,15 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
+import { MilestoneStatus } from "@/constraints/enums/core-enums";
+
+const statusMap: { [key in MilestoneStatus]: string } = {
+  [MilestoneStatus.COMPLETED]: "Completed",
+  [MilestoneStatus.IN_PROGRESS]: "In Progress",
+  [MilestoneStatus.IN_REVIEW]: "In Review",
+  [MilestoneStatus.NOT_STARTED]: "Not Started",
+  [MilestoneStatus.CREATED]: "Created",
+};
 
 const MilestoneItem: React.FC<{
   milestone: Milestone;
@@ -62,16 +71,20 @@ const MilestoneItem: React.FC<{
 
   // Calculate if milestone is overdue
   const isOverdue =
-    milestone.status !== "Completed" &&
+    milestone.status !== MilestoneStatus.COMPLETED &&
     new Date(milestone.dueDate) < new Date();
 
   // Determine card styling based on status
   const getCardStyle = () => {
     if (isOverdue) return "border-red-300 bg-red-50";
-    if (milestone.status === "Completed") return "border-success bg-success/10";
-    if (milestone.status === "In Progress")
+    if (milestone.status === MilestoneStatus.COMPLETED)
+      return "border-success bg-success/10";
+    if (milestone.status === MilestoneStatus.IN_PROGRESS)
       return "border-orange-200 bg-orange-50";
-    if (milestone.status === "In Review") return "border-primary bg-primary/10";
+    if (milestone.status === MilestoneStatus.IN_REVIEW)
+      return "border-primary bg-primary/10";
+    if (milestone.status === MilestoneStatus.CREATED)
+      return "border-gray-300 bg-gray-50";
     return "border-gray-200 bg-white";
   };
 
@@ -82,7 +95,7 @@ const MilestoneItem: React.FC<{
       <div className="flex justify-between items-start">
         <div>
           <h3 className="font-medium text-lg flex items-center gap-2">
-            {milestone.status === "Completed" && (
+            {milestone.status === MilestoneStatus.COMPLETED && (
               <CheckCircle size={18} className="text-success" />
             )}
             {milestone.name}
@@ -106,37 +119,37 @@ const MilestoneItem: React.FC<{
         <div className="flex flex-col items-end gap-2">
           <Badge
             variant={
-              milestone.status === "Completed"
+              milestone.status === MilestoneStatus.COMPLETED
                 ? "secondary"
-                : milestone.status === "In Progress"
+                : milestone.status === MilestoneStatus.IN_PROGRESS
                   ? "default"
-                  : milestone.status === "In Review"
+                  : milestone.status === MilestoneStatus.IN_REVIEW
                     ? "default"
                     : "outline"
             }
             className={`text-sm px-3 py-1 ${
-              milestone.status === "Completed"
+              milestone.status === MilestoneStatus.COMPLETED
                 ? "bg-success text-white"
-                : milestone.status === "In Progress"
+                : milestone.status === MilestoneStatus.IN_PROGRESS
                   ? "bg-orange-500 text-white"
-                  : milestone.status === "In Review"
+                  : milestone.status === MilestoneStatus.IN_REVIEW
                     ? "bg-primary text-white"
                     : ""
             }`}
           >
-            {milestone.status === "Completed" && (
+            {milestone.status === MilestoneStatus.COMPLETED && (
               <CheckCircle size={14} className="mr-1" />
             )}
-            {milestone.status === "In Progress" && (
+            {milestone.status === MilestoneStatus.IN_PROGRESS && (
               <Clock size={14} className="mr-1" />
             )}
-            {milestone.status === "In Review" && (
+            {milestone.status === MilestoneStatus.IN_REVIEW && (
               <Eye size={14} className="mr-1" />
             )}
-            {milestone.status === "Not Started" && (
+            {milestone.status === MilestoneStatus.NOT_STARTED && (
               <AlertCircle size={14} className="mr-1" />
             )}
-            {milestone.status}
+            {statusMap[milestone.status]}
           </Badge>
           <span className="text-xs text-gray-500 flex items-center">
             <Calendar size={12} className="mr-1" />
@@ -336,7 +349,7 @@ const MilestoneItem: React.FC<{
                   )}
 
                   <div className="flex gap-2 mt-3">
-                    {/* {submission.pdfUrl && (
+                    {submission.pdfUrl && (
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
@@ -384,7 +397,7 @@ const MilestoneItem: React.FC<{
                           </TooltipContent>
                         </Tooltip>
                       </TooltipProvider>
-                    )} */}
+                    )}
 
                     {submission.externalUrl && (
                       <TooltipProvider>

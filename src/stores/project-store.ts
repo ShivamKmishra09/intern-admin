@@ -4,6 +4,7 @@ import {
   ProjectDetailState,
   ProjectDetailStore,
   TeamMember,
+  Todos,
 } from "@/constraints/types/project-types";
 import {
   fetchProjectDetailsAction,
@@ -19,33 +20,22 @@ const defaultInitialState: ProjectDetailState = {
   teamMembers: [] as TeamMember[],
   isLoading: false,
   isTeamLoading: false,
-  projectTodos: {
-    data: [],
-    isLoading: false,
-  },
-  milestoneTodos: [],
+  todos: [] as Todos[],
 };
 
 export const useProjectStore = create<ProjectDetailStore>((set, get) => ({
   ...defaultInitialState,
-  fetchProjectDetails: (projectId: string, options?: { force?: boolean }) => {
-    fetchProjectDetailsAction(set, get, projectId, options);
+  fetchProjectDetails: (projectId: string) => {
+    fetchProjectDetailsAction(set, projectId);
   },
-  fetchProjectTeamDetails: (
-    projectId: string,
-    options?: { force?: boolean }
-  ) => {
-    fetchProjectTeamDetailsAction(set, get, projectId, options);
+  fetchProjectTeamDetails: (projectId: string) => {
+    fetchProjectTeamDetailsAction(set, projectId);
   },
   resetProjectDetails: () => {
     set({ ...defaultInitialState });
   },
-  fetchProjectTodos: (
-    projectId: string | null,
-    milestoneId?: string | null,
-    options?: { force?: boolean }
-  ) => {
-    fetchProjectTodosAction(set, get, projectId, milestoneId, options);
+  fetchProjectTodos: (projectId?: string, milestoneId?: string) => {
+    fetchProjectTodosAction(set, get, projectId, milestoneId);
   },
   createProjectTodo: (todo) => {
     createProjectTodoAction(set, get, todo);
@@ -55,7 +45,7 @@ export const useProjectStore = create<ProjectDetailStore>((set, get) => ({
   },
   deleteProjectTodo: (
     todoId: string,
-    projectId: string,
-    milestoneId?: string | null
+    projectId?: string,
+    milestoneId?: string
   ) => deleteProjectTodoAction(set, get, todoId, projectId, milestoneId),
 }));

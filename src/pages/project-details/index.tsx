@@ -12,13 +12,10 @@ import {
   // Video,
   CheckSquare,
 } from "lucide-react";
-// import { Project } from "@/constraints/types/project-types";
-// import { findProjectById } from "@/mocks/project-mocks";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
 import SecondaryButton from "@/components/common/buttons/SecondaryButton";
 import TextButton from "@/components/common/buttons/TextButton";
 import { useProjectStore } from "@/stores/project-store";
-// Import component files
 import ProjectOverview from "./components/project-overview/ProjectOverviewTab";
 import ProjectTeam from "./components/project-team/ProjectTeamTab";
 // import ProjectCode from "./components/project-code/ProjectCodeTab";
@@ -68,8 +65,6 @@ const tabItems = [
 const ProjectDetails: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();
   const navigate = useNavigate();
-  // const [project, setProject] = useState<Project | null>(null);
-  // const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("overview");
 
   const project = useProjectStore((store) => store.project);
@@ -83,19 +78,6 @@ const ProjectDetails: React.FC = () => {
     }
     // if (!loading && projectId) console.log(project);
   }, [projectId]);
-
-  // useEffect(() => {
-  //   // Fetch project data
-  //   if (projectId) {
-  //     setLoading(true);
-  //     // Simulate API call with mock data
-  //     setTimeout(() => {
-  //       const projectData = findProjectById(projectId);
-  //       setProject(projectData);
-  //       setLoading(false);
-  //     }, 800);
-  //   }
-  // }, [projectId]);
 
   if (loading) {
     return (

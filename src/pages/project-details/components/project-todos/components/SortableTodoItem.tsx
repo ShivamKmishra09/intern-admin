@@ -13,7 +13,7 @@ interface SortableTodoItemProps {
   onToggleCompletion: (
     id: string,
     isChecked: boolean,
-    milestoneId: string | null
+    milestoneId?: string
   ) => void;
   confirmDeleteTodo: (todo: ProjectTodo) => void;
   openEditDialog: (todo: ProjectTodo) => void;

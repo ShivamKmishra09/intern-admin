@@ -29,6 +29,7 @@ import {
 import MilestoneItem from "./MileStoneItems";
 import { useProjectStore } from "@/stores/project-store";
 import { BoxSkeleton } from "@trumio/trumio-design-system";
+import { MilestoneStatus } from "@/constraints/enums/core-enums";
 
 const ProjectOverviewTab: React.FC<{ project: ProjectDetailItem }> = (
   {
@@ -40,7 +41,8 @@ const ProjectOverviewTab: React.FC<{ project: ProjectDetailItem }> = (
   const isLoading = useProjectStore((state) => state.isLoading);
   const totalMilestones = project.milestones?.length || 0;
   const completedMilestones =
-    project.milestones?.filter((m) => m.status === "Completed").length || 0;
+    project.milestones?.filter((m) => m.status === MilestoneStatus.COMPLETED)
+      .length || 0;
   const projectProgress =
     totalMilestones > 0
       ? Math.round((completedMilestones / totalMilestones) * 100)

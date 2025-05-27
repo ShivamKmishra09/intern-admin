@@ -48,8 +48,7 @@ const ProjectTodosTab: React.FC<{ project: ProjectDetailItem }> = ({
 }) => {
   // Store selectors - only using active features
   const {
-    projectTodos,
-    milestoneTodos,
+    todos,
     fetchProjectTodos,
     createProjectTodo,
     updateProjectTodo,
@@ -70,9 +69,8 @@ const ProjectTodosTab: React.FC<{ project: ProjectDetailItem }> = ({
 
   useEffect(() => {
     // Fetch project-level todos
-    fetchProjectTodos(project.id, null);
+    fetchProjectTodos(project.id);
 
-    // Fetch todos for each milestone
     (project.milestones || []).forEach((milestone) => {
       fetchProjectTodos(project.id, milestone.id);
     });
@@ -181,7 +179,7 @@ const ProjectTodosTab: React.FC<{ project: ProjectDetailItem }> = ({
 
   const handleAddTodo = (
     data: { name: string; priority: Priority },
-    milestoneId: string | null
+    milestoneId?: string
   ) => {
     createProjectTodo({
       name: data.name,
@@ -197,7 +195,7 @@ const ProjectTodosTab: React.FC<{ project: ProjectDetailItem }> = ({
         todoId: editingTodo.id,
         name: data.name || editingTodo.name,
         priority: data.priority || editingTodo.priority,
-        milestoneId: editingTodo.milestoneId,
+        milestoneId: editingTodo?.milestoneId ?? undefined,
         projectId: project.id,
       });
       closeEditDialog();
@@ -207,7 +205,7 @@ const ProjectTodosTab: React.FC<{ project: ProjectDetailItem }> = ({
   const handleToggleTodoCompletion = (
     id: string,
     isChecked: boolean,
-    milestoneId: string | null
+    milestoneId?: string
   ) => {
     updateProjectTodo({
       todoId: id,
@@ -218,13 +216,25 @@ const ProjectTodosTab: React.FC<{ project: ProjectDetailItem }> = ({
   };
   const handleDeleteTodo = () => {
     if (todoToDelete) {
-      deleteProjectTodo(todoToDelete.id, project.id, todoToDelete.milestoneId);
+      deleteProjectTodo(
+        todoToDelete.id,
+        project.id,
+        todoToDelete?.milestoneId ?? undefined
+      );
       setTodoToDelete(null);
       setIsDeleteDialogOpen(false);
     }
   };
+
+  // Get project and milestone todos
+  const projectTodos = todos.find((todo) => !todo.milestoneId);
+  const milestoneTodos = todos.filter((todo) => todo.milestoneId);
+  // console.log("Project Todos:", projectTodos);
+  // console.log("Milestone Todos:", milestoneTodos);
+  // console.log("All Todos:", todos);
+
   // Get filtered project todos
-  const filteredProjectTodos = filterTodos(projectTodos.data || []);
+  const filteredProjectTodos = filterTodos(projectTodos?.data || []);
   const completedProjectTodos = filteredProjectTodos.filter(
     (todo) => todo.isChecked
   ).length;
@@ -237,10 +247,8 @@ const ProjectTodosTab: React.FC<{ project: ProjectDetailItem }> = ({
       const milestoneTodoEntry = milestoneTodos.find(
         (m) => m.milestoneId === milestone.id
       );
-      const todos = milestoneTodoEntry ? milestoneTodoEntry.data : [];
-      const isLoading = milestoneTodoEntry
-        ? milestoneTodoEntry.isLoading
-        : false;
+      const todos = milestoneTodoEntry?.data || [];
+      const isLoading = milestoneTodoEntry?.isLoading || false;
       const filteredTodos = filterTodos(todos);
       return {
         milestone,
@@ -343,9 +351,9 @@ const ProjectTodosTab: React.FC<{ project: ProjectDetailItem }> = ({
       content: (
         <>
           {filteredProjectTodos.length > 0 && (
-            <AddTodoForm onAdd={(data) => handleAddTodo(data, null)} />
+            <AddTodoForm onAdd={(data) => handleAddTodo(data)} />
           )}
-          {projectTodos.isLoading ? (
+          {projectTodos?.isLoading ? (
             <div className="flex flex-col gap-2 p-4">
               <BoxSkeleton className="h-10 w-full rounded-md" />
               <BoxSkeleton className="h-10 w-full rounded-md" />
@@ -358,7 +366,7 @@ const ProjectTodosTab: React.FC<{ project: ProjectDetailItem }> = ({
                 onCreateTodo={handleCreateTodo}
               />
               {showForm && (
-                <AddTodoForm onAdd={(data) => handleAddTodo(data, null)} />
+                <AddTodoForm onAdd={(data) => handleAddTodo(data)} />
               )}
             </>
           ) : (
