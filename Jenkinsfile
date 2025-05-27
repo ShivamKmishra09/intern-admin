@@ -23,7 +23,7 @@ pipeline {
         stage('Checkout') {
             steps {
                 script {
-                    // Determine which branch to check out based on the environment
+                    //Determine which branch to check out based on the environment
                     def branchToCheckout = params.BRANCH // Default to user-selected branch
                     if (params.ENVIRONMENT == 'tru-qa') {
                         branchToCheckout = 'origin/dev' // Override for tru-qa environment
