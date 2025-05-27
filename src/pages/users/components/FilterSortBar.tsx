@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import {
@@ -15,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Filter, ArrowUp, X, Search } from "react-feather";
+import SecondaryButton from "@/components/common/buttons/SecondaryButton";
 
 interface FilterSortBarProps {
   searchTerm: string;
@@ -41,20 +41,26 @@ const FilterSortBar: React.FC<FilterSortBarProps> = ({
 }) => {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
-  // hardcoding for now
+  // Available roles based on API documentation
   const availableRoles = [
-    "Admin",
-    "Project Advisor",
-    "Tenant Manager",
-    "Support Agent",
+    "ADMIN",
+    "USER",
+    "SUPER_ADMIN",
+    "DEPARTMENT_ADMIN",
+    "TALENT",
+    "CLIENT",
+    "FLEXTERN_TALENT",
+    "FLEXTERN_CLIENT",
   ];
   const statusOptions = [
     { value: "ACTIVE", label: "Active" },
     { value: "INACTIVE", label: "Inactive" },
+    { value: "PENDING", label: "Pending" },
   ];
 
+  // Only name and last_active are supported by the API
   const sortOptions = [
-    { value: "name", label: "Name (A-Z)" },
+    { value: "name", label: "Name/Email" },
     { value: "last_active", label: "Last Active" },
   ];
 
@@ -88,9 +94,9 @@ const FilterSortBar: React.FC<FilterSortBarProps> = ({
       <div className="flex items-center gap-3">
         <DropdownMenu open={isFilterOpen} onOpenChange={setIsFilterOpen}>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" className="flex items-center gap-2">
+            <button className="px-5 py-2.5 flex items-center justify-center min-w-16 rounded-md text-sm not-italic font-semibold leading-4.5 outline cursor-pointer outline-primary text-primary hover:bg-primary-light/80 transition-transform duration-100 ease-in-out transform active:scale-95 transition-colors duration-200 gap-2">
               <Filter size={16} />
-              Filter
+              <span className="hidden sm:inline">Filter</span>
               {(selectedRoles.length > 0 || selectedStatus) && (
                 <Badge
                   variant="secondary"
@@ -99,7 +105,7 @@ const FilterSortBar: React.FC<FilterSortBarProps> = ({
                   {selectedRoles.length + (selectedStatus ? 1 : 0)}
                 </Badge>
               )}
-            </Button>
+            </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent className="w-80" align="start">
             <div className="p-4 space-y-4">
@@ -143,35 +149,50 @@ const FilterSortBar: React.FC<FilterSortBarProps> = ({
           </DropdownMenuContent>
         </DropdownMenu>
 
-        <Select
-          value={sortBy || undefined}
-          onValueChange={(value) => setSortBy(value || "")}
-        >
-          <SelectTrigger className="w-48">
-            <div className="flex items-center gap-2">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button className="px-5 py-2.5 flex items-center justify-center min-w-16 rounded-md text-sm not-italic font-semibold leading-4.5 text-white cursor-pointer bg-primary-dark hover:shadow-button shadow-primary/50 transition-transform duration-100 ease-in-out transform active:scale-95 transition-shadow duration-200 gap-2">
               <ArrowUp size={16} />
-              <SelectValue placeholder="Default Sort" />
+              <span className="hidden sm:inline">
+                {sortBy
+                  ? sortOptions.find((s) => s.value === sortBy)?.label
+                  : "Sort"}
+              </span>
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent className="w-48" align="start">
+            <div className="p-2 space-y-1">
+              <div
+                className="px-3 py-2 text-sm cursor-pointer hover:bg-gray-100 rounded"
+                onClick={() => {
+                  setSortBy("");
+                }}
+              >
+                Default Sort
+              </div>
+              {sortOptions.map((option) => (
+                <div
+                  key={option.value}
+                  className="px-3 py-2 text-sm cursor-pointer hover:bg-gray-100 rounded"
+                  onClick={() => {
+                    setSortBy(option.value);
+                  }}
+                >
+                  {option.label}
+                </div>
+              ))}
             </div>
-          </SelectTrigger>
-          <SelectContent>
-            {sortOptions.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          </DropdownMenuContent>
+        </DropdownMenu>
 
         {hasActiveFilters && (
-          <Button
-            variant="ghost"
-            size="sm"
+          <SecondaryButton
             onClick={onClearFilters}
-            className="flex items-center gap-1 text-gray-500 hover:text-gray-700"
+            className="flex items-center gap-1"
           >
             <X size={14} />
-            Clear
-          </Button>
+            <span className="hidden sm:inline">Clear</span>
+          </SecondaryButton>
         )}
       </div>
 
