@@ -2,14 +2,18 @@ import { WorkflowStatus } from "@/constraints/enums/tpm-enums";
 
 export const getWorkflowStatusColor = (status: WorkflowStatus) => {
   switch (status) {
-    case WorkflowStatus.ASSESSMENTS:
+    case WorkflowStatus.CREATED:
       return "bg-gray-100 text-gray-600";
-    case WorkflowStatus.PROCESSING:
+    case WorkflowStatus.EVALUATION_IN_PROGRESS:
       return "bg-blue-100 text-blue-600";
-    case WorkflowStatus.RESULTS:
+    case WorkflowStatus.EVALUATION_COMPLETED:
+      return "bg-green-100 text-green-600";
+    case WorkflowStatus.TEAM_FORMATION_IN_PROGRESS:
       return "bg-yellow-100 text-yellow-600";
-    case WorkflowStatus.PROJECT_ALLOTMENT:
+    case WorkflowStatus.TEAM_FORMATION_COMPLETED:
       return "bg-purple-100 text-purple-600";
+    case WorkflowStatus.PROJECT_ALLOCATION_IN_PROGRESS:
+      return "bg-indigo-100 text-indigo-600";
     case WorkflowStatus.COMPLETED:
       return "bg-green-100 text-green-600";
   }
@@ -17,14 +21,18 @@ export const getWorkflowStatusColor = (status: WorkflowStatus) => {
 
 export const getWorkflowStatusLabel = (status: WorkflowStatus) => {
   switch (status) {
-    case WorkflowStatus.ASSESSMENTS:
-      return "Assessments";
-    case WorkflowStatus.PROCESSING:
-      return "Processing";
-    case WorkflowStatus.RESULTS:
-      return "Results";
-    case WorkflowStatus.PROJECT_ALLOTMENT:
-      return "Project Allotment";
+    case WorkflowStatus.CREATED:
+      return "Created";
+    case WorkflowStatus.EVALUATION_IN_PROGRESS:
+      return "Evaluation in Progress";
+    case WorkflowStatus.EVALUATION_COMPLETED:
+      return "Evaluation Completed";
+    case WorkflowStatus.TEAM_FORMATION_IN_PROGRESS:
+      return "Team Formation in Progress";
+    case WorkflowStatus.TEAM_FORMATION_COMPLETED:
+      return "Team Formation Completed";
+    case WorkflowStatus.PROJECT_ALLOCATION_IN_PROGRESS:
+      return "Project Allocation in Progress";
     case WorkflowStatus.COMPLETED:
       return "Completed";
   }

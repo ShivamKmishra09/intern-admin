@@ -106,18 +106,21 @@ export const checkWorkflowName = async (workflowName: string) => {
  */
 export const getWorkflowById = async (
   workflowId: string
-): Promise<TpmWorkflow | undefined> => {
+): Promise<{ data: TpmWorkflow; status: string } | undefined> => {
   const config = {
     withCredentials: true,
   };
 
   try {
-    const response = await axios.get(
+    const response = await axios.get<{ data: TpmWorkflow; status: string }>(
       routes.tpm.workflows.getById(workflowId),
       config
     );
 
-    return parseTpmWorkflow(response.data.data);
+    return {
+      data: parseTpmWorkflow(response.data.data),
+      status: response.data.status,
+    };
   } catch (error) {
     console.error(error);
     handleError(

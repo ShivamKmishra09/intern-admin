@@ -140,6 +140,11 @@ export const parseTpmWorkflow = (workflow: any): TpmWorkflow => {
         ),
       },
     },
+    configFile: {
+      fileName: workflow.config_file?.file_name || "No file uploaded",
+      fileKey: workflow.config_file?.file_key || "",
+      size: workflow.config_file?.size || 0,
+    },
   };
 };
 

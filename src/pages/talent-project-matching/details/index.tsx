@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import PrimaryButton from "@/components/common/buttons/PrimaryButton";
 import {
   BarChart2,
   Users,
@@ -12,13 +11,13 @@ import {
   Clock,
   RefreshCw,
   FileText,
-  X,
 } from "react-feather";
 import TextButton from "@/components/common/buttons/TextButton";
 import routes from "@/routes";
-import ProcessingStep from "./components/ProcessingStep";
-import ResultsOverview from "./components/ResultsOverview";
-import AssessmentInvitationStep from "./components/AssessmentInvitationStep";
+import TalentSelectionStep from "./components/TalentSelectionStep";
+import TalentEvaluationStep from "./components/TalentEvaluationStep";
+import TeamFormationStep from "./components/TeamFormationStep";
+import ProjectAllocationStep from "./components/ProjectAllocationStep";
 import {
   Dialog,
   DialogContent,
@@ -32,25 +31,17 @@ import {
   getWorkflowStatusLabel,
 } from "@/static/content/tpm-content";
 import { getWorkflowById } from "@/services/tpm-service";
-import { TpmCohort, TpmWorkflow } from "@/constraints/types/tpm-types";
+import { TpmWorkflow } from "@/constraints/types/tpm-types";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
 import GenericSpinner from "@/components/common/spinners/GenericSpinner";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Button } from "@/components/ui/button";
 
 // --- Types --------------------------------------------------------
 
 interface ConfigItem {
   name: string;
   weight: number;
-  description: string;
+  description?: string;
 }
 
 interface WeightConfig {
@@ -59,8 +50,8 @@ interface WeightConfig {
 }
 
 interface WorkflowTimestamps {
-  createdAt: string;
-  updatedAt: string;
+  createdAt: number;
+  updatedAt: number;
 }
 
 interface Step {
@@ -74,12 +65,44 @@ interface Step {
 interface Talent {
   id: number;
   name: string;
-  resumeScore: number;
-  assessmentScore: number;
-  finalScore: number;
-  allottedTeam: string;
-  team: string;
+  email: string;
   skills: string[];
+  resumeScore?: number;
+  assessmentScore?: number;
+  finalScore?: number;
+  evaluationStatus?: "pending" | "in_progress" | "completed" | "error";
+  errorMessage?: string;
+  allottedTeam?: string;
+  team?: string;
+}
+
+interface Team {
+  id: number;
+  name: string;
+  members: {
+    id: number;
+    name: string;
+    email: string;
+    skills: string[];
+    finalScore: number;
+  }[];
+  averageScore: number;
+  skills: string[];
+}
+
+interface Project {
+  id: string;
+  name: string;
+  description: string;
+  requiredSkills: string[];
+  selected: boolean;
+  assignedTeam?: string;
+}
+
+interface ConfigFile {
+  fileName: string;
+  fileKey: string;
+  size: number;
 }
 
 // --- Step Indicator ------------------------------------------------
@@ -128,8 +151,7 @@ const WorkflowConfigCard: React.FC<{
   teamSize: number;
   timestamps: WorkflowTimestamps;
   status: WorkflowStatus;
-  cohort: TpmCohort;
-  onCohortChange: (cohort: TpmCohort) => void;
+  configFile: ConfigFile;
   name: string;
   description: string;
 }> = ({
@@ -140,7 +162,7 @@ const WorkflowConfigCard: React.FC<{
   teamSize,
   timestamps,
   status,
-  cohort,
+  configFile,
   name,
   description,
 }) => {
@@ -170,19 +192,13 @@ const WorkflowConfigCard: React.FC<{
                   <div className="flex items-center gap-1.5">
                     <Clock className="text-gray-400" size={12} />
                     <span className="text-xs text-gray-500">
-                      Created{" "}
-                      {getReadableTimeDifference(
-                        new Date(timestamps.createdAt).getTime()
-                      )}
+                      Created {getReadableTimeDifference(timestamps.createdAt)}
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <RefreshCw className="text-gray-400" size={12} />
                     <span className="text-xs text-gray-500">
-                      Updated{" "}
-                      {getReadableTimeDifference(
-                        new Date(timestamps.updatedAt).getTime()
-                      )}
+                      Updated {getReadableTimeDifference(timestamps.updatedAt)}
                     </span>
                   </div>
                 </div>
@@ -199,24 +215,21 @@ const WorkflowConfigCard: React.FC<{
       </CardHeader>
       <CardContent className="px-4 pt-3">
         <div className="space-y-4">
-          {/* Cohort Information */}
+          {/* Config File Information */}
           <div className="bg-gray-50/50 p-4 rounded-lg mb-4">
             <div className="flex items-start justify-between">
               <div>
                 <div className="flex items-center gap-2 mb-2">
-                  <Users className="text-primary" size={16} />
-                  <h3 className="font-medium">{cohort.name}</h3>
+                  <FileText className="text-primary" size={16} />
+                  <h3 className="font-medium">Configuration File</h3>
                 </div>
                 <p className="text-sm text-gray-600 mb-2">
-                  {cohort.description}
+                  {configFile.fileName}
                 </p>
                 <div className="flex items-center gap-2">
                   <Badge variant="secondary" className="text-xs">
-                    {cohort.totalTalents} talents
+                    {(configFile.size / 1024).toFixed(2)} KB
                   </Badge>
-                  <span className="text-xs text-gray-500">
-                    Created {new Date(cohort.createdAt).toLocaleDateString()}
-                  </span>
                 </div>
               </div>
             </div>
@@ -351,147 +364,10 @@ interface Project {
   id: string;
   name: string;
   description: string;
-  skills: string[];
+  requiredSkills: string[];
   selected: boolean;
   assignedTeam?: string; // Add team assignment
 }
-
-// Update ProjectSelectionStep component
-const ProjectSelectionStep: React.FC<{
-  projects: Project[];
-  requiredProjectCount: number;
-  teams: { id: number; name: string }[];
-  onProjectToggle: (projectId: string) => void;
-  onTeamAssign: (projectId: string, teamName: string | null) => void;
-  onNext: () => void;
-}> = ({ projects, teams, onProjectToggle, onTeamAssign, onNext }) => {
-  const selectedCount = projects.filter((p) => p.selected).length;
-  const selectedProjects = projects.filter((p) => p.selected);
-  const hasUnassignedProjects = selectedProjects.some((p) => !p.assignedTeam);
-
-  // Disable project selection if we've reached the team count
-  const canSelectMore = selectedCount < teams.length;
-
-  return (
-    <Card className="shadow-sm border-0">
-      <CardHeader>
-        <CardTitle className="text-lg">Select and Assign Projects</CardTitle>
-        <p className="text-sm text-gray-500">
-          Select and assign projects to {teams.length} teams
-        </p>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-4">
-          <div className="flex items-center justify-between px-2">
-            <div className="space-y-1">
-              <span className="text-sm font-medium">
-                Selected: {selectedCount}/{teams.length} projects
-              </span>
-              {selectedCount === teams.length && hasUnassignedProjects && (
-                <p className="text-xs text-yellow-600">
-                  Please assign all selected projects to teams
-                </p>
-              )}
-              {!canSelectMore && (
-                <p className="text-xs text-gray-500">
-                  Maximum number of projects reached
-                </p>
-              )}
-            </div>
-          </div>
-          <div className="space-y-3">
-            {projects.map((project) => (
-              <div
-                key={project.id}
-                className={`p-4 rounded-lg border transition-colors ${
-                  project.selected
-                    ? "border-primary bg-primary/5"
-                    : "border-gray-100 hover:bg-gray-50"
-                } ${!project.selected && !canSelectMore ? "opacity-50 cursor-not-allowed" : ""}`}
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <div
-                    className={`flex-1 ${canSelectMore || project.selected ? "cursor-pointer" : "cursor-not-allowed"}`}
-                    onClick={() => canSelectMore && onProjectToggle(project.id)}
-                  >
-                    <h3 className="font-medium">{project.name}</h3>
-                    <p className="text-sm text-gray-600 mt-1">
-                      {project.description}
-                    </p>
-                    <div className="flex flex-wrap gap-2 mt-2">
-                      {project.skills.map((skill, idx) => (
-                        <Badge
-                          key={idx}
-                          variant="secondary"
-                          className="text-xs"
-                        >
-                          {skill}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-                  {project.selected && (
-                    <div className="w-48 shrink-0 flex items-center gap-2">
-                      <Select
-                        value={project.assignedTeam || "unassigned"}
-                        onValueChange={(value) =>
-                          onTeamAssign(
-                            project.id,
-                            value === "unassigned" ? null : value
-                          )
-                        }
-                      >
-                        <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Assign to team" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="unassigned">
-                            No assignment
-                          </SelectItem>
-                          {teams.map((team) => (
-                            <SelectItem
-                              key={team.id}
-                              value={team.name}
-                              disabled={selectedProjects.some(
-                                (p) =>
-                                  p.id !== project.id &&
-                                  p.assignedTeam === team.name
-                              )}
-                            >
-                              {team.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      {project.assignedTeam && (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-9 w-9 shrink-0"
-                          onClick={() => onTeamAssign(project.id, null)}
-                        >
-                          <X size={16} />
-                        </Button>
-                      )}
-                    </div>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="flex justify-end mt-6">
-            <PrimaryButton
-              onClick={onNext}
-              disabled={selectedCount !== teams.length || hasUnassignedProjects}
-            >
-              Send Invites
-            </PrimaryButton>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
-  );
-};
 
 const TpmWorkflowDetailsPage: React.FC = () => {
   const { workflowId } = useParams<{ workflowId: string }>();
@@ -499,12 +375,42 @@ const TpmWorkflowDetailsPage: React.FC = () => {
   const [workflow, setWorkflow] = useState<TpmWorkflow | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [currentStep, setCurrentStep] = useState(1);
-  const [projects, setProjects] = useState<Project[]>([
+  const [teams, _setTeams] = useState<Team[]>([
+    {
+      id: 1,
+      name: "Team A",
+      members: [],
+      averageScore: 0,
+      skills: [],
+    },
+    {
+      id: 2,
+      name: "Team B",
+      members: [],
+      averageScore: 0,
+      skills: [],
+    },
+    {
+      id: 3,
+      name: "Team C",
+      members: [],
+      averageScore: 0,
+      skills: [],
+    },
+    {
+      id: 4,
+      name: "Team D",
+      members: [],
+      averageScore: 0,
+      skills: [],
+    },
+  ]);
+  const [projects, _setProjects] = useState<Project[]>([
     {
       id: "1",
       name: "E-commerce Platform",
       description: "Build a modern e-commerce platform with React and Node.js",
-      skills: ["React", "Node.js", "MongoDB", "Redux", "TypeScript"],
+      requiredSkills: ["React", "Node.js", "MongoDB", "Redux", "TypeScript"],
       selected: false,
     },
     {
@@ -512,14 +418,20 @@ const TpmWorkflowDetailsPage: React.FC = () => {
       name: "Analytics Dashboard",
       description:
         "Create a real-time analytics dashboard with data visualization",
-      skills: ["React", "D3.js", "WebSocket", "TypeScript", "Python"],
+      requiredSkills: ["React", "D3.js", "WebSocket", "TypeScript", "Python"],
       selected: false,
     },
     {
       id: "3",
       name: "Mobile App",
       description: "Develop a cross-platform mobile app using React Native",
-      skills: ["React Native", "Firebase", "Redux", "Jest", "TypeScript"],
+      requiredSkills: [
+        "React Native",
+        "Firebase",
+        "Redux",
+        "Jest",
+        "TypeScript",
+      ],
       selected: false,
     },
     {
@@ -527,14 +439,14 @@ const TpmWorkflowDetailsPage: React.FC = () => {
       name: "AI-Powered Chatbot",
       description:
         "Build an intelligent chatbot using natural language processing",
-      skills: ["Python", "TensorFlow", "NLP", "FastAPI", "Docker"],
+      requiredSkills: ["Python", "TensorFlow", "NLP", "FastAPI", "Docker"],
       selected: false,
     },
     {
       id: "5",
       name: "Cloud Migration Tool",
       description: "Develop a tool to automate cloud infrastructure migration",
-      skills: ["AWS", "Terraform", "Python", "Docker", "Kubernetes"],
+      requiredSkills: ["AWS", "Terraform", "Python", "Docker", "Kubernetes"],
       selected: false,
     },
     {
@@ -542,21 +454,21 @@ const TpmWorkflowDetailsPage: React.FC = () => {
       name: "Blockchain Explorer",
       description:
         "Create a web application to explore and analyze blockchain data",
-      skills: ["Web3.js", "Solidity", "React", "Node.js", "GraphQL"],
+      requiredSkills: ["Web3.js", "Solidity", "React", "Node.js", "GraphQL"],
       selected: false,
     },
     {
       id: "7",
       name: "IoT Monitoring System",
       description: "Build a real-time monitoring system for IoT devices",
-      skills: ["Python", "MQTT", "React", "Node.js", "MongoDB"],
+      requiredSkills: ["Python", "MQTT", "React", "Node.js", "MongoDB"],
       selected: false,
     },
     {
       id: "8",
       name: "Video Streaming Platform",
       description: "Develop a video streaming platform with adaptive bitrate",
-      skills: ["FFmpeg", "Node.js", "React", "WebRTC", "Redis"],
+      requiredSkills: ["FFmpeg", "Node.js", "React", "WebRTC", "Redis"],
       selected: false,
     },
     {
@@ -564,7 +476,7 @@ const TpmWorkflowDetailsPage: React.FC = () => {
       name: "Machine Learning Pipeline",
       description:
         "Create an end-to-end ML pipeline for data processing and model training",
-      skills: ["Python", "PyTorch", "Pandas", "Scikit-learn", "Docker"],
+      requiredSkills: ["Python", "PyTorch", "Pandas", "Scikit-learn", "Docker"],
       selected: false,
     },
     {
@@ -572,14 +484,14 @@ const TpmWorkflowDetailsPage: React.FC = () => {
       name: "Cybersecurity Dashboard",
       description:
         "Build a dashboard for monitoring and analyzing security threats",
-      skills: ["Python", "React", "Elasticsearch", "Kibana", "Docker"],
+      requiredSkills: ["Python", "React", "Elasticsearch", "Kibana", "Docker"],
       selected: false,
     },
     {
       id: "11",
       name: "AR/VR Experience",
       description: "Develop an immersive AR/VR experience for education",
-      skills: ["Unity", "C#", "3D Modeling", "WebXR", "Blender"],
+      requiredSkills: ["Unity", "C#", "3D Modeling", "WebXR", "Blender"],
       selected: false,
     },
     {
@@ -587,309 +499,189 @@ const TpmWorkflowDetailsPage: React.FC = () => {
       name: "Microservices Platform",
       description:
         "Create a scalable microservices architecture with service mesh",
-      skills: ["Go", "Kubernetes", "gRPC", "Docker", "Istio"],
+      requiredSkills: ["Go", "Kubernetes", "gRPC", "Docker", "Istio"],
       selected: false,
     },
   ]);
-  const [talents, setTalents] = useState<Talent[]>([
+  const [talents, _setTalents] = useState<Talent[]>([
     {
       id: 1,
       name: "John Doe",
-      resumeScore: 85,
-      assessmentScore: 88,
-      finalScore: 86.5,
-      allottedTeam: "Team A",
-      team: "Team A",
+      email: "john.doe@example.com",
       skills: ["React", "Node.js"],
     },
     {
       id: 2,
       name: "Jane Smith",
-      resumeScore: 82,
-      assessmentScore: 81,
-      finalScore: 81.5,
-      allottedTeam: "Team A",
-      team: "Team A",
+      email: "jane.smith@example.com",
       skills: ["Python", "Django"],
     },
     {
       id: 3,
       name: "Mike Johnson",
-      resumeScore: 88,
-      assessmentScore: 90,
-      finalScore: 89,
-      allottedTeam: "Team A",
-      team: "Team A",
+      email: "mike.johnson@example.com",
       skills: ["Java", "Spring"],
     },
     {
       id: 4,
       name: "Sarah Williams",
-      resumeScore: 79,
-      assessmentScore: 85,
-      finalScore: 82,
-      allottedTeam: "Team A",
-      team: "Team A",
+      email: "sarah.williams@example.com",
       skills: ["React", "TypeScript"],
     },
     {
       id: 5,
       name: "David Brown",
-      resumeScore: 92,
-      assessmentScore: 88,
-      finalScore: 90,
-      allottedTeam: "Team B",
-      team: "Team B",
+      email: "david.brown@example.com",
       skills: ["Python", "ML"],
     },
     {
       id: 6,
       name: "Emily Davis",
-      resumeScore: 85,
-      assessmentScore: 87,
-      finalScore: 86,
-      allottedTeam: "Team B",
-      team: "Team B",
+      email: "emily.davis@example.com",
       skills: ["React", "Node.js"],
     },
     {
       id: 7,
       name: "James Wilson",
-      resumeScore: 81,
-      assessmentScore: 83,
-      finalScore: 82,
-      allottedTeam: "Team B",
-      team: "Team B",
+      email: "james.wilson@example.com",
       skills: ["Java", "Android"],
     },
     {
       id: 8,
       name: "Lisa Anderson",
-      resumeScore: 87,
-      assessmentScore: 89,
-      finalScore: 88,
-      allottedTeam: "Team B",
-      team: "Team B",
+      email: "lisa.anderson@example.com",
       skills: ["Python", "Data Science"],
     },
     {
       id: 9,
       name: "Robert Taylor",
-      resumeScore: 84,
-      assessmentScore: 86,
-      finalScore: 85,
-      allottedTeam: "Team C",
-      team: "Team C",
+      email: "robert.taylor@example.com",
       skills: ["React", "GraphQL"],
     },
     {
       id: 10,
       name: "Jennifer Martinez",
-      resumeScore: 90,
-      assessmentScore: 92,
-      finalScore: 91,
-      allottedTeam: "Team C",
-      team: "Team C",
+      email: "jennifer.martinez@example.com",
       skills: ["Java", "Spring"],
     },
     {
       id: 11,
       name: "Michael Thompson",
-      resumeScore: 83,
-      assessmentScore: 85,
-      finalScore: 84,
-      allottedTeam: "Team C",
-      team: "Team C",
+      email: "michael.thompson@example.com",
       skills: ["Python", "Django"],
     },
     {
       id: 12,
       name: "Patricia Garcia",
-      resumeScore: 86,
-      assessmentScore: 88,
-      finalScore: 87,
-      allottedTeam: "Team C",
-      team: "Team C",
+      email: "patricia.garcia@example.com",
       skills: ["React", "TypeScript"],
     },
     {
       id: 13,
       name: "William Robinson",
-      resumeScore: 89,
-      assessmentScore: 91,
-      finalScore: 90,
-      allottedTeam: "Team D",
-      team: "Team D",
+      email: "william.robinson@example.com",
       skills: ["Java", "Spring"],
     },
     {
       id: 14,
       name: "Elizabeth Clark",
-      resumeScore: 82,
-      assessmentScore: 84,
-      finalScore: 83,
-      allottedTeam: "Team D",
-      team: "Team D",
+      email: "elizabeth.clark@example.com",
       skills: ["Python", "ML"],
     },
     {
       id: 15,
       name: "Richard Rodriguez",
-      resumeScore: 88,
-      assessmentScore: 90,
-      finalScore: 89,
-      allottedTeam: "Team D",
-      team: "Team D",
+      email: "richard.rodriguez@example.com",
       skills: ["React", "Node.js"],
     },
     {
       id: 16,
       name: "Susan Lewis",
-      resumeScore: 85,
-      assessmentScore: 87,
-      finalScore: 86,
-      allottedTeam: "Team D",
-      team: "Team D",
+      email: "susan.lewis@example.com",
       skills: ["Java", "Android"],
     },
     {
       id: 17,
       name: "Joseph Lee",
-      resumeScore: 91,
-      assessmentScore: 93,
-      finalScore: 92,
-      allottedTeam: "Team E",
-      team: "Team E",
+      email: "joseph.lee@example.com",
       skills: ["Python", "Data Science"],
     },
     {
       id: 18,
       name: "Margaret Walker",
-      resumeScore: 84,
-      assessmentScore: 86,
-      finalScore: 85,
-      allottedTeam: "Team E",
-      team: "Team E",
+      email: "margaret.walker@example.com",
       skills: ["React", "GraphQL"],
     },
     {
       id: 19,
       name: "Charles Hall",
-      resumeScore: 87,
-      assessmentScore: 89,
-      finalScore: 88,
-      allottedTeam: "Team E",
-      team: "Team E",
+      email: "charles.hall@example.com",
       skills: ["Java", "Spring"],
     },
     {
       id: 20,
       name: "Nancy Allen",
-      resumeScore: 83,
-      assessmentScore: 85,
-      finalScore: 84,
-      allottedTeam: "Team E",
-      team: "Team E",
+      email: "nancy.allen@example.com",
       skills: ["Python", "Django"],
     },
     {
       id: 21,
       name: "Thomas Young",
-      resumeScore: 90,
-      assessmentScore: 92,
-      finalScore: 91,
-      allottedTeam: "Team F",
-      team: "Team F",
+      email: "thomas.young@example.com",
       skills: ["React", "TypeScript"],
     },
     {
       id: 22,
       name: "Karen King",
-      resumeScore: 86,
-      assessmentScore: 88,
-      finalScore: 87,
-      allottedTeam: "Team F",
-      team: "Team F",
+      email: "karen.king@example.com",
       skills: ["Java", "Spring"],
     },
     {
       id: 23,
       name: "Christopher Wright",
-      resumeScore: 89,
-      assessmentScore: 91,
-      finalScore: 90,
-      allottedTeam: "Team F",
-      team: "Team F",
+      email: "christopher.wright@example.com",
       skills: ["Python", "ML"],
     },
     {
       id: 24,
       name: "Betty Lopez",
-      resumeScore: 85,
-      assessmentScore: 87,
-      finalScore: 86,
-      allottedTeam: "Team F",
-      team: "Team F",
+      email: "betty.lopez@example.com",
       skills: ["React", "Node.js"],
     },
     {
       id: 25,
       name: "Daniel Hill",
-      resumeScore: 88,
-      assessmentScore: 90,
-      finalScore: 89,
-      allottedTeam: "Team G",
-      team: "Team G",
+      email: "daniel.hill@example.com",
       skills: ["Java", "Android"],
     },
     {
       id: 26,
       name: "Helen Scott",
-      resumeScore: 82,
-      assessmentScore: 84,
-      finalScore: 83,
-      allottedTeam: "Team G",
-      team: "Team G",
+      email: "helen.scott@example.com",
       skills: ["Python", "Data Science"],
     },
     {
       id: 27,
       name: "Paul Green",
-      resumeScore: 91,
-      assessmentScore: 93,
-      finalScore: 92,
-      allottedTeam: "Team G",
-      team: "Team G",
+      email: "paul.green@example.com",
       skills: ["React", "GraphQL"],
     },
     {
       id: 28,
       name: "Ruth Adams",
-      resumeScore: 87,
-      assessmentScore: 89,
-      finalScore: 88,
-      allottedTeam: "Team G",
-      team: "Team G",
+      email: "ruth.adams@example.com",
       skills: ["Java", "Spring"],
     },
     {
       id: 29,
       name: "Mark Baker",
-      resumeScore: 84,
-      assessmentScore: 86,
-      finalScore: 85,
-      allottedTeam: "Team H",
-      team: "Team H",
+      email: "mark.baker@example.com",
       skills: ["Python", "Django"],
     },
     {
       id: 30,
       name: "Sharon Nelson",
-      resumeScore: 90,
-      assessmentScore: 92,
-      finalScore: 91,
-      allottedTeam: "Team H",
-      team: "Team H",
+      email: "sharon.nelson@example.com",
       skills: ["React", "TypeScript"],
     },
   ]);
@@ -897,14 +689,15 @@ const TpmWorkflowDetailsPage: React.FC = () => {
   // Map workflow status to step number
   const getStepFromStatus = (status: WorkflowStatus): number => {
     switch (status) {
-      case WorkflowStatus.ASSESSMENTS:
+      case WorkflowStatus.CREATED:
         return 1;
-      case WorkflowStatus.PROCESSING:
+      case WorkflowStatus.EVALUATION_IN_PROGRESS:
+      case WorkflowStatus.EVALUATION_COMPLETED:
         return 2;
-      case WorkflowStatus.RESULTS:
+      case WorkflowStatus.TEAM_FORMATION_IN_PROGRESS:
+      case WorkflowStatus.TEAM_FORMATION_COMPLETED:
         return 3;
-      case WorkflowStatus.PROJECT_ALLOTMENT:
-        return 4;
+      case WorkflowStatus.PROJECT_ALLOCATION_IN_PROGRESS:
       case WorkflowStatus.COMPLETED:
         return 4;
       default:
@@ -921,11 +714,12 @@ const TpmWorkflowDetailsPage: React.FC = () => {
       }
 
       try {
-        const data = await getWorkflowById(workflowId);
-        if (data) {
-          setWorkflow(data);
-          // Set initial step based on workflow status
-          setCurrentStep(getStepFromStatus(data.status as WorkflowStatus));
+        const response = await getWorkflowById(workflowId);
+        if (response?.data) {
+          setWorkflow(response.data);
+          setCurrentStep(
+            getStepFromStatus(response.data.status as WorkflowStatus)
+          );
         } else {
           showToastMessage(ToastType.ERROR, "Workflow not found");
           navigate(routes.tpmWorkflows.path);
@@ -940,47 +734,6 @@ const TpmWorkflowDetailsPage: React.FC = () => {
 
     fetchWorkflow();
   }, [workflowId, navigate]);
-
-  const handleProjectToggle = (projectId: string) => {
-    setProjects((prevProjects) =>
-      prevProjects.map((project) =>
-        project.id === projectId
-          ? { ...project, selected: !project.selected }
-          : project
-      )
-    );
-  };
-
-  const handleTeamAssign = (projectId: string, teamName: string | null) => {
-    setProjects((prevProjects) =>
-      prevProjects.map((project) =>
-        project.id === projectId
-          ? { ...project, assignedTeam: teamName || undefined }
-          : project
-      )
-    );
-  };
-
-  const handleProjectSelection = () => {
-    const selectedProjects = projects.filter((p) => p.selected);
-    // TODO: Call API to update workflow with selected projects and team assignments
-    console.log(
-      "Selected projects with teams:",
-      selectedProjects.map((p) => ({
-        project: p.name,
-        team: p.assignedTeam,
-      }))
-    );
-    showToastMessage(ToastType.SUCCESS, "Projects assigned successfully");
-  };
-
-  const handleTeamChange = (talentId: number, newTeam: string) => {
-    setTalents((prevTalents) =>
-      prevTalents.map((talent) =>
-        talent.id === talentId ? { ...talent, team: newTeam } : talent
-      )
-    );
-  };
 
   if (isLoading) {
     return (
@@ -997,26 +750,26 @@ const TpmWorkflowDetailsPage: React.FC = () => {
   const steps: Step[] = [
     {
       id: 1,
-      name: "Assessment Invites",
-      description: "Send assessment invites",
-      icon: <UserCheck size={16} />,
+      name: "Talent Selection",
+      description: "Select talents for evaluation",
+      icon: <Users size={16} />,
     },
     {
       id: 2,
-      name: "Process",
-      description: "Process and analyze data",
+      name: "Talent Evaluation",
+      description: "View evaluation scores and results",
       icon: <BarChart2 size={16} />,
     },
     {
       id: 3,
-      name: "Results",
-      description: "View matching results",
+      name: "Team Formation",
+      description: "View formed teams",
       icon: <Users size={16} />,
     },
     {
       id: 4,
-      name: "Project Selection",
-      description: "Select projects for teams",
+      name: "Project Allocation",
+      description: "Allocate projects to teams",
       icon: <FileText size={16} />,
     },
   ];
@@ -1025,92 +778,43 @@ const TpmWorkflowDetailsPage: React.FC = () => {
     switch (currentStep) {
       case 1:
         return (
-          <AssessmentInvitationStep
-            talents={[
-              {
-                id: 1,
-                name: "John Doe",
-                email: "john@example.com",
-                status: "pending",
-              },
-              {
-                id: 2,
-                name: "Jane Smith",
-                email: "jane@example.com",
-                status: "pending",
-              },
-            ]}
-            onInvite={(ids) => console.log("Inviting:", ids)}
-            onCompletionStatusChange={(completed) =>
-              console.log("Completed:", completed)
-            }
-            onNext={() => setCurrentStep(2)}
+          <TalentSelectionStep
+            talents={talents}
+            onEvaluate={(selectedTalents) => {
+              // Handle talent evaluation start
+              console.log("Evaluating talents:", selectedTalents);
+            }}
           />
         );
       case 2:
         return (
-          <ProcessingStep
-            updates={[
-              { threshold: 20, message: "Processing data..." },
-              { threshold: 40, message: "Analyzing skills..." },
-              { threshold: 60, message: "Calculating scores..." },
-              { threshold: 80, message: "Forming teams..." },
-              { threshold: 100, message: "Complete!" },
-            ]}
-            onNext={() => setCurrentStep(3)}
+          <TalentEvaluationStep
+            talents={talents}
+            onFormTeams={() => {
+              // Handle team formation start
+              console.log("Starting team formation");
+            }}
           />
         );
       case 3:
         return (
-          <ResultsOverview
-            teams={[
-              { id: 1, name: "Team A", avgScore: 85, members: 4, skills: [] },
-              { id: 2, name: "Team B", avgScore: 84, members: 4, skills: [] },
-              { id: 3, name: "Team C", avgScore: 87, members: 4, skills: [] },
-              { id: 4, name: "Team D", avgScore: 86, members: 4, skills: [] },
-              { id: 5, name: "Team E", avgScore: 85, members: 4, skills: [] },
-              { id: 6, name: "Team F", avgScore: 88, members: 4, skills: [] },
-              { id: 7, name: "Team G", avgScore: 86, members: 4, skills: [] },
-              { id: 8, name: "Team H", avgScore: 88, members: 2, skills: [] },
-            ]}
-            talents={talents}
-            distribution={[
-              { range: "80-85", count: 8, height: "40%", color: "bg-blue-400" },
-              {
-                range: "85-90",
-                count: 12,
-                height: "60%",
-                color: "bg-blue-500",
-              },
-              {
-                range: "90-95",
-                count: 10,
-                height: "50%",
-                color: "bg-blue-600",
-              },
-            ]}
-            onNext={() => setCurrentStep(4)}
-            onTeamChange={handleTeamChange}
+          <TeamFormationStep
+            teams={teams}
+            onAllocateProjects={() => {
+              // Handle project allocation start
+              console.log("Starting project allocation");
+            }}
           />
         );
       case 4:
         return (
-          <ProjectSelectionStep
+          <ProjectAllocationStep
+            teams={teams}
             projects={projects}
-            teams={[
-              { id: 1, name: "Team A" },
-              { id: 2, name: "Team B" },
-              { id: 3, name: "Team C" },
-              { id: 4, name: "Team D" },
-              { id: 5, name: "Team E" },
-              { id: 6, name: "Team F" },
-              { id: 7, name: "Team G" },
-              { id: 8, name: "Team H" },
-            ]}
-            requiredProjectCount={workflow?.teamSize || 2}
-            onProjectToggle={handleProjectToggle}
-            onTeamAssign={handleTeamAssign}
-            onNext={handleProjectSelection}
+            onComplete={() => {
+              // Handle workflow completion
+              console.log("Workflow completed");
+            }}
           />
         );
       default:
@@ -1148,7 +852,7 @@ const TpmWorkflowDetailsPage: React.FC = () => {
           (section) => ({
             name: section.name,
             weight: section.weight,
-            description: "", // Add description if available in the API
+            description: "",
           })
         )}
         teamStrategy={
@@ -1159,16 +863,12 @@ const TpmWorkflowDetailsPage: React.FC = () => {
           createdAt: workflow.createdAt,
           updatedAt: workflow.updatedAt,
         }}
-        status={workflow.status as WorkflowStatus}
-        cohort={{
-          id: workflow.cohort.id,
-          name: workflow.cohort.name,
-          description: workflow.cohort.description,
-          totalTalents: workflow.cohort.totalTalents,
-          createdAt: workflow.cohort.createdAt,
-          updatedAt: workflow.cohort.updatedAt,
+        status={workflow.status}
+        configFile={{
+          fileName: workflow.configFile?.fileName || "No file uploaded",
+          fileKey: workflow.configFile?.fileKey || "",
+          size: workflow.configFile?.size || 0,
         }}
-        onCohortChange={() => {}} // Implement if needed
       />
 
       <StepProgress steps={steps} current={currentStep} />

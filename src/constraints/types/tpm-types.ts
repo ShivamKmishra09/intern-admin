@@ -88,13 +88,18 @@ export interface TpmWorkflow {
   description: string;
   cohort: TpmCohort;
   status: WorkflowStatus;
-  createdAt: string;
-  updatedAt: string;
+  createdAt: number;
+  updatedAt: number;
   isDeleted: boolean;
   teamSize: number;
   teamFormationMethod: TeamFormationMethod;
   createdBy: string;
   config: WorkflowConfig;
+  configFile: {
+    fileName: string;
+    fileKey: string;
+    size: number;
+  };
 }
 
 export interface ConfigItem {
