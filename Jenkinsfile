@@ -16,6 +16,7 @@ pipeline {
 
     parameters {
         choice(name: 'ENVIRONMENT', choices: ['tru-dev', 'tru-qa'], description: 'Select deployment environment')
+	string(name: 'BRANCH', defaultValue: 'dev', description: 'Git branch to deploy')
     }
 
     stages {
