@@ -343,7 +343,7 @@ export const parseTenantUser = (user: any) => {
  */
 export const parseTenantUsers = (users: any[]) => {
   return users.map(parseTenantUser);
-
+};
 
 export const parseProject = (project: any): ProjectDetailItem => {
   return {
