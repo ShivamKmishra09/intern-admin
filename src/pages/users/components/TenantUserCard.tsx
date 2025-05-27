@@ -23,7 +23,6 @@ import {
 } from "@/components/ui/tooltip";
 import PermissionWrapper from "@/components/common/wrappers/PermissionWrapper";
 
-// TenantUser type based on API response
 export type TenantUser = {
   _id: string;
   id: string;

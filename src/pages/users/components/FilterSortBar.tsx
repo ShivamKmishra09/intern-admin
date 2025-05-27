@@ -41,7 +41,6 @@ const FilterSortBar: React.FC<FilterSortBarProps> = ({
 }) => {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
-  // Available roles based on API documentation
   const availableRoles = [
     "ADMIN",
     "USER",
@@ -58,7 +57,6 @@ const FilterSortBar: React.FC<FilterSortBarProps> = ({
     { value: "PENDING", label: "Pending" },
   ];
 
-  // Only name and last_active are supported by the API
   const sortOptions = [
     { value: "name", label: "Name/Email" },
     { value: "last_active", label: "Last Active" },

@@ -41,7 +41,6 @@ const TenantFilterSortBar: React.FC<TenantFilterSortBarProps> = ({
 }) => {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
-  // Available options for filtering based on API documentation
   const availableRoles = [
     "ADMIN",
     "USER",
@@ -60,7 +59,6 @@ const TenantFilterSortBar: React.FC<TenantFilterSortBarProps> = ({
     { value: "SIGN_UP", label: "Sign Up" },
   ];
 
-  // Only name and last_active are supported by the API
   const sortOptions = [
     { value: "name", label: "Name/Email" },
     { value: "last_active", label: "Last Active" },
