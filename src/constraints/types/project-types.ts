@@ -4,6 +4,7 @@ import {
   Duration,
   Priority,
   Document,
+  MilestoneStatus,
 } from "../enums/core-enums";
 
 export interface ProjectRole {
@@ -37,8 +38,8 @@ export interface ProjectListItem {
   listingDetails: ProjectListingDetails;
   roles: ProjectRole[];
   memberCount: number;
-  clientUserId?: string | null;
-  postedAt?: number | null;
+  clientUserId?: string;
+  postedAt?: number;
   secondaryStatus: string;
   currentMilestone?: number;
   totalMilestones: number;
@@ -69,21 +70,66 @@ export interface Project {
   id: string;
 }
 
+export interface ProjectDetailItem {
+  id: string;
+  name: string;
+  description: string;
+  primaryStatus: string;
+  secondaryStatus: string;
+  ndaSigned: boolean;
+  completedMilestone?: number;
+  totalMilestones: number;
+  github: {
+    repoUrl?: string;
+    branch: string;
+  };
+  pullRequestCount: {
+    open: number;
+    closed: number;
+    merged: number;
+    total: number;
+  };
+  teamSize: number;
+  createdAt: number;
+  updatedAt: number;
+  milestones?: Milestone[];
+  team?: TeamMember[];
+  // pullRequests?: PullRequest[];
+  // scrumMeetings?: ScrumMeeting[];
+  // todos?: Todo[];
+}
 export interface Todo {
   id: string;
   text: string;
   completed: boolean;
-  priority: "High" | "Medium" | "Low";
+  priority: Priority;
   assignee?: string;
   createdAt: Date;
+  milestoneId?: string;
+  projectId?: string;
 }
+
+export type ProjectTodo = {
+  id: string;
+  name: string;
+  priority: string;
+  isChecked: boolean;
+  seq: number;
+  projectId: string;
+  milestoneId?: string;
+  createdAt: number;
+  updatedAt: number;
+  isDeleted: boolean;
+};
 
 export interface Milestone {
   id: string;
   name: string;
   description: string;
-  status: "Completed" | "In Progress" | "Not Started" | "In Review";
-  dueDate: string;
+  sequence: number;
+  status: MilestoneStatus;
+  startDate: number;
+  dueDate: number;
   completedMembers: Array<{
     id: string;
     name: string;
@@ -98,11 +144,17 @@ export interface Milestone {
 
 export interface MilestoneSubmission {
   id: string;
-  title: string;
+  type?: string;
+  title?: string;
+  pdfUrl?: string;
+  status?: string;
+  description?: string;
+  milestoneId?: string;
+  isDeleted?: boolean;
+  userId?: string;
   submittedBy: string;
   submittedAt: string;
-  description?: string;
-  pdfUrl?: string;
+  // submittedByName: string;
   externalUrl?: string;
 }
 
@@ -111,6 +163,8 @@ export interface TeamMember {
   name: string;
   role: string;
   avatarUrl?: string;
+  skills?: string[];
+  tools?: string[];
   email: string;
 }
 
@@ -190,13 +244,13 @@ export interface ProjectMeetingsProps {
 }
 
 export interface SortableTodoItemProps {
-  todo: Todo;
+  todo: ProjectTodo;
   index: number;
   toggleTodoCompletion: (id: string) => void;
   confirmDeleteTodo: (id: string) => void;
   changePriority: (id: string, priority: Priority) => void;
   openEditDialog: (todo: Todo) => void;
-  project: Project;
+  project: ProjectDetailItem;
 }
 
 export type ProjectListMeta = {
@@ -212,3 +266,52 @@ export type ProjectListMetadata = {
   totalRecords: number;
   hasNextPage: boolean;
 };
+
+export type UpdateTodo = {
+  name?: string;
+  priority?: string;
+  isChecked?: boolean;
+  milestoneId?: string;
+  projectId?: string;
+  todoId: string;
+};
+
+export type AddTodo = {
+  name: string;
+  priority: string;
+  milestoneId?: string;
+  projectId?: string;
+};
+
+export type Todos = {
+  data: ProjectTodo[];
+  milestoneId?: string;
+  projectId?: string;
+  isLoading: boolean;
+};
+
+export type ProjectDetailState = {
+  isLoading: boolean;
+  project: ProjectDetailItem;
+
+  isTeamLoading: boolean;
+  teamMembers: TeamMember[];
+
+  todos: Todos[];
+};
+
+export type ProjectDetailActions = {
+  fetchProjectDetails: (projectId: string) => void;
+  fetchProjectTeamDetails: (projectId: string) => void;
+  resetProjectDetails: () => void;
+  fetchProjectTodos: (projectId?: string, milestoneId?: string) => void;
+  createProjectTodo: (todo: AddTodo) => void;
+  updateProjectTodo: (update: UpdateTodo) => void;
+  deleteProjectTodo: (
+    todoId: string,
+    projectId?: string,
+    milestoneId?: string
+  ) => void;
+};
+
+export type ProjectDetailStore = ProjectDetailState & ProjectDetailActions;

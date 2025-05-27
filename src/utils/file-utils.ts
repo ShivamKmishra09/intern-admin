@@ -1,19 +1,19 @@
 // File Types
-import psdFileIcon from "@flexternships/assets/icons/file-types/psdFile.png";
-import svgFileIcon from "@flexternships/assets/icons/file-types/svgFile.png";
-import txtFileIcon from "@flexternships/assets/icons/file-types/txtFile.png";
-import xlsFileIcon from "@flexternships/assets/icons/file-types/xlsFile.png";
-import zipFileIcon from "@flexternships/assets/icons/file-types/zipFile.png";
-import aiFileIcon from "@flexternships/assets/icons/file-types/aiFile.png";
-import aviFileIcon from "@flexternships/assets/icons/file-types/aviFile.png";
-import mkvFileIcon from "@flexternships/assets/icons/file-types/mkvFile.png";
-import mp3FileIcon from "@flexternships/assets/icons/file-types/mp3File.png";
-import pdfFileIcon from "@flexternships/assets/icons/file-types/pdfFile.png";
-import pptFileIcon from "@flexternships/assets/icons/file-types/pptFile.png";
-import docFileIcon from "@flexternships/assets/icons/file-types/docFile.png";
-import gifFileIcon from "@flexternships/assets/icons/file-types/gifFile.png";
-import jpgFileIcon from "@flexternships/assets/icons/file-types/jpgFile.png";
-import pngFileIcon from "@flexternships/assets/icons/file-types/pngFile.png";
+import psdFileIcon from "@/assets/icons/file-types/psdFile.png";
+import svgFileIcon from "@/assets/icons/file-types/svgFile.png";
+import txtFileIcon from "@/assets/icons/file-types/txtFile.png";
+import xlsFileIcon from "@/assets/icons/file-types/xlsFile.png";
+import zipFileIcon from "@/assets/icons/file-types/zipFile.png";
+import aiFileIcon from "@/assets/icons/file-types/aiFile.png";
+import aviFileIcon from "@/assets/icons/file-types/aviFile.png";
+import mkvFileIcon from "@/assets/icons/file-types/mkvFile.png";
+import mp3FileIcon from "@/assets/icons/file-types/mp3File.png";
+import pdfFileIcon from "@/assets/icons/file-types/pdfFile.png";
+import pptFileIcon from "@/assets/icons/file-types/pptFile.png";
+import docFileIcon from "@/assets/icons/file-types/docFile.png";
+import gifFileIcon from "@/assets/icons/file-types/gifFile.png";
+import jpgFileIcon from "@/assets/icons/file-types/jpgFile.png";
+import pngFileIcon from "@/assets/icons/file-types/pngFile.png";
 
 /**
  * Converts a file size in bytes to a human-readable string (KB, MB, GB, TB, etc.).

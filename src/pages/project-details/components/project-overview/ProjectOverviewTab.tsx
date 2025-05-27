@@ -19,7 +19,7 @@ import {
   ExternalLink,
   GitPullRequest,
 } from "lucide-react";
-import { Project } from "@/constraints/types/project-types";
+import { ProjectDetailItem } from "@/constraints/types/project-types";
 import {
   Tooltip,
   TooltipContent,
@@ -27,17 +27,35 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import MilestoneItem from "./MileStoneItems";
+import { useProjectStore } from "@/stores/project-store";
+import { BoxSkeleton } from "@trumio/trumio-design-system";
+import { MilestoneStatus } from "@/constraints/enums/core-enums";
 
-const ProjectOverviewTab: React.FC<{ project: Project }> = ({ project }) => {
+const ProjectOverviewTab: React.FC<{ project: ProjectDetailItem }> = (
+  {
+    // project,
+  }
+) => {
   // Calculate overall project completion percentage
+  const project = useProjectStore((state) => state.project);
+  const isLoading = useProjectStore((state) => state.isLoading);
   const totalMilestones = project.milestones?.length || 0;
   const completedMilestones =
-    project.milestones?.filter((m) => m.status === "Completed").length || 0;
+    project.milestones?.filter((m) => m.status === MilestoneStatus.COMPLETED)
+      .length || 0;
   const projectProgress =
     totalMilestones > 0
       ? Math.round((completedMilestones / totalMilestones) * 100)
       : 0;
 
+  if (isLoading || !project) {
+    return (
+      <div className="space-y-6">
+        <BoxSkeleton className="h-[320px] rounded-lg w-full mb-4" />
+        <BoxSkeleton className="h-[220px] rounded-lg w-full" />
+      </div>
+    );
+  }
   return (
     <div className="space-y-6">
       <Card className="bg-white border-none">
@@ -136,7 +154,7 @@ const ProjectOverviewTab: React.FC<{ project: Project }> = ({ project }) => {
                             variant="secondary"
                             className="flex items-center gap-1"
                           >
-                            Milestone {project.currentMilestone} of{" "}
+                            Milestone {project.completedMilestone} of{" "}
                             {project.totalMilestones}
                           </Badge>
                         </TooltipTrigger>
@@ -150,22 +168,26 @@ const ProjectOverviewTab: React.FC<{ project: Project }> = ({ project }) => {
               </div>
 
               <div className="mt-4">
-                <h3 className="text-sm font-medium text-gray-500 mb-1">
-                  GitHub Repository
-                </h3>
-                <a
-                  href={`https://${project.githubRepo}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-primary hover:underline flex items-center gap-1 group"
-                >
-                  <Github size={16} />
-                  <span>{project.githubRepo}</span>
-                  <ExternalLink
-                    size={14}
-                    className="opacity-0 group-hover:opacity-100 transition-opacity"
-                  />
-                </a>
+                {project.github && project.github.repoUrl && (
+                  <>
+                    <h3 className="text-sm font-medium text-gray-500 mb-1">
+                      GitHub Repository
+                    </h3>
+                    <a
+                      href={`https://${project.github.repoUrl}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-primary hover:underline flex items-center gap-1 group"
+                    >
+                      <Github size={16} />
+                      <span>{project.github.repoUrl}</span>
+                      <ExternalLink
+                        size={14}
+                        className="opacity-0 group-hover:opacity-100 transition-opacity"
+                      />
+                    </a>
+                  </>
+                )}
               </div>
             </div>
 
@@ -177,26 +199,28 @@ const ProjectOverviewTab: React.FC<{ project: Project }> = ({ project }) => {
                 <Users size={16} className="text-gray-500" />
                 <p className="text-gray-900">{project.teamSize} members</p>
               </div>
-
-              <div className="mt-4">
-                <h3 className="text-sm font-medium text-gray-500 mb-1">
-                  Pull Requests
-                </h3>
-                <div className="flex items-center gap-2">
-                  <GitPullRequest size={16} className="text-gray-500" />
-                  <p className="text-gray-900">
-                    <span className="font-medium text-primary">
-                      {project.openPRs}
-                    </span>{" "}
-                    open /
-                    <span className="font-medium text-success ml-1">
-                      {project.closedPRs}
-                    </span>{" "}
-                    closed PRs
-                  </p>
-                </div>
-              </div>
-
+              {project.pullRequestCount && (
+                <>
+                  <div className="mt-4">
+                    <h3 className="text-sm font-medium text-gray-500 mb-1">
+                      Pull Requests
+                    </h3>
+                    <div className="flex items-center gap-2">
+                      <GitPullRequest size={16} className="text-gray-500" />
+                      <p className="text-gray-900">
+                        <span className="font-medium text-primary">
+                          {project.pullRequestCount.open}
+                        </span>{" "}
+                        open /
+                        <span className="font-medium text-success ml-1">
+                          {project.pullRequestCount.closed}
+                        </span>{" "}
+                        closed PRs
+                      </p>
+                    </div>
+                  </div>
+                </>
+              )}
               <div className="mt-4">
                 <h3 className="text-sm font-medium text-gray-500 mb-1">
                   Timeline

@@ -1,4 +1,4 @@
-# -------- Build stage --------
+###-------- Build stage --------
 FROM node:20-alpine AS build-stage
 
 WORKDIR /app
@@ -8,20 +8,20 @@ COPY tsconfig*.json ./
 COPY vite.config.* ./
 COPY .npmrc .npmrc
 
-# Install dependencies 
+##Install dependencies 
 RUN npm install
 
 COPY . .
 
-# Build the app
+##Build the app
 RUN npm run build
 
-# -------- Production stage --------
+#-------- Production stage --------
 FROM node:20-alpine AS production-stage
 
 WORKDIR /app
 
-# Install serve globally
+##Install serve globally
 RUN npm install -g serve
 
 # Copy built files
@@ -30,5 +30,5 @@ COPY --from=build-stage /app/dist ./dist
 # Expose port
 EXPOSE 4119
 
-# Run the app
+#Run the app
 CMD ["serve", "-l", "4119", "-s", "dist"]

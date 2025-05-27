@@ -1,0 +1,182 @@
+import {
+  AddTodo,
+  ProjectDetailState,
+  ProjectDetailStore,
+  UpdateTodo,
+} from "@/constraints/types/project-types";
+import {
+  getprojectDetailService,
+  getProjectTeamService,
+  getprojectTodoService,
+  createProjectTodoService,
+  updateProjectTodoService,
+  deleteProjectTodoService,
+} from "@/services/project-service";
+
+export const fetchProjectDetailsAction = async (
+  set: (state: Partial<ProjectDetailState>) => void,
+  projectId: string
+): Promise<void> => {
+  set({ isLoading: true });
+
+  const project = await getprojectDetailService(projectId);
+
+  set({ isLoading: false, project });
+};
+
+export const fetchProjectTeamDetailsAction = async (
+  set: (state: Partial<ProjectDetailState>) => void,
+  projectId: string
+): Promise<void> => {
+  set({ isTeamLoading: true });
+
+  const teamMembers = await getProjectTeamService(projectId);
+
+  set({ isTeamLoading: false, teamMembers });
+};
+
+// GET todos
+export const fetchProjectTodosAction = async (
+  set: (state: Partial<ProjectDetailState>) => void,
+  get: () => ProjectDetailStore,
+  projectId?: string,
+  milestoneId?: string
+): Promise<void> => {
+  const store = get();
+
+  const existingTodoIndex = store.todos.findIndex(
+    (todoGroup) => todoGroup.milestoneId === milestoneId
+  );
+
+  if (existingTodoIndex >= 0) {
+    set({
+      todos: store.todos.map((todoGroup, index) =>
+        index === existingTodoIndex
+          ? { ...todoGroup, isLoading: true }
+          : todoGroup
+      ),
+    });
+  } else {
+    // Add new todo group with loading state
+    set({
+      todos: [
+        ...store.todos,
+        {
+          milestoneId,
+          data: [],
+          isLoading: true,
+        },
+      ],
+    });
+  }
+
+  try {
+    const options = {
+      projectId: projectId,
+      milestoneId: milestoneId,
+    };
+
+    const todos = await getprojectTodoService(options);
+    const updatedStore = get(); // Get fresh store state
+
+    // Find the todo group again (in case state changed)
+    const currentTodoIndex = updatedStore.todos.findIndex(
+      (todoGroup) => todoGroup.milestoneId === milestoneId
+    );
+
+    // Update existing todo group with fetched data
+    set({
+      todos: updatedStore.todos.map((todoGroup, index) =>
+        index === currentTodoIndex
+          ? {
+              milestoneId,
+              data: todos || [],
+              isLoading: false,
+            }
+          : todoGroup
+      ),
+    });
+  } catch (error) {
+    const errorStore = get();
+    const errorTodoIndex = errorStore.todos.findIndex(
+      (todoGroup) => todoGroup.milestoneId === milestoneId
+    );
+
+    if (errorTodoIndex >= 0) {
+      set({
+        todos: errorStore.todos.map((todoGroup, index) =>
+          index === errorTodoIndex
+            ? { ...todoGroup, isLoading: false }
+            : todoGroup
+        ),
+      });
+    }
+  }
+};
+
+// CREATE todo
+export const createProjectTodoAction = async (
+  set: (state: Partial<ProjectDetailState>) => void,
+  get: () => ProjectDetailStore,
+  todo: AddTodo
+): Promise<void> => {
+  set({
+    todos: get().todos.map((m) =>
+      m.milestoneId === todo.milestoneId ? { ...m, isLoading: true } : m
+    ),
+  });
+  await createProjectTodoService(todo);
+  await fetchProjectTodosAction(set, get, todo.projectId, todo.milestoneId);
+  set({
+    todos: get().todos.map((m) =>
+      m.milestoneId === todo.milestoneId ? { ...m, isLoading: false } : m
+    ),
+  });
+};
+
+// UPDATE todo
+export const updateProjectTodoAction = async (
+  set: (state: Partial<ProjectDetailState>) => void,
+  get: () => ProjectDetailStore,
+  updates: UpdateTodo
+): Promise<void> => {
+  set({
+    todos: get().todos.map((m) =>
+      m.milestoneId === updates.milestoneId ? { ...m, isLoading: true } : m
+    ),
+  });
+  await updateProjectTodoService(updates);
+  await fetchProjectTodosAction(
+    set,
+    get,
+    updates.projectId,
+    updates.milestoneId
+  );
+  set({
+    todos: get().todos.map((m) =>
+      m.milestoneId === updates.milestoneId ? { ...m, isLoading: false } : m
+    ),
+  });
+};
+
+// DELETE todo
+export const deleteProjectTodoAction = async (
+  set: (state: Partial<ProjectDetailState>) => void,
+  get: () => ProjectDetailStore,
+  todoId: string,
+  projectId?: string,
+  milestoneId?: string
+): Promise<void> => {
+  set({
+    todos: get().todos.map((m) =>
+      m.milestoneId === milestoneId ? { ...m, isLoading: true } : m
+    ),
+  });
+  await deleteProjectTodoService(todoId);
+  await fetchProjectTodosAction(set, get, projectId, milestoneId);
+  set({
+    todos: get().todos.map((m) =>
+      m.milestoneId === milestoneId ? { ...m, isLoading: false } : m
+    ),
+  });
+};

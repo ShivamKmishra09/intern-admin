@@ -8,21 +8,18 @@ import {
   ExternalLink,
   BarChart,
   Users,
-  Code,
-  Video,
+  // Code,
+  // Video,
   CheckSquare,
 } from "lucide-react";
-import { Project } from "@/constraints/types/project-types";
-import { findProjectById } from "@/mocks/project-mocks";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
 import SecondaryButton from "@/components/common/buttons/SecondaryButton";
 import TextButton from "@/components/common/buttons/TextButton";
-
-// Import component files
+import { useProjectStore } from "@/stores/project-store";
 import ProjectOverview from "./components/project-overview/ProjectOverviewTab";
 import ProjectTeam from "./components/project-team/ProjectTeamTab";
-import ProjectCode from "./components/project-code/ProjectCodeTab";
-import MeetingsTab from "./components/project-meetings/ProjectMeetingsTab";
+// import ProjectCode from "./components/project-code/ProjectCodeTab";
+// import MeetingsTab from "./components/project-meetings/ProjectMeetingsTab";
 import ProjectTodos from "./components/project-todos/ProjectTodosTab";
 
 // Tab configuration
@@ -48,41 +45,38 @@ const tabItems = [
     icon: CheckSquare,
     component: ProjectTodos,
   },
-  {
-    id: "code",
-    label: "Code",
-    description: "Pull requests and repositories",
-    icon: Code,
-    component: ProjectCode,
-  },
-  {
-    id: "meetings",
-    label: "Meetings",
-    description: "Scrum meetings and discussions",
-    icon: Video,
-    component: MeetingsTab,
-  },
+  // {
+  //   id: "code",
+  //   label: "Code",
+  //   description: "Pull requests and repositories",
+  //   icon: Code,
+  //   component: ProjectCode,
+  // },
+  // {
+  //   id: "meetings",
+  //   label: "Meetings",
+  //   description: "Scrum meetings and discussions",
+  //   icon: Video,
+  //   component: MeetingsTab,
+  // },
 ];
 
 // Main component
 const ProjectDetails: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();
   const navigate = useNavigate();
-  const [project, setProject] = useState<Project | null>(null);
-  const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("overview");
+
+  const project = useProjectStore((store) => store.project);
+  const fetchProject = useProjectStore((store) => store.fetchProjectDetails);
+  const loading = useProjectStore((store) => store.isLoading);
 
   useEffect(() => {
     // Fetch project data
     if (projectId) {
-      setLoading(true);
-      // Simulate API call with mock data
-      setTimeout(() => {
-        const projectData = findProjectById(projectId);
-        setProject(projectData);
-        setLoading(false);
-      }, 800);
+      fetchProject(projectId);
     }
+    // if (!loading && projectId) console.log(project);
   }, [projectId]);
 
   if (loading) {
@@ -141,11 +135,11 @@ const ProjectDetails: React.FC = () => {
             <p className="text-gray-600">Project ID: {project.id}</p>
           </div>
 
-          {project.githubRepo && (
+          {project.github && project.github.repoUrl ? (
             <SecondaryButton
               onClick={(e) => {
                 window.open(
-                  `https://github.com/${project.githubRepo}`,
+                  `https://github.com/${project.github.repoUrl}`,
                   "_blank"
                 );
                 e.preventDefault();
@@ -158,7 +152,7 @@ const ProjectDetails: React.FC = () => {
                 <ExternalLink size={14} className="ml-2" />
               </div>
             </SecondaryButton>
-          )}
+          ) : null}
         </div>
 
         <Tabs

@@ -32,17 +32,21 @@ export interface WorkflowConfig {
 export interface CreateWorkflowPayload {
   name: string;
   description: string;
-  cohortId: string;
-  config: WorkflowConfig;
   teamSize: number;
   teamFormationMethod: TeamFormationMethod;
+  config: WorkflowConfig;
+  configFile: {
+    fileName: string;
+    fileKey: string;
+    size: number;
+  };
+  cohortId?: string;
 }
 
 // Backend types (snake_case)
 export interface CreateWorkflowRequest {
   name: string;
   description: string;
-  cohort_id: string;
   config: {
     resume_evaluation_config: {
       resume_weight: number;
@@ -62,6 +66,11 @@ export interface CreateWorkflowRequest {
   };
   team_size: number;
   team_formation_method: TeamFormationMethod;
+  config_file: {
+    file_name: string;
+    file_key: string;
+    size: number;
+  };
 }
 
 export interface TpmCohort {
@@ -79,13 +88,18 @@ export interface TpmWorkflow {
   description: string;
   cohort: TpmCohort;
   status: WorkflowStatus;
-  createdAt: string;
-  updatedAt: string;
+  createdAt: number;
+  updatedAt: number;
   isDeleted: boolean;
   teamSize: number;
   teamFormationMethod: TeamFormationMethod;
   createdBy: string;
   config: WorkflowConfig;
+  configFile: {
+    fileName: string;
+    fileKey: string;
+    size: number;
+  };
 }
 
 export interface ConfigItem {

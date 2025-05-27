@@ -12,7 +12,7 @@ const ProjectsPage: React.FC = () => {
   const [applyFilter, setApplyFilter] = useState(false);
 
   const userDetails = useCoreStore((state) => state.userDetails);
-  const populateTenants = useCoreStore((state) => state.populateTenants);
+  // const populateTenants = useCoreStore((state) => state.populateTenants);
 
   // Debounced search
   const [debouncedSearch, setDebouncedSearch] = useState(searchQuery);
@@ -25,15 +25,9 @@ const ProjectsPage: React.FC = () => {
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  useEffect(() => {
-    populateTenants();
-    // Simulate initial loading
-    const timer = setTimeout(() => {
-      // setIsLoading(false);
-    }, 1000);
-
-    return () => clearTimeout(timer);
-  }, [populateTenants]);
+  // useEffect(() => {
+  //   populateTenants();
+  // }, []);
 
   const selectedTenant = userDetails.selectedTenant;
 
