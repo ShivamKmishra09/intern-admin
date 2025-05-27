@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Card,
   CardContent,
@@ -13,7 +13,7 @@ import { ToastType } from "@/constraints/enums/core-enums";
 import PermissionWrapper from "@/components/common/wrappers/PermissionWrapper";
 import AddUserModal from "@/components/common/modals/user/AddUserModal";
 import DeleteUserModal from "@/components/common/modals/user/DeleteUserModal";
-import UsersList from "./components/UsersList";
+import UserList from "./components/UserList";
 import PermissionsModal from "@/components/common/modals/user/PermissionsModal";
 import EditUserModal from "@/components/common/modals/user/EditUserModal";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
@@ -22,18 +22,10 @@ import { useNavigate } from "react-router-dom";
 import routes from "@/routes";
 import { inviteUserService } from "@/services/auth-service";
 import { showToastMessage } from "@/utils/core-utils";
-import { deleteUserService, getAllUsersService } from "@/services/user-service";
+import { deleteUserService } from "@/services/user-service";
 import RestoreUserModal from "@/components/common/modals/user/RestoreUserModal";
 import { User } from "@/constraints/types/user-types";
 import FilterSortBar from "./components/FilterSortBar";
-import PaginationControls from "./components/PaginationControls";
-
-interface PaginationMetadata {
-  current_page: number;
-  page_size: number;
-  total_records: number;
-  has_next_page: boolean;
-}
 
 // Context Banner Component
 interface ContextBannerProps {
@@ -75,24 +67,16 @@ const ContextBanner: React.FC<ContextBannerProps> = ({ selectedTenant }) => {
 };
 
 const AppUsersPage: React.FC = () => {
-  const [users, setUsers] = useState<User[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedRoles, setSelectedRoles] = useState<string[]>([]);
   const [selectedStatus, setSelectedStatus] = useState("");
   const [sortBy, setSortBy] = useState("");
+  const [applyFilter, setApplyFilter] = useState(false);
   const [isPermissionsModalOpen, setIsPermissionsModalOpen] = useState(false);
   const [selectedUserPermissions, setSelectedUserPermissions] = useState<
     string[]
   >([]);
   const [selectedUserName, setSelectedUserName] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const [paginationMetadata, setPaginationMetadata] =
-    useState<PaginationMetadata>({
-      current_page: 1,
-      page_size: 10,
-      total_records: 0,
-      has_next_page: false,
-    });
 
   // Edit user state
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -112,43 +96,13 @@ const AppUsersPage: React.FC = () => {
   const populateTenants = useCoreStore((state) => state.populateTenants);
   const navigate = useNavigate();
 
-  const fetchUsers = useCallback(
-    async (page: number = 1) => {
-      setIsLoading(true);
-      try {
-        const response = await getAllUsersService(
-          page,
-          paginationMetadata.page_size,
-          searchTerm || undefined,
-          selectedRoles.length > 0 ? selectedRoles : undefined,
-          selectedStatus || undefined,
-          sortBy || undefined
-        );
-        if (response && response.data) {
-          const { metadata, data } = response.data.data;
-          setUsers(data);
-          setPaginationMetadata(metadata);
-        }
-      } catch (error) {
-        console.error("Error fetching users:", error);
-        showToastMessage(ToastType.ERROR, "Failed to fetch users");
-      } finally {
-        setIsLoading(false);
-      }
-    },
-    [
-      searchTerm,
-      selectedRoles,
-      selectedStatus,
-      sortBy,
-      paginationMetadata.page_size,
-    ]
-  );
-
   useEffect(() => {
     populateTenants();
-    fetchUsers();
-  }, [populateTenants, fetchUsers]);
+  }, [populateTenants]);
+
+  useEffect(() => {
+    setApplyFilter(true);
+  }, [searchTerm, selectedRoles, selectedStatus, sortBy]);
 
   const userDetails = useCoreStore((state) => state.userDetails);
   const selectedTenant = userDetails.selectedTenant;
@@ -186,10 +140,8 @@ const AppUsersPage: React.FC = () => {
     setIsDeleteModalOpen(true);
   };
 
-  const handleSaveUser = (updatedUser: User) => {
-    setUsers(
-      users.map((user) => (user.id === updatedUser.id ? updatedUser : user))
-    );
+  const handleSaveUser = () => {
+    setApplyFilter(true);
   };
 
   const handleConfirmDelete = async (userId: string) => {
@@ -197,7 +149,7 @@ const AppUsersPage: React.FC = () => {
       const response = await deleteUserService(userId);
       if (response && response.status === 200) {
         showToastMessage(ToastType.SUCCESS, response.data.data.message);
-        await fetchUsers(paginationMetadata.current_page);
+        setApplyFilter(true); // Refresh the list
       } else {
         showToastMessage(ToastType.ERROR, "Failed to delete user");
       }
@@ -214,7 +166,7 @@ const AppUsersPage: React.FC = () => {
       const response = await inviteUserService(email, roles);
       if (response && response.status === 200) {
         showToastMessage(ToastType.SUCCESS, response.data.message);
-        await fetchUsers(paginationMetadata.current_page);
+        setApplyFilter(true); // Refresh the list
       } else {
         showToastMessage(
           ToastType.ERROR,
@@ -232,8 +184,7 @@ const AppUsersPage: React.FC = () => {
   };
 
   const handleRestoreUser = async () => {
-    // Implement restore user logic here
-    await fetchUsers(paginationMetadata.current_page);
+    setApplyFilter(true);
   };
 
   const handleClearFilters = () => {
@@ -242,20 +193,6 @@ const AppUsersPage: React.FC = () => {
     setSelectedStatus("");
     setSortBy("");
   };
-
-  const handlePageChange = (page: number) => {
-    setPaginationMetadata((prev) => ({ ...prev, current_page: page }));
-    fetchUsers(page);
-  };
-
-  useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      setPaginationMetadata((prev) => ({ ...prev, current_page: 1 }));
-      fetchUsers(1);
-    }, 500);
-
-    return () => clearTimeout(timeoutId);
-  }, [searchTerm, selectedRoles, selectedStatus, sortBy, fetchUsers]);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -271,11 +208,6 @@ const AppUsersPage: React.FC = () => {
                 <div>
                   <CardTitle className="flex items-center gap-2">
                     Users
-                    {paginationMetadata.total_records > 0 && (
-                      <span className="text-sm font-normal text-gray-500">
-                        ({paginationMetadata.total_records})
-                      </span>
-                    )}
                   </CardTitle>
                 </div>
                 <div className="flex gap-2">
@@ -315,31 +247,18 @@ const AppUsersPage: React.FC = () => {
 
               {/* Users List */}
               <div className="block mt-6">
-                {isLoading ? (
-                  <div className="text-center py-8 text-gray-500">
-                    Loading users...
-                  </div>
-                ) : (
-                  <>
-                    <UsersList
-                      users={users}
-                      formatDate={formatDate}
-                      onViewPermissions={handleOpenPermissionsModal}
-                      onEditUser={handleEditUser}
-                      onDeleteUser={handleDeleteUser}
-                    />
-
-                    {/* Pagination Controls */}
-                    <PaginationControls
-                      currentPage={paginationMetadata.current_page}
-                      totalRecords={paginationMetadata.total_records}
-                      pageSize={paginationMetadata.page_size}
-                      hasNextPage={paginationMetadata.has_next_page}
-                      onPageChange={handlePageChange}
-                      isLoading={isLoading}
-                    />
-                  </>
-                )}
+                <UserList
+                  searchTerm={searchTerm}
+                  selectedRoles={selectedRoles}
+                  selectedStatus={selectedStatus}
+                  sortBy={sortBy}
+                  applyFilter={applyFilter}
+                  setApplyFilter={setApplyFilter}
+                  onViewPermissions={handleOpenPermissionsModal}
+                  onEditUser={handleEditUser}
+                  onDeleteUser={handleDeleteUser}
+                  formatDate={formatDate}
+                />
               </div>
             </CardContent>
           </Card>

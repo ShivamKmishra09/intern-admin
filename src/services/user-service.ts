@@ -6,6 +6,7 @@ import {
   parseUsers,
   parseTenantUsers,
 } from "@/utils/parsing-utils";
+import { ParsedPaginatedData } from "@/constraints/types/core-types";
 import axios from "axios";
 import { routes } from "@/utils/api";
 
@@ -180,7 +181,7 @@ export const getAllUsersService = async (
   roles?: string[],
   accountStatus?: string,
   sortBy?: string
-) => {
+): Promise<ParsedPaginatedData> => {
   const config = { withCredentials: true };
   try {
     const params = new URLSearchParams();
@@ -211,23 +212,23 @@ export const getAllUsersService = async (
     if (response && response.data && response.data.data) {
       const { metadata, data } = response.data.data;
       return {
-        ...response,
-        data: {
-          ...response.data,
-          data: {
-            metadata,
-            data: parseUsers(data),
-          },
+        metadata: {
+          currentPage: metadata.current_page - 1,
+          pageSize: metadata.page_size,
+          totalRecords: metadata.total_records,
+          hasNextPage: metadata.has_next_page,
         },
+        data: parseUsers(data),
       };
     }
 
-    return response;
+    throw new Error("Invalid response format");
   } catch (error) {
     handleError(
       error as Error,
       "An unexpected error occurred while fetching users"
     );
+    throw error;
   }
 };
 
@@ -270,7 +271,7 @@ export const getTenantUsersService = async (
   roles?: string[],
   accountStatus?: string,
   sortBy?: string
-) => {
+): Promise<ParsedPaginatedData> => {
   const config = { withCredentials: true };
   try {
     const params = new URLSearchParams();
@@ -301,22 +302,22 @@ export const getTenantUsersService = async (
     if (response && response.data && response.data.data) {
       const { metadata, data } = response.data.data;
       return {
-        ...response,
-        data: {
-          ...response.data,
-          data: {
-            metadata,
-            data: parseTenantUsers(data),
-          },
+        metadata: {
+          currentPage: metadata.current_page - 1, // Convert to 0-based
+          pageSize: metadata.page_size,
+          totalRecords: metadata.total_records,
+          hasNextPage: metadata.has_next_page,
         },
+        data: parseTenantUsers(data),
       };
     }
 
-    return response;
+    throw new Error("Invalid response format");
   } catch (error) {
     handleError(
       error as Error,
       "An unexpected error occurred while fetching tenant users"
     );
+    throw error;
   }
 };

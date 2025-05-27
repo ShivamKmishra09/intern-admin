@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Card,
   CardContent,
@@ -10,13 +10,11 @@ import { UserPlus } from "lucide-react";
 import { formatEpochToHumanReadable } from "@/utils/date-utils";
 import { useCoreStore } from "@/stores/core-store";
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
-import { getTenantUsersService } from "@/services/user-service";
-import { showToastMessage } from "@/utils/core-utils";
-import { ToastType } from "@/constraints/enums/core-enums";
-import TenantUserCard from "./components/TenantUserCard";
-import { TenantUser } from "@/constraints/types/user-types";
+// import { showToastMessage } from "@/utils/core-utils";
+// import { ToastType } from "@/constraints/enums/core-enums";
+import TenantUserList from "./components/TenantUserList";
+// import { TenantUser } from "@/constraints/types/user-types";
 import TenantFilterSortBar from "./components/TenantFilterSortBar";
-import PaginationControls from "./components/PaginationControls";
 
 // Context Banner Component
 interface ContextBannerProps {
@@ -57,67 +55,22 @@ const ContextBanner: React.FC<ContextBannerProps> = ({ selectedTenant }) => {
   );
 };
 
-interface PaginationMetadata {
-  current_page: number;
-  page_size: number;
-  total_records: number;
-  has_next_page: boolean;
-}
-
 function TenantUsers() {
-  const [users, setUsers] = useState<TenantUser[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedRoles, setSelectedRoles] = useState<string[]>([]);
   const [selectedAccountStatus, setSelectedAccountStatus] = useState("");
   const [sortBy, setSortBy] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const [paginationMetadata, setPaginationMetadata] =
-    useState<PaginationMetadata>({
-      current_page: 1,
-      page_size: 10,
-      total_records: 0,
-      has_next_page: false,
-    });
+  const [applyFilter, setApplyFilter] = useState(false);
 
   const populateTenants = useCoreStore((state) => state.populateTenants);
 
-  const fetchUsers = useCallback(
-    async (page: number = 1) => {
-      setIsLoading(true);
-      try {
-        const response = await getTenantUsersService(
-          page,
-          paginationMetadata.page_size,
-          searchTerm || undefined,
-          selectedRoles.length > 0 ? selectedRoles : undefined,
-          selectedAccountStatus || undefined,
-          sortBy || undefined
-        );
-        if (response && response.data) {
-          const { metadata, data } = response.data.data;
-          setUsers(data);
-          setPaginationMetadata(metadata);
-        }
-      } catch (error) {
-        console.error("Error fetching tenant users:", error);
-        showToastMessage(ToastType.ERROR, "Failed to fetch tenant users");
-      } finally {
-        setIsLoading(false);
-      }
-    },
-    [
-      searchTerm,
-      selectedRoles,
-      selectedAccountStatus,
-      sortBy,
-      paginationMetadata.page_size,
-    ]
-  );
-
   useEffect(() => {
     populateTenants();
-    fetchUsers();
-  }, [populateTenants, fetchUsers]);
+  }, [populateTenants]);
+
+  useEffect(() => {
+    setApplyFilter(true);
+  }, [searchTerm, selectedRoles, selectedAccountStatus, sortBy]);
 
   const userDetails = useCoreStore((state) => state.userDetails);
   const selectedTenant = userDetails.selectedTenant;
@@ -133,20 +86,6 @@ function TenantUsers() {
     setSortBy("");
   };
 
-  const handlePageChange = (page: number) => {
-    setPaginationMetadata((prev) => ({ ...prev, current_page: page }));
-    fetchUsers(page);
-  };
-
-  useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      setPaginationMetadata((prev) => ({ ...prev, current_page: 1 }));
-      fetchUsers(1);
-    }, 500);
-
-    return () => clearTimeout(timeoutId);
-  }, [searchTerm, selectedRoles, selectedAccountStatus, sortBy, fetchUsers]);
-
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="flex flex-col">
@@ -161,11 +100,6 @@ function TenantUsers() {
                 <div>
                   <CardTitle className="flex items-center gap-2">
                     Tenant Users
-                    {paginationMetadata.total_records > 0 && (
-                      <span className="text-sm font-normal text-gray-500">
-                        ({paginationMetadata.total_records})
-                      </span>
-                    )}
                   </CardTitle>
                 </div>
               </div>
@@ -191,41 +125,15 @@ function TenantUsers() {
 
               {/* Users List */}
               <div className="block mt-6">
-                {isLoading ? (
-                  <div className="text-center py-8 text-gray-500">
-                    Loading users...
-                  </div>
-                ) : (
-                  <>
-                    {users.length > 0 ? (
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {users.map((user) => (
-                          <TenantUserCard
-                            key={user.id}
-                            user={user}
-                            formatDate={formatDate}
-                          />
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="text-center py-8 bg-gray-50 rounded-lg">
-                        <p className="text-muted-foreground">
-                          No users found matching your search criteria
-                        </p>
-                      </div>
-                    )}
-
-                    {/* Pagination Controls */}
-                    <PaginationControls
-                      currentPage={paginationMetadata.current_page}
-                      totalRecords={paginationMetadata.total_records}
-                      pageSize={paginationMetadata.page_size}
-                      hasNextPage={paginationMetadata.has_next_page}
-                      onPageChange={handlePageChange}
-                      isLoading={isLoading}
-                    />
-                  </>
-                )}
+                <TenantUserList
+                  searchTerm={searchTerm}
+                  selectedRoles={selectedRoles}
+                  selectedAccountStatus={selectedAccountStatus}
+                  sortBy={sortBy}
+                  applyFilter={applyFilter}
+                  setApplyFilter={setApplyFilter}
+                  formatDate={formatDate}
+                />
               </div>
             </CardContent>
           </Card>
