@@ -31,7 +31,6 @@ export default function Navbar() {
   const populateUserDetails = useCoreStore(
     (state) => state.populateUserDetails
   );
-
   const isUserContext = userDetails?.selectedTenant === null;
   const navItems = isUserContext ? USER_NAVBAR_ITEMS : TENANT_NAVBAR_ITEMS;
 

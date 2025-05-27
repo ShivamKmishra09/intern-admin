@@ -97,7 +97,7 @@ const ProjectCard: React.FC<{
   };
 
   const handleClick = () => {
-    navigate(routes.projects.path);
+    navigate(routes.projectDetails.path.replace(":projectId", project.id));
   };
 
   const meta = statusMeta[project.status] || {

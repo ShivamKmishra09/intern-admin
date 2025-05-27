@@ -1,3 +1,4 @@
+import { MilestoneStatus } from "@/constraints/enums/core-enums";
 import {
   Project,
   Milestone,
@@ -70,8 +71,10 @@ const staticMilestones: Record<string, Milestone[]> = {
       name: "Requirements Gathering & Analysis",
       description:
         "Define project scope, gather user requirements, and create initial specifications.",
-      status: "Completed",
-      dueDate: "2025-04-14T00:00:00.000Z",
+      status: MilestoneStatus.CREATED,
+      dueDate: 1750291200000,
+      sequence: 5,
+      startDate: 1750291200000,
       completedMembers: [
         {
           id: "proj-1-team-1",
@@ -103,12 +106,12 @@ const staticMilestones: Record<string, Milestone[]> = {
       submissions: [
         {
           id: "proj-1-milestone-1-submission-0",
-          title: "Requirements Documentation",
+          // title: "Requirements Documentation",
           submittedBy: "Sarah Johnson",
           submittedAt: "2025-03-31T00:00:00.000Z",
           description:
             "Comprehensive documentation of user requirements, use cases, and initial system architecture.",
-          pdfUrl: "https://example.com/submissions/proj-1-1-0.pdf",
+          // pdfUrl: "https://example.com/submissions/proj-1-1-0.pdf",
           externalUrl: "https://github.com/org/proj-1/milestone/1",
         },
       ],
@@ -118,8 +121,10 @@ const staticMilestones: Record<string, Milestone[]> = {
       name: "Design & Architecture",
       description:
         "Create detailed system architecture, database schema, and UI/UX designs.",
-      status: "In Review",
-      dueDate: "2025-04-28T00:00:00.000Z",
+      status: MilestoneStatus.CREATED,
+      dueDate: 1750291200000,
+      sequence: 5,
+      startDate: 1750291200000,
       completedMembers: [
         {
           id: "proj-1-team-1",
@@ -176,8 +181,10 @@ const staticMilestones: Record<string, Milestone[]> = {
       name: "Core Implementation",
       description:
         "Develop core system components, database integration, and basic functionality.",
-      status: "In Progress",
-      dueDate: "2025-05-12T00:00:00.000Z",
+      status: MilestoneStatus.CREATED,
+      dueDate: 1750291200000,
+      sequence: 5,
+      startDate: 1750291200000,
       completedMembers: [
         {
           id: "proj-1-team-2",
@@ -232,8 +239,10 @@ const staticMilestones: Record<string, Milestone[]> = {
       name: "Feature Implementation",
       description:
         "Implement all planned features, UI components, and integration with external services.",
-      status: "In Progress",
-      dueDate: "2025-05-26T00:00:00.000Z",
+      status: MilestoneStatus.CREATED,
+      dueDate: 1750291200000,
+      sequence: 5,
+      startDate: 1750291200000,
       completedMembers: [
         {
           id: "proj-1-team-5",
@@ -277,8 +286,10 @@ const staticMilestones: Record<string, Milestone[]> = {
       name: "Testing & Deployment",
       description:
         "Comprehensive testing, bug fixes, and production deployment.",
-      status: "Not Started",
-      dueDate: "2025-06-09T00:00:00.000Z",
+      status: MilestoneStatus.CREATED,
+      dueDate: 1750291200000,
+      sequence: 5,
+      startDate: 1750291200000,
       completedMembers: [],
       pendingMembers: [
         {
@@ -497,3 +508,85 @@ export const mockProjects: Project[] = Array.from({ length: 20 }, (_, i) => ({
     Date.now() - Math.floor(Math.random() * 1000000000)
   ).toISOString(),
 }));
+
+export const mockProject = {
+  data: {
+    project_id: "proj-1",
+    name: "Project 1",
+    description: "A real project description",
+    status: {
+      nda_signed: true,
+      secondary_status: "SIGN_CONTRACT",
+      project_status: "DRAFT",
+    },
+    github: {
+      repository: "github.com/org/project-1",
+      branch: "main",
+    },
+    team: {
+      size: 5,
+      members: [],
+    },
+    pull_requests: {
+      total: 10,
+      open: 2,
+      closed: 8,
+      merged: 5,
+    },
+    timeline: {
+      created_at: 1710000000,
+      updated_at: 1711000000,
+    },
+    milestones_progress: {
+      completed_milestones: 2,
+      total_milestones: 5,
+    },
+    milestones_overview: [
+      {
+        milestone_id: "m1",
+        name: "Design",
+        description: "Design phase",
+        seq: 1,
+        status: "Completed",
+        start_date: 1710000000,
+        end_date: 1710100000,
+        team_members: [],
+        submissions: [],
+      },
+    ],
+  },
+};
+
+export const mockProjectTeam = {
+  project_id: "67220e9db2f3469fd917186d",
+  members: [
+    {
+      user_id: "64e373744556ff69c1e31be5",
+      email: "test1@gmail.com",
+      name: "test1",
+      image_uri: "https://example.com/test1.jpg",
+      role: "Developer",
+      skills: ["6486a65e34730cac6a48042b"],
+      tools: ["6486a6c33cf46b7a02d8bde2"],
+    },
+    {
+      user_id: "64e3774eddb6aade15392441",
+      email: "test2@gmail.com",
+      name: "test2",
+      image_uri: "https://example.com/test2.jpg",
+      role: "Developer",
+      skills: [".NET Framework", "C#"],
+      tools: ["Visual Studio", "SQL Server"],
+    },
+    {
+      user_id: "64e3794eddb6aade15392442",
+      email: "test3@gmail.com",
+      name: "test3",
+      image_uri: "https://example.com/test3.jpg",
+      role: "Developer",
+      skills: [".NET Framework", "C#"],
+      tools: ["Visual Studio", "SQL Server"],
+    },
+  ],
+  is_deleted: false,
+};

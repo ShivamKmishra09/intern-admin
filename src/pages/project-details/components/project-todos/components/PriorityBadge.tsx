@@ -3,17 +3,17 @@ import { Flag, ArrowUp, ArrowDown, ArrowRight } from "lucide-react";
 
 const PriorityBadge = ({ priority }: { priority: string }) => {
   const priorityConfig = {
-    High: {
+    HIGH: {
       color: "text-error",
       bgColor: "bg-error/10",
       icon: <ArrowUp size={12} />,
     },
-    Medium: {
+    MEDIUM: {
       color: "text-orange",
       bgColor: "bg-orange/10",
       icon: <ArrowRight size={12} />,
     },
-    Low: {
+    LOW: {
       color: "text-success",
       bgColor: "bg-success/10",
       icon: <ArrowDown size={12} />,

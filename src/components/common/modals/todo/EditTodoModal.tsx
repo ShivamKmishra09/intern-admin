@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -8,70 +8,92 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Todo } from "@/constraints/types/project-types";
+import { Input } from "@trumio/trumio-design-system";
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from "@/components/ui/select";
+import { useForm, Controller } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import { EditTodoSchema } from "@/schemas/project-schemas";
+import { ProjectTodo } from "@/constraints/types/project-types";
 import { ArrowDown, ArrowRight, ArrowUp } from "lucide-react";
+import { Priority } from "@/constraints/enums/core-enums";
+
+type EditTodoFormFields = {
+  name: string;
+  priority: Priority;
+};
+
+const PRIORITY_OPTIONS = [
+  {
+    value: Priority.HIGH,
+    label: "High Priority",
+    icon: <ArrowUp size={14} />,
+    color: "bg-error/10 text-error border-error/30",
+  },
+  {
+    value: Priority.MEDIUM,
+    label: "Medium Priority",
+    icon: <ArrowRight size={14} />,
+    color: "bg-orange/10 text-orange border-orange/30",
+  },
+  {
+    value: Priority.LOW,
+    label: "Low Priority",
+    icon: <ArrowDown size={14} />,
+    color: "bg-success/10 text-success border-success/30",
+  },
+];
 
 interface EditTodoModalProps {
   isOpen: boolean;
   onClose: () => void;
-  todo: Todo | null;
-  editingText: string;
-  setEditingText: (text: string) => void;
-  saveEditing: () => void;
-  changePriority: (id: string, priority: "High" | "Medium" | "Low") => void;
+  todo: ProjectTodo | null;
+  saveEditing: (data: EditTodoFormFields) => void;
+  isSaving?: boolean;
 }
 
 const EditTodoModal: React.FC<EditTodoModalProps> = ({
   isOpen,
   onClose,
   todo,
-  editingText,
-  setEditingText,
   saveEditing,
-  changePriority,
+  isSaving,
 }) => {
-  const [selectedPriority, setSelectedPriority] = useState<
-    "High" | "Medium" | "Low"
-  >("Medium");
-  const inputRef = useRef<HTMLInputElement>(null);
+  const {
+    handleSubmit,
+    control,
+    reset,
+    formState: { errors },
+    setFocus,
+  } = useForm<EditTodoFormFields>({
+    resolver: yupResolver(EditTodoSchema),
+    defaultValues: {
+      name: todo?.name || "",
+      priority:
+        (todo?.priority as EditTodoFormFields["priority"]) || Priority.MEDIUM, // Default to Medium if not provided
+    },
+  });
 
   useEffect(() => {
-    if (isOpen && inputRef.current) {
-      inputRef.current.focus();
+    if (isOpen && todo) {
+      reset({
+        name: todo.name,
+        priority: todo.priority as EditTodoFormFields["priority"],
+      });
+      setTimeout(() => setFocus("name"), 100);
     }
-    if (todo) {
-      setSelectedPriority(todo.priority as "High" | "Medium" | "Low");
-    }
-  }, [isOpen, todo]);
+    // eslint-disable-next-line
+  }, [isOpen, todo, reset]);
 
-  const handleSave = () => {
-    if (todo && selectedPriority !== todo.priority) {
-      changePriority(todo.id, selectedPriority);
-    }
-    saveEditing();
+  const onSubmit = (data: EditTodoFormFields) => {
+    saveEditing(data);
+    onClose();
   };
-
-  const priorityOptions = [
-    {
-      value: "High",
-      label: "High Priority",
-      icon: <ArrowUp size={14} />,
-      color: "bg-error/10 text-error border-error/30",
-    },
-    {
-      value: "Medium",
-      label: "Medium Priority",
-      icon: <ArrowRight size={14} />,
-      color: "bg-orange/10 text-orange border-orange/30",
-    },
-    {
-      value: "Low",
-      label: "Low Priority",
-      icon: <ArrowDown size={14} />,
-      color: "bg-success/10 text-success border-success/30",
-    },
-  ];
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -80,53 +102,68 @@ const EditTodoModal: React.FC<EditTodoModalProps> = ({
           <DialogTitle>Edit Todo</DialogTitle>
           <DialogDescription>Update the task details below</DialogDescription>
         </DialogHeader>
-        <div className="py-4 space-y-4">
-          <Input
-            ref={inputRef}
-            type="text"
-            value={editingText}
-            onChange={(e) => setEditingText(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") handleSave();
-            }}
-            className="w-full"
-            placeholder="What needs to be done?"
-          />
-
-          <div>
-            <label className="text-sm font-medium mb-2 block">Priority</label>
-            <div className="grid grid-cols-3 gap-2">
-              {priorityOptions.map((option) => (
-                <div
-                  key={option.value}
-                  className={`flex items-center gap-1 p-2 rounded-md border cursor-pointer transition-all text-xs ${
-                    selectedPriority === option.value
-                      ? `${option.color} border-2`
-                      : "border-gray-200 hover:border-gray-300"
-                  }`}
-                  onClick={() =>
-                    setSelectedPriority(
-                      option.value as "High" | "Medium" | "Low"
-                    )
-                  }
-                >
-                  <div
-                    className={`rounded-full p-0.5 ${selectedPriority === option.value ? "bg-white/80" : "bg-gray-100"}`}
-                  >
-                    {option.icon}
-                  </div>
-                  <span className="font-medium">{option.value}</span>
-                </div>
-              ))}
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <div className="py-4 space-y-4">
+            <Controller
+              name="name"
+              control={control}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="What needs to be done?"
+                  disabled={isSaving}
+                  hasError={!!errors.name}
+                  errorMessage={errors.name?.message}
+                  className="w-full"
+                  onchange={field.onChange}
+                />
+              )}
+            />
+            <div>
+              <label className="text-sm font-medium mb-2 block">Priority</label>
+              <Controller
+                name="priority"
+                control={control}
+                render={({ field }) => (
+                  <>
+                    <Select
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      disabled={isSaving}
+                    >
+                      <SelectTrigger className="min-w-30">
+                        <SelectValue placeholder="Priority" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {PRIORITY_OPTIONS.map((option) => (
+                          <SelectItem key={option.value} value={option.value}>
+                            <span className="flex items-center gap-1">
+                              {option.icon}
+                              {option.label}
+                            </span>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {errors.priority && (
+                      <span className="text-red-500 text-sm">
+                        {errors.priority.message}
+                      </span>
+                    )}
+                  </>
+                )}
+              />
             </div>
           </div>
-        </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button onClick={handleSave}>Save Changes</Button>
-        </DialogFooter>
+          <DialogFooter>
+            <Button variant="outline" type="button" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={isSaving}>
+              Save Changes
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );

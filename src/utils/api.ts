@@ -36,6 +36,18 @@ export const routes = {
     projectListing: {
       list: `${serviceUrls.flexAdmin}/projects/list/paginated`,
     },
+    team: {
+      projectTeam: `${serviceUrls.flexAdmin}/project/:projectId/team`,
+    },
+    project: {
+      getProject: `${serviceUrls.flexAdmin}/project/overview/:projectId`,
+    },
+    todo: {
+      createTodo: `${serviceUrls.flexAdmin}/todos/todo`,
+      getTodos: `${serviceUrls.flexAdmin}/todos/todo`,
+      updateTodo: `${serviceUrls.flexAdmin}/todos/:todoId`,
+      deleteTodo: `${serviceUrls.flexAdmin}/todos/:todoId`,
+    },
   },
   tpm: {
     workflows: {

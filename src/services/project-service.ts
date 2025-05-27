@@ -1,13 +1,15 @@
 import axios from "axios";
 import { routes } from "@/utils/api";
 import { handleError } from "@/utils/error-utils";
-import { parseProjectList } from "@/utils/parsing-utils";
+import { parseProjectList, parseProjectTodos } from "@/utils/parsing-utils";
 import {
+  AddTodo,
   ProjectListItem,
   ProjectListMeta,
+  UpdateTodo,
 } from "@/constraints/types/project-types";
 import { ParsedPaginatedData } from "@/constraints/types/core-types";
-
+import { parseProject, parseProjectTeam } from "@/utils/parsing-utils";
 /**
  * Fetch a paginated list of projects.
  * @param {Object} metaData - Query params for filtering and pagination.
@@ -34,12 +36,12 @@ export const getProjectListService = async (
     );
 
     return {
-      data: parseProjectList(response.data.data),
+      data: parseProjectList(response.data.data.data),
       metadata: {
-        currentPage: response.data.metadata.current_page,
-        pageSize: response.data.metadata.page_size,
-        totalRecords: response.data.metadata.total_records,
-        hasNextPage: response.data.metadata.has_next_page,
+        currentPage: response.data.data.metadata.current_page,
+        pageSize: response.data.data.metadata.page_size,
+        totalRecords: response.data.data.metadata.total_records,
+        hasNextPage: response.data.data.metadata.has_next_page,
       },
     };
   } catch (error) {
@@ -56,5 +58,154 @@ export const getProjectListService = async (
         hasNextPage: false,
       },
     };
+  }
+};
+
+export const getprojectDetailService = async (projectId: string) => {
+  const config = { withCredentials: true };
+  try {
+    const response = await axios.get(
+      routes.flexAdmin.project.getProject.replace(":projectId", projectId),
+      config
+    );
+    return parseProject(response.data.data);
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while fetching project details"
+    );
+  }
+};
+
+export const getProjectTeamService = async (projectId: string) => {
+  const config = { withCredentials: true };
+  try {
+    const response = await axios.get(
+      routes.flexAdmin.team.projectTeam.replace(":projectId", projectId),
+      config
+    );
+    // const response = mockProjectTeam;
+    return parseProjectTeam(response.data.data.members);
+    // return parseProjectTeam(response.members);
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while fetching project team"
+    );
+  }
+};
+
+/**
+ * Create a new todo for a project/milestone.
+ * @param {string} name - The name of the todo.
+ * @param {string} priority - The priority of the todo (e.g., "HIGH").
+ * @param {string | null} milestoneId - The milestone ID (nullable).
+ * @param {string | null} projectId - The project ID (nullable).
+ * @returns {Promise<any>} The created todo response.
+ **/
+export const createProjectTodoService = async (params: AddTodo) => {
+  const config = { withCredentials: true };
+  const payload = {
+    name: params.name,
+    priority: params.priority,
+    milestone_id: params.milestoneId,
+    project_id: params.projectId,
+  };
+  try {
+    const response = await axios.post(
+      routes.flexAdmin.todo.createTodo,
+      payload,
+      config
+    );
+    if (response.status !== 200) {
+      console.error(response.data);
+    }
+    return response;
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while creating todo"
+    );
+    return [];
+  }
+};
+
+/**
+ * Get todos for a project and/or milestone.
+ * @param {string | null} projectId - The project ID.
+ * @param {string | null} milestoneId - The milestone ID.
+ * @returns {Promise<any>} The parsed todos response.
+ */
+export const getprojectTodoService = async (options: {
+  projectId?: string;
+  milestoneId?: string;
+}) => {
+  const config = {
+    withCredentials: true,
+    params: {
+      project_id: options.projectId,
+      milestone_id: options.milestoneId,
+    },
+  };
+
+  try {
+    const response = await axios.get(routes.flexAdmin.todo.getTodos, config);
+    return parseProjectTodos(response.data.data);
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while fetching todo detail"
+    );
+  }
+};
+
+/**
+ * Update a todo by ID.
+ * @param {string} todoId - The ID of the todo to update.
+ * @param {Object} updates - The fields to update (name, priority, is_checked).
+ * @returns {Promise<any>} The updated todo response.
+ */
+export const updateProjectTodoService = async (updates: UpdateTodo) => {
+  const config = { withCredentials: true };
+  const payload = {
+    name: updates?.name,
+    priority: updates?.priority,
+    is_checked: updates?.isChecked,
+  };
+  try {
+    const response = await axios.put(
+      routes.flexAdmin.todo.updateTodo.replace(":todoId", updates.todoId),
+      payload,
+      config
+    );
+    return response.data;
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while updating todo"
+    );
+    return null;
+  }
+};
+
+/**
+ * Delete a todo by ID.
+ * @param {string} todoId - The ID of the todo to delete.
+ * @returns {Promise<any>} The delete response.
+ */
+export const deleteProjectTodoService = async (todoId: string) => {
+  const config = { withCredentials: true };
+  try {
+    const response = await axios.delete(
+      routes.flexAdmin.todo.deleteTodo.replace(":todoId", todoId),
+      config
+    );
+    return response.data;
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while deleting todo"
+    );
+    return null;
   }
 };
