@@ -222,11 +222,12 @@ export const getAllUsersService = async (
  */
 export const deleteUserService = async (userId: string) => {
   const config = { withCredentials: true };
+  const deleteData = { is_deleted: true };
   try {
-    const response = await axios.delete(
-      routes.flexAdmin.user.delete(userId),
-      config
-    );
+    const response = await axios.delete(routes.flexAdmin.user.delete(userId), {
+      ...config,
+      data: deleteData,
+    });
     return response;
   } catch (error) {
     handleError(
