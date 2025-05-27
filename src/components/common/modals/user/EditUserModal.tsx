@@ -20,7 +20,11 @@ import {
 } from "@/components/ui/select";
 import { updateUserService } from "@/services/user-service";
 import { showToastMessage } from "@/utils/core-utils";
-import { ToastType } from "@/constraints/enums/core-enums";
+import {
+  ToastType,
+  UserAccountStatus,
+  ServerResponseStatus,
+} from "@/constraints/enums/core-enums";
 import { User } from "@/constraints/types/user-types";
 
 interface EditUserModalProps {
@@ -59,58 +63,59 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
   }, [user]);
 
   const handleSave = async () => {
-    if (user) {
-      setIsLoading(true);
-      try {
-        const backendStatus = status === "Active" ? "ACTIVE" : "Inactive";
+    if (!user) return;
 
-        let roleIds: string[] = [];
-        if (user.appRoles && Array.isArray(user.appRoles)) {
-          if (
-            user.appRoles.length > 0 &&
-            typeof user.appRoles[0] === "object"
-          ) {
-            roleIds = user.appRoles
-              .filter((roleObj: any) =>
-                roles.includes(roleObj.display_name || roleObj.role)
-              )
-              .map((roleObj: any) => roleObj.id);
-          } else {
-            roleIds = roles;
-            console.warn(
-              "Using corrupted role data (display names) for user update"
-            );
-          }
-        } else {
-          roleIds = roles;
-          console.warn(
-            "No original app_roles data available, sending display names"
-          );
-        }
+    setIsLoading(true);
 
-        const response = await updateUserService(user.id, {
-          name,
-          app_roles: roleIds,
-          account_status: backendStatus,
-        });
+    try {
+      const backendStatus =
+        status === "Active"
+          ? UserAccountStatus.ACTIVE
+          : UserAccountStatus.INACTIVE;
+      const roleIds = getRoleIds();
 
-        if (response && response.data.status === "SUCCESS") {
-          const updatedUser = {
-            ...user,
-            name,
-            roles,
-            status,
-          };
-          onSave(updatedUser);
-          showToastMessage(ToastType.SUCCESS, "User updated successfully");
-          onOpenChange(false);
-        }
-      } catch (error) {
+      const response = await updateUserService(user.id, {
+        name,
+        app_roles: roleIds,
+        account_status: backendStatus,
+      });
+
+      if (!response || response.data.status !== ServerResponseStatus.SUCCESS) {
         showToastMessage(ToastType.ERROR, "Failed to update user");
-      } finally {
-        setIsLoading(false);
+        return;
       }
+
+      const updatedUser = {
+        ...user,
+        name,
+        roles,
+        status,
+      };
+
+      onSave(updatedUser);
+      showToastMessage(ToastType.SUCCESS, "User updated successfully");
+      onOpenChange(false);
+    } catch (error) {
+      showToastMessage(ToastType.ERROR, "Failed to update user");
+    } finally {
+      setIsLoading(false);
     }
+  };
+
+  const getRoleIds = (): string[] => {
+    if (!user?.appRoles || !Array.isArray(user.appRoles)) {
+      return roles;
+    }
+
+    if (user.appRoles.length === 0 || typeof user.appRoles[0] !== "object") {
+      return roles;
+    }
+
+    return user.appRoles
+      .filter((roleObj: any) =>
+        roles.includes(roleObj.display_name || roleObj.role)
+      )
+      .map((roleObj: any) => roleObj.id);
   };
 
   const handleRoleToggle = (role: string) => {

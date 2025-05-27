@@ -13,7 +13,11 @@ import GenericAvatar from "@/components/common/avatars/GenericAvatar";
 import RoleBadge from "@/components/common/badges/RoleBadge";
 import { updateUserService } from "@/services/user-service";
 import { showToastMessage } from "@/utils/core-utils";
-import { ToastType } from "@/constraints/enums/core-enums";
+import {
+  ToastType,
+  UserAccountStatus,
+  ServerResponseStatus,
+} from "@/constraints/enums/core-enums";
 import { BaseUser as User } from "@/constraints/types/user-types";
 
 interface RestoreUserModalProps {
@@ -32,28 +36,30 @@ const RestoreUserModal: React.FC<RestoreUserModalProps> = ({
   const [isLoading, setIsLoading] = useState(false);
 
   const handleRestore = async () => {
-    if (user) {
-      setIsLoading(true);
-      try {
-        const response = await updateUserService(user.id.toString(), {
-          account_status: "ACTIVE",
-        });
+    if (!user) return;
 
-        if (response && response.data.status === "SUCCESS") {
-          showToastMessage(ToastType.SUCCESS, "User restored successfully");
-          onRestore(user.id);
-          onOpenChange(false);
-        } else {
-          showToastMessage(ToastType.ERROR, "Failed to restore user");
-        }
-      } catch (error) {
-        showToastMessage(
-          ToastType.ERROR,
-          "An error occurred while restoring user"
-        );
-      } finally {
-        setIsLoading(false);
+    setIsLoading(true);
+
+    try {
+      const response = await updateUserService(user.id.toString(), {
+        account_status: UserAccountStatus.ACTIVE,
+      });
+
+      if (!response || response.data.status !== ServerResponseStatus.SUCCESS) {
+        showToastMessage(ToastType.ERROR, "Failed to restore user");
+        return;
       }
+
+      showToastMessage(ToastType.SUCCESS, "User restored successfully");
+      onRestore(user.id);
+      onOpenChange(false);
+    } catch (error) {
+      showToastMessage(
+        ToastType.ERROR,
+        "An error occurred while restoring user"
+      );
+    } finally {
+      setIsLoading(false);
     }
   };
 

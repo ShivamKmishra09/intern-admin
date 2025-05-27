@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Filter, ArrowUp, X, Search } from "react-feather";
 import SecondaryButton from "@/components/common/buttons/SecondaryButton";
+import { UserAccountStatus } from "@/constraints/enums/core-enums";
 
 interface TenantFilterSortBarProps {
   searchTerm: string;
@@ -53,9 +54,9 @@ const TenantFilterSortBar: React.FC<TenantFilterSortBarProps> = ({
   ];
 
   const accountStatusOptions = [
-    { value: "ACTIVE", label: "Active" },
-    { value: "INACTIVE", label: "Inactive" },
-    { value: "PENDING", label: "Pending" },
+    { value: UserAccountStatus.ACTIVE, label: "Active" },
+    { value: UserAccountStatus.INACTIVE, label: "Inactive" },
+    { value: UserAccountStatus.RESTRICTED, label: "Restricted" },
     { value: "SIGN_UP", label: "Sign Up" },
   ];
 

@@ -12,6 +12,7 @@ import {
 import { mockTenants } from "@/mocks/core-mocks";
 import { ProjectListItem } from "@/constraints/types/project-types";
 import { mockProjects } from "@/mocks/project-mocks";
+import { UserAccountStatus } from "@/constraints/enums/core-enums";
 
 /**
  * Parses raw user details into a UserDetails object.
@@ -268,11 +269,13 @@ export const parseUser = (user: any) => {
     email: user.email || "No email",
     roles: roles,
     status:
-      user.status === "ACTIVE" || user.account_status === "ACTIVE"
-        ? "ACTIVE"
-        : user.status === "Inactive" || user.account_status === "Inactive"
-          ? "Inactive"
-          : "Restricted",
+      user.status === UserAccountStatus.ACTIVE ||
+      user.account_status === UserAccountStatus.ACTIVE
+        ? UserAccountStatus.ACTIVE
+        : user.status === UserAccountStatus.INACTIVE ||
+            user.account_status === UserAccountStatus.INACTIVE
+          ? UserAccountStatus.INACTIVE
+          : UserAccountStatus.RESTRICTED,
     lastLogin: user.lastLogin || user.last_active || Date.now(),
     permissions: [permissionStrings],
     imageUrl: user.image_url || null,
