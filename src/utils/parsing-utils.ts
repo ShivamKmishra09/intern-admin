@@ -5,10 +5,7 @@ import {
   CreateWorkflowRequest,
 } from "@/constraints/types/tpm-types";
 import { Roles } from "@/constraints/types/core-types";
-import {
-  percentageToDecimal,
-  decimalToPercentage,
-} from "@/utils/miscellaneous-utils";
+import { decimalToPercentage } from "@/utils/miscellaneous-utils";
 import { mockTenants } from "@/mocks/core-mocks";
 import { ProjectListItem } from "@/constraints/types/project-types";
 import { mockProjects } from "@/mocks/project-mocks";
@@ -61,34 +58,35 @@ export const convertToWorkflowRequest = (
   return {
     name: payload.name,
     description: payload.description,
-    cohort_id: payload.cohortId,
     config: {
       resume_evaluation_config: {
-        resume_weight: percentageToDecimal(
-          payload.config.resumeEvaluationConfig.resumeWeight
-        ),
+        resume_weight: payload.config.resumeEvaluationConfig.resumeWeight / 100,
         competencies: payload.config.resumeEvaluationConfig.competencies.map(
           (comp) => ({
             name: comp.name,
             expectations: comp.expectations,
-            weight: percentageToDecimal(comp.weight),
+            weight: comp.weight / 100,
           })
         ),
       },
       assessment_evaluation_config: {
-        assessment_weight: percentageToDecimal(
-          payload.config.assessmentEvaluationConfig.assessmentWeight
-        ),
+        assessment_weight:
+          payload.config.assessmentEvaluationConfig.assessmentWeight / 100,
         sections: payload.config.assessmentEvaluationConfig.sections.map(
           (section) => ({
             name: section.name,
-            weight: percentageToDecimal(section.weight),
+            weight: section.weight / 100,
           })
         ),
       },
     },
     team_size: payload.teamSize,
     team_formation_method: payload.teamFormationMethod,
+    config_file: {
+      file_name: payload.configFile.fileName,
+      file_key: payload.configFile.fileKey,
+      size: payload.configFile.size,
+    },
   };
 };
 

@@ -177,3 +177,22 @@ export const getPullRequestAnalytics = async (
     );
   }
 };
+
+export const getWorkflowUploadUrl = async (fileName: string) => {
+  const config = {
+    withCredentials: true,
+    params: {
+      filename: fileName,
+    },
+  };
+
+  try {
+    const response = await axios.get(routes.tpm.workflows.getUploadUrl, config);
+    return response.data.data;
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while getting upload URL"
+    );
+  }
+};
