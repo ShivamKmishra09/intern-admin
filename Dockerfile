@@ -8,7 +8,7 @@ COPY tsconfig*.json ./
 COPY vite.config.* ./
 COPY .npmrc .npmrc
 
-#Install dependencies 
+##Install dependencies 
 RUN npm install
 
 COPY . .
