@@ -237,3 +237,97 @@ export const parseProjectList = (projectList: any): ProjectListItem[] => {
     closedPRs: mockProjects[0].closedPRs,
   }));
 };
+
+/**
+ * Parses a raw user object from backend to camelCase format.
+ * @param user - The raw user object from backend.
+ * @returns The parsed user object in camelCase.
+ */
+export const parseUser = (user: any) => {
+  const permissionStrings = (user.permissions || []).map(
+    (perm: any) => perm.permission
+  );
+
+  let roles = [];
+  let appRoles = [];
+
+  if (user.app_roles && Array.isArray(user.app_roles)) {
+    if (user.app_roles.length > 0 && typeof user.app_roles[0] === "object") {
+      roles = user.app_roles.map((role: any) => role.display_name || role.role);
+      appRoles = user.app_roles;
+    } else {
+      roles = user.app_roles;
+      appRoles = user.app_roles;
+    }
+  }
+
+  return {
+    id: user._id || user.id,
+    _id: user._id || user.id,
+    name: user.name || "Unknown User",
+    email: user.email || "No email",
+    roles: roles,
+    status:
+      user.status === "ACTIVE" || user.account_status === "ACTIVE"
+        ? "ACTIVE"
+        : user.status === "Inactive" || user.account_status === "Inactive"
+          ? "Inactive"
+          : "Restricted",
+    lastLogin: user.lastLogin || user.last_active || Date.now(),
+    permissions: [permissionStrings],
+    imageUrl: user.image_url || null,
+    createdAt: user.created_at || Date.now(),
+    lastActive: user.last_active || Date.now(),
+    appRoles: appRoles,
+    accountStatus: user.account_status || user.status,
+    userType: user.user_type,
+  };
+};
+
+/**
+ * Parses an array of raw user objects from backend to camelCase format.
+ * @param users - The array of raw user objects from backend.
+ * @returns The array of parsed user objects in camelCase.
+ */
+export const parseUsers = (users: any[]) => {
+  return users.map(parseUser);
+};
+
+/**
+ * Parses a raw tenant user object from backend to camelCase format.
+ * @param user - The raw tenant user object from backend.
+ * @returns The parsed tenant user object in camelCase.
+ */
+export const parseTenantUser = (user: any) => {
+  return {
+    id: user._id || user.id,
+    _id: user._id || user.id,
+    email: user.email,
+    emailVerified: user.email_verified,
+    phone: user.phone,
+    phoneVerified: user.phone_verified,
+    countryCode: user.country_code,
+    userType: user.user_type,
+    isFlextern: user.is_flextern,
+    oauthType: user.oauth_type,
+    checkpoint: user.checkpoint,
+    retryCount: user.retry_count,
+    lastActive: user.last_active,
+    lastLogin: user.last_login,
+    status: user.status,
+    createdAt: user.created_at,
+    updatedAt: user.updated_at,
+    isDeleted: user.is_deleted,
+    appRoles: user.app_roles || [],
+    roles: user.roles || [],
+  };
+};
+
+/**
+ * Parses an array of raw tenant user objects from backend to camelCase format.
+ * @param users - The array of raw tenant user objects from backend.
+ * @returns The array of parsed tenant user objects in camelCase.
+ */
+export const parseTenantUsers = (users: any[]) => {
+  return users.map(parseTenantUser);
+};

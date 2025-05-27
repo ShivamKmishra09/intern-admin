@@ -21,22 +21,7 @@ import {
 import { updateUserService } from "@/services/user-service";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
-
-// User type definition based on the backend data structure
-type User = {
-  id: string;
-  name: string;
-  email: string;
-  roles: string[];
-  status: string;
-  lastLogin: number;
-  permissions: string[][];
-  _id: string;
-  image_url: string | null;
-  created_at: number;
-  last_active: number;
-  app_roles?: any[]; // Preserve original app_roles with IDs for updates
-};
+import { User } from "@/constraints/types/user-types";
 
 interface EditUserModalProps {
   isOpen: boolean;
@@ -80,12 +65,12 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
         const backendStatus = status === "Active" ? "ACTIVE" : "Inactive";
 
         let roleIds: string[] = [];
-        if (user.app_roles && Array.isArray(user.app_roles)) {
+        if (user.appRoles && Array.isArray(user.appRoles)) {
           if (
-            user.app_roles.length > 0 &&
-            typeof user.app_roles[0] === "object"
+            user.appRoles.length > 0 &&
+            typeof user.appRoles[0] === "object"
           ) {
-            roleIds = user.app_roles
+            roleIds = user.appRoles
               .filter((roleObj: any) =>
                 roles.includes(roleObj.display_name || roleObj.role)
               )
@@ -103,7 +88,7 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
           );
         }
 
-        const response = await updateUserService(user.id.toString(), {
+        const response = await updateUserService(user.id, {
           name,
           app_roles: roleIds,
           account_status: backendStatus,
@@ -201,10 +186,7 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button
-            onClick={handleSave}
-            disabled={roles.length === 0 || isLoading}
-          >
+          <Button onClick={handleSave} disabled={!roles.length || isLoading}>
             {isLoading ? "Saving..." : "Save Changes"}
           </Button>
         </DialogFooter>

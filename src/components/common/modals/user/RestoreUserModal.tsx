@@ -14,18 +14,12 @@ import RoleBadge from "@/components/common/badges/RoleBadge";
 import { updateUserService } from "@/services/user-service";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
-
-interface User {
-  id: string;
-  name: string;
-  email: string;
-  roles: string[];
-}
+import { BaseUser as User } from "@/constraints/types/user-types";
 
 interface RestoreUserModalProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  user: User | null;
+  user?: User;
   onRestore: (userId: string) => void;
 }
 

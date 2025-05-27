@@ -1,5 +1,6 @@
 import React from "react";
-import UserCard, { User } from "./UserCard";
+import UserCard from "./UserCard";
+import { User } from "@/constraints/types/user-types";
 
 // Main UsersList Component
 interface UsersListProps {

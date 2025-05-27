@@ -22,34 +22,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import PermissionWrapper from "@/components/common/wrappers/PermissionWrapper";
-
-export type TenantUser = {
-  _id: string;
-  id: string;
-  email: string;
-  email_verified: boolean;
-  phone: string;
-  phone_verified: boolean;
-  country_code: string;
-  user_type: string;
-  is_flextern: boolean;
-  oauth_type: string;
-  checkpoint: string;
-  retry_count: number;
-  last_active: number | null;
-  last_login: number | null;
-  status: string;
-  created_at: number;
-  updated_at: number;
-  is_deleted: boolean;
-  app_roles: Array<{
-    id: string;
-    name: string;
-    user_type: string;
-    permission_labels?: any;
-  }>;
-  roles: string[];
-};
+import { TenantUser } from "@/constraints/types/user-types";
 
 interface TenantUserCardProps {
   user: TenantUser;
@@ -86,8 +59,8 @@ const TenantUserCard: React.FC<TenantUserCardProps> = ({
                 {user.email}
               </h3>
               <p className="text-xs text-muted-foreground">
-                {user.user_type}
-                {user.is_flextern && (
+                {user.userType}
+                {user.isFlextern && (
                   <span className="ml-1 text-blue-600">(Flextern)</span>
                 )}
               </p>
@@ -105,7 +78,7 @@ const TenantUserCard: React.FC<TenantUserCardProps> = ({
             <Calendar size={16} className="text-gray-400 mt-0.5" />
             <div>
               <p className="text-xs text-muted-foreground">Created</p>
-              <p>{formatDate(user.created_at)}</p>
+              <p>{formatDate(user.createdAt)}</p>
             </div>
           </div>
           <div className="flex items-start gap-2">
@@ -141,7 +114,7 @@ const TenantUserCard: React.FC<TenantUserCardProps> = ({
                 <TooltipTrigger asChild>
                   <div className="flex items-center gap-1">
                     <Mail size={14} className="text-gray-500" />
-                    {user.email_verified ? (
+                    {user.emailVerified ? (
                       <CheckCircle size={16} className="text-green-500" />
                     ) : (
                       <XCircle size={16} className="text-red-500" />
@@ -150,7 +123,7 @@ const TenantUserCard: React.FC<TenantUserCardProps> = ({
                 </TooltipTrigger>
                 <TooltipContent>
                   <p>
-                    Email: {user.email_verified ? "Verified" : "Not Verified"}
+                    Email: {user.emailVerified ? "Verified" : "Not Verified"}
                   </p>
                 </TooltipContent>
               </Tooltip>
@@ -161,7 +134,7 @@ const TenantUserCard: React.FC<TenantUserCardProps> = ({
                 <TooltipTrigger asChild>
                   <div className="flex items-center gap-1">
                     <Phone size={14} className="text-gray-500" />
-                    {user.phone_verified ? (
+                    {user.phoneVerified ? (
                       <CheckCircle size={16} className="text-green-500" />
                     ) : (
                       <XCircle size={16} className="text-red-500" />
@@ -170,7 +143,7 @@ const TenantUserCard: React.FC<TenantUserCardProps> = ({
                 </TooltipTrigger>
                 <TooltipContent>
                   <p>
-                    Phone: {user.phone_verified ? "Verified" : "Not Verified"}
+                    Phone: {user.phoneVerified ? "Verified" : "Not Verified"}
                   </p>
                 </TooltipContent>
               </Tooltip>
@@ -179,10 +152,10 @@ const TenantUserCard: React.FC<TenantUserCardProps> = ({
         </div>
 
         {/* Last Active */}
-        {user.last_active && (
+        {user.lastActive && (
           <div className="mt-3 pt-3 border-t border-gray-100">
             <p className="text-xs text-muted-foreground mb-1">Last Active</p>
-            <p className="text-sm">{formatDate(user.last_active)}</p>
+            <p className="text-sm">{formatDate(user.lastActive)}</p>
           </div>
         )}
       </CardContent>

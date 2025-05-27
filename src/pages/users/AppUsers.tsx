@@ -24,7 +24,7 @@ import { inviteUserService } from "@/services/auth-service";
 import { showToastMessage } from "@/utils/core-utils";
 import { deleteUserService, getAllUsersService } from "@/services/user-service";
 import RestoreUserModal from "@/components/common/modals/user/RestoreUserModal";
-import { User } from "./components/UserCard";
+import { User } from "@/constraints/types/user-types";
 import FilterSortBar from "./components/FilterSortBar";
 import PaginationControls from "./components/PaginationControls";
 
@@ -126,55 +126,7 @@ const AppUsersPage: React.FC = () => {
         );
         if (response && response.data) {
           const { metadata, data } = response.data.data;
-          const formattedUsers = data.map((user: any) => {
-            const permissionStrings = (user.permissions || []).map(
-              (perm: any) => perm.permission
-            );
-            let roles = [];
-            let AppRoles = [];
-
-            if (user.app_roles && Array.isArray(user.app_roles)) {
-              if (
-                user.app_roles.length > 0 &&
-                typeof user.app_roles[0] === "object"
-              ) {
-                roles = user.app_roles.map(
-                  (role: any) => role.display_name || role.role
-                );
-                AppRoles = user.app_roles;
-              } else {
-                roles = user.app_roles;
-                AppRoles = user.app_roles;
-                console.warn(
-                  "Backend returned hardcoded role names instead of role objects for user:",
-                  user.email
-                );
-              }
-            }
-
-            return {
-              ...user,
-              id: user._id || user.id,
-              status:
-                user.status === "ACTIVE" || user.account_status === "ACTIVE"
-                  ? "ACTIVE"
-                  : user.status === "Inactive" ||
-                      user.account_status === "Inactive"
-                    ? "Inactive"
-                    : "Restricted",
-              lastLogin: user.lastLogin || user.last_active || Date.now(),
-              permissions: [permissionStrings],
-              roles: roles,
-              originalAppRoles: AppRoles, // Preserve original app_roles for updates
-              name: user.name || "Unknown User",
-              email: user.email || "No email",
-              image_url: user.image_url || null,
-              created_at: user.created_at || Date.now(),
-              last_active: user.last_active || Date.now(),
-              _id: user._id || user.id,
-            };
-          });
-          setUsers(formattedUsers);
+          setUsers(data);
           setPaginationMetadata(metadata);
         }
       } catch (error) {
@@ -429,7 +381,7 @@ const AppUsersPage: React.FC = () => {
       <RestoreUserModal
         isOpen={isRestoreModalOpen}
         onOpenChange={setIsRestoreModalOpen}
-        user={userToRestore}
+        user={userToRestore || undefined}
         onRestore={handleRestoreUser}
       />
     </div>

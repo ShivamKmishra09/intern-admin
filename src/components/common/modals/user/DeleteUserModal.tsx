@@ -11,13 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
 import RoleBadge from "@/components/common/badges/RoleBadge";
-
-interface User {
-  id: string;
-  name: string;
-  email: string;
-  roles: string[];
-}
+import { BaseUser as User } from "@/constraints/types/user-types";
 
 interface DeleteUserModalProps {
   isOpen: boolean;

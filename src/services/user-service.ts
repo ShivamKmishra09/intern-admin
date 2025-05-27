@@ -3,6 +3,8 @@ import {
   parseUserDetails,
   parseTenants,
   parseTenant,
+  parseUsers,
+  parseTenantUsers,
 } from "@/utils/parsing-utils";
 import axios from "axios";
 import { routes } from "@/utils/api";
@@ -205,6 +207,21 @@ export const getAllUsersService = async (
       `${routes.flexAdmin.user.search("", 1, 10).split("?")[0]}?${params.toString()}`,
       config
     );
+
+    if (response && response.data && response.data.data) {
+      const { metadata, data } = response.data.data;
+      return {
+        ...response,
+        data: {
+          ...response.data,
+          data: {
+            metadata,
+            data: parseUsers(data),
+          },
+        },
+      };
+    }
+
     return response;
   } catch (error) {
     handleError(
@@ -280,6 +297,21 @@ export const getTenantUsersService = async (
       `${routes.flexAdmin.user.search("", 1, 10).split("?")[0]}?${params.toString()}`,
       config
     );
+
+    if (response && response.data && response.data.data) {
+      const { metadata, data } = response.data.data;
+      return {
+        ...response,
+        data: {
+          ...response.data,
+          data: {
+            metadata,
+            data: parseTenantUsers(data),
+          },
+        },
+      };
+    }
+
     return response;
   } catch (error) {
     handleError(

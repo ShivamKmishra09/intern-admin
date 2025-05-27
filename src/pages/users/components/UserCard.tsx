@@ -34,21 +34,7 @@ const StatusBadge: React.FC<StatusBadgeProps> = ({ status }) => {
   );
 };
 
-// User type from the parent component
-type User = {
-  id: string;
-  name: string;
-  email: string;
-  roles: string[];
-  status: string;
-  lastLogin: number;
-  permissions: string[][];
-  _id: string;
-  image_url: string | null;
-  created_at: number;
-  last_active: number;
-  app_roles?: any[];
-};
+import { User } from "@/constraints/types/user-types";
 
 // User Card Component for Mobile View
 interface UserCardProps {
@@ -74,7 +60,7 @@ const UserCard: React.FC<UserCardProps> = ({
             <GenericAvatar
               name={user.name}
               size="md"
-              imageUri={user.image_url || undefined}
+              imageUri={user.imageUrl || undefined}
             />
             {user.status === "Restricted" && (
               <div className="absolute -top-1 -right-1 bg-red-100 p-1 rounded-full">
@@ -156,4 +142,5 @@ const UserCard: React.FC<UserCardProps> = ({
 };
 
 export default UserCard;
-export type { User, UserCardProps };
+export type { UserCardProps };
+export type { User } from "@/constraints/types/user-types";

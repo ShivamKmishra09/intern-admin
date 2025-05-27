@@ -13,7 +13,8 @@ import GenericAvatar from "@/components/common/avatars/GenericAvatar";
 import { getTenantUsersService } from "@/services/user-service";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
-import TenantUserCard, { TenantUser } from "./components/TenantUserCard";
+import TenantUserCard from "./components/TenantUserCard";
+import { TenantUser } from "@/constraints/types/user-types";
 import TenantFilterSortBar from "./components/TenantFilterSortBar";
 import PaginationControls from "./components/PaginationControls";
 
@@ -94,11 +95,7 @@ function TenantUsers() {
         );
         if (response && response.data) {
           const { metadata, data } = response.data.data;
-          const formattedUsers = data.map((user: any) => ({
-            ...user,
-            id: user._id || user.id,
-          }));
-          setUsers(formattedUsers);
+          setUsers(data);
           setPaginationMetadata(metadata);
         }
       } catch (error) {
