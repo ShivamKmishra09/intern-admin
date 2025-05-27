@@ -42,7 +42,7 @@ const RestoreUserModal: React.FC<RestoreUserModalProps> = ({
       setIsLoading(true);
       try {
         const response = await updateUserService(user.id.toString(), {
-          account_status: "Active",
+          account_status: "ACTIVE",
         });
 
         if (response && response.data.status === "SUCCESS") {

@@ -35,6 +35,7 @@ type User = {
   image_url: string | null;
   created_at: number;
   last_active: number;
+  app_roles?: any[]; // Preserve original app_roles with IDs for updates
 };
 
 interface EditUserModalProps {
@@ -77,17 +78,38 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
       setIsLoading(true);
       try {
         console.log("User data : ", user);
-        // const searchResponse = await searchUsersService(user.email);
-        // if (!searchResponse?.data?.data?.data?.[0]?._id) {
-        //   showToastMessage(ToastType.ERROR, "Could not find user in the system");
-        //   return;
-        // }
-        // const userID = searchResponse.data.data.data[0]._id;
+        const backendStatus = status === "Active" ? "ACTIVE" : "Inactive";
+
+        let roleIds: string[] = [];
+        if (user.app_roles && Array.isArray(user.app_roles)) {
+          if (
+            user.app_roles.length > 0 &&
+            typeof user.app_roles[0] === "object"
+          ) {
+            roleIds = user.app_roles
+              .filter((roleObj: any) =>
+                roles.includes(roleObj.display_name || roleObj.role)
+              )
+              .map((roleObj: any) => roleObj.id);
+          } else {
+            roleIds = roles;
+            console.warn(
+              "Using corrupted role data (display names) for user update"
+            );
+          }
+        } else {
+          roleIds = roles;
+          console.warn(
+            "No original app_roles data available, sending display names"
+          );
+        }
+
+        console.log("Sending role IDs to backend:", roleIds);
 
         const response = await updateUserService(user.id.toString(), {
           name,
-          app_roles: roles,
-          account_status: status,
+          app_roles: roleIds,
+          account_status: backendStatus,
         });
 
         if (response && response.data.status === "SUCCESS") {

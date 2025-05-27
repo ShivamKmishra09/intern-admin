@@ -22,9 +22,9 @@ interface StatusBadgeProps {
 const StatusBadge: React.FC<StatusBadgeProps> = ({ status }) => {
   return (
     <Badge
-      variant={status === "Active" ? "default" : "outline"}
+      variant={status === "ACTIVE" ? "default" : "outline"}
       className={
-        status === "Active"
+        status === "ACTIVE"
           ? "bg-green-100 text-green-800"
           : "bg-gray-100 text-gray-800"
       }
@@ -47,6 +47,7 @@ type User = {
   image_url: string | null;
   created_at: number;
   last_active: number;
+  app_roles?: any[];
 };
 
 // User Card Component for Mobile View

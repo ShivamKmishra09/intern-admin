@@ -130,14 +130,43 @@ const AppUsersPage: React.FC = () => {
             const permissionStrings = (user.permissions || []).map(
               (perm: any) => perm.permission
             );
+            console.log("user :", user);
+            let roles = [];
+            let AppRoles = [];
+
+            if (user.app_roles && Array.isArray(user.app_roles)) {
+              if (
+                user.app_roles.length > 0 &&
+                typeof user.app_roles[0] === "object"
+              ) {
+                roles = user.app_roles.map(
+                  (role: any) => role.display_name || role.role
+                );
+                AppRoles = user.app_roles;
+              } else {
+                roles = user.app_roles;
+                AppRoles = user.app_roles;
+                console.warn(
+                  "Backend returned hardcoded role names instead of role objects for user:",
+                  user.email
+                );
+              }
+            }
 
             return {
               ...user,
               id: user._id || user.id,
-              status: user.status === "ACTIVE" ? "Active" : "Restricted",
+              status:
+                user.status === "ACTIVE" || user.account_status === "ACTIVE"
+                  ? "ACTIVE"
+                  : user.status === "Inactive" ||
+                      user.account_status === "Inactive"
+                    ? "Inactive"
+                    : "Restricted",
               lastLogin: user.lastLogin || user.last_active || Date.now(),
               permissions: [permissionStrings],
-              roles: user.roles || [],
+              roles: roles,
+              originalAppRoles: AppRoles, // Preserve original app_roles for updates
               name: user.name || "Unknown User",
               email: user.email || "No email",
               image_url: user.image_url || null,
@@ -147,6 +176,7 @@ const AppUsersPage: React.FC = () => {
             };
           });
           setUsers(formattedUsers);
+          console.log("formattedUsers :", formattedUsers);
           setPaginationMetadata(metadata);
         }
       } catch (error) {
