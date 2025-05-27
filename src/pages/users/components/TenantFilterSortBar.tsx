@@ -15,7 +15,10 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Filter, ArrowUp, X, Search } from "react-feather";
 import SecondaryButton from "@/components/common/buttons/SecondaryButton";
-import { UserAccountStatus } from "@/constraints/enums/core-enums";
+import {
+  AvailableRoles,
+  UserAccountStatus,
+} from "@/constraints/enums/core-enums";
 
 interface TenantFilterSortBarProps {
   searchTerm: string;
@@ -43,14 +46,14 @@ const TenantFilterSortBar: React.FC<TenantFilterSortBarProps> = ({
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
   const availableRoles = [
-    "ADMIN",
-    "USER",
-    "SUPER_ADMIN",
-    "DEPARTMENT_ADMIN",
-    "TALENT",
-    "CLIENT",
-    "FLEXTERN_TALENT",
-    "FLEXTERN_CLIENT",
+    AvailableRoles.ADMIN,
+    AvailableRoles.USER,
+    AvailableRoles.SUPER_ADMIN,
+    AvailableRoles.DEPARTMENT_ADMIN,
+    AvailableRoles.TALENT,
+    AvailableRoles.CLIENT,
+    AvailableRoles.FLEXTERN_TALENT,
+    AvailableRoles.FLEXTERN_CLIENT,
   ];
 
   const accountStatusOptions = [
