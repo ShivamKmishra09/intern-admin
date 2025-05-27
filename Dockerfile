@@ -30,5 +30,5 @@ COPY --from=build-stage /app/dist ./dist
 # Expose port
 EXPOSE 4119
 
-# Run the app
+#Run the app
 CMD ["serve", "-l", "4119", "-s", "dist"]
