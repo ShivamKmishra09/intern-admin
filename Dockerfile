@@ -13,7 +13,7 @@ RUN npm install
 
 COPY . .
 
-# Build the app
+##Build the app
 RUN npm run build
 
 #-------- Production stage --------
@@ -21,7 +21,7 @@ FROM node:20-alpine AS production-stage
 
 WORKDIR /app
 
-# Install serve globally
+##Install serve globally
 RUN npm install -g serve
 
 # Copy built files
