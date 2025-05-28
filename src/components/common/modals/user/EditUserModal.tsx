@@ -112,10 +112,14 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
     }
 
     return user.appRoles
-      .filter((roleObj: any) =>
-        roles.includes(roleObj.display_name || roleObj.role)
-      )
-      .map((roleObj: any) => roleObj.id);
+      .map((roleObj: any) => ({
+        id: roleObj.id || roleObj._id,
+        displayName:
+          roleObj.displayName || roleObj.display_name || roleObj.role,
+        name: roleObj.name,
+      }))
+      .filter((roleObj) => roles.includes(roleObj.displayName))
+      .map((roleObj) => roleObj.id);
   };
 
   const handleRoleToggle = (role: string) => {
