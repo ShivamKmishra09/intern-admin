@@ -1,4 +1,4 @@
-import { WorkflowStatus } from "../enums/tpm-enums";
+import { TalentEvaluationStatus, WorkflowStatus } from "../enums/tpm-enums";
 
 export type TeamFormationMethod = "kmeans" | "greedy";
 
@@ -122,17 +122,29 @@ export interface AssessmentResult {
   sections: AssessmentSection[];
 }
 
+export interface ResumeResult {
+  competencies: {
+    name: string;
+    score: number;
+  }[];
+}
+
 export interface EvaluationMetadata {
-  status: "IN_PROGRESS" | "COMPLETED" | "FAILED";
+  status: TalentEvaluationStatus;
   error?: string;
-  prompt_tokens?: number;
-  completion_tokens?: number;
-  total_tokens?: number;
+  promptTokens?: number;
+  completionTokens?: number;
+  totalTokens?: number;
   cost?: number;
+  evaluatedAt?: number;
 }
 
 export interface TalentResult {
-  assessmentResult?: AssessmentResult;
+  score?: number;
+  assessmentScore?: number;
+  resumeScore?: number;
+  assessmentResult: AssessmentResult;
+  resumeResult?: ResumeResult;
 }
 
 export interface Talent {
@@ -146,7 +158,7 @@ export interface Talent {
   result?: TalentResult;
   workflowId: string;
   metadata?: {
-    evaluation: EvaluationMetadata;
+    evaluation?: EvaluationMetadata;
   };
 }
 
