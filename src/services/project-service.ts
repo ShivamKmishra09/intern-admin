@@ -7,9 +7,17 @@ import {
   ProjectListItem,
   ProjectListMeta,
   UpdateTodo,
+  PullRequest,
+  PullRequestParams,
 } from "@/constraints/types/project-types";
 import { ParsedPaginatedData } from "@/constraints/types/core-types";
-import { parseProject, parseProjectTeam } from "@/utils/parsing-utils";
+import {
+  parseProject,
+  parseProjectTeam,
+  parsePullRequests,
+} from "@/utils/parsing-utils";
+import { mockProjectPullRequests } from "@/mocks/project-mocks";
+import { ParsedPullRequestPaginatedData } from "@/constraints/types/project-details-types";
 /**
  * Fetch a paginated list of projects.
  * @param {Object} metaData - Query params for filtering and pagination.
@@ -207,5 +215,69 @@ export const deleteProjectTodoService = async (todoId: string) => {
       "An unexpected error occurred while deleting todo"
     );
     return null;
+  }
+};
+
+export const getProjectPullRequestsService = async (
+  metaData: PullRequestParams
+): Promise<ParsedPullRequestPaginatedData<PullRequest>> => {
+  try {
+    const params = {
+      page: metaData.currentPage,
+      page_size: metaData.pageSize,
+      project_id: metaData.pageSize,
+      pr_state: metaData.prState,
+      search_query: metaData.searchQuery,
+    };
+    const config = {
+      withCredentials: true,
+      params,
+    };
+    console.log(config);
+    let response;
+    if (metaData.prState === "open") response = mockProjectPullRequests;
+
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+
+    if (!response?.data?.data) {
+      return {
+        data: [],
+        metadata: {
+          currentPage: 0,
+          pageSize: 0,
+          totalRecords: 0,
+          hasNextPage: false,
+          openCount: 0,
+          closedCount: 0,
+        },
+      };
+    }
+    return {
+      data: parsePullRequests(response.data.data),
+      metadata: {
+        currentPage: response.data.metadata.current_page,
+        pageSize: response.data.metadata.page_size,
+        totalRecords: response.data.metadata.total_records,
+        hasNextPage: response.data.metadata.has_next_page,
+        openCount: response.data.data[0].open_count,
+        closedCount: response.data.data[0].closed_count,
+      },
+    };
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while fetching PRs"
+    );
+    return {
+      data: [],
+      metadata: {
+        currentPage: 0,
+        pageSize: 0,
+        totalRecords: 0,
+        hasNextPage: false,
+        openCount: 0,
+        closedCount: 0,
+      },
+    };
   }
 };

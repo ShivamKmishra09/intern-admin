@@ -10,7 +10,6 @@ import {
   decimalToPercentage,
 } from "@/utils/miscellaneous-utils";
 import { mockTenants } from "@/mocks/core-mocks";
-import { ProjectListItem } from "@/constraints/types/project-types";
 import { mockProjects } from "@/mocks/project-mocks";
 import {
   ProjectDetailItem,
@@ -18,6 +17,8 @@ import {
   MilestoneSubmission,
   TeamMember,
   ProjectTodo,
+  PullRequest,
+  ProjectListItem,
 } from "@/constraints/types/project-types";
 
 /**
@@ -355,5 +356,53 @@ export const parseProjectTodos = (todos: any[]): ProjectTodo[] => {
     createdAt: todo.created_at,
     updatedAt: todo.updated_at,
     isDeleted: todo.is_deleted,
+  }));
+};
+
+export const parsePullRequests = (prListData: any): PullRequest[] => {
+  if (!prListData || !Array.isArray(prListData)) {
+    return [];
+  }
+
+  // Assuming prListData is the "data" array from the mock
+  const allResults = prListData.reduce((acc: any[], curr: any) => {
+    return acc.concat(curr.results);
+  }, []);
+
+  return allResults.map((pr: any) => ({
+    id: pr._id,
+    title: pr.title,
+    number: pr.number,
+    url: pr.url,
+    createdAt: pr.pr_created_at,
+    status: pr.state,
+    author: pr.github_user,
+    llmAnalysis:
+      pr.github_llm_analysis && pr.github_llm_analysis.length > 0
+        ? {
+            timestamp: {
+              $date: pr.github_llm_analysis[0].metadata.analysed_at,
+            },
+            metadata: {
+              analysed_at: pr.github_llm_analysis[0].metadata.analysed_at,
+              llm_metrics: pr.github_llm_analysis[0].metadata.llm_metrics,
+              llm_summary: {
+                estimated_effort_to_review:
+                  pr.github_llm_analysis?.llm_summary
+                    ?.estimated_effort_to_review ?? 0,
+                key_issues_to_review:
+                  pr.github_llm_analysis?.llm_summary?.key_issues_to_review ??
+                  [],
+                // key_issues_to_review:[],
+                score: pr.github_llm_analysis?.llm_summary?.score ?? "0",
+                security_concerns:
+                  pr.github_llm_analysis?.llm_summary?.security_concerns ??
+                  "No",
+              },
+              overall_summary:
+                pr.github_llm_analysis[0].metadata.overall_summary,
+            },
+          }
+        : undefined,
   }));
 };

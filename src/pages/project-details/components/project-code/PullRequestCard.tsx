@@ -28,6 +28,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
+import { PrStatus } from "@/constraints/enums/core-enums";
 
 const PullRequestCard: React.FC<{ pullRequest: PullRequest }> = ({
   pullRequest,
@@ -36,9 +37,9 @@ const PullRequestCard: React.FC<{ pullRequest: PullRequest }> = ({
 
   const llmAnalysis = pullRequest.llmAnalysis?.metadata;
   const statusColor =
-    pullRequest.status === "Open"
+    pullRequest.status === PrStatus.OPEN
       ? "text-green-500"
-      : pullRequest.status === "Merged"
+      : pullRequest.status === PrStatus.CLOSED
         ? "text-purple-500"
         : "text-gray-500";
 
@@ -81,13 +82,13 @@ const PullRequestCard: React.FC<{ pullRequest: PullRequest }> = ({
           <div className="flex flex-col items-end gap-2">
             <Badge
               variant={
-                pullRequest.status === "Open"
+                pullRequest.status === PrStatus.OPEN
                   ? "default"
-                  : pullRequest.status === "Merged"
+                  : pullRequest.status === PrStatus.CLOSED
                     ? "secondary"
                     : "outline"
               }
-              className={`h-fit ${pullRequest.status === "Open" ? "bg-green-100 text-green-800 hover:bg-green-200" : ""}`}
+              className={`h-fit ${pullRequest.status === PrStatus.OPEN ? "bg-green-100 text-green-800 hover:bg-green-200" : ""}`}
             >
               {pullRequest.status}
             </Badge>

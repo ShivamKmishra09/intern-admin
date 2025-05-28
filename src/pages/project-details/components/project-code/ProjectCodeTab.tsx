@@ -9,44 +9,62 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { GitMerge, GitBranch, Github } from "lucide-react";
-import { Project } from "@/constraints/types/project-types";
+import { ProjectDetailItem } from "@/constraints/types/project-types";
 import GitHubAnalytics from "./GitHubAnalytics";
 import GitHubRepoLink from "./GitHubRepoLink";
 import PullRequestFilter from "./PullRequestFilter";
 import PullRequestTabContent from "./PullRequestTabContent";
+import { getProjectPullRequestsService } from "@/services/project-service";
+import { PrStatus } from "@/constraints/enums/core-enums";
 
-const ProjectCodeTab: React.FC<{ project: Project }> = ({ project }) => {
-  const [activeTab, setActiveTab] = useState<"open" | "closed">("open");
+const ProjectCodeTab: React.FC<{ project: ProjectDetailItem }> = ({
+  project,
+}) => {
+  const [activeTab, setActiveTab] = useState<PrStatus>(PrStatus.OPEN);
   const [searchTerm, setSearchTerm] = useState("");
-  const [filterAuthor, setFilterAuthor] = useState<string | null>(null);
+  // const [filterAuthor, setFilterAuthor] = useState<string | null>(null);
+  // const [pullRequests, setPullRequests] = useState<PullRequest[]>([]);
+  // const [applyFilter, setApplyFilter] = useState(false);
+  const [openPRs, setOpenPRs] = useState(0);
+  const [closedPRs, setClosedPRs] = useState(0);
 
-  // Get unique authors for filtering
-  const uniqueAuthors = Array.from(
-    new Set(project.pullRequests?.map((pr) => pr.author) || [])
-  );
+  const loadMorePRs = async (page: number, pageSize: number) => {
+    const metaData = {
+      currentPage: page,
+      pageSize: pageSize,
+      searchQuery: searchTerm,
+      prState: activeTab,
+      projectId: project.id,
+    };
 
-  // Filter PRs based on search term and author filter
-  const getFilteredPRs = (status: "Open" | "Closed" | "Merged") => {
-    return (
-      project.pullRequests?.filter(
-        (pr) =>
-          (status === "Open" ? pr.status === "Open" : pr.status !== "Open") &&
-          (filterAuthor ? pr.author === filterAuthor : true) &&
-          (searchTerm
-            ? pr.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-              pr.number.toString().includes(searchTerm)
-            : true)
-      ) || []
-    );
+    try {
+      const { data, metadata } = await getProjectPullRequestsService(metaData);
+      setOpenPRs(metadata.openCount);
+      setClosedPRs(metadata.closedCount);
+      return {
+        data,
+        metadata,
+      };
+    } catch (error) {
+      console.error("Error loading pull requests:", error);
+      return {
+        data: [],
+        metadata: {
+          currentPage: page,
+          pageSize,
+          totalRecords: 0,
+          hasNextPage: false,
+          openCount: 0,
+          closedCount: 0,
+        },
+      };
+    }
   };
 
-  const openPRs = getFilteredPRs("Open");
-  const closedPRs = getFilteredPRs("Closed");
-
-  const clearFilters = () => {
-    setSearchTerm("");
-    setFilterAuthor(null);
-  };
+  // const clearFilters = () => {
+  //   setSearchTerm("");
+  //   setFilterAuthor(null);
+  // };
 
   return (
     <div className="space-y-6">
@@ -64,13 +82,15 @@ const ProjectCodeTab: React.FC<{ project: Project }> = ({ project }) => {
             </CardTitle>
             <CardDescription>Pull requests and code analysis</CardDescription>
           </div>
-          <GitHubRepoLink githubRepo={project.githubRepo} />
+          <GitHubRepoLink githubRepo={project.github?.repoUrl} />
         </CardHeader>
         <CardContent>
           <Tabs
             defaultValue="open"
             className="w-full"
-            onValueChange={(value) => setActiveTab(value as "open" | "closed")}
+            onValueChange={(value) =>
+              setActiveTab(value as PrStatus.OPEN | PrStatus.CLOSED)
+            }
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
               <TabsList className="w-full sm:w-auto grid grid-cols-2 gap-2">
@@ -85,7 +105,7 @@ const ProjectCodeTab: React.FC<{ project: Project }> = ({ project }) => {
                     variant="secondary"
                     className="ml-1 bg-green-100 text-green-800 font-medium"
                   >
-                    {openPRs.length}
+                    {openPRs}
                   </Badge>
                 </TabsTrigger>
                 <TabsTrigger
@@ -99,7 +119,7 @@ const ProjectCodeTab: React.FC<{ project: Project }> = ({ project }) => {
                     variant="secondary"
                     className="ml-1 bg-purple-100 text-purple-800 font-medium"
                   >
-                    {closedPRs.length}
+                    {closedPRs}
                   </Badge>
                 </TabsTrigger>
               </TabsList>
@@ -107,42 +127,25 @@ const ProjectCodeTab: React.FC<{ project: Project }> = ({ project }) => {
               <PullRequestFilter
                 searchTerm={searchTerm}
                 setSearchTerm={setSearchTerm}
-                filterAuthor={filterAuthor}
-                setFilterAuthor={setFilterAuthor}
-                uniqueAuthors={uniqueAuthors}
-                clearFilters={clearFilters}
+                // filterAuthor={filterAuthor}
+                // setFilterAuthor={setFilterAuthor}
+                // uniqueAuthors={uniqueAuthors}
+                // clearFilters={clearFilters}
               />
             </div>
 
             <TabsContent value="open">
               <PullRequestTabContent
-                pullRequests={openPRs}
-                emptyIcon={
-                  <GitBranch
-                    size={48}
-                    className="mx-auto mb-4 opacity-30 text-green-600"
-                  />
-                }
-                emptyMessage="No open pull requests found"
-                searchTerm={searchTerm}
-                filterAuthor={filterAuthor}
-                clearFilters={clearFilters}
+                loadMore={loadMorePRs}
+                // clearFilters={clearFilters}
               />
             </TabsContent>
 
             <TabsContent value="closed">
               <PullRequestTabContent
-                pullRequests={closedPRs}
-                emptyIcon={
-                  <GitMerge
-                    size={48}
-                    className="mx-auto mb-4 opacity-30 text-purple-600"
-                  />
-                }
-                emptyMessage="No closed pull requests found"
-                searchTerm={searchTerm}
-                filterAuthor={filterAuthor}
-                clearFilters={clearFilters}
+                // pullRequests={closedPRs}
+                loadMore={loadMorePRs}
+                // clearFilters={clearFilters}
               />
             </TabsContent>
           </Tabs>

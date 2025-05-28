@@ -5,7 +5,9 @@ import {
   Priority,
   Document,
   MilestoneStatus,
+  PrStatus,
 } from "../enums/core-enums";
+import { ParsedPullRequestPaginatedData } from "./project-details-types";
 
 export interface ProjectRole {
   roleId?: string;
@@ -174,7 +176,7 @@ export interface PullRequest {
   number: number;
   url: string;
   createdAt: string;
-  status: "Open" | "Closed" | "Merged";
+  status: PrStatus;
   author: string;
   llmAnalysis?: LLMAnalysis;
 }
@@ -229,12 +231,16 @@ export interface MetricCardProps {
 }
 
 export interface PullRequestTabContentProps {
-  pullRequests: PullRequest[];
-  emptyIcon: React.ReactNode;
-  emptyMessage: string;
-  searchTerm: string;
-  filterAuthor: string | null;
-  clearFilters: () => void;
+  // pullRequests: PullRequest[];
+  // emptyIcon: React.ReactNode;
+  // emptyMessage: string;
+  // searchTerm: string;
+  // filterAuthor: string | null;
+  // clearFilters: () => void;
+  loadMore: (
+    page: number,
+    pageSize: number
+  ) => Promise<ParsedPullRequestPaginatedData<PullRequest>>;
 }
 
 export interface ProjectMeetingsProps {
@@ -315,3 +321,11 @@ export type ProjectDetailActions = {
 };
 
 export type ProjectDetailStore = ProjectDetailState & ProjectDetailActions;
+
+export type PullRequestParams = {
+  projectId: string;
+  prState: PrStatus;
+  currentPage: number;
+  pageSize: number;
+  searchQuery: string;
+};
