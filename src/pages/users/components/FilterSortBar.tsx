@@ -1,24 +1,11 @@
-import React, { useState } from "react";
-import { Badge } from "@/components/ui/badge";
+import React from "react";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Filter, ArrowUp, X, Search } from "react-feather";
-import SecondaryButton from "@/components/common/buttons/SecondaryButton";
-import {
-  AvailableRoles,
-  UserAccountStatus,
-} from "@/constraints/enums/core-enums";
+import { ArrowUp, Search } from "react-feather";
 
 interface FilterSortBarProps {
   searchTerm: string;
@@ -35,46 +22,46 @@ interface FilterSortBarProps {
 const FilterSortBar: React.FC<FilterSortBarProps> = ({
   searchTerm,
   setSearchTerm,
-  selectedRoles,
-  setSelectedRoles,
-  selectedStatus,
-  setSelectedStatus,
+  // selectedRoles,
+  // setSelectedRoles,
+  // selectedStatus,
+  // setSelectedStatus,
   sortBy,
   setSortBy,
-  onClearFilters,
+  // onClearFilters,
 }) => {
-  const [isFilterOpen, setIsFilterOpen] = useState(false);
+  // const [isFilterOpen, setIsFilterOpen] = useState(false);
 
-  const availableRoles = [
-    AvailableRoles.ADMIN,
-    AvailableRoles.USER,
-    AvailableRoles.SUPER_ADMIN,
-    AvailableRoles.DEPARTMENT_ADMIN,
-    AvailableRoles.TALENT,
-    AvailableRoles.CLIENT,
-    AvailableRoles.FLEXTERN_TALENT,
-    AvailableRoles.FLEXTERN_CLIENT,
-  ];
-  const statusOptions = [
-    { value: UserAccountStatus.ACTIVE, label: "Active" },
-    { value: UserAccountStatus.INACTIVE, label: "Inactive" },
-    { value: UserAccountStatus.RESTRICTED, label: "Restricted" },
-  ];
+  // const availableRoles = [
+  //   AvailableRoles.ADMIN,
+  //   AvailableRoles.USER,
+  //   AvailableRoles.SUPER_ADMIN,
+  //   AvailableRoles.DEPARTMENT_ADMIN,
+  //   AvailableRoles.TALENT,
+  //   AvailableRoles.CLIENT,
+  //   AvailableRoles.FLEXTERN_TALENT,
+  //   AvailableRoles.FLEXTERN_CLIENT,
+  // ];
+  // const statusOptions = [
+  //   { value: UserAccountStatus.ACTIVE, label: "Active" },
+  //   { value: UserAccountStatus.INACTIVE, label: "Inactive" },
+  //   { value: UserAccountStatus.RESTRICTED, label: "Restricted" },
+  // ];
 
   const sortOptions = [
     { value: "name", label: "Name/Email" },
     { value: "last_active", label: "Last Active" },
   ];
 
-  const handleRoleToggle = (role: string) => {
-    if (selectedRoles.includes(role)) {
-      setSelectedRoles(selectedRoles.filter((r) => r !== role));
-    } else {
-      setSelectedRoles([...selectedRoles, role]);
-    }
-  };
+  // const handleRoleToggle = (role: string) => {
+  //   if (selectedRoles.includes(role)) {
+  //     setSelectedRoles(selectedRoles.filter((r) => r !== role));
+  //   } else {
+  //     setSelectedRoles([...selectedRoles, role]);
+  //   }
+  // };
 
-  const hasActiveFilters = selectedRoles.length > 0 || selectedStatus || sortBy;
+  // const hasActiveFilters = selectedRoles.length > 0 || selectedStatus || sortBy;
 
   return (
     <div className="space-y-4">
@@ -94,6 +81,8 @@ const FilterSortBar: React.FC<FilterSortBarProps> = ({
       </div>
 
       <div className="flex items-center gap-3">
+        {/* Temporarily commenting out filter functionality */}
+        {/*
         <DropdownMenu open={isFilterOpen} onOpenChange={setIsFilterOpen}>
           <DropdownMenuTrigger asChild>
             <button className="px-5 py-2.5 flex items-center justify-center min-w-16 rounded-md text-sm not-italic font-semibold leading-4.5 outline cursor-pointer outline-primary text-primary hover:bg-primary-light/80 transition-transform duration-100 ease-in-out transform active:scale-95 transition-colors duration-200 gap-2">
@@ -150,6 +139,7 @@ const FilterSortBar: React.FC<FilterSortBarProps> = ({
             </div>
           </DropdownMenuContent>
         </DropdownMenu>
+        */}
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -187,6 +177,8 @@ const FilterSortBar: React.FC<FilterSortBarProps> = ({
           </DropdownMenuContent>
         </DropdownMenu>
 
+        {/* Temporarily commenting out clear filters button */}
+        {/*
         {hasActiveFilters && (
           <SecondaryButton
             onClick={onClearFilters}
@@ -196,8 +188,11 @@ const FilterSortBar: React.FC<FilterSortBarProps> = ({
             <span className="hidden sm:inline">Clear</span>
           </SecondaryButton>
         )}
+        */}
       </div>
 
+      {/* Temporarily commenting out active filters display */}
+      {/*
       {(selectedRoles.length > 0 || selectedStatus || sortBy) && (
         <div className="flex items-center gap-2">
           {selectedRoles.map((role) => (
@@ -237,6 +232,7 @@ const FilterSortBar: React.FC<FilterSortBarProps> = ({
           )}
         </div>
       )}
+      */}
     </div>
   );
 };
