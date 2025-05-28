@@ -17,6 +17,7 @@ import {
   MilestoneSubmission,
   TeamMember,
   ProjectTodo,
+  ScrumMeeting,
 } from "@/constraints/types/project-types";
 
 /**
@@ -396,4 +397,86 @@ export const parseTalents = (response: any): TalentResponse => {
     data: response.data.map((talent: any) => parseTalent(talent)),
     status: response.status,
   };
+};
+
+export const parseScrumMeetings = (meetingsData: any[]): ScrumMeeting[] => {
+  if (!meetingsData || !Array.isArray(meetingsData)) {
+    return [];
+  }
+
+  return meetingsData.map((meeting: any) => ({
+    id: meeting._id,
+    title: meeting.title,
+    date: meeting.start_time
+      ? new Date(meeting.start_time).toISOString().split("T")[0]
+      : "",
+    startTime: meeting.start_time || "",
+    endTime: meeting.end_time || "",
+    type: meeting.trigger || "meeting_end",
+    participants: Array.isArray(meeting.participants)
+      ? meeting.participants.map((participant: any) => ({
+          name: participant.name,
+          email: participant.email,
+          firstName: participant.first_name,
+          lastName: participant.last_name,
+        }))
+      : [],
+    summary: meeting.summary || "",
+    actionItems: Array.isArray(meeting.action_items)
+      ? meeting.action_items.map((item: any) => ({
+          text: item.text,
+        }))
+      : [],
+    sessionId: meeting.session_id || "",
+    trigger: meeting.trigger || "",
+    owner: {
+      name: meeting.owner?.name || "",
+      email: meeting.owner?.email,
+      firstName: meeting.owner?.first_name,
+      lastName: meeting.owner?.last_name,
+    },
+    keyQuestions: Array.isArray(meeting.key_questions)
+      ? meeting.key_questions.map((question: any) => ({
+          text: question.text,
+        }))
+      : [],
+    topics: Array.isArray(meeting.topics)
+      ? meeting.topics.map((topic: any) => ({
+          text: topic.text,
+        }))
+      : [],
+    reportUrl: meeting.report_url || "",
+    chapterSummaries: Array.isArray(meeting.chapter_summaries)
+      ? meeting.chapter_summaries.map((chapter: any) => ({
+          title: chapter.title,
+          description: chapter.description,
+          topics: Array.isArray(chapter.topics)
+            ? chapter.topics.map((topic: any) => ({
+                text: topic.text,
+              }))
+            : [],
+        }))
+      : [],
+    transcript: {
+      speakerBlocks: Array.isArray(meeting.transcript?.speaker_blocks)
+        ? meeting.transcript.speaker_blocks.map((block: any) => ({
+            startTime: block.start_time,
+            endTime: block.end_time,
+            speaker: {
+              name: block.speaker?.name || "",
+            },
+            words: block.words || "",
+          }))
+        : [],
+      speakers: Array.isArray(meeting.transcript?.speakers)
+        ? meeting.transcript.speakers.map((speaker: any) => ({
+            name: speaker.name,
+          }))
+        : [],
+    },
+    projectId: meeting.project_id || "",
+    createdAt: meeting.created_at || 0,
+    updatedAt: meeting.updated_at || 0,
+    isDeleted: meeting.is_deleted || false,
+  }));
 };

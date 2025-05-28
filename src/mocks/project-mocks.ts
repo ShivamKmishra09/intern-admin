@@ -5,7 +5,7 @@ import {
   TeamMember,
   PullRequest,
   LLMAnalysis,
-  ScrumMeeting,
+  // ScrumMeeting,
 } from "@/constraints/types/project-types";
 
 // Static LLM Analysis data
@@ -405,63 +405,6 @@ const staticPullRequests: Record<string, PullRequest[]> = {
   ],
 };
 
-// Static scrum meeting data
-const staticScrumMeetings: Record<string, ScrumMeeting[]> = {
-  "proj-1": [
-    {
-      id: "proj-1-scrum-1",
-      title: "Daily Scrum Meeting",
-      date: "2025-03-31",
-      startTime: "09:00",
-      endTime: "09:15",
-      type: "Scrum",
-      participants: [
-        { name: "Sarah Johnson" },
-        { name: "Michael Chen" },
-        { name: "Priya Patel", email: "priya.patel@example.com" },
-        { name: "David Rodriguez" },
-        { name: "Emily Wilson" },
-      ],
-      summary:
-        "The team discussed progress on current sprint tasks, identified blockers, and planned work for the day. Key focus areas include completing the authentication flow and fixing API integration issues.",
-      actionItems: [
-        { text: "David will check the API integration issue today." },
-        {
-          text: "Priya will complete the AuthFlow UI development by the first half of today.",
-        },
-        {
-          text: "Michael will have a call with Sarah after the scrum to review the schema changes.",
-        },
-      ],
-    },
-    {
-      id: "proj-1-scrum-2",
-      title: "Daily Scrum Meeting",
-      date: "2025-03-30",
-      startTime: "09:00",
-      endTime: "09:15",
-      type: "Scrum",
-      participants: [
-        { name: "Sarah Johnson" },
-        { name: "Michael Chen" },
-        { name: "Priya Patel", email: "priya.patel@example.com" },
-        { name: "Emily Wilson" },
-      ],
-      summary:
-        "The team reviewed yesterday's progress and discussed upcoming tasks. Several issues with the API integration were identified and assigned for resolution.",
-      actionItems: [
-        { text: "Michael will fix the authentication API issues by EOD." },
-        {
-          text: "Emily will complete the dashboard UI components.",
-        },
-        {
-          text: "Priya will prepare test cases for the new features.",
-        },
-      ],
-    },
-  ],
-};
-
 // Find project by ID from mock data
 export const findProjectById = (projectId: string): Project | null => {
   const project = mockProjects.find((p) => p.id === projectId);
@@ -473,7 +416,7 @@ export const findProjectById = (projectId: string): Project | null => {
       milestones: staticMilestones[projectId] || [],
       team: staticTeams[projectId] || [],
       pullRequests: staticPullRequests[projectId] || [],
-      scrumMeetings: staticScrumMeetings[projectId] || [],
+      // scrumMeetings: staticScrumMeetings[projectId] || [],
     };
   }
 
