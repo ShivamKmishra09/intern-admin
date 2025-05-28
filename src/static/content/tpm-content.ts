@@ -1,4 +1,7 @@
-import { WorkflowStatus } from "@/constraints/enums/tpm-enums";
+import {
+  WorkflowStatus,
+  TalentEvaluationStatus,
+} from "@/constraints/enums/tpm-enums";
 
 export const getWorkflowStatusColor = (status: WorkflowStatus) => {
   switch (status) {
@@ -36,4 +39,27 @@ export const getWorkflowStatusLabel = (status: WorkflowStatus) => {
     case WorkflowStatus.COMPLETED:
       return "Completed";
   }
+};
+
+export const EVALUATION_STATUS_STYLES = {
+  [TalentEvaluationStatus.PENDING]: {
+    label: "Pending",
+    variant: "secondary",
+    className: "bg-orange-light text-orange",
+  },
+  [TalentEvaluationStatus.IN_PROGRESS]: {
+    label: "In Progress",
+    variant: "default",
+    className: "bg-blue-100 text-blue-600",
+  },
+  [TalentEvaluationStatus.COMPLETED]: {
+    label: "Completed",
+    variant: "secondary",
+    className: "bg-success/10 text-success",
+  },
+  [TalentEvaluationStatus.FAILED]: {
+    label: "Failed",
+    variant: "destructive",
+    className: "bg-error-light text-error",
+  },
 };

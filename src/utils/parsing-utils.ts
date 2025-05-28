@@ -19,6 +19,7 @@ import {
   PullRequest,
   ProjectListItem,
 } from "@/constraints/types/project-types";
+import { TalentEvaluationStatus } from "@/constraints/enums/tpm-enums";
 
 /**
  * Parses raw user details into a UserDetails object.
@@ -378,6 +379,9 @@ export const parseTalent = (talent: any): Talent => {
     identifier: talent.identifier,
     resumeFileKey: talent.resume_file_key,
     result: {
+      score: talent.result?.score,
+      assessmentScore: talent.result?.assessment_score,
+      resumeScore: talent.result?.resume_score,
       assessmentResult: {
         name: talent.result.assessment_result.name,
         sections: talent.result.assessment_result.sections.map(
@@ -387,8 +391,29 @@ export const parseTalent = (talent: any): Talent => {
           })
         ),
       },
+      resumeResult: talent.result?.resume_result && {
+        competencies: talent.result.resume_result.competencies?.map(
+          (competency: any) => ({
+            name: competency.name,
+            score: competency.score,
+          })
+        ),
+      },
     },
     workflowId: talent.workflow_id,
+    metadata: {
+      evaluation: {
+        status:
+          talent?.metadata?.evaluation?.status ??
+          TalentEvaluationStatus.PENDING,
+        error: talent?.metadata?.evaluation?.error,
+        promptTokens: talent?.metadata?.evaluation?.prompt_tokens,
+        completionTokens: talent?.metadata?.evaluation?.completion_tokens,
+        totalTokens: talent?.metadata?.evaluation?.total_tokens,
+        cost: talent?.metadata?.evaluation?.cost,
+        evaluatedAt: talent?.metadata?.evaluation?.evaluated_at,
+      },
+    },
   };
 };
 
