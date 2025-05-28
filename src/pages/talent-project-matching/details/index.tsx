@@ -372,9 +372,9 @@ interface Project {
 const TpmWorkflowDetailsPage: React.FC = () => {
   const { workflowId } = useParams<{ workflowId: string }>();
   const navigate = useNavigate();
+  const [currentStep, setCurrentStep] = useState(1);
   const [workflow, setWorkflow] = useState<TpmWorkflow | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [currentStep, setCurrentStep] = useState(1);
   const [teams, _setTeams] = useState<Team[]>([
     {
       id: 1,
@@ -503,188 +503,7 @@ const TpmWorkflowDetailsPage: React.FC = () => {
       selected: false,
     },
   ]);
-  const [talents, _setTalents] = useState<Talent[]>([
-    {
-      id: 1,
-      name: "John Doe",
-      email: "john.doe@example.com",
-      skills: ["React", "Node.js"],
-    },
-    {
-      id: 2,
-      name: "Jane Smith",
-      email: "jane.smith@example.com",
-      skills: ["Python", "Django"],
-    },
-    {
-      id: 3,
-      name: "Mike Johnson",
-      email: "mike.johnson@example.com",
-      skills: ["Java", "Spring"],
-    },
-    {
-      id: 4,
-      name: "Sarah Williams",
-      email: "sarah.williams@example.com",
-      skills: ["React", "TypeScript"],
-    },
-    {
-      id: 5,
-      name: "David Brown",
-      email: "david.brown@example.com",
-      skills: ["Python", "ML"],
-    },
-    {
-      id: 6,
-      name: "Emily Davis",
-      email: "emily.davis@example.com",
-      skills: ["React", "Node.js"],
-    },
-    {
-      id: 7,
-      name: "James Wilson",
-      email: "james.wilson@example.com",
-      skills: ["Java", "Android"],
-    },
-    {
-      id: 8,
-      name: "Lisa Anderson",
-      email: "lisa.anderson@example.com",
-      skills: ["Python", "Data Science"],
-    },
-    {
-      id: 9,
-      name: "Robert Taylor",
-      email: "robert.taylor@example.com",
-      skills: ["React", "GraphQL"],
-    },
-    {
-      id: 10,
-      name: "Jennifer Martinez",
-      email: "jennifer.martinez@example.com",
-      skills: ["Java", "Spring"],
-    },
-    {
-      id: 11,
-      name: "Michael Thompson",
-      email: "michael.thompson@example.com",
-      skills: ["Python", "Django"],
-    },
-    {
-      id: 12,
-      name: "Patricia Garcia",
-      email: "patricia.garcia@example.com",
-      skills: ["React", "TypeScript"],
-    },
-    {
-      id: 13,
-      name: "William Robinson",
-      email: "william.robinson@example.com",
-      skills: ["Java", "Spring"],
-    },
-    {
-      id: 14,
-      name: "Elizabeth Clark",
-      email: "elizabeth.clark@example.com",
-      skills: ["Python", "ML"],
-    },
-    {
-      id: 15,
-      name: "Richard Rodriguez",
-      email: "richard.rodriguez@example.com",
-      skills: ["React", "Node.js"],
-    },
-    {
-      id: 16,
-      name: "Susan Lewis",
-      email: "susan.lewis@example.com",
-      skills: ["Java", "Android"],
-    },
-    {
-      id: 17,
-      name: "Joseph Lee",
-      email: "joseph.lee@example.com",
-      skills: ["Python", "Data Science"],
-    },
-    {
-      id: 18,
-      name: "Margaret Walker",
-      email: "margaret.walker@example.com",
-      skills: ["React", "GraphQL"],
-    },
-    {
-      id: 19,
-      name: "Charles Hall",
-      email: "charles.hall@example.com",
-      skills: ["Java", "Spring"],
-    },
-    {
-      id: 20,
-      name: "Nancy Allen",
-      email: "nancy.allen@example.com",
-      skills: ["Python", "Django"],
-    },
-    {
-      id: 21,
-      name: "Thomas Young",
-      email: "thomas.young@example.com",
-      skills: ["React", "TypeScript"],
-    },
-    {
-      id: 22,
-      name: "Karen King",
-      email: "karen.king@example.com",
-      skills: ["Java", "Spring"],
-    },
-    {
-      id: 23,
-      name: "Christopher Wright",
-      email: "christopher.wright@example.com",
-      skills: ["Python", "ML"],
-    },
-    {
-      id: 24,
-      name: "Betty Lopez",
-      email: "betty.lopez@example.com",
-      skills: ["React", "Node.js"],
-    },
-    {
-      id: 25,
-      name: "Daniel Hill",
-      email: "daniel.hill@example.com",
-      skills: ["Java", "Android"],
-    },
-    {
-      id: 26,
-      name: "Helen Scott",
-      email: "helen.scott@example.com",
-      skills: ["Python", "Data Science"],
-    },
-    {
-      id: 27,
-      name: "Paul Green",
-      email: "paul.green@example.com",
-      skills: ["React", "GraphQL"],
-    },
-    {
-      id: 28,
-      name: "Ruth Adams",
-      email: "ruth.adams@example.com",
-      skills: ["Java", "Spring"],
-    },
-    {
-      id: 29,
-      name: "Mark Baker",
-      email: "mark.baker@example.com",
-      skills: ["Python", "Django"],
-    },
-    {
-      id: 30,
-      name: "Sharon Nelson",
-      email: "sharon.nelson@example.com",
-      skills: ["React", "TypeScript"],
-    },
-  ]);
+  const [talents, _setTalents] = useState<Talent[]>([]);
 
   // Map workflow status to step number
   const getStepFromStatus = (status: WorkflowStatus): number => {
@@ -775,14 +594,16 @@ const TpmWorkflowDetailsPage: React.FC = () => {
   ];
 
   const renderStepContent = () => {
+    if (!workflowId) return null;
+
     switch (currentStep) {
       case 1:
         return (
           <TalentSelectionStep
-            talents={talents}
-            onEvaluate={(selectedTalents) => {
-              // Handle talent evaluation start
-              console.log("Evaluating talents:", selectedTalents);
+            workflowId={workflowId}
+            onEvaluate={(_selectedTalents) => {
+              // Handle evaluation start
+              setCurrentStep(2);
             }}
           />
         );
