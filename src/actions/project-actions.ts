@@ -121,15 +121,19 @@ export const createProjectTodoAction = async (
   todo: AddTodo
 ): Promise<void> => {
   set({
-    todos: get().todos.map((m) =>
-      m.milestoneId === todo.milestoneId ? { ...m, isLoading: true } : m
+    todos: get().todos.map((todoGroup) =>
+      todoGroup.milestoneId === todo.milestoneId
+        ? { ...todoGroup, isLoading: true }
+        : todoGroup
     ),
   });
   await createProjectTodoService(todo);
   await fetchProjectTodosAction(set, get, todo.projectId, todo.milestoneId);
   set({
-    todos: get().todos.map((m) =>
-      m.milestoneId === todo.milestoneId ? { ...m, isLoading: false } : m
+    todos: get().todos.map((todoGroup) =>
+      todoGroup.milestoneId === todo.milestoneId
+        ? { ...todoGroup, isLoading: false }
+        : todoGroup
     ),
   });
 };
@@ -141,8 +145,10 @@ export const updateProjectTodoAction = async (
   updates: UpdateTodo
 ): Promise<void> => {
   set({
-    todos: get().todos.map((m) =>
-      m.milestoneId === updates.milestoneId ? { ...m, isLoading: true } : m
+    todos: get().todos.map((todoGroup) =>
+      todoGroup.milestoneId === updates.milestoneId
+        ? { ...todoGroup, isLoading: true }
+        : todoGroup
     ),
   });
   await updateProjectTodoService(updates);
@@ -153,8 +159,10 @@ export const updateProjectTodoAction = async (
     updates.milestoneId
   );
   set({
-    todos: get().todos.map((m) =>
-      m.milestoneId === updates.milestoneId ? { ...m, isLoading: false } : m
+    todos: get().todos.map((todoGroup) =>
+      todoGroup.milestoneId === updates.milestoneId
+        ? { ...todoGroup, isLoading: false }
+        : todoGroup
     ),
   });
 };
@@ -168,15 +176,19 @@ export const deleteProjectTodoAction = async (
   milestoneId?: string
 ): Promise<void> => {
   set({
-    todos: get().todos.map((m) =>
-      m.milestoneId === milestoneId ? { ...m, isLoading: true } : m
+    todos: get().todos.map((todoGroup) =>
+      todoGroup.milestoneId === milestoneId
+        ? { ...todoGroup, isLoading: true }
+        : todoGroup
     ),
   });
   await deleteProjectTodoService(todoId);
   await fetchProjectTodosAction(set, get, projectId, milestoneId);
   set({
-    todos: get().todos.map((m) =>
-      m.milestoneId === milestoneId ? { ...m, isLoading: false } : m
+    todos: get().todos.map((todoGroup) =>
+      todoGroup.milestoneId === milestoneId
+        ? { ...todoGroup, isLoading: false }
+        : todoGroup
     ),
   });
 };
