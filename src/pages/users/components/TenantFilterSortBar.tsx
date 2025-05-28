@@ -60,7 +60,7 @@ const TenantFilterSortBar: React.FC<TenantFilterSortBarProps> = ({
     { value: UserAccountStatus.ACTIVE, label: "Active" },
     { value: UserAccountStatus.INACTIVE, label: "Inactive" },
     { value: UserAccountStatus.RESTRICTED, label: "Restricted" },
-    { value: "SIGN_UP", label: "Sign Up" },
+    { value: UserAccountStatus.SIGN_UP, label: "Sign Up" },
   ];
 
   const sortOptions = [

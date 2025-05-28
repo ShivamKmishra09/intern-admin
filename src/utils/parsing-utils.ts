@@ -279,20 +279,18 @@ export const parseUser = (user: any) => {
     email: user.email || "No email",
     roles: roles,
     status:
-      user.status === UserAccountStatus.ACTIVE ||
-      user.account_status === UserAccountStatus.ACTIVE
+      user.status === UserAccountStatus.ACTIVE
         ? UserAccountStatus.ACTIVE
-        : user.status === UserAccountStatus.INACTIVE ||
-            user.account_status === UserAccountStatus.INACTIVE
+        : user.status === UserAccountStatus.INACTIVE
           ? UserAccountStatus.INACTIVE
           : UserAccountStatus.RESTRICTED,
-    lastLogin: user.lastLogin || user.last_active || Date.now(),
+    lastLogin: user.last_active,
     permissions: [permissionStrings],
     imageUrl: user.image_url || null,
     createdAt: user.created_at || Date.now(),
     lastActive: user.last_active || Date.now(),
     appRoles: appRoles,
-    accountStatus: user.account_status || user.status,
+    accountStatus: user.status,
     userType: user.user_type,
   };
 };
@@ -314,7 +312,6 @@ export const parseUsers = (users: any[]) => {
 export const parseTenantUser = (user: any) => {
   return {
     id: user._id || user.id,
-    _id: user._id || user.id,
     email: user.email,
     emailVerified: user.email_verified,
     phone: user.phone,
@@ -456,4 +453,55 @@ export const parseProjectTodos = (todos: any[]): ProjectTodo[] => {
     updatedAt: todo.updated_at,
     isDeleted: todo.is_deleted,
   }));
+};
+
+/**
+ * Convert a frontend user update payload to a backend request format.
+ * @param payload - The frontend user update payload in camelCase.
+ * @returns The backend request format in snake_case.
+ */
+export const convertToUserUpdateRequest = (payload: {
+  name?: string;
+  appRoles?: string[];
+  userType?: string;
+  accountStatus?: string;
+}) => {
+  const request: any = {};
+
+  if (payload.name !== undefined) {
+    request.name = payload.name;
+  }
+
+  if (payload.appRoles !== undefined) {
+    request.app_roles = payload.appRoles;
+  }
+
+  if (payload.userType !== undefined) {
+    request.user_type = payload.userType;
+  }
+
+  if (payload.accountStatus !== undefined) {
+    request.account_status = payload.accountStatus;
+  }
+
+  return request;
+};
+
+/**
+ * Convert frontend tenant creation payload to a backend accepted format.
+ * @param payload - The frontend tenant creation payload in camelCase.
+ * @returns The backend request format in snake_case.
+ */
+export const convertToTenantCreateRequest = (payload: {
+  name: string;
+  abbreviation: string;
+  orgSlugId: string;
+  deploymentUrl: string;
+}) => {
+  return {
+    name: payload.name,
+    abbreviation: payload.abbreviation,
+    org_slug_id: payload.orgSlugId,
+    deployment_url: payload.deploymentUrl,
+  };
 };

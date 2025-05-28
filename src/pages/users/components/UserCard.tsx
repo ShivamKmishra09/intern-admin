@@ -24,7 +24,7 @@ const StatusBadge: React.FC<StatusBadgeProps> = ({ status }) => {
     <Badge
       variant={status === "ACTIVE" ? "default" : "outline"}
       className={
-        status === "ACTIVE"
+        status === UserAccountStatus.ACTIVE
           ? "bg-green-100 text-green-800"
           : "bg-gray-100 text-gray-800"
       }
@@ -35,6 +35,7 @@ const StatusBadge: React.FC<StatusBadgeProps> = ({ status }) => {
 };
 
 import { User } from "@/constraints/types/user-types";
+import { UserAccountStatus } from "@/constraints/enums/core-enums";
 
 // User Card Component for Mobile View
 interface UserCardProps {
@@ -62,7 +63,7 @@ const UserCard: React.FC<UserCardProps> = ({
               size="md"
               imageUri={user.imageUrl || undefined}
             />
-            {user.status === "Restricted" && (
+            {user.status === UserAccountStatus.RESTRICTED && (
               <div className="absolute -top-1 -right-1 bg-red-100 p-1 rounded-full">
                 <Lock size={12} className="text-red-600" />
               </div>
@@ -84,7 +85,7 @@ const UserCard: React.FC<UserCardProps> = ({
               className="h-8 w-8 p-0"
               onClick={() => onEditUser(user)}
             >
-              {user.status === "Restricted" ? (
+              {user.status === UserAccountStatus.RESTRICTED ? (
                 <Lock size={16} className="text-red-600" />
               ) : (
                 <Edit size={16} />

@@ -5,6 +5,8 @@ import {
   parseTenant,
   parseUsers,
   parseTenantUsers,
+  convertToUserUpdateRequest,
+  convertToTenantCreateRequest,
 } from "@/utils/parsing-utils";
 import { ParsedPaginatedData } from "@/constraints/types/core-types";
 import axios from "axios";
@@ -74,25 +76,18 @@ export const selectUserTenantsService = async (tenantId: string | null) => {
 
 /**
  * Creates a new tenant.
- * @param {string} name - The name of the tenant.
- * @param {string} abbreviation - The abbreviation for the tenant.
- * @param {string} org_slug_id - The organization slug ID.
- * @param {string} deployment_url - The deployment URL for the tenant.
- * @returns  Created tenant's data.
+ * @param tenantData - The tenant data in camelCase format
+ * @returns Created tenant's data.
  */
-export const createTenantService = async (
-  name: string,
-  abbreviation: string,
-  orgSlugId: string,
-  deploymentUrl: string
-) => {
+export const createTenantService = async (tenantData: {
+  name: string;
+  abbreviation: string;
+  orgSlugId: string;
+  deploymentUrl: string;
+}) => {
   const config = { withCredentials: true };
-  const payload = {
-    name: name,
-    abbreviation: abbreviation,
-    org_slug_id: orgSlugId,
-    deployment_url: deploymentUrl,
-  };
+  const payload = convertToTenantCreateRequest(tenantData);
+
   try {
     const response = await axios.post(
       routes.flexAdmin.tenant.createTenant,
@@ -115,23 +110,25 @@ export const createTenantService = async (
 /**
  * Updates a user's profile information.
  * @param userId - The ID of the user to update
- * @param updateData - The data to update (name, app_roles, user_type, account_status)
+ * @param updateData - The data to update (name, appRoles, userType, accountStatus)
  * @returns The Axios response or undefined if an error occurs
  */
 export const updateUserService = async (
   userId: string,
   updateData: {
     name?: string;
-    app_roles?: string[];
-    user_type?: string;
-    account_status?: string;
+    appRoles?: string[];
+    userType?: string;
+    accountStatus?: string;
   }
 ) => {
   const config = { withCredentials: true };
+  const requestPayload = convertToUserUpdateRequest(updateData);
+
   try {
     const response = await axios.put(
       routes.flexAdmin.user.update(userId),
-      updateData,
+      requestPayload,
       config
     );
     return response;
@@ -274,29 +271,19 @@ export const getTenantUsersService = async (
 ): Promise<ParsedPaginatedData> => {
   const config = { withCredentials: true };
   try {
-    const params = new URLSearchParams();
-    params.append("page", page.toString());
-    params.append("page_size", pageSize.toString());
-
-    if (search) {
-      params.append("search", search);
-    }
-
-    if (roles && roles.length > 0) {
-      roles.forEach((role) => params.append("roles", role));
-    }
-
-    if (accountStatus) {
-      params.append("account_status", accountStatus);
-    }
-
-    if (sortBy) {
-      params.append("sort_by", sortBy);
-    }
-
     const response = await axios.get(
-      `${routes.flexAdmin.user.search("", 1, 10).split("?")[0]}?${params.toString()}`,
-      config
+      routes.flexAdmin.user.search("", 1, 10).split("?")[0],
+      {
+        ...config,
+        params: {
+          page,
+          page_size: pageSize,
+          ...(search && { search }),
+          ...(roles?.length && { roles }),
+          ...(accountStatus && { account_status: accountStatus }),
+          ...(sortBy && { sort_by: sortBy }),
+        },
+      }
     );
 
     if (response && response.data && response.data.data) {

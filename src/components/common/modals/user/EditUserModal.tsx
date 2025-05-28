@@ -76,8 +76,8 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
 
       const response = await updateUserService(user.id, {
         name,
-        app_roles: roleIds,
-        account_status: backendStatus,
+        appRoles: roleIds,
+        accountStatus: backendStatus,
       });
 
       if (!response || response.data.status !== ServerResponseStatus.SUCCESS) {

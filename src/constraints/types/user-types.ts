@@ -6,7 +6,6 @@ export type User = {
   status: string;
   lastLogin: number;
   permissions: string[][];
-  _id: string;
   imageUrl: string | null;
   createdAt: number;
   lastActive: number;
@@ -16,7 +15,6 @@ export type User = {
 };
 
 export type TenantUser = {
-  _id: string;
   id: string;
   email: string;
   emailVerified: boolean;

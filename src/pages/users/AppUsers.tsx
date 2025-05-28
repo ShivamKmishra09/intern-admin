@@ -9,7 +9,7 @@ import {
 import { UserPlus } from "react-feather";
 import { useCoreStore } from "@/stores/core-store";
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
-import { ToastType } from "@/constraints/enums/core-enums";
+import { ToastType, UserAccountStatus } from "@/constraints/enums/core-enums";
 import PermissionWrapper from "@/components/common/wrappers/PermissionWrapper";
 import AddUserModal from "@/components/common/modals/user/AddUserModal";
 import DeleteUserModal from "@/components/common/modals/user/DeleteUserModal";
@@ -26,6 +26,7 @@ import { deleteUserService } from "@/services/user-service";
 import RestoreUserModal from "@/components/common/modals/user/RestoreUserModal";
 import { User } from "@/constraints/types/user-types";
 import FilterSortBar from "./components/FilterSortBar";
+import { formatEpochToHumanReadable } from "@/utils/date-utils";
 
 // Context Banner Component
 interface ContextBannerProps {
@@ -109,14 +110,7 @@ const AppUsersPage: React.FC = () => {
   const isUserContext = userDetails.selectedTenant === null;
 
   const formatDate = (timestamp: string) => {
-    const date = new Date(Number(timestamp));
-    return new Intl.DateTimeFormat("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(date);
+    return formatEpochToHumanReadable(Number(timestamp));
   };
 
   const handleOpenPermissionsModal = (user: User) => {
@@ -126,7 +120,7 @@ const AppUsersPage: React.FC = () => {
   };
 
   const handleEditUser = (user: User) => {
-    if (user.status === "Restricted") {
+    if (user.status === UserAccountStatus.RESTRICTED) {
       setUserToRestore(user);
       setIsRestoreModalOpen(true);
     } else {

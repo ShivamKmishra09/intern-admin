@@ -7,6 +7,7 @@ export enum UserAccountStatus {
   ACTIVE = "ACTIVE",
   INACTIVE = "INACTIVE",
   RESTRICTED = "RESTRICTED",
+  SIGN_UP = "SIGN_UP",
 }
 
 export enum AvailableRoles {
