@@ -24,8 +24,7 @@ export const routes = {
       me: `${serviceUrls.flexAdmin}/users/me`,
       update: (userId: string) => `${serviceUrls.flexAdmin}/users/${userId}`,
       delete: (userId: string) => `${serviceUrls.flexAdmin}/users/${userId}`,
-      search: (search: string, page: number = 1, pageSize: number = 10) =>
-        `${serviceUrls.flexAdmin}/users?search=${encodeURIComponent(search)}&page=${page}&page_size=${pageSize}`,
+      search: `${serviceUrls.flexAdmin}/users`,
     },
     passwordReset: {
       request: `${serviceUrls.flexAdmin}/forgot-password`,

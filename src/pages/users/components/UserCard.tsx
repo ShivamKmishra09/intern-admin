@@ -61,7 +61,7 @@ const UserCard: React.FC<UserCardProps> = ({
             <GenericAvatar
               name={user.name}
               size="md"
-              imageUri={user.imageUrl || undefined}
+              imageUri={user.imageUrl}
             />
             {user.status === UserAccountStatus.RESTRICTED && (
               <div className="absolute -top-1 -right-1 bg-red-100 p-1 rounded-full">

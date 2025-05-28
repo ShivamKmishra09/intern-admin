@@ -6,7 +6,7 @@ export type User = {
   status: string;
   lastLogin: number;
   permissions: string[][];
-  imageUrl: string | null;
+  imageUrl?: string;
   createdAt: number;
   lastActive: number;
   appRoles?: any[];

@@ -146,12 +146,14 @@ export const updateUserService = async (
  * @returns The Axios response or undefined if an error occurs
  */
 export const searchUsersService = async (searchTerm: string) => {
-  const config = { withCredentials: true };
+  const config = {
+    withCredentials: true,
+    params: {
+      search: searchTerm,
+    },
+  };
   try {
-    const response = await axios.get(
-      routes.flexAdmin.user.search(searchTerm),
-      config
-    );
+    const response = await axios.get(routes.flexAdmin.user.search, config);
     return response;
   } catch (error) {
     handleError(
@@ -181,30 +183,17 @@ export const getAllUsersService = async (
 ): Promise<ParsedPaginatedData> => {
   const config = { withCredentials: true };
   try {
-    const params = new URLSearchParams();
-    params.append("page", page.toString());
-    params.append("page_size", pageSize.toString());
-
-    if (search) {
-      params.append("search", search);
-    }
-
-    if (roles && roles.length > 0) {
-      roles.forEach((role) => params.append("roles", role));
-    }
-
-    if (accountStatus) {
-      params.append("account_status", accountStatus);
-    }
-
-    if (sortBy) {
-      params.append("sort_by", sortBy);
-    }
-
-    const response = await axios.get(
-      `${routes.flexAdmin.user.search("", 1, 10).split("?")[0]}?${params.toString()}`,
-      config
-    );
+    const response = await axios.get(routes.flexAdmin.user.search, {
+      ...config,
+      params: {
+        page,
+        page_size: pageSize,
+        ...(search && { search }),
+        ...(roles?.length && { roles }),
+        ...(accountStatus && { account_status: accountStatus }),
+        ...(sortBy && { sort_by: sortBy }),
+      },
+    });
 
     if (response?.data?.data) {
       const { metadata, data } = response.data.data;
@@ -236,11 +225,9 @@ export const getAllUsersService = async (
  */
 export const deleteUserService = async (userId: string) => {
   const config = { withCredentials: true };
-  const deleteData = { is_deleted: true };
   try {
     const response = await axios.delete(routes.flexAdmin.user.delete(userId), {
       ...config,
-      data: deleteData,
     });
     return response;
   } catch (error) {
@@ -271,20 +258,17 @@ export const getTenantUsersService = async (
 ): Promise<ParsedPaginatedData> => {
   const config = { withCredentials: true };
   try {
-    const response = await axios.get(
-      routes.flexAdmin.user.search("", 1, 10).split("?")[0],
-      {
-        ...config,
-        params: {
-          page,
-          page_size: pageSize,
-          ...(search && { search }),
-          ...(roles?.length && { roles }),
-          ...(accountStatus && { account_status: accountStatus }),
-          ...(sortBy && { sort_by: sortBy }),
-        },
-      }
-    );
+    const response = await axios.get(routes.flexAdmin.user.search, {
+      ...config,
+      params: {
+        page,
+        page_size: pageSize,
+        ...(search && { search }),
+        ...(roles?.length && { roles }),
+        ...(accountStatus && { account_status: accountStatus }),
+        ...(sortBy && { sort_by: sortBy }),
+      },
+    });
 
     if (response?.data?.data) {
       const { metadata, data } = response.data.data;

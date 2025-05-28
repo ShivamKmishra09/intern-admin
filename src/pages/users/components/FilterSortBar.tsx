@@ -6,18 +6,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ArrowUp, Search } from "react-feather";
-
+import { sortOptions } from "@/static/constants/core-constants";
 interface FilterSortBarProps {
   searchTerm: string;
   setSearchTerm: (term: string) => void;
   sortBy: string;
   setSortBy: (sort: string) => void;
-  // Temporarily commented out filtering props
-  // selectedRoles: string[];
-  // setSelectedRoles: (roles: string[]) => void;
-  // selectedStatus: string;
-  // setSelectedStatus: (status: string) => void;
-  // onClearFilters: () => void;
 }
 
 const FilterSortBar: React.FC<FilterSortBarProps> = ({
@@ -26,39 +20,6 @@ const FilterSortBar: React.FC<FilterSortBarProps> = ({
   sortBy,
   setSortBy,
 }) => {
-  // const [isFilterOpen, setIsFilterOpen] = useState(false);
-
-  // const availableRoles = [
-  //   AvailableRoles.ADMIN,
-  //   AvailableRoles.USER,
-  //   AvailableRoles.SUPER_ADMIN,
-  //   AvailableRoles.DEPARTMENT_ADMIN,
-  //   AvailableRoles.TALENT,
-  //   AvailableRoles.CLIENT,
-  //   AvailableRoles.FLEXTERN_TALENT,
-  //   AvailableRoles.FLEXTERN_CLIENT,
-  // ];
-  // const statusOptions = [
-  //   { value: UserAccountStatus.ACTIVE, label: "Active" },
-  //   { value: UserAccountStatus.INACTIVE, label: "Inactive" },
-  //   { value: UserAccountStatus.RESTRICTED, label: "Restricted" },
-  // ];
-
-  const sortOptions = [
-    { value: "name", label: "Name/Email" },
-    { value: "last_active", label: "Last Active" },
-  ];
-
-  // const handleRoleToggle = (role: string) => {
-  //   if (selectedRoles.includes(role)) {
-  //     setSelectedRoles(selectedRoles.filter((r) => r !== role));
-  //   } else {
-  //     setSelectedRoles([...selectedRoles, role]);
-  //   }
-  // };
-
-  // const hasActiveFilters = selectedRoles.length > 0 || selectedStatus || sortBy;
-
   return (
     <div className="space-y-4">
       <div className="flex items-center">
@@ -77,66 +38,6 @@ const FilterSortBar: React.FC<FilterSortBarProps> = ({
       </div>
 
       <div className="flex items-center gap-3">
-        {/* Temporarily commenting out filter functionality */}
-        {/*
-        <DropdownMenu open={isFilterOpen} onOpenChange={setIsFilterOpen}>
-          <DropdownMenuTrigger asChild>
-            <button className="px-5 py-2.5 flex items-center justify-center min-w-16 rounded-md text-sm not-italic font-semibold leading-4.5 outline cursor-pointer outline-primary text-primary hover:bg-primary-light/80 transition-transform duration-100 ease-in-out transform active:scale-95 transition-colors duration-200 gap-2">
-              <Filter size={16} />
-              <span className="hidden sm:inline">Filter</span>
-              {(selectedRoles.length > 0 || selectedStatus) && (
-                <Badge
-                  variant="secondary"
-                  className="ml-1 h-5 w-5 p-0 flex items-center justify-center"
-                >
-                  {selectedRoles.length + (selectedStatus ? 1 : 0)}
-                </Badge>
-              )}
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent className="w-80" align="start">
-            <div className="p-4 space-y-4">
-              <div>
-                <h4 className="font-medium mb-2">Filter by Role</h4>
-                <div className="flex flex-wrap gap-2">
-                  {availableRoles.map((role) => (
-                    <Badge
-                      key={role}
-                      variant={
-                        selectedRoles.includes(role) ? "default" : "outline"
-                      }
-                      className="cursor-pointer"
-                      onClick={() => handleRoleToggle(role)}
-                    >
-                      {role}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <h4 className="font-medium mb-2">Filter by Status</h4>
-                <Select
-                  value={selectedStatus || undefined}
-                  onValueChange={(value) => setSelectedStatus(value || "")}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="All Status" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {statusOptions.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>
-                        {option.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-          </DropdownMenuContent>
-        </DropdownMenu>
-        */}
-
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button className="px-5 py-2.5 flex items-center justify-center min-w-16 rounded-md text-sm not-italic font-semibold leading-4.5 text-white cursor-pointer bg-primary-dark hover:shadow-button shadow-primary/50 transition-transform duration-100 ease-in-out transform active:scale-95 transition-shadow duration-200 gap-2">
@@ -168,63 +69,7 @@ const FilterSortBar: React.FC<FilterSortBarProps> = ({
             </div>
           </DropdownMenuContent>
         </DropdownMenu>
-
-        {/* Temporarily commenting out clear filters button */}
-        {/*
-        {hasActiveFilters && (
-          <SecondaryButton
-            onClick={onClearFilters}
-            className="flex items-center gap-1"
-          >
-            <X size={14} />
-            <span className="hidden sm:inline">Clear</span>
-          </SecondaryButton>
-        )}
-        */}
       </div>
-
-      {/* Temporarily commenting out active filters display */}
-      {/*
-      {(selectedRoles.length > 0 || selectedStatus || sortBy) && (
-        <div className="flex items-center gap-2">
-          {selectedRoles.map((role) => (
-            <Badge
-              key={role}
-              variant="secondary"
-              className="flex items-center gap-1"
-            >
-              {role}
-              <X
-                size={12}
-                className="cursor-pointer hover:text-red-500"
-                onClick={() => handleRoleToggle(role)}
-              />
-            </Badge>
-          ))}
-          {selectedStatus && (
-            <Badge variant="secondary" className="flex items-center gap-1">
-              Status:{" "}
-              {statusOptions.find((s) => s.value === selectedStatus)?.label}
-              <X
-                size={12}
-                className="cursor-pointer hover:text-red-500"
-                onClick={() => setSelectedStatus("")}
-              />
-            </Badge>
-          )}
-          {sortBy && (
-            <Badge variant="secondary" className="flex items-center gap-1">
-              Sort: {sortOptions.find((s) => s.value === sortBy)?.label}
-              <X
-                size={12}
-                className="cursor-pointer hover:text-red-500"
-                onClick={() => setSortBy("")}
-              />
-            </Badge>
-          )}
-        </div>
-      )}
-      */}
     </div>
   );
 };
