@@ -1,4 +1,7 @@
-import { MilestoneStatus, PrStatus } from "@/constraints/enums/core-enums";
+import {
+  MilestoneStatus,
+  PullRequestStatus,
+} from "@/constraints/enums/core-enums";
 import {
   Project,
   Milestone,
@@ -354,7 +357,7 @@ const staticPullRequests: Record<string, PullRequest[]> = {
       number: 1,
       url: "https://github.com/org/proj-1/pull/1",
       createdAt: "2025-03-30T00:00:00.000Z",
-      status: PrStatus.OPEN,
+      status: PullRequestStatus.OPEN,
       author: "Michael Chen",
       llmAnalysis: mockLLMAnalysis,
     },
@@ -364,7 +367,7 @@ const staticPullRequests: Record<string, PullRequest[]> = {
       number: 2,
       url: "https://github.com/org/proj-1/pull/2",
       createdAt: "2025-03-29T00:00:00.000Z",
-      status: PrStatus.CLOSED,
+      status: PullRequestStatus.CLOSED,
       author: "Priya Patel",
       llmAnalysis: undefined,
     },
@@ -374,7 +377,7 @@ const staticPullRequests: Record<string, PullRequest[]> = {
       number: 3,
       url: "https://github.com/org/proj-1/pull/3",
       createdAt: "2025-03-28T00:00:00.000Z",
-      status: PrStatus.CLOSED,
+      status: PullRequestStatus.CLOSED,
       author: "David Rodriguez",
       llmAnalysis: mockLLMAnalysis,
     },
@@ -384,7 +387,7 @@ const staticPullRequests: Record<string, PullRequest[]> = {
       number: 4,
       url: "https://github.com/org/proj-1/pull/4",
       createdAt: "2025-03-27T00:00:00.000Z",
-      status: PrStatus.CLOSED,
+      status: PullRequestStatus.CLOSED,
       author: "Emily Wilson",
       llmAnalysis: undefined,
     },

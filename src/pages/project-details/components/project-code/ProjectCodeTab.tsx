@@ -15,44 +15,48 @@ import GitHubRepoLink from "./GitHubRepoLink";
 import PullRequestFilter from "./PullRequestFilter";
 import PullRequestTabContent from "./PullRequestTabContent";
 import { getProjectPullRequestsService } from "@/services/project-service";
-import { PrStatus } from "@/constraints/enums/core-enums";
+import { PullRequestStatus, ToastType } from "@/constraints/enums/core-enums";
+import { showToastMessage } from "@/utils/core-utils";
 
 const ProjectCodeTab: React.FC<{ project: ProjectDetailItem }> = ({
   project,
 }) => {
-  const [activeTab, setActiveTab] = useState<PrStatus>(PrStatus.OPEN);
+  const [activeTab, setActiveTab] = useState<PullRequestStatus>(
+    PullRequestStatus.OPEN
+  );
   const [searchTerm, setSearchTerm] = useState("");
   // const [filterAuthor, setFilterAuthor] = useState<string | null>(null);
-  // const [pullRequests, setPullRequests] = useState<PullRequest[]>([]);
   // const [applyFilter, setApplyFilter] = useState(false);
-  const [openPRs, setOpenPRs] = useState(0);
-  const [closedPRs, setClosedPRs] = useState(0);
+  const [openPullRequests, setOpenPullRequests] = useState(0);
+  const [closedPullRequests, setClosedPullRequests] = useState(0);
   const [reset, setReset] = useState(false);
 
   useEffect(() => {
     setReset(true);
   }, [searchTerm]);
 
-  const loadMorePRs = async (page: number, pageSize: number) => {
+  const loadMorePullRequests = async (page: number, pageSize: number) => {
     const metaData = {
       currentPage: page,
       pageSize: pageSize,
       searchQuery: searchTerm,
-      prState: activeTab,
+      pullRequestState: activeTab,
       projectId: project.id,
     };
 
     try {
       const { data, metadata } = await getProjectPullRequestsService(metaData);
-      setOpenPRs(metadata.openCount);
-      setClosedPRs(metadata.closedCount);
+      if (activeTab === PullRequestStatus.OPEN)
+        setOpenPullRequests(metadata.totalRecords);
+      if (activeTab === PullRequestStatus.CLOSED)
+        setClosedPullRequests(metadata.totalRecords);
       if (reset) setReset(false);
       return {
         data,
         metadata,
       };
     } catch (error) {
-      console.error("Error loading pull requests:", error);
+      showToastMessage(ToastType.ERROR, "Error while loading Pull Requests");
       return {
         data: [],
         metadata: {
@@ -95,7 +99,9 @@ const ProjectCodeTab: React.FC<{ project: ProjectDetailItem }> = ({
             defaultValue="open"
             className="w-full"
             onValueChange={(value) =>
-              setActiveTab(value as PrStatus.OPEN | PrStatus.CLOSED)
+              setActiveTab(
+                value as PullRequestStatus.OPEN | PullRequestStatus.CLOSED
+              )
             }
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
@@ -106,12 +112,12 @@ const ProjectCodeTab: React.FC<{ project: ProjectDetailItem }> = ({
                   data-state={activeTab === "open" ? "active" : "inactive"}
                 >
                   <GitBranch size={14} className="text-green-600" />
-                  Open PRs
+                  Open PullRequests
                   <Badge
                     variant="secondary"
                     className="ml-1 bg-green-100 text-green-800 font-medium"
                   >
-                    {openPRs}
+                    {openPullRequests}
                   </Badge>
                 </TabsTrigger>
                 <TabsTrigger
@@ -120,12 +126,12 @@ const ProjectCodeTab: React.FC<{ project: ProjectDetailItem }> = ({
                   data-state={activeTab === "closed" ? "active" : "inactive"}
                 >
                   <GitMerge size={14} className="text-purple-600" />
-                  Closed PRs
+                  Closed PullRequests
                   <Badge
                     variant="secondary"
                     className="ml-1 bg-purple-100 text-purple-800 font-medium"
                   >
-                    {closedPRs}
+                    {closedPullRequests}
                   </Badge>
                 </TabsTrigger>
               </TabsList>
@@ -142,7 +148,7 @@ const ProjectCodeTab: React.FC<{ project: ProjectDetailItem }> = ({
 
             <TabsContent value="open">
               <PullRequestTabContent
-                loadMore={loadMorePRs}
+                loadMore={loadMorePullRequests}
                 reset={reset}
                 // clearFilters={clearFilters}
               />
@@ -150,8 +156,7 @@ const ProjectCodeTab: React.FC<{ project: ProjectDetailItem }> = ({
 
             <TabsContent value="closed">
               <PullRequestTabContent
-                // pullRequests={closedPRs}
-                loadMore={loadMorePRs}
+                loadMore={loadMorePullRequests}
                 reset={reset}
                 // clearFilters={clearFilters}
               />

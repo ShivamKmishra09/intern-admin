@@ -88,7 +88,7 @@ export enum MilestoneStatus {
   CREATED = "CREATED",
 }
 
-export enum PrStatus {
+export enum PullRequestStatus {
   OPEN = "open",
   CLOSED = "closed",
 }

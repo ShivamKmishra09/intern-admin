@@ -22,15 +22,3 @@ export interface PullRequestFilterProps {
   // uniqueAuthors: string[];
   // clearFilters: () => void;
 }
-
-export type ParsedPullRequestPaginatedData<T = any> = {
-  metadata: {
-    currentPage: number;
-    pageSize: number;
-    totalRecords: number;
-    hasNextPage: boolean;
-    openCount: number;
-    closedCount: number;
-  };
-  data: T[];
-};

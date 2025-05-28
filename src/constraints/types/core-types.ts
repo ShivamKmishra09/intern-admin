@@ -83,7 +83,7 @@ export type ParsedPaginatedData<T = any> = {
     totalRecords: number;
     hasNextPage: boolean;
   };
-  data: (T & { id: string; name: string })[];
+  data: T[];
 };
 
 export type PaginatedData<T = any> = {

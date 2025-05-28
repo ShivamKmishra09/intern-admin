@@ -17,7 +17,6 @@ import {
   parsePullRequests,
 } from "@/utils/parsing-utils";
 import { mockProjectPullRequests } from "@/mocks/project-mocks";
-import { ParsedPullRequestPaginatedData } from "@/constraints/types/project-details-types";
 /**
  * Fetch a paginated list of projects.
  * @param {Object} metaData - Query params for filtering and pagination.
@@ -218,15 +217,21 @@ export const deleteProjectTodoService = async (todoId: string) => {
   }
 };
 
+/**
+ * Fetches a paginated list of pull requests for a project.
+ * Simulates a 1 second delay and uses mock data for "open" PRs.
+ * @param metaData - Pagination and filter parameters
+ * @returns Promise resolving to paginated pull request data
+ */
 export const getProjectPullRequestsService = async (
   metaData: PullRequestParams
-): Promise<ParsedPullRequestPaginatedData<PullRequest>> => {
+): Promise<ParsedPaginatedData<PullRequest>> => {
   try {
     const params = {
       page: metaData.currentPage,
       page_size: metaData.pageSize,
       project_id: metaData.pageSize,
-      pr_state: metaData.prState,
+      pr_state: metaData.pullRequestState,
       search_query: metaData.searchQuery,
     };
     const config = {
@@ -235,7 +240,8 @@ export const getProjectPullRequestsService = async (
     };
     console.log(config);
     let response;
-    if (metaData.prState === "open") response = mockProjectPullRequests;
+    if (metaData.pullRequestState === "open")
+      response = mockProjectPullRequests;
 
     await new Promise((resolve) => setTimeout(resolve, 1000));
 
@@ -247,8 +253,6 @@ export const getProjectPullRequestsService = async (
           pageSize: 0,
           totalRecords: 0,
           hasNextPage: false,
-          openCount: 0,
-          closedCount: 0,
         },
       };
     }
@@ -259,8 +263,6 @@ export const getProjectPullRequestsService = async (
         pageSize: response.data.metadata.page_size,
         totalRecords: response.data.metadata.total_records,
         hasNextPage: response.data.metadata.has_next_page,
-        openCount: response.data.data[0].open_count,
-        closedCount: response.data.data[0].closed_count,
       },
     };
   } catch (error) {
@@ -275,8 +277,6 @@ export const getProjectPullRequestsService = async (
         pageSize: 0,
         totalRecords: 0,
         hasNextPage: false,
-        openCount: 0,
-        closedCount: 0,
       },
     };
   }
