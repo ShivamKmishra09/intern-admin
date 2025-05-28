@@ -1,5 +1,8 @@
-import React, { useState, ChangeEvent } from "react";
+import React, { useState, ChangeEvent, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import * as yup from "yup";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
 import {
   Card,
   CardHeader,
@@ -17,6 +20,10 @@ import {
   UserCheck,
   ChevronRight,
   AlertTriangle,
+  Trash2,
+  Plus,
+  Upload,
+  X,
 } from "react-feather";
 import TextButton from "@/components/common/buttons/TextButton";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
@@ -35,23 +42,42 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { defaultCohort } from "@/mocks/tpm-mocks";
-import { createWorkflow } from "@/services/tpm-service";
+import { createWorkflow, getWorkflowUploadUrl } from "@/services/tpm-service";
+import { uploadFileToUrl } from "@/services/core-service";
 import {
   CreateWorkflowPayload,
   TeamFormationMethod,
   ResumeCompetencyConfig,
   AssessmentSectionConfig,
 } from "@/constraints/types/tpm-types";
-import { TpmCohort } from "@/constraints/types/tpm-types";
+import { Progress } from "@/components/ui/progress";
+import { formatFileSize } from "@/utils/file-utils";
+
 const WeightConfigModal: React.FC<{
   title: string;
   description: string;
   icon: React.ReactNode;
   configs: ResumeCompetencyConfig[] | AssessmentSectionConfig[];
   onConfigChange: (idx: number, val: number) => void;
-}> = ({ title, description, icon, configs, onConfigChange }) => {
+  onAddConfig: () => void;
+  onRemoveConfig: (idx: number) => void;
+  onUpdateConfig: (idx: number, field: string, value: string) => void;
+  assessmentName?: string;
+  onAssessmentNameChange?: (name: string) => void;
+}> = ({
+  title,
+  description,
+  icon,
+  configs,
+  onConfigChange,
+  onAddConfig,
+  onRemoveConfig,
+  onUpdateConfig,
+  assessmentName,
+  onAssessmentNameChange,
+}) => {
   const totalWeight = configs.reduce((sum, cfg) => sum + cfg.weight, 0);
+  const [configToDelete, setConfigToDelete] = useState<number | null>(null);
 
   return (
     <DialogContent className="max-w-2xl">
@@ -63,14 +89,51 @@ const WeightConfigModal: React.FC<{
         <DialogDescription>{description}</DialogDescription>
       </DialogHeader>
       <div className="space-y-4 mt-4">
+        {title.includes("Assessment") && (
+          <div className="space-y-2">
+            <Label>Assessment Name</Label>
+            <Input
+              value={assessmentName}
+              onChange={(e) => onAssessmentNameChange?.(e.target.value)}
+              placeholder="Enter assessment name"
+              className="mb-4"
+            />
+          </div>
+        )}
         {configs.map((cfg, i) => (
           <div
             key={i}
-            className="p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+            className="p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors group"
           >
-            <div className="flex justify-between items-center mb-2">
-              <Label>{cfg.name}</Label>
-              <Badge variant="secondary">{cfg.weight}%</Badge>
+            <div className="flex justify-between items-start mb-2">
+              <div className="flex-1 mr-4">
+                <Input
+                  value={cfg.name}
+                  onChange={(e) => onUpdateConfig(i, "name", e.target.value)}
+                  placeholder="Enter name"
+                  className="mb-2"
+                />
+                {"expectations" in cfg && (
+                  <Textarea
+                    value={cfg.expectations}
+                    onChange={(e) =>
+                      onUpdateConfig(i, "expectations", e.target.value)
+                    }
+                    placeholder="Enter expectations"
+                    className="text-sm"
+                  />
+                )}
+              </div>
+              <div className="flex items-center gap-2">
+                <Badge variant="secondary">{cfg.weight}%</Badge>
+                <button
+                  onClick={() => setConfigToDelete(i)}
+                  className="p-1.5 hover:bg-red-50 rounded-full text-gray-400 hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100"
+                  title="Remove this item"
+                >
+                  <Trash2 size={16} />
+                </button>
+              </div>
             </div>
             <Slider
               value={[cfg.weight]}
@@ -80,11 +143,15 @@ const WeightConfigModal: React.FC<{
               onValueChange={(v) => onConfigChange(i, v[0])}
               className="accent-primary"
             />
-            {"expectations" in cfg && (
-              <p className="mt-1 text-xs text-gray-500">{cfg.expectations}</p>
-            )}
           </div>
         ))}
+        <button
+          onClick={onAddConfig}
+          className="w-full p-3 border-2 border-dashed border-gray-300 rounded-lg hover:border-primary hover:bg-primary/5 transition-colors text-gray-500 hover:text-primary flex items-center justify-center gap-2"
+        >
+          <Plus size={16} />
+          Add New {title.includes("Resume") ? "Competency" : "Section"}
+        </button>
         {totalWeight !== 100 && (
           <Alert variant="destructive">
             <AlertTriangle className="text-yellow-600" size={16} />
@@ -95,28 +162,91 @@ const WeightConfigModal: React.FC<{
           </Alert>
         )}
       </div>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog
+        open={configToDelete !== null}
+        onOpenChange={() => setConfigToDelete(null)}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              Remove {title.includes("Resume") ? "Competency" : "Section"}
+            </DialogTitle>
+            <DialogDescription>
+              Are you sure you want to remove this{" "}
+              {title.includes("Resume") ? "competency" : "section"}? This action
+              cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-end gap-3 mt-4">
+            <TextButton text="Cancel" onClick={() => setConfigToDelete(null)} />
+            <PrimaryButton
+              onClick={() => {
+                if (configToDelete !== null) {
+                  onRemoveConfig(configToDelete);
+                  setConfigToDelete(null);
+                }
+              }}
+              className="bg-red-500 hover:bg-red-600"
+            >
+              Remove
+            </PrimaryButton>
+          </div>
+        </DialogContent>
+      </Dialog>
     </DialogContent>
   );
 };
 
+const validationSchema = yup.object().shape({
+  name: yup
+    .string()
+    .required("Workflow name is required")
+    .min(3, "Name must be at least 3 characters")
+    .max(100, "Name must not exceed 100 characters"),
+  description: yup
+    .string()
+    .required("Description is required")
+    .min(10, "Description must be at least 10 characters")
+    .max(500, "Description must not exceed 500 characters"),
+  teamSize: yup
+    .number()
+    .required("Team size is required")
+    .min(2, "Team size must be at least 2")
+    .max(10, "Team size must not exceed 10"),
+  teamFormationMethod: yup
+    .string()
+    .oneOf(["kmeans", "greedy"], "Invalid team formation method")
+    .required("Team formation method is required"),
+  resumeWeight: yup
+    .number()
+    .required("Resume weight is required")
+    .min(0, "Resume weight must be at least 0")
+    .max(100, "Resume weight must not exceed 100"),
+  assessmentWeight: yup
+    .number()
+    .required("Assessment weight is required")
+    .min(0, "Assessment weight must be at least 0")
+    .max(100, "Assessment weight must not exceed 100"),
+  configFile: yup
+    .object()
+    .shape({
+      fileName: yup.string().required("Configuration file is required"),
+      fileKey: yup.string().required("File key is required"),
+      size: yup.number().required("File size is required"),
+    })
+    .required("Configuration file is required"),
+});
+
+type FormData = yup.InferType<typeof validationSchema>;
+
 const CreateWorkflowPage: React.FC = () => {
   const navigate = useNavigate();
-  const [selectedCohort] = useState<TpmCohort>(defaultCohort);
-  const [formData, setFormData] = useState<{
-    name: string;
-    description: string;
-    teamFormationMethod: TeamFormationMethod;
-    resumeWeight: number;
-    assessmentWeight: number;
-    teamSize: number;
-  }>({
-    name: "",
-    description: "",
-    teamFormationMethod: "greedy",
-    resumeWeight: 50,
-    assessmentWeight: 50,
-    teamSize: 4,
-  });
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [isUploading, setIsUploading] = useState(false);
   const [resumeConfig, setResumeConfig] = useState<ResumeCompetencyConfig[]>([
     {
       name: "Technical Skills",
@@ -150,18 +280,109 @@ const CreateWorkflowPage: React.FC = () => {
       weight: 30,
     },
   ]);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [assessmentName, setAssessmentName] = useState<string>("");
 
-  const handleSubmit = async () => {
-    if (formData.resumeWeight + formData.assessmentWeight !== 100) {
-      showToastMessage(ToastType.ERROR, "Overall weights must sum to 100%");
+  const {
+    register,
+    handleSubmit: handleFormSubmit,
+    setValue,
+    watch,
+    formState: { errors, isSubmitting },
+  } = useForm<FormData>({
+    resolver: yupResolver(validationSchema),
+    defaultValues: {
+      name: "",
+      description: "",
+      teamSize: 5,
+      teamFormationMethod: "kmeans",
+      resumeWeight: 30,
+      assessmentWeight: 70,
+    },
+  });
+
+  const handleFileSelect = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!file.name.endsWith(".xlsx")) {
+      showToastMessage(ToastType.ERROR, "Please upload an Excel (.xlsx) file");
       return;
     }
+
+    // Validate file size (max 10MB)
+    if (file.size > 10 * 1024 * 1024) {
+      showToastMessage(ToastType.ERROR, "File size should be less than 10MB");
+      return;
+    }
+
+    setSelectedFile(file);
+    // Auto-upload after selection
+    await handleFileUpload(file);
+  };
+
+  const handleFileUpload = async (file?: File) => {
+    const fileToUpload = file || selectedFile;
+    if (!fileToUpload) return;
+
+    try {
+      setIsUploading(true);
+      setUploadProgress(0);
+
+      // Get upload URL with filename
+      const uploadUrlData = await getWorkflowUploadUrl(fileToUpload.name);
+      if (!uploadUrlData) {
+        throw new Error("Failed to get upload URL");
+      }
+
+      // Upload file
+      await uploadFileToUrl(
+        uploadUrlData.upload_url,
+        fileToUpload,
+        (progress: number) => {
+          setUploadProgress(progress);
+        }
+      );
+
+      // Update form data with file info
+      setValue("configFile", {
+        fileName: fileToUpload.name,
+        fileKey: uploadUrlData.file_key,
+        size: fileToUpload.size,
+      });
+
+      showToastMessage(ToastType.SUCCESS, "File uploaded successfully");
+    } catch (error) {
+      console.error("Failed to upload file:", error);
+      showToastMessage(
+        ToastType.ERROR,
+        "Failed to upload file. Please try again."
+      );
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  const removeFile = () => {
+    setSelectedFile(null);
+    setValue("configFile", {
+      fileName: "",
+      fileKey: "",
+      size: 0,
+    });
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
+  const onSubmit = async (data: FormData) => {
+    // Validate component weights
     const resumeTotal = resumeConfig.reduce((sum, cfg) => sum + cfg.weight, 0);
     const assessmentTotal = assessmentConfig.reduce(
       (sum, cfg) => sum + cfg.weight,
       0
     );
+
     if (resumeTotal !== 100 || assessmentTotal !== 100) {
       showToastMessage(
         ToastType.ERROR,
@@ -170,24 +391,43 @@ const CreateWorkflowPage: React.FC = () => {
       return;
     }
 
+    // Validate overall weights
+    if (data.resumeWeight + data.assessmentWeight !== 100) {
+      showToastMessage(ToastType.ERROR, "Overall weights must sum to 100%");
+      return;
+    }
+
+    // Validate config file
+    if (!data.configFile?.fileKey) {
+      showToastMessage(ToastType.ERROR, "Please upload a configuration file");
+      return;
+    }
+
     try {
-      setIsSubmitting(true);
       const payload: CreateWorkflowPayload = {
-        name: formData.name,
-        description: formData.description,
-        cohortId: selectedCohort.id,
-        teamSize: formData.teamSize,
-        teamFormationMethod: formData.teamFormationMethod,
+        name: data.name,
+        description: data.description,
+        teamSize: data.teamSize,
+        teamFormationMethod: data.teamFormationMethod,
         config: {
           resumeEvaluationConfig: {
-            resumeWeight: formData.resumeWeight,
-            competencies: resumeConfig,
+            resumeWeight: data.resumeWeight,
+            competencies: resumeConfig.map((comp) => ({
+              name: comp.name,
+              expectations: comp.expectations,
+              weight: comp.weight,
+            })),
           },
           assessmentEvaluationConfig: {
-            assessmentWeight: formData.assessmentWeight,
-            sections: assessmentConfig,
+            assessmentWeight: data.assessmentWeight,
+            assessmentName: assessmentName,
+            sections: assessmentConfig.map((section) => ({
+              name: section.name,
+              weight: section.weight,
+            })),
           },
         },
+        configFile: data.configFile,
       };
       await createWorkflow(payload);
       showToastMessage(ToastType.SUCCESS, "Workflow created successfully!");
@@ -198,8 +438,6 @@ const CreateWorkflowPage: React.FC = () => {
         ToastType.ERROR,
         "Failed to create workflow. Please try again."
       );
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -215,11 +453,57 @@ const CreateWorkflowPage: React.FC = () => {
     );
   };
 
-  const handleTeamSizeChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const value = parseInt(e.target.value);
-    if (!isNaN(value) && value > 0) {
-      setFormData({ ...formData, teamSize: value });
-    }
+  const handleAddResumeConfig = () => {
+    setResumeConfig([
+      ...resumeConfig,
+      {
+        name: "New Competency",
+        expectations: "Enter expectations",
+        weight: 0,
+      },
+    ]);
+  };
+
+  const handleRemoveResumeConfig = (idx: number) => {
+    setResumeConfig(resumeConfig.filter((_, i) => i !== idx));
+  };
+
+  const handleUpdateResumeConfig = (
+    idx: number,
+    field: string,
+    value: string
+  ) => {
+    setResumeConfig(
+      resumeConfig.map((item, i) =>
+        i === idx ? { ...item, [field]: value } : item
+      )
+    );
+  };
+
+  const handleAddAssessmentConfig = () => {
+    setAssessmentConfig([
+      ...assessmentConfig,
+      {
+        name: "New Section",
+        weight: 0,
+      },
+    ]);
+  };
+
+  const handleRemoveAssessmentConfig = (idx: number) => {
+    setAssessmentConfig(assessmentConfig.filter((_, i) => i !== idx));
+  };
+
+  const handleUpdateAssessmentConfig = (
+    idx: number,
+    field: string,
+    value: string
+  ) => {
+    setAssessmentConfig(
+      assessmentConfig.map((item, i) =>
+        i === idx ? { ...item, [field]: value } : item
+      )
+    );
   };
 
   return (
@@ -242,61 +526,95 @@ const CreateWorkflowPage: React.FC = () => {
         </CardHeader>
         <CardContent>
           <div className="space-y-6">
-            {/* Current Cohort */}
-            <div className="space-y-2">
-              <Label>Current Cohort</Label>
-              <div className="bg-gray-50/50 p-4 rounded-lg">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <div className="flex items-center gap-2 mb-2">
-                      <Users className="text-primary" size={16} />
-                      <h3 className="font-medium">{selectedCohort.name}</h3>
-                    </div>
-                    <p className="text-sm text-gray-600 mb-2">
-                      {selectedCohort.description}
-                    </p>
-                    <div className="flex items-center gap-2">
-                      <Badge variant="secondary" className="text-xs">
-                        {selectedCohort.totalTalents} talents
-                      </Badge>
-                      <span className="text-xs text-gray-500">
-                        Created{" "}
-                        {new Date(
-                          selectedCohort.createdAt
-                        ).toLocaleDateString()}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
             {/* Basic Information */}
             <div className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="name">Workflow Name</Label>
                 <Input
                   id="name"
-                  value={formData.name}
-                  onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                    setFormData({ ...formData, name: e.target.value })
-                  }
+                  {...register("name")}
                   placeholder="Enter workflow name"
-                  required
                 />
+                {errors.name && (
+                  <p className="text-sm text-red-500">{errors.name.message}</p>
+                )}
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="description">Description</Label>
                 <Textarea
                   id="description"
-                  value={formData.description}
-                  onChange={(e: ChangeEvent<HTMLTextAreaElement>) =>
-                    setFormData({ ...formData, description: e.target.value })
-                  }
+                  {...register("description")}
                   placeholder="Enter workflow description"
-                  required
                 />
+                {errors.description && (
+                  <p className="text-sm text-red-500">
+                    {errors.description.message}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* File Upload Section */}
+            <div className="space-y-4">
+              <Label>Configuration File</Label>
+              <div className="p-4 bg-gray-50 rounded-lg">
+                {!selectedFile ? (
+                  <div className="flex flex-col items-center justify-center py-8 border-2 border-dashed border-gray-300 rounded-lg">
+                    <input
+                      type="file"
+                      ref={fileInputRef}
+                      onChange={handleFileSelect}
+                      accept=".xlsx"
+                      className="hidden"
+                    />
+                    <Upload className="text-gray-400 mb-2" size={24} />
+                    <p className="text-sm text-gray-500 mb-2">
+                      Drag and drop your Excel file here, or click to browse
+                    </p>
+                    <TextButton
+                      text="Select File"
+                      onClick={() => fileInputRef.current?.click()}
+                    />
+                    <p className="text-xs text-gray-400 mt-2">
+                      Supported format: .xlsx (max 10MB)
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <FileText className="text-primary" size={20} />
+                        <div>
+                          <p className="font-medium">{selectedFile.name}</p>
+                          <p className="text-sm text-gray-500">
+                            {formatFileSize(selectedFile.size)}
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={removeFile}
+                        className="p-1.5 hover:bg-red-50 rounded-full text-gray-400 hover:text-red-500 transition-colors"
+                      >
+                        <X size={16} />
+                      </button>
+                    </div>
+                    {isUploading && (
+                      <div className="space-y-2">
+                        <Progress value={uploadProgress} className="h-2" />
+                        <p className="text-sm text-gray-500 text-right">
+                          {uploadProgress}%
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
+                {errors.configFile && (
+                  <p className="text-sm text-red-500 mt-2">
+                    {errors.configFile.message}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -311,29 +629,33 @@ const CreateWorkflowPage: React.FC = () => {
                     type="number"
                     min={2}
                     max={10}
-                    value={formData.teamSize}
-                    onChange={handleTeamSizeChange}
+                    {...register("teamSize", { valueAsNumber: true })}
                     className="w-24"
                   />
                   <p className="text-sm text-gray-500">
                     Number of talents per team (2-10)
                   </p>
                 </div>
+                {errors.teamSize && (
+                  <p className="text-sm text-red-500">
+                    {errors.teamSize.message}
+                  </p>
+                )}
               </div>
 
               {/* Team Formation Strategy */}
               <div className="space-y-2">
                 <Label>Team Formation Strategy</Label>
                 <RadioGroup
-                  value={formData.teamFormationMethod}
+                  value={watch("teamFormationMethod")}
                   onValueChange={(value: TeamFormationMethod) =>
-                    setFormData({ ...formData, teamFormationMethod: value })
+                    setValue("teamFormationMethod", value)
                   }
                   className="space-y-3"
                 >
                   <div
                     className={`flex items-start space-x-3 p-4 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer border ${
-                      formData.teamFormationMethod === "kmeans"
+                      watch("teamFormationMethod") === "kmeans"
                         ? "border-primary bg-primary/5"
                         : "border-gray-100"
                     }`}
@@ -369,7 +691,7 @@ const CreateWorkflowPage: React.FC = () => {
 
                   <div
                     className={`flex items-start space-x-3 p-4 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer border ${
-                      formData.teamFormationMethod === "greedy"
+                      watch("teamFormationMethod") === "greedy"
                         ? "border-primary bg-primary/5"
                         : "border-gray-100"
                     }`}
@@ -403,6 +725,11 @@ const CreateWorkflowPage: React.FC = () => {
                     </div>
                   </div>
                 </RadioGroup>
+                {errors.teamFormationMethod && (
+                  <p className="text-sm text-red-500">
+                    {errors.teamFormationMethod.message}
+                  </p>
+                )}
               </div>
 
               {/* Weights Configuration */}
@@ -413,23 +740,25 @@ const CreateWorkflowPage: React.FC = () => {
                     <div className="flex justify-between items-center mb-2">
                       <Label>Resume Weight</Label>
                       <Badge variant="secondary">
-                        {formData.resumeWeight}%
+                        {watch("resumeWeight")}%
                       </Badge>
                     </div>
                     <Slider
-                      value={[formData.resumeWeight]}
+                      value={[watch("resumeWeight")]}
                       min={0}
                       max={100}
                       step={5}
-                      onValueChange={(v) =>
-                        setFormData({
-                          ...formData,
-                          resumeWeight: v[0],
-                          assessmentWeight: 100 - v[0],
-                        })
-                      }
+                      onValueChange={(v) => {
+                        setValue("resumeWeight", v[0]);
+                        setValue("assessmentWeight", 100 - v[0]);
+                      }}
                       className="accent-primary"
                     />
+                    {errors.resumeWeight && (
+                      <p className="text-sm text-red-500 mt-1">
+                        {errors.resumeWeight.message}
+                      </p>
+                    )}
                     <div className="mt-2 flex justify-between items-center">
                       <p className="text-xs text-gray-500">
                         How much the resume evaluation contributes to the final
@@ -452,6 +781,9 @@ const CreateWorkflowPage: React.FC = () => {
                           icon={<FileText className="text-primary" size={20} />}
                           configs={resumeConfig}
                           onConfigChange={handleResumeConfigChange}
+                          onAddConfig={handleAddResumeConfig}
+                          onRemoveConfig={handleRemoveResumeConfig}
+                          onUpdateConfig={handleUpdateResumeConfig}
                         />
                       </Dialog>
                     </div>
@@ -461,23 +793,25 @@ const CreateWorkflowPage: React.FC = () => {
                     <div className="flex justify-between items-center mb-2">
                       <Label>Assessment Weight</Label>
                       <Badge variant="secondary">
-                        {formData.assessmentWeight}%
+                        {watch("assessmentWeight")}%
                       </Badge>
                     </div>
                     <Slider
-                      value={[formData.assessmentWeight]}
+                      value={[watch("assessmentWeight")]}
                       min={0}
                       max={100}
                       step={5}
-                      onValueChange={(v) =>
-                        setFormData({
-                          ...formData,
-                          assessmentWeight: v[0],
-                          resumeWeight: 100 - v[0],
-                        })
-                      }
+                      onValueChange={(v) => {
+                        setValue("assessmentWeight", v[0]);
+                        setValue("resumeWeight", 100 - v[0]);
+                      }}
                       className="accent-primary"
                     />
+                    {errors.assessmentWeight && (
+                      <p className="text-sm text-red-500 mt-1">
+                        {errors.assessmentWeight.message}
+                      </p>
+                    )}
                     <div className="mt-2 flex justify-between items-center">
                       <p className="text-xs text-gray-500">
                         How much the assessment evaluation contributes to the
@@ -502,19 +836,24 @@ const CreateWorkflowPage: React.FC = () => {
                           }
                           configs={assessmentConfig}
                           onConfigChange={handleAssessmentConfigChange}
+                          onAddConfig={handleAddAssessmentConfig}
+                          onRemoveConfig={handleRemoveAssessmentConfig}
+                          onUpdateConfig={handleUpdateAssessmentConfig}
+                          assessmentName={assessmentName}
+                          onAssessmentNameChange={setAssessmentName}
                         />
                       </Dialog>
                     </div>
                   </div>
 
-                  {formData.resumeWeight + formData.assessmentWeight !==
+                  {watch("resumeWeight") + watch("assessmentWeight") !==
                     100 && (
                     <Alert variant="destructive">
                       <AlertTriangle className="text-yellow-600" size={16} />
                       <AlertTitle>Invalid Total</AlertTitle>
                       <AlertDescription>
                         Weights must sum to 100% (Current:{" "}
-                        {formData.resumeWeight + formData.assessmentWeight}%)
+                        {watch("resumeWeight") + watch("assessmentWeight")}%)
                       </AlertDescription>
                     </Alert>
                   )}
@@ -524,9 +863,9 @@ const CreateWorkflowPage: React.FC = () => {
 
             <div className="pt-4">
               <PrimaryButton
-                onClick={handleSubmit}
+                onClick={handleFormSubmit(onSubmit)}
                 className="w-full"
-                disabled={isSubmitting}
+                disabled={isSubmitting || isUploading}
               >
                 {isSubmitting ? "Creating..." : "Create Workflow"}
               </PrimaryButton>

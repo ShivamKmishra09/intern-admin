@@ -1,11 +1,13 @@
 import {
   TpmWorkflow,
   CreateWorkflowPayload,
+  TalentResponse,
 } from "@/constraints/types/tpm-types";
 import { handleError } from "@/utils/error-utils";
 import {
   parseTpmWorkflow,
   convertToWorkflowRequest,
+  parseTalents,
 } from "@/utils/parsing-utils";
 import { routes } from "@/utils/api";
 import axios from "axios";
@@ -106,18 +108,21 @@ export const checkWorkflowName = async (workflowName: string) => {
  */
 export const getWorkflowById = async (
   workflowId: string
-): Promise<TpmWorkflow | undefined> => {
+): Promise<{ data: TpmWorkflow; status: string } | undefined> => {
   const config = {
     withCredentials: true,
   };
 
   try {
-    const response = await axios.get(
+    const response = await axios.get<{ data: TpmWorkflow; status: string }>(
       routes.tpm.workflows.getById(workflowId),
       config
     );
 
-    return parseTpmWorkflow(response.data.data);
+    return {
+      data: parseTpmWorkflow(response.data.data),
+      status: response.data.status,
+    };
   } catch (error) {
     console.error(error);
     handleError(
@@ -175,5 +180,72 @@ export const getPullRequestAnalytics = async (
       error as Error,
       "An unexpected error occurred while fetching pull request analytics"
     );
+  }
+};
+
+export const getWorkflowUploadUrl = async (fileName: string) => {
+  const config = {
+    withCredentials: true,
+    params: {
+      filename: fileName,
+    },
+  };
+
+  try {
+    const response = await axios.get(routes.tpm.workflows.getUploadUrl, config);
+    return response.data.data;
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while getting upload URL"
+    );
+  }
+};
+
+export const getTalentsByWorkflowId = async (
+  workflowId: string
+): Promise<TalentResponse> => {
+  const config = {
+    withCredentials: true,
+  };
+
+  try {
+    const response = await axios.get(
+      routes.tpm.workflows.getTalents(workflowId),
+      config
+    );
+    return parseTalents(response.data);
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while getting talents"
+    );
+    return {
+      data: [],
+      status: "ERROR",
+    };
+  }
+};
+
+export const startEvaluation = async (
+  workflowId: string,
+  selectedTalentIds: string[]
+): Promise<void> => {
+  const config = {
+    withCredentials: true,
+  };
+
+  try {
+    await axios.put(
+      routes.tpm.workflows.startEvaluation(workflowId),
+      { selected_talent_ids: selectedTalentIds },
+      config
+    );
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while starting evaluation"
+    );
+    throw error;
   }
 };

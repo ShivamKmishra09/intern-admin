@@ -3,12 +3,11 @@ import {
   TpmWorkflow,
   CreateWorkflowPayload,
   CreateWorkflowRequest,
+  Talent,
+  TalentResponse,
 } from "@/constraints/types/tpm-types";
 import { Roles } from "@/constraints/types/core-types";
-import {
-  percentageToDecimal,
-  decimalToPercentage,
-} from "@/utils/miscellaneous-utils";
+import { decimalToPercentage } from "@/utils/miscellaneous-utils";
 import { mockTenants } from "@/mocks/core-mocks";
 import { mockProjects } from "@/mocks/project-mocks";
 import {
@@ -62,34 +61,37 @@ export const convertToWorkflowRequest = (
   return {
     name: payload.name,
     description: payload.description,
-    cohort_id: payload.cohortId,
     config: {
       resume_evaluation_config: {
-        resume_weight: percentageToDecimal(
-          payload.config.resumeEvaluationConfig.resumeWeight
-        ),
+        resume_weight: payload.config.resumeEvaluationConfig.resumeWeight / 100,
         competencies: payload.config.resumeEvaluationConfig.competencies.map(
           (comp) => ({
             name: comp.name,
             expectations: comp.expectations,
-            weight: percentageToDecimal(comp.weight),
+            weight: comp.weight / 100,
           })
         ),
       },
       assessment_evaluation_config: {
-        assessment_weight: percentageToDecimal(
-          payload.config.assessmentEvaluationConfig.assessmentWeight
-        ),
+        assessment_weight:
+          payload.config.assessmentEvaluationConfig.assessmentWeight / 100,
+        assessment_name:
+          payload.config.assessmentEvaluationConfig.assessmentName,
         sections: payload.config.assessmentEvaluationConfig.sections.map(
           (section) => ({
             name: section.name,
-            weight: percentageToDecimal(section.weight),
+            weight: section.weight / 100,
           })
         ),
       },
     },
     team_size: payload.teamSize,
     team_formation_method: payload.teamFormationMethod,
+    config_file: {
+      file_name: payload.configFile.fileName,
+      file_key: payload.configFile.fileKey,
+      size: payload.configFile.size,
+    },
   };
 };
 
@@ -135,6 +137,8 @@ export const parseTpmWorkflow = (workflow: any): TpmWorkflow => {
         assessmentWeight: decimalToPercentage(
           workflow.config.assessment_evaluation_config.assessment_weight
         ),
+        assessmentName:
+          workflow.config.assessment_evaluation_config.assessment_name,
         sections: workflow.config.assessment_evaluation_config.sections.map(
           (section: any) => ({
             name: section.name,
@@ -142,6 +146,11 @@ export const parseTpmWorkflow = (workflow: any): TpmWorkflow => {
           })
         ),
       },
+    },
+    configFile: {
+      fileName: workflow.config_file?.file_name || "No file uploaded",
+      fileKey: workflow.config_file?.file_key || "",
+      size: workflow.config_file?.size || 0,
     },
   };
 };
@@ -357,6 +366,37 @@ export const parseProjectTodos = (todos: any[]): ProjectTodo[] => {
     updatedAt: todo.updated_at,
     isDeleted: todo.is_deleted,
   }));
+};
+
+export const parseTalent = (talent: any): Talent => {
+  return {
+    id: talent._id,
+    createdAt: talent.created_at,
+    updatedAt: talent.updated_at,
+    isDeleted: talent.is_deleted,
+    name: talent.name,
+    identifier: talent.identifier,
+    resumeFileKey: talent.resume_file_key,
+    result: {
+      assessmentResult: {
+        name: talent.result.assessment_result.name,
+        sections: talent.result.assessment_result.sections.map(
+          (section: any) => ({
+            score: section.score,
+            name: section.name,
+          })
+        ),
+      },
+    },
+    workflowId: talent.workflow_id,
+  };
+};
+
+export const parseTalents = (response: any): TalentResponse => {
+  return {
+    data: response.data.map((talent: any) => parseTalent(talent)),
+    status: response.status,
+  };
 };
 
 export const parsePullRequests = (prListData: any): PullRequest[] => {

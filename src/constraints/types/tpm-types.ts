@@ -20,6 +20,7 @@ export interface ResumeEvaluationConfig {
 
 export interface AssessmentEvaluationConfig {
   assessmentWeight: number;
+  assessmentName: string;
   sections: AssessmentSectionConfig[];
 }
 
@@ -32,17 +33,21 @@ export interface WorkflowConfig {
 export interface CreateWorkflowPayload {
   name: string;
   description: string;
-  cohortId: string;
-  config: WorkflowConfig;
   teamSize: number;
   teamFormationMethod: TeamFormationMethod;
+  config: WorkflowConfig;
+  configFile: {
+    fileName: string;
+    fileKey: string;
+    size: number;
+  };
+  cohortId?: string;
 }
 
 // Backend types (snake_case)
 export interface CreateWorkflowRequest {
   name: string;
   description: string;
-  cohort_id: string;
   config: {
     resume_evaluation_config: {
       resume_weight: number;
@@ -54,6 +59,7 @@ export interface CreateWorkflowRequest {
     };
     assessment_evaluation_config: {
       assessment_weight: number;
+      assessment_name: string;
       sections: Array<{
         name: string;
         weight: number;
@@ -62,6 +68,11 @@ export interface CreateWorkflowRequest {
   };
   team_size: number;
   team_formation_method: TeamFormationMethod;
+  config_file: {
+    file_name: string;
+    file_key: string;
+    size: number;
+  };
 }
 
 export interface TpmCohort {
@@ -79,13 +90,18 @@ export interface TpmWorkflow {
   description: string;
   cohort: TpmCohort;
   status: WorkflowStatus;
-  createdAt: string;
-  updatedAt: string;
+  createdAt: number;
+  updatedAt: number;
   isDeleted: boolean;
   teamSize: number;
   teamFormationMethod: TeamFormationMethod;
   createdBy: string;
   config: WorkflowConfig;
+  configFile: {
+    fileName: string;
+    fileKey: string;
+    size: number;
+  };
 }
 
 export interface ConfigItem {
@@ -95,3 +111,34 @@ export interface ConfigItem {
 }
 
 export type TeamStrategy = "similar" | "balanced";
+
+export interface AssessmentSection {
+  score: number;
+  name: string;
+}
+
+export interface AssessmentResult {
+  name: string;
+  sections: AssessmentSection[];
+}
+
+export interface TalentResult {
+  assessmentResult: AssessmentResult;
+}
+
+export interface Talent {
+  id: string;
+  createdAt: number;
+  updatedAt: number;
+  isDeleted: boolean;
+  name: string;
+  identifier: string;
+  resumeFileKey: string;
+  result: TalentResult;
+  workflowId: string;
+}
+
+export interface TalentResponse {
+  data: Talent[];
+  status: string;
+}
