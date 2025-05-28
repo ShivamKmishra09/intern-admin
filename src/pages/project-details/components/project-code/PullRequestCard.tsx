@@ -132,11 +132,11 @@ const PullRequestCard: React.FC<{ pullRequest: PullRequest }> = ({
                     icon={<AlertTriangle size={16} />}
                     label="Bugs"
                     value={
-                      llmAnalysis.llm_metrics.find((m) => m.metric === "bugs")
+                      llmAnalysis.llmMetrics.find((m) => m.metric === "bugs")
                         ?.value || "0"
                     }
                     good={
-                      llmAnalysis.llm_metrics.find((m) => m.metric === "bugs")
+                      llmAnalysis.llmMetrics.find((m) => m.metric === "bugs")
                         ?.bestValue || false
                     }
                   />
@@ -144,12 +144,12 @@ const PullRequestCard: React.FC<{ pullRequest: PullRequest }> = ({
                     icon={<FileCode size={16} />}
                     label="Code Smells"
                     value={
-                      llmAnalysis.llm_metrics.find(
+                      llmAnalysis.llmMetrics.find(
                         (m) => m.metric === "code_smells"
                       )?.value || "0"
                     }
                     good={
-                      llmAnalysis.llm_metrics.find(
+                      llmAnalysis.llmMetrics.find(
                         (m) => m.metric === "code_smells"
                       )?.bestValue || false
                     }
@@ -158,12 +158,12 @@ const PullRequestCard: React.FC<{ pullRequest: PullRequest }> = ({
                     icon={<Shield size={16} />}
                     label="Security Rating"
                     value={
-                      llmAnalysis.llm_metrics.find(
+                      llmAnalysis.llmMetrics.find(
                         (m) => m.metric === "security_rating"
                       )?.value || "0"
                     }
                     good={
-                      llmAnalysis.llm_metrics.find(
+                      llmAnalysis.llmMetrics.find(
                         (m) => m.metric === "security_rating"
                       )?.bestValue || false
                     }
@@ -172,12 +172,12 @@ const PullRequestCard: React.FC<{ pullRequest: PullRequest }> = ({
                     icon={<Wrench size={16} />}
                     label="Maintainability"
                     value={
-                      llmAnalysis.llm_metrics.find(
+                      llmAnalysis.llmMetrics.find(
                         (m) => m.metric === "maintainability_rating"
                       )?.value || "0"
                     }
                     good={
-                      llmAnalysis.llm_metrics.find(
+                      llmAnalysis.llmMetrics.find(
                         (m) => m.metric === "maintainability_rating"
                       )?.bestValue || false
                     }
@@ -185,16 +185,14 @@ const PullRequestCard: React.FC<{ pullRequest: PullRequest }> = ({
                   <MetricCard
                     icon={<CheckSquare size={16} />}
                     label="Review Effort"
-                    value={`${llmAnalysis.llm_summary.estimated_effort_to_review} hrs`}
-                    good={
-                      llmAnalysis.llm_summary.estimated_effort_to_review < 4
-                    }
+                    value={`${llmAnalysis.llmSummary.estimatedEffortToReview} hrs`}
+                    good={llmAnalysis.llmSummary.estimatedEffortToReview < 4}
                   />
                   <MetricCard
                     icon={<AlertCircle size={16} />}
                     label="Security Concerns"
-                    value={llmAnalysis.llm_summary.security_concerns}
-                    good={llmAnalysis.llm_summary.security_concerns === "No"}
+                    value={llmAnalysis.llmSummary.securityConcerns}
+                    good={llmAnalysis.llmSummary.securityConcerns === "No"}
                   />
                 </div>
               </div>
@@ -204,7 +202,7 @@ const PullRequestCard: React.FC<{ pullRequest: PullRequest }> = ({
                   Key Issues to Review
                 </h4>
                 <div className="space-y-3">
-                  {llmAnalysis.llm_summary.key_issues_to_review.map(
+                  {llmAnalysis.llmSummary.keyIssuesToReview.map(
                     (issue, index) => (
                       <div
                         key={index}
@@ -212,23 +210,23 @@ const PullRequestCard: React.FC<{ pullRequest: PullRequest }> = ({
                       >
                         <div className="flex justify-between flex-wrap gap-1">
                           <h5 className="font-medium text-sm text-primary-dark">
-                            {issue.issue_header}
+                            {issue.issueHeader}
                           </h5>
                           <TooltipProvider>
                             <Tooltip>
                               <TooltipTrigger asChild>
                                 <span className="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">
-                                  {issue.relevant_file.split("/").pop()} (L
-                                  {issue.start_line}-{issue.end_line})
+                                  {issue.relevantFile.split("/").pop()} (L
+                                  {issue.startLine}-{issue.endLine})
                                 </span>
                               </TooltipTrigger>
                               <TooltipContent>
-                                <p>{issue.relevant_file}</p>
+                                <p>{issue.relevantFile}</p>
                               </TooltipContent>
                             </Tooltip>
                           </TooltipProvider>
                         </div>
-                        <p className="text-sm mt-1">{issue.issue_content}</p>
+                        <p className="text-sm mt-1">{issue.issueContent}</p>
                       </div>
                     )
                   )}

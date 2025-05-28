@@ -421,26 +421,26 @@ export const parsePullRequests = (prListData: any): PullRequest[] => {
       pr.github_llm_analysis && pr.github_llm_analysis.length > 0
         ? {
             timestamp: {
-              $date: pr.github_llm_analysis[0].metadata.analysed_at,
+              $date: pr.github_llm_analysis[0].timestamp,
             },
             metadata: {
-              analysed_at: pr.github_llm_analysis[0].metadata.analysed_at,
-              llm_metrics: pr.github_llm_analysis[0].metadata.llm_metrics,
-              llm_summary: {
-                estimated_effort_to_review:
-                  pr.github_llm_analysis?.llm_summary
+              analysedAt: pr.github_llm_analysis[0].metadata.analysed_at,
+              llmMetrics: pr.github_llm_analysis[0].metadata.llm_metrics || [],
+              llmSummary: {
+                estimatedEffortToReview:
+                  pr.github_llm_analysis[0].metadata.llm_summary
                     ?.estimated_effort_to_review ?? 0,
-                key_issues_to_review:
-                  pr.github_llm_analysis?.llm_summary?.key_issues_to_review ??
-                  [],
-                // key_issues_to_review:[],
-                score: pr.github_llm_analysis?.llm_summary?.score ?? "0",
-                security_concerns:
-                  pr.github_llm_analysis?.llm_summary?.security_concerns ??
-                  "No",
+                keyIssuesToReview:
+                  pr.github_llm_analysis[0].metadata.llm_summary
+                    ?.key_issues_to_review ?? [],
+                score:
+                  pr.github_llm_analysis[0].metadata.llm_summary?.score ?? "0",
+                securityConcerns:
+                  pr.github_llm_analysis[0].metadata.llm_summary
+                    ?.security_concerns ?? "No",
               },
               overall_summary:
-                pr.github_llm_analysis[0].metadata.overall_summary,
+                pr.github_llm_analysis[0].metadata.overall_summary || "",
             },
           }
         : undefined,

@@ -10,59 +10,45 @@ import {
 
 // Static LLM Analysis data
 const mockLLMAnalysis: LLMAnalysis = {
-  timestamp: { $date: "2025-03-31T10:17:36.000Z" },
+  timestamp: { $date: "2025-05-05T17:29:31" },
   metadata: {
-    analysed_at: "2025-03-31T10:17:36Z",
-    llm_metrics: [
-      { bestValue: false, metric: "bugs", value: "2" },
-      { bestValue: false, metric: "code_smells", value: "7" },
-      { bestValue: false, metric: "reliability_rating", value: "2.0" },
-      { bestValue: true, metric: "security_rating", value: "1.0" },
-      { bestValue: false, metric: "maintainability_rating", value: "3.0" },
+    analysedAt: "2025-05-05T17:29:31+00:00",
+    llmMetrics: [
       {
-        metric: "maintainability_issues",
-        value:
-          '{"total": 5, "HIGH": 1, "MEDIUM": 2, "LOW": 2, "INFO": 0, "BLOCKER": 0}',
+        metric: "ai_overall_score",
+        value: "92",
       },
       {
-        metric: "reliability_issues",
-        value:
-          '{"total": 2, "HIGH": 0, "MEDIUM": 2, "LOW": 0, "INFO": 0, "BLOCKER": 0}',
+        metric: "ai_effort_to_review",
+        value: "1.0",
       },
       {
-        metric: "security_issues",
-        value:
-          '{"total": 0, "HIGH": 0, "MEDIUM": 0, "LOW": 0, "INFO": 0, "BLOCKER": 0}',
+        metric: "ai_maintainability_rating",
+        value: "2.0",
+      },
+      {
+        metric: "ai_reliability_rating",
+        value: "1.0",
+      },
+      {
+        metric: "ai_security_rating",
+        value: "1.0",
+      },
+      {
+        metric: "ai_tests_status",
+        value: "Missing",
       },
     ],
-    llm_summary: {
-      estimated_effort_to_review: 4,
-      key_issues_to_review: [
-        {
-          end_line: 95,
-          issue_content:
-            "Ensure robust handling for all potential edge cases while interacting with database operations, such as invalid schemas or failed connections.",
-          issue_header: "Error Handling",
-          relevant_file: "app/database/core_data.py",
-          start_line: 66,
-        },
-        {
-          end_line: 16,
-          issue_content:
-            "Verify proper sanitization and validation of user input received via the query endpoint to prevent erroneous behavior or security breaches.",
-          issue_header: "User Input Validation",
-          relevant_file: "app/controllers/query_controller.py",
-          start_line: 6,
-        },
-      ],
-      score: "85",
-      security_concerns: "No",
+    llmSummary: {
+      estimatedEffortToReview: 1,
+      keyIssuesToReview: [],
+      score: "100",
+      securityConcerns: "Yes",
     },
     overall_summary:
-      "The code demonstrates strong security and minimal vulnerabilities, with no major security issues detected. However, maintainability and reliability need improvement due to multiple code smells, bugs, and maintainability concerns. While functional, addressing these issues will enhance the code's long-term stability, readability, and performance.",
+      "The code demonstrates exceptional quality with no detected bugs, vulnerabilities, or code smells. It achieves top ratings in security, reliability, and maintainability, showcasing robust design and adherence to best practices. Overall, the code is highly reliable, secure, and well-maintained, reflecting thorough development standards.",
   },
 };
-
 // Static milestone data for project-1
 const staticMilestones: Record<string, Milestone[]> = {
   "proj-1": [

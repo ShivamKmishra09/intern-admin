@@ -184,23 +184,23 @@ export interface PullRequest {
 export interface LLMAnalysis {
   timestamp: { $date: string };
   metadata: {
-    analysed_at: string;
-    llm_metrics: Array<{
+    analysedAt: string;
+    llmMetrics: Array<{
       bestValue?: boolean;
       metric: string;
       value: string;
     }>;
-    llm_summary: {
-      estimated_effort_to_review: number;
-      key_issues_to_review: Array<{
-        end_line: number;
-        issue_content: string;
-        issue_header: string;
-        relevant_file: string;
-        start_line: number;
+    llmSummary: {
+      estimatedEffortToReview: number;
+      keyIssuesToReview: Array<{
+        endLine: number;
+        issueContent: string;
+        issueHeader: string;
+        relevantFile: string;
+        startLine: number;
       }>;
       score: string;
-      security_concerns: string;
+      securityConcerns: string;
     };
     overall_summary: string;
   };
