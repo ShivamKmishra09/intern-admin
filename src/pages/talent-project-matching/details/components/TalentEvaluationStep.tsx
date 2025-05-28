@@ -7,8 +7,6 @@ import { fetchTalentsByWorkflowId } from "@/actions/tpm-actions";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
 import { BoxSkeleton } from "@trumio/trumio-design-system";
-import { Badge } from "@/components/ui/badge";
-import { Talent } from "@/constraints/types/tpm-types";
 import {
   Accordion,
   AccordionContent,
@@ -16,9 +14,9 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { TalentEvaluationStatus } from "@/constraints/enums/tpm-enums";
-import { EVALUATION_STATUS_STYLES } from "@/static/content/tpm-content";
 import { debounce } from "lodash";
 import TalentEvaluationContent from "./evaluation/TalentEvaluationContent";
+import TalentAccordionHeader from "./evaluation/TalentAccordionHeader";
 
 interface TalentEvaluationStepProps {
   workflowId: string;
@@ -33,6 +31,9 @@ const TalentEvaluationStep: React.FC<TalentEvaluationStepProps> = ({
 }) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [isLoading, setIsLoading] = useState(true);
+  const [openAccordion, setOpenAccordion] = useState<string | undefined>(
+    undefined
+  );
   const { talents, setTalents } = useTpmStore();
 
   const loadTalents = useCallback(async () => {
@@ -85,23 +86,6 @@ const TalentEvaluationStep: React.FC<TalentEvaluationStepProps> = ({
     [talents, searchQuery]
   );
 
-  const getStatusBadge = useCallback((talent: Talent) => {
-    const status = talent.metadata?.evaluation?.status;
-    if (!status) return null;
-
-    const style = EVALUATION_STATUS_STYLES[status];
-    if (!style) return null;
-
-    return (
-      <Badge
-        variant={style.variant as "default" | "secondary" | "destructive"}
-        className={style.className}
-      >
-        {style.label}
-      </Badge>
-    );
-  }, []);
-
   if (isLoading) {
     return (
       <div className="flex flex-col gap-y-4">
@@ -137,7 +121,13 @@ const TalentEvaluationStep: React.FC<TalentEvaluationStepProps> = ({
                 No talents found
               </div>
             ) : (
-              <Accordion type="single" collapsible className="w-full">
+              <Accordion
+                type="single"
+                collapsible
+                className="w-full"
+                value={openAccordion}
+                onValueChange={setOpenAccordion}
+              >
                 {filteredTalents.map((talent) => (
                   <AccordionItem
                     key={talent.id}
@@ -145,19 +135,10 @@ const TalentEvaluationStep: React.FC<TalentEvaluationStepProps> = ({
                     className="border-b border-gray-200"
                   >
                     <AccordionTrigger className="hover:no-underline">
-                      <div className="flex-1 text-left">
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <p className="font-medium">{talent.name}</p>
-                              {getStatusBadge(talent)}
-                            </div>
-                            <p className="text-sm text-gray-500">
-                              {talent.identifier}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
+                      <TalentAccordionHeader
+                        talent={talent}
+                        isOpen={openAccordion === talent.id}
+                      />
                     </AccordionTrigger>
                     <AccordionContent>
                       <TalentEvaluationContent talent={talent} />
