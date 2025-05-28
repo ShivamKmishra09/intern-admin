@@ -226,3 +226,26 @@ export const getTalentsByWorkflowId = async (
     };
   }
 };
+
+export const startEvaluation = async (
+  workflowId: string,
+  selectedTalentIds: string[]
+): Promise<void> => {
+  const config = {
+    withCredentials: true,
+  };
+
+  try {
+    await axios.put(
+      routes.tpm.workflows.startEvaluation(workflowId),
+      { selected_talent_ids: selectedTalentIds },
+      config
+    );
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while starting evaluation"
+    );
+    throw error;
+  }
+};

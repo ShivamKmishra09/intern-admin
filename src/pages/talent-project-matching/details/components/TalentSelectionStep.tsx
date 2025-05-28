@@ -5,7 +5,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Search } from "react-feather";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
 import { useTpmStore } from "@/stores/tpm-store";
-import { fetchTalentsByWorkflowId } from "@/actions/tpm-actions";
+import {
+  fetchTalentsByWorkflowId,
+  startTalentEvaluation,
+} from "@/actions/tpm-actions";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
 import { BoxSkeleton } from "@trumio/trumio-design-system";
@@ -23,6 +26,7 @@ const TalentSelectionStep: React.FC<TalentSelectionStepProps> = ({
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTalents, setSelectedTalents] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isStartingEvaluation, setIsStartingEvaluation] = useState(false);
   const { talents, setTalents } = useTpmStore();
 
   useEffect(() => {
@@ -47,6 +51,20 @@ const TalentSelectionStep: React.FC<TalentSelectionStepProps> = ({
     };
     loadTalents();
   }, [workflowId, setTalents]);
+
+  const handleStartEvaluation = async () => {
+    if (selectedTalents.length === 0) return;
+
+    setIsStartingEvaluation(true);
+    try {
+      await startTalentEvaluation(workflowId, selectedTalents);
+      onEvaluate(selectedTalents);
+    } catch (error) {
+      console.error("Failed to start evaluation:", error);
+    } finally {
+      setIsStartingEvaluation(false);
+    }
+  };
 
   const filteredTalents = talents.filter(
     (talent) =>
@@ -142,10 +160,10 @@ const TalentSelectionStep: React.FC<TalentSelectionStepProps> = ({
               {selectedTalents.length} talents selected
             </p>
             <PrimaryButton
-              onClick={() => onEvaluate(selectedTalents)}
-              disabled={selectedTalents.length === 0}
+              onClick={handleStartEvaluation}
+              disabled={selectedTalents.length === 0 || isStartingEvaluation}
             >
-              Start Evaluation
+              {isStartingEvaluation ? "Starting..." : "Start Evaluation"}
             </PrimaryButton>
           </div>
         </div>
