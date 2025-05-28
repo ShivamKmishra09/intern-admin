@@ -18,7 +18,7 @@ import {
   Clock,
 } from "lucide-react";
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
-import { Button } from "@/components/ui/button";
+import SecondaryButton from "@/components/common/buttons/SecondaryButton";
 import { ScrumMeeting } from "@/constraints/types/project-types";
 import { formatEpochToHumanReadable } from "@/utils/date-utils";
 import { DateTime } from "luxon";
@@ -69,16 +69,14 @@ const MeetingCard: React.FC<MeetingCardProps> = ({
               <Users size={14} />
               {meeting.participants.length} Participants
             </Badge>
-            <Button
-              variant="ghost"
-              size="sm"
+            <SecondaryButton
               className="h-8 w-8 p-0"
               aria-label={
                 expanded ? "Collapse meeting details" : "Expand meeting details"
               }
             >
               {expanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-            </Button>
+            </SecondaryButton>
           </div>
         </div>
       </CardHeader>

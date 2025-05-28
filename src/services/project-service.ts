@@ -216,6 +216,11 @@ export const deleteProjectTodoService = async (todoId: string) => {
   }
 };
 
+/**
+ * Fetches a paginated list of meetings for a project.
+ * @param metaData - Pagination and filter parameters for meetings
+ * @returns Promise resolving to paginated meeting data
+ */
 export const getProjectMeetingService = async (
   metaData: ProjectMeetingMeta
 ): Promise<ParsedPaginatedData<ScrumMeeting>> => {

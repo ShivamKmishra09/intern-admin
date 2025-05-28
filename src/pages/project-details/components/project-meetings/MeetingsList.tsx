@@ -18,6 +18,8 @@ import { BoxSkeleton } from "@trumio/trumio-design-system";
 import MeetingCard from "./MeetingsCard";
 import EmptyMeeting from "./EmptyMeeting";
 import { getProjectMeetingService } from "@/services/project-service";
+import { showToastMessage } from "@/utils/core-utils";
+import { ToastType } from "@/constraints/enums/core-enums";
 
 const MeetingsList: React.FC<ProjectMeetingsProps> = ({ project }) => {
   const [expandedMeetings, setExpandedMeetings] = useState<
@@ -57,7 +59,7 @@ const MeetingsList: React.FC<ProjectMeetingsProps> = ({ project }) => {
         metadata,
       };
     } catch (error) {
-      console.error("Error loading projects:", error);
+      showToastMessage(ToastType.ERROR, "Failed to load project meetings.");
       return {
         data: [],
         metadata: {
