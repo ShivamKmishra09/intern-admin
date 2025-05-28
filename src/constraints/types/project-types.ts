@@ -237,6 +237,7 @@ export interface PullRequestTabContentProps {
   // searchTerm: string;
   // filterAuthor: string | null;
   // clearFilters: () => void;
+  reset: boolean;
   loadMore: (
     page: number,
     pageSize: number

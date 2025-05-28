@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Card,
   CardContent,
@@ -27,6 +27,11 @@ const ProjectCodeTab: React.FC<{ project: ProjectDetailItem }> = ({
   // const [applyFilter, setApplyFilter] = useState(false);
   const [openPRs, setOpenPRs] = useState(0);
   const [closedPRs, setClosedPRs] = useState(0);
+  const [reset, setReset] = useState(false);
+
+  useEffect(() => {
+    setReset(true);
+  }, [searchTerm]);
 
   const loadMorePRs = async (page: number, pageSize: number) => {
     const metaData = {
@@ -41,6 +46,7 @@ const ProjectCodeTab: React.FC<{ project: ProjectDetailItem }> = ({
       const { data, metadata } = await getProjectPullRequestsService(metaData);
       setOpenPRs(metadata.openCount);
       setClosedPRs(metadata.closedCount);
+      if (reset) setReset(false);
       return {
         data,
         metadata,
@@ -137,6 +143,7 @@ const ProjectCodeTab: React.FC<{ project: ProjectDetailItem }> = ({
             <TabsContent value="open">
               <PullRequestTabContent
                 loadMore={loadMorePRs}
+                reset={reset}
                 // clearFilters={clearFilters}
               />
             </TabsContent>
@@ -145,6 +152,7 @@ const ProjectCodeTab: React.FC<{ project: ProjectDetailItem }> = ({
               <PullRequestTabContent
                 // pullRequests={closedPRs}
                 loadMore={loadMorePRs}
+                reset={reset}
                 // clearFilters={clearFilters}
               />
             </TabsContent>

@@ -7,6 +7,7 @@ import { BoxSkeleton } from "@trumio/trumio-design-system";
 
 const PullRequestTabContent: React.FC<PullRequestTabContentProps> = ({
   loadMore,
+  reset,
 }) => {
   const renderPullRequest = (pr: any) => (
     <PullRequestCard key={pr.id} pullRequest={pr} />
@@ -27,7 +28,7 @@ const PullRequestTabContent: React.FC<PullRequestTabContentProps> = ({
       pageSize={10}
       loader={loader}
       className="p-2"
-      reset={false} // You might want to control this with a state variable
+      reset={reset} // You might want to control this with a state variable
     />
   );
 };
