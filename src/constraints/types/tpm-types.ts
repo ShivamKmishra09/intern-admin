@@ -122,8 +122,17 @@ export interface AssessmentResult {
   sections: AssessmentSection[];
 }
 
+export interface EvaluationMetadata {
+  status: "IN_PROGRESS" | "COMPLETED" | "FAILED";
+  error?: string;
+  prompt_tokens?: number;
+  completion_tokens?: number;
+  total_tokens?: number;
+  cost?: number;
+}
+
 export interface TalentResult {
-  assessmentResult: AssessmentResult;
+  assessmentResult?: AssessmentResult;
 }
 
 export interface Talent {
@@ -134,8 +143,11 @@ export interface Talent {
   name: string;
   identifier: string;
   resumeFileKey: string;
-  result: TalentResult;
+  result?: TalentResult;
   workflowId: string;
+  metadata?: {
+    evaluation: EvaluationMetadata;
+  };
 }
 
 export interface TalentResponse {
