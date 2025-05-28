@@ -3,6 +3,8 @@ import {
   TpmWorkflow,
   CreateWorkflowPayload,
   CreateWorkflowRequest,
+  Talent,
+  TalentResponse,
 } from "@/constraints/types/tpm-types";
 import { Roles } from "@/constraints/types/core-types";
 import { decimalToPercentage } from "@/utils/miscellaneous-utils";
@@ -72,6 +74,8 @@ export const convertToWorkflowRequest = (
       assessment_evaluation_config: {
         assessment_weight:
           payload.config.assessmentEvaluationConfig.assessmentWeight / 100,
+        assessment_name:
+          payload.config.assessmentEvaluationConfig.assessmentName,
         sections: payload.config.assessmentEvaluationConfig.sections.map(
           (section) => ({
             name: section.name,
@@ -132,6 +136,8 @@ export const parseTpmWorkflow = (workflow: any): TpmWorkflow => {
         assessmentWeight: decimalToPercentage(
           workflow.config.assessment_evaluation_config.assessment_weight
         ),
+        assessmentName:
+          workflow.config.assessment_evaluation_config.assessment_name,
         sections: workflow.config.assessment_evaluation_config.sections.map(
           (section: any) => ({
             name: section.name,
@@ -359,4 +365,35 @@ export const parseProjectTodos = (todos: any[]): ProjectTodo[] => {
     updatedAt: todo.updated_at,
     isDeleted: todo.is_deleted,
   }));
+};
+
+export const parseTalent = (talent: any): Talent => {
+  return {
+    id: talent._id,
+    createdAt: talent.created_at,
+    updatedAt: talent.updated_at,
+    isDeleted: talent.is_deleted,
+    name: talent.name,
+    identifier: talent.identifier,
+    resumeFileKey: talent.resume_file_key,
+    result: {
+      assessmentResult: {
+        name: talent.result.assessment_result.name,
+        sections: talent.result.assessment_result.sections.map(
+          (section: any) => ({
+            score: section.score,
+            name: section.name,
+          })
+        ),
+      },
+    },
+    workflowId: talent.workflow_id,
+  };
+};
+
+export const parseTalents = (response: any): TalentResponse => {
+  return {
+    data: response.data.map((talent: any) => parseTalent(talent)),
+    status: response.status,
+  };
 };

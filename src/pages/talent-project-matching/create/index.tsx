@@ -62,6 +62,8 @@ const WeightConfigModal: React.FC<{
   onAddConfig: () => void;
   onRemoveConfig: (idx: number) => void;
   onUpdateConfig: (idx: number, field: string, value: string) => void;
+  assessmentName?: string;
+  onAssessmentNameChange?: (name: string) => void;
 }> = ({
   title,
   description,
@@ -71,6 +73,8 @@ const WeightConfigModal: React.FC<{
   onAddConfig,
   onRemoveConfig,
   onUpdateConfig,
+  assessmentName,
+  onAssessmentNameChange,
 }) => {
   const totalWeight = configs.reduce((sum, cfg) => sum + cfg.weight, 0);
   const [configToDelete, setConfigToDelete] = useState<number | null>(null);
@@ -85,6 +89,17 @@ const WeightConfigModal: React.FC<{
         <DialogDescription>{description}</DialogDescription>
       </DialogHeader>
       <div className="space-y-4 mt-4">
+        {title.includes("Assessment") && (
+          <div className="space-y-2">
+            <Label>Assessment Name</Label>
+            <Input
+              value={assessmentName}
+              onChange={(e) => onAssessmentNameChange?.(e.target.value)}
+              placeholder="Enter assessment name"
+              className="mb-4"
+            />
+          </div>
+        )}
         {configs.map((cfg, i) => (
           <div
             key={i}
@@ -265,6 +280,7 @@ const CreateWorkflowPage: React.FC = () => {
       weight: 30,
     },
   ]);
+  const [assessmentName, setAssessmentName] = useState<string>("");
 
   const {
     register,
@@ -404,6 +420,7 @@ const CreateWorkflowPage: React.FC = () => {
           },
           assessmentEvaluationConfig: {
             assessmentWeight: data.assessmentWeight,
+            assessmentName: assessmentName,
             sections: assessmentConfig.map((section) => ({
               name: section.name,
               weight: section.weight,
@@ -508,7 +525,7 @@ const CreateWorkflowPage: React.FC = () => {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleFormSubmit(onSubmit)} className="space-y-6">
+          <div className="space-y-6">
             {/* Basic Information */}
             <div className="space-y-4">
               <div className="space-y-2">
@@ -822,6 +839,8 @@ const CreateWorkflowPage: React.FC = () => {
                           onAddConfig={handleAddAssessmentConfig}
                           onRemoveConfig={handleRemoveAssessmentConfig}
                           onUpdateConfig={handleUpdateAssessmentConfig}
+                          assessmentName={assessmentName}
+                          onAssessmentNameChange={setAssessmentName}
                         />
                       </Dialog>
                     </div>
@@ -851,7 +870,7 @@ const CreateWorkflowPage: React.FC = () => {
                 {isSubmitting ? "Creating..." : "Create Workflow"}
               </PrimaryButton>
             </div>
-          </form>
+          </div>
         </CardContent>
       </Card>
     </div>

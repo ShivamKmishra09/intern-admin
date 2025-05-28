@@ -57,6 +57,8 @@ export const routes = {
         `${serviceUrls.tpm}/workflows/${workflowId}`,
       create: `${serviceUrls.tpm}/workflows`,
       getUploadUrl: `${serviceUrls.tpm}/workflows/excel/upload-url`,
+      getTalents: (workflowId: string) =>
+        `${serviceUrls.tpm}/workflows/${workflowId}/talents`,
     },
     analytics: {
       getByProjectId: (projectId: string) =>

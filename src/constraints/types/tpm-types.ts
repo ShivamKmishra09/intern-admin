@@ -20,6 +20,7 @@ export interface ResumeEvaluationConfig {
 
 export interface AssessmentEvaluationConfig {
   assessmentWeight: number;
+  assessmentName: string;
   sections: AssessmentSectionConfig[];
 }
 
@@ -58,6 +59,7 @@ export interface CreateWorkflowRequest {
     };
     assessment_evaluation_config: {
       assessment_weight: number;
+      assessment_name: string;
       sections: Array<{
         name: string;
         weight: number;
@@ -109,3 +111,34 @@ export interface ConfigItem {
 }
 
 export type TeamStrategy = "similar" | "balanced";
+
+export interface AssessmentSection {
+  score: number;
+  name: string;
+}
+
+export interface AssessmentResult {
+  name: string;
+  sections: AssessmentSection[];
+}
+
+export interface TalentResult {
+  assessmentResult: AssessmentResult;
+}
+
+export interface Talent {
+  id: string;
+  createdAt: number;
+  updatedAt: number;
+  isDeleted: boolean;
+  name: string;
+  identifier: string;
+  resumeFileKey: string;
+  result: TalentResult;
+  workflowId: string;
+}
+
+export interface TalentResponse {
+  data: Talent[];
+  status: string;
+}

@@ -1,40 +1,60 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Search } from "react-feather";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
-
-interface Talent {
-  id: number;
-  name: string;
-  email: string;
-  skills: string[];
-}
+import { useTpmStore } from "@/stores/tpm-store";
+import { fetchTalentsByWorkflowId } from "@/actions/tpm-actions";
+import { showToastMessage } from "@/utils/core-utils";
+import { ToastType } from "@/constraints/enums/core-enums";
+import { BoxSkeleton } from "@trumio/trumio-design-system";
+import SecondaryButton from "@/components/common/buttons/SecondaryButton";
 
 interface TalentSelectionStepProps {
-  talents: Talent[];
-  onEvaluate: (selectedTalents: number[]) => void;
+  workflowId: string;
+  onEvaluate: (selectedTalents: string[]) => void;
 }
 
 const TalentSelectionStep: React.FC<TalentSelectionStepProps> = ({
-  talents,
+  workflowId,
   onEvaluate,
 }) => {
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedTalents, setSelectedTalents] = useState<number[]>([]);
+  const [selectedTalents, setSelectedTalents] = useState<string[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const { talents, setTalents } = useTpmStore();
+
+  useEffect(() => {
+    const loadTalents = async () => {
+      if (!workflowId) {
+        showToastMessage(ToastType.ERROR, "Workflow ID is required");
+        return;
+      }
+
+      setIsLoading(true);
+      try {
+        const data = await fetchTalentsByWorkflowId(workflowId);
+        setTalents(data);
+        // Select all talents by default
+        setSelectedTalents(data.map((talent) => talent.id));
+      } catch (error) {
+        console.error("Failed to load talents:", error);
+        showToastMessage(ToastType.ERROR, "Failed to load talents");
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    loadTalents();
+  }, [workflowId, setTalents]);
 
   const filteredTalents = talents.filter(
     (talent) =>
       talent.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      talent.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      talent.skills.some((skill) =>
-        skill.toLowerCase().includes(searchQuery.toLowerCase())
-      )
+      talent.identifier.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const handleTalentSelect = (talentId: number) => {
+  const handleTalentSelect = (talentId: string) => {
     setSelectedTalents((prev) =>
       prev.includes(talentId)
         ? prev.filter((id) => id !== talentId)
@@ -50,6 +70,16 @@ const TalentSelectionStep: React.FC<TalentSelectionStepProps> = ({
     }
   };
 
+  if (isLoading) {
+    return (
+      <div className="flex flex-col gap-y-4">
+        {Array.from({ length: 10 }).map((_, index) => (
+          <BoxSkeleton key={index} className="h-40 w-full" />
+        ))}
+      </div>
+    );
+  }
+
   return (
     <Card className="shadow-sm border-0">
       <CardHeader>
@@ -64,49 +94,47 @@ const TalentSelectionStep: React.FC<TalentSelectionStepProps> = ({
                 size={16}
               />
               <Input
-                placeholder="Search talents by name, email, or skills..."
+                placeholder="Search talents by name or identifier..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-9"
               />
             </div>
-            <Button
-              variant="outline"
-              onClick={handleSelectAll}
-              className="whitespace-nowrap"
-            >
+            <SecondaryButton onClick={handleSelectAll}>
               {selectedTalents.length === filteredTalents.length
                 ? "Deselect All"
                 : "Select All"}
-            </Button>
+            </SecondaryButton>
           </div>
 
-          <div className="space-y-2 max-h-[400px] overflow-y-auto">
-            {filteredTalents.map((talent) => (
-              <div
-                key={talent.id}
-                className="flex items-center gap-4 p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
-              >
-                <Checkbox
-                  checked={selectedTalents.includes(talent.id)}
-                  onCheckedChange={() => handleTalentSelect(talent.id)}
-                />
-                <div className="flex-1">
-                  <p className="font-medium">{talent.name}</p>
-                  <p className="text-sm text-gray-500">{talent.email}</p>
-                  <div className="flex flex-wrap gap-2 mt-1">
-                    {talent.skills.map((skill, index) => (
-                      <span
-                        key={index}
-                        className="px-2 py-0.5 bg-primary/10 text-primary text-xs rounded-full"
-                      >
-                        {skill}
-                      </span>
-                    ))}
+          <div className="space-y-2">
+            {filteredTalents.length === 0 ? (
+              <div className="text-center py-8 text-gray-500">
+                No talents found
+              </div>
+            ) : (
+              filteredTalents.map((talent) => (
+                <div
+                  key={talent.id}
+                  className="flex items-center gap-4 p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                >
+                  <Checkbox
+                    checked={selectedTalents.includes(talent.id)}
+                    onCheckedChange={() => handleTalentSelect(talent.id)}
+                    className="text-white size-5"
+                  />
+                  <div className="flex-1">
+                    <p className="font-medium">{talent.name}</p>
+                    <p className="text-sm text-gray-500">{talent.identifier}</p>
+                    {/* {talent.result?.assessmentResult && (
+                      <Badge>
+                        Assessment Done
+                      </Badge>
+                    )} */}
                   </div>
                 </div>
-              </div>
-            ))}
+              ))
+            )}
           </div>
 
           <div className="flex justify-between items-center pt-4">
