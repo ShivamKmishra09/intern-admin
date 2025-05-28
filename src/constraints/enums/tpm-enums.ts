@@ -7,3 +7,10 @@ export enum WorkflowStatus {
   PROJECT_ALLOCATION_IN_PROGRESS = "PROJECT_ALLOCATION_IN_PROGRESS",
   COMPLETED = "COMPLETED",
 }
+
+export enum TalentEvaluationStatus {
+  PENDING = "PENDING",
+  IN_PROGRESS = "IN_PROGRESS",
+  COMPLETED = "COMPLETED",
+  FAILED = "FAILED",
+}
