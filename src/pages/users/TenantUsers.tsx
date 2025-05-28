@@ -40,14 +40,14 @@ const ContextBanner: React.FC<ContextBannerProps> = ({ selectedTenant }) => {
         )}
         <div>
           <h2 className="text-lg font-semibold">
-            {!selectedTenant
-              ? "Tenant User Management"
-              : `${selectedTenant?.name} Users`}
+            {selectedTenant
+              ? `${selectedTenant.name} Users`
+              : "Tenant User Management"}
           </h2>
           <p className="text-sm text-gray-500">
-            {!selectedTenant
-              ? "Managing tenant users"
-              : `Managing users for ${selectedTenant.name}`}
+            {selectedTenant
+              ? `Managing users for ${selectedTenant.name}`
+              : "Managing tenant users"}
           </p>
         </div>
       </div>
@@ -105,7 +105,7 @@ function TenantUsers() {
               </div>
               <CardDescription>
                 {selectedTenant
-                  ? `Manage users for ${selectedTenant?.name}`
+                  ? `Manage users for ${selectedTenant.name}`
                   : "Manage tenant users"}
               </CardDescription>
             </CardHeader>

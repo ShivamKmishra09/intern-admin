@@ -206,7 +206,7 @@ export const getAllUsersService = async (
       config
     );
 
-    if (response && response.data && response.data.data) {
+    if (response?.data?.data) {
       const { metadata, data } = response.data.data;
       return {
         metadata: {
@@ -286,7 +286,7 @@ export const getTenantUsersService = async (
       }
     );
 
-    if (response && response.data && response.data.data) {
+    if (response?.data?.data) {
       const { metadata, data } = response.data.data;
       return {
         metadata: {

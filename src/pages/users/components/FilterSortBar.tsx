@@ -10,25 +10,21 @@ import { ArrowUp, Search } from "react-feather";
 interface FilterSortBarProps {
   searchTerm: string;
   setSearchTerm: (term: string) => void;
-  selectedRoles: string[];
-  setSelectedRoles: (roles: string[]) => void;
-  selectedStatus: string;
-  setSelectedStatus: (status: string) => void;
   sortBy: string;
   setSortBy: (sort: string) => void;
-  onClearFilters: () => void;
+  // Temporarily commented out filtering props
+  // selectedRoles: string[];
+  // setSelectedRoles: (roles: string[]) => void;
+  // selectedStatus: string;
+  // setSelectedStatus: (status: string) => void;
+  // onClearFilters: () => void;
 }
 
 const FilterSortBar: React.FC<FilterSortBarProps> = ({
   searchTerm,
   setSearchTerm,
-  // selectedRoles,
-  // setSelectedRoles,
-  // selectedStatus,
-  // setSelectedStatus,
   sortBy,
   setSortBy,
-  // onClearFilters,
 }) => {
   // const [isFilterOpen, setIsFilterOpen] = useState(false);
 
@@ -147,7 +143,7 @@ const FilterSortBar: React.FC<FilterSortBarProps> = ({
               <ArrowUp size={16} />
               <span className="hidden sm:inline">
                 {sortBy
-                  ? sortOptions.find((s) => s.value === sortBy)?.label
+                  ? sortOptions.find((option) => option.value === sortBy)?.label
                   : "Sort"}
               </span>
             </button>
@@ -156,9 +152,7 @@ const FilterSortBar: React.FC<FilterSortBarProps> = ({
             <div className="p-2 space-y-1">
               <div
                 className="px-3 py-2 text-sm cursor-pointer hover:bg-gray-100 rounded"
-                onClick={() => {
-                  setSortBy("");
-                }}
+                onClick={() => setSortBy("")}
               >
                 Default Sort
               </div>
@@ -166,9 +160,7 @@ const FilterSortBar: React.FC<FilterSortBarProps> = ({
                 <div
                   key={option.value}
                   className="px-3 py-2 text-sm cursor-pointer hover:bg-gray-100 rounded"
-                  onClick={() => {
-                    setSortBy(option.value);
-                  }}
+                  onClick={() => setSortBy(option.value)}
                 >
                   {option.label}
                 </div>

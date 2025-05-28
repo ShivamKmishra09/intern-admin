@@ -52,14 +52,14 @@ const ContextBanner: React.FC<ContextBannerProps> = ({ selectedTenant }) => {
         )}
         <div>
           <h2 className="text-lg font-semibold">
-            {!selectedTenant
-              ? "User Management"
-              : `${selectedTenant?.name} Users`}
+            {selectedTenant
+              ? `${selectedTenant.name} Users`
+              : "User Management"}
           </h2>
           <p className="text-sm text-gray-500">
-            {!selectedTenant
-              ? "Managing all system users"
-              : `Managing users for ${selectedTenant.name}`}
+            {selectedTenant
+              ? `Managing users for ${selectedTenant.name}`
+              : "Managing all system users"}
           </p>
         </div>
       </div>
@@ -69,8 +69,8 @@ const ContextBanner: React.FC<ContextBannerProps> = ({ selectedTenant }) => {
 
 const AppUsersPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedRoles, setSelectedRoles] = useState<string[]>([]);
-  const [selectedStatus, setSelectedStatus] = useState("");
+  const [selectedRoles] = useState<string[]>([]);
+  const [selectedStatus] = useState("");
   const [sortBy, setSortBy] = useState("");
   const [applyFilter, setApplyFilter] = useState(false);
   const [isPermissionsModalOpen, setIsPermissionsModalOpen] = useState(false);
@@ -141,11 +141,16 @@ const AppUsersPage: React.FC = () => {
   const handleConfirmDelete = async (userId: string) => {
     try {
       const response = await deleteUserService(userId);
-      if (response && response.status === 200) {
-        showToastMessage(ToastType.SUCCESS, response.data.data.message);
+      const message =
+        response?.status === 200
+          ? response.data.data.message
+          : "Failed to delete user";
+      const toastType =
+        response?.status === 200 ? ToastType.SUCCESS : ToastType.ERROR;
+
+      showToastMessage(toastType, message);
+      if (response?.status === 200) {
         setApplyFilter(true); // Refresh the list
-      } else {
-        showToastMessage(ToastType.ERROR, "Failed to delete user");
       }
     } catch (error) {
       showToastMessage(
@@ -158,14 +163,15 @@ const AppUsersPage: React.FC = () => {
   const handleAddUser = async (email: string, roles: string[]) => {
     try {
       const response = await inviteUserService(email, roles);
-      if (response && response.status === 200) {
-        showToastMessage(ToastType.SUCCESS, response.data.message);
+      const isSuccess = response?.status === 200;
+      const message = isSuccess
+        ? response.data.message
+        : response?.data.message || "Failed to invite user";
+      const toastType = isSuccess ? ToastType.SUCCESS : ToastType.ERROR;
+
+      showToastMessage(toastType, message);
+      if (isSuccess) {
         setApplyFilter(true); // Refresh the list
-      } else {
-        showToastMessage(
-          ToastType.ERROR,
-          response?.data.message || "Failed to invite user"
-        );
       }
     } catch (error) {
       showToastMessage(
@@ -181,12 +187,12 @@ const AppUsersPage: React.FC = () => {
     setApplyFilter(true);
   };
 
-  const handleClearFilters = () => {
-    setSearchTerm("");
-    setSelectedRoles([]);
-    setSelectedStatus("");
-    setSortBy("");
-  };
+  // const handleClearFilters = () => {
+  //   setSearchTerm("");
+  //   setSelectedRoles([]);
+  //   setSelectedStatus("");
+  //   setSortBy("");
+  // };
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -230,13 +236,8 @@ const AppUsersPage: React.FC = () => {
               <FilterSortBar
                 searchTerm={searchTerm}
                 setSearchTerm={setSearchTerm}
-                selectedRoles={selectedRoles}
-                setSelectedRoles={setSelectedRoles}
-                selectedStatus={selectedStatus}
-                setSelectedStatus={setSelectedStatus}
                 sortBy={sortBy}
                 setSortBy={setSortBy}
-                onClearFilters={handleClearFilters}
               />
 
               {/* Users List */}
