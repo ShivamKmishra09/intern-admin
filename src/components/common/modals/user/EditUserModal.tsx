@@ -74,17 +74,19 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
     setIsLoading(true);
 
     try {
-      const backendStatus =
-        status === "Active"
-          ? UserAccountStatus.ACTIVE
-          : UserAccountStatus.INACTIVE;
-      const roleIds = getRoleIds();
-
-      const response = await updateUserService(user.id, {
+      const updateData: any = {
         name,
-        appRoles: roleIds,
-        accountStatus: backendStatus,
-      });
+        appRoles: getRoleIds(),
+      };
+
+      if (status !== user.status) {
+        updateData.accountStatus =
+          status === "Active"
+            ? UserAccountStatus.ACTIVE
+            : UserAccountStatus.INACTIVE;
+      }
+
+      const response = await updateUserService(user.id, updateData);
 
       if (!response || response.data.status !== ServerResponseStatus.SUCCESS) {
         showToastMessage(ToastType.ERROR, "Failed to update user");
