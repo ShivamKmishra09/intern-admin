@@ -9,7 +9,6 @@ import {
 import { Roles } from "@/constraints/types/core-types";
 import { decimalToPercentage } from "@/utils/miscellaneous-utils";
 import { mockTenants } from "@/mocks/core-mocks";
-import { ProjectListItem } from "@/constraints/types/project-types";
 import { mockProjects } from "@/mocks/project-mocks";
 import {
   ProjectDetailItem,
@@ -18,6 +17,8 @@ import {
   TeamMember,
   ProjectTodo,
   ScrumMeeting,
+  PullRequest,
+  ProjectListItem,
 } from "@/constraints/types/project-types";
 import { TalentEvaluationStatus } from "@/constraints/enums/tpm-enums";
 
@@ -503,5 +504,53 @@ export const parseScrumMeetings = (meetingsData: any[]): ScrumMeeting[] => {
     createdAt: meeting.created_at || 0,
     updatedAt: meeting.updated_at || 0,
     isDeleted: meeting.is_deleted || false,
+  }));
+};
+
+export const parsePullRequests = (prListData: any): PullRequest[] => {
+  if (!prListData || !Array.isArray(prListData)) {
+    return [];
+  }
+
+  // Assuming prListData is the "data" array from the mock
+  const allResults = prListData.reduce((acc: any[], curr: any) => {
+    return acc.concat(curr.results);
+  }, []);
+
+  return allResults.map((pr: any) => ({
+    id: pr._id,
+    title: pr.title,
+    number: pr.number,
+    url: pr.url,
+    createdAt: pr.pr_created_at,
+    status: pr.state,
+    author: pr.github_user,
+    llmAnalysis:
+      pr.github_llm_analysis && pr.github_llm_analysis.length > 0
+        ? {
+            timestamp: {
+              $date: pr.github_llm_analysis[0].timestamp,
+            },
+            metadata: {
+              analysedAt: pr.github_llm_analysis[0].metadata.analysed_at,
+              llmMetrics: pr.github_llm_analysis[0].metadata.llm_metrics || [],
+              llmSummary: {
+                estimatedEffortToReview:
+                  pr.github_llm_analysis[0].metadata.llm_summary
+                    ?.estimated_effort_to_review ?? 0,
+                keyIssuesToReview:
+                  pr.github_llm_analysis[0].metadata.llm_summary
+                    ?.key_issues_to_review ?? [],
+                score:
+                  pr.github_llm_analysis[0].metadata.llm_summary?.score ?? "0",
+                securityConcerns:
+                  pr.github_llm_analysis[0].metadata.llm_summary
+                    ?.security_concerns ?? "No",
+              },
+              overall_summary:
+                pr.github_llm_analysis[0].metadata.overall_summary || "",
+            },
+          }
+        : undefined,
   }));
 };

@@ -17,10 +17,10 @@ export interface GitHubRepoLinkProps {
 export interface PullRequestFilterProps {
   searchTerm: string;
   setSearchTerm: (term: string) => void;
-  filterAuthor: string | null;
-  setFilterAuthor: (author: string | null) => void;
-  uniqueAuthors: string[];
-  clearFilters: () => void;
+  // filterAuthor: string | null;
+  // setFilterAuthor: (author: string | null) => void;
+  // uniqueAuthors: string[];
+  // clearFilters: () => void;
 }
 
 export type ProjectMeetingMeta = {

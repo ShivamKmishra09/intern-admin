@@ -1,3 +1,4 @@
+import { ParsedPaginatedData } from "./core-types";
 // Types
 import {
   ProjectPrimaryStatus,
@@ -5,6 +6,7 @@ import {
   Priority,
   Document,
   MilestoneStatus,
+  PullRequestStatus,
 } from "../enums/core-enums";
 
 export interface ProjectRole {
@@ -174,7 +176,7 @@ export interface PullRequest {
   number: number;
   url: string;
   createdAt: string;
-  status: "Open" | "Closed" | "Merged";
+  status: PullRequestStatus;
   author: string;
   llmAnalysis?: LLMAnalysis;
 }
@@ -182,23 +184,23 @@ export interface PullRequest {
 export interface LLMAnalysis {
   timestamp: { $date: string };
   metadata: {
-    analysed_at: string;
-    llm_metrics: Array<{
+    analysedAt: string;
+    llmMetrics: Array<{
       bestValue?: boolean;
       metric: string;
       value: string;
     }>;
-    llm_summary: {
-      estimated_effort_to_review: number;
-      key_issues_to_review: Array<{
-        end_line: number;
-        issue_content: string;
-        issue_header: string;
-        relevant_file: string;
-        start_line: number;
+    llmSummary: {
+      estimatedEffortToReview: number;
+      keyIssuesToReview: Array<{
+        endLine: number;
+        issueContent: string;
+        issueHeader: string;
+        relevantFile: string;
+        startLine: number;
       }>;
       score: string;
-      security_concerns: string;
+      securityConcerns: string;
     };
     overall_summary: string;
   };
@@ -270,12 +272,11 @@ export interface MetricCardProps {
 }
 
 export interface PullRequestTabContentProps {
-  pullRequests: PullRequest[];
-  emptyIcon: React.ReactNode;
-  emptyMessage: string;
-  searchTerm: string;
-  filterAuthor: string | null;
-  clearFilters: () => void;
+  reset: boolean;
+  loadMore: (
+    page: number,
+    pageSize: number
+  ) => Promise<ParsedPaginatedData<PullRequest>>;
 }
 
 export interface ProjectMeetingsProps {
@@ -354,3 +355,11 @@ export type ProjectDetailActions = {
 };
 
 export type ProjectDetailStore = ProjectDetailState & ProjectDetailActions;
+
+export type PullRequestParams = {
+  projectId: string;
+  pullRequestState: PullRequestStatus;
+  currentPage: number;
+  pageSize: number;
+  searchQuery: string;
+};

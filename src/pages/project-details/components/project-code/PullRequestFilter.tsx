@@ -1,29 +1,29 @@
 import React from "react";
-import { Search, Filter, X } from "lucide-react";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import GenericAvatar from "@/components/common/avatars/GenericAvatar";
+import { Search, X } from "lucide-react";
+// import {
+//   Tooltip,
+//   TooltipContent,
+//   TooltipProvider,
+//   TooltipTrigger,
+// } from "@/components/ui/tooltip";
+// import GenericAvatar from "@/components/common/avatars/GenericAvatar";
 import { Input } from "@/components/ui/input";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import SecondaryButton from "@/components/common/buttons/SecondaryButton";
+// import {
+//   DropdownMenu,
+//   DropdownMenuContent,
+//   DropdownMenuItem,
+//   DropdownMenuTrigger,
+// } from "@/components/ui/dropdown-menu";
+// import SecondaryButton from "@/components/common/buttons/SecondaryButton";
 import { PullRequestFilterProps } from "@/constraints/types/project-details-types";
 
 const PullRequestFilter: React.FC<PullRequestFilterProps> = ({
   searchTerm,
   setSearchTerm,
-  filterAuthor,
-  setFilterAuthor,
-  uniqueAuthors,
-  clearFilters,
+  // filterAuthor,
+  // setFilterAuthor,
+  // uniqueAuthors,
+  // clearFilters,
 }) => {
   return (
     <div className="flex items-center gap-2 w-full sm:w-auto">
@@ -46,7 +46,7 @@ const PullRequestFilter: React.FC<PullRequestFilterProps> = ({
         )}
       </div>
 
-      <DropdownMenu>
+      {/* <DropdownMenu>
         <TooltipProvider>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -90,7 +90,7 @@ const PullRequestFilter: React.FC<PullRequestFilterProps> = ({
             </>
           )}
         </DropdownMenuContent>
-      </DropdownMenu>
+      </DropdownMenu> */}
     </div>
   );
 };
