@@ -129,11 +129,15 @@ function PaginatedList<T>({
   }, [reset]);
 
   return (
-    <div ref={containerRef} className={cn("overflow-y-auto", className)}>
+    <div ref={containerRef} className={cn("", className)}>
       {data.map((item, index) => (
         <div key={index}>{renderItem(item)}</div>
       ))}
-      {isLoading && <div className="p-4">{loader}</div>}
+      {isLoading && (
+        <div className="fixed inset-0 flex items-center justify-center">
+          {loader}
+        </div>
+      )}
       {!isLoading &&
         !data.length &&
         (emptyComponent ? (

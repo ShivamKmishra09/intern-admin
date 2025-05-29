@@ -25,8 +25,9 @@ import {
   UserAccountStatus,
   ServerResponseStatus,
 } from "@/constraints/enums/core-enums";
-import { User } from "@/constraints/types/user-types";
+import { UpdateData, User } from "@/constraints/types/user-types";
 import { useRoleStore } from "@/stores/roles-store";
+import GenericSpinner from "@/components/common/spinners/GenericSpinner";
 
 interface EditUserModalProps {
   isOpen: boolean;
@@ -74,7 +75,7 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
     setIsLoading(true);
 
     try {
-      const updateData: any = {
+      const updateData: UpdateData = {
         name,
         appRoles: getRoleIds(),
       };
@@ -160,7 +161,7 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
             <Label>Roles</Label>
             <div className="flex flex-wrap gap-2">
               {isRolesLoading ? (
-                <p>Loading roles...</p>
+                <GenericSpinner className="size-10 flex justify-center"></GenericSpinner>
               ) : (
                 availableRoles.map((role) => (
                   <Badge
