@@ -32,7 +32,7 @@ function PaginatedList<T>({
   renderItem,
   loadMore,
   pageSize = 10,
-  loader = <GenericSpinner className="size-10" />,
+  loader = <GenericSpinner className="size-10 flex justify-center" />,
   className,
   reset,
   emptyComponent,
@@ -66,7 +66,7 @@ function PaginatedList<T>({
   const fetchData = async () => {
     const currentPage = reset ? 0 : metadata.currentPage;
     const hasNextPage = reset ? true : metadata.hasNextPage;
-    if (isLoading || !hasNextPage) return;
+    if (!hasNextPage) return;
     setIsLoading(true);
     try {
       const { data: newData, metadata: newMetadata } = await loadMore(
@@ -141,7 +141,7 @@ function PaginatedList<T>({
         ) : (
           <div className="p-4 text-center text-gray-500">No items found.</div>
         ))}
-      {data.length > 0 && !metadata.hasNextPage && (
+      {!metadata.hasNextPage && (
         <div className="p-4 text-center text-gray-500">
           No more items to load.
         </div>
