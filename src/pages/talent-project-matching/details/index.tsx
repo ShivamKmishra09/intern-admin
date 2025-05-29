@@ -609,12 +609,12 @@ const TpmWorkflowDetailsPage: React.FC = () => {
       description: "View formed teams",
       icon: <Users size={16} />,
     },
-    {
-      id: 4,
-      name: "Project Allocation",
-      description: "Allocate projects to teams",
-      icon: <FileText size={16} />,
-    },
+    // {
+    //   id: 4,
+    //   name: "Project Allocation",
+    //   description: "Allocate projects to teams",
+    //   icon: <FileText size={16} />,
+    // },
   ];
 
   const renderStepContent = () => {
