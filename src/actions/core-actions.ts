@@ -6,6 +6,7 @@ import {
 } from "@/constraints/types/core-types";
 import { isEmpty } from "lodash";
 import {
+  getBlobSasTokenParamsService,
   getUserDetailsService,
   getUserTenantsService,
   selectUserTenantsService,
@@ -76,8 +77,7 @@ export const selectTenantAction = async (
   const store = get();
   set({ isSelectingTenant: true });
   try {
-    const response = await selectUserTenantsService(tenantId);
-    showToastMessage(ToastType.SUCCESS, response.data.message);
+    await selectUserTenantsService(tenantId);
 
     await store.populateUserDetails({ force: true });
   } catch (error) {
@@ -100,4 +100,16 @@ export const populateRolesAction = async (
 
   const roles = await getRolesService();
   set({ isRolesLoading: false, roles: roles });
+};
+
+export const populateBlobSasTokenParams = async (
+  set: any,
+  get: any,
+  options?: { force?: boolean }
+) => {
+  const blobSasTokenParams = get().blobSasTokenParams;
+  if (!isEmpty(blobSasTokenParams) && !options?.force) return;
+
+  const data = await getBlobSasTokenParamsService();
+  set({ blobSasTokenParams: data });
 };

@@ -25,6 +25,7 @@ export const routes = {
       update: (userId: string) => `${serviceUrls.flexAdmin}/users/${userId}`,
       delete: (userId: string) => `${serviceUrls.flexAdmin}/users/${userId}`,
       search: `${serviceUrls.flexAdmin}/users`,
+      getSasToken: `${serviceUrls.flexAdmin}/users/sas-token`,
     },
     passwordReset: {
       request: `${serviceUrls.flexAdmin}/forgot-password`,

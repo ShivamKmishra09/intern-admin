@@ -74,3 +74,23 @@ export const percentageToDecimal = (percentage: number): number => {
 export const decimalToPercentage = (decimal: number): number => {
   return decimal * 100;
 };
+
+/**
+ * Adds query parameters to a URL
+ * @param url - Base URL to add parameters to
+ * @param params - Record of parameter key-value pairs to add
+ * @returns URL with added query parameters
+ */
+export const addQueryParams = (
+  url: string | undefined,
+  params: Record<string, string> = {}
+): string => {
+  if (!url) return "";
+
+  const urlObj = new URL(url);
+  Object.entries(params).forEach(([key, value]) => {
+    urlObj.searchParams.append(key, value);
+  });
+
+  return urlObj.toString();
+};
