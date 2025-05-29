@@ -3,15 +3,30 @@ import { routes } from "@/utils/api";
 import { handleError } from "@/utils/error-utils";
 import { parseRoles } from "@/utils/parsing-utils";
 
+export const validateInvitationService = async (invitationToken: string) => {
+  try {
+    const response = await axios.post(
+      routes.flexAdmin.auth.validateInvitationToken,
+      { invitation_token: invitationToken }
+    );
+    return response;
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while validating invitation token"
+    );
+  }
+};
+
 /**
  * Sends a request to create an OTP for the given user ID.
  * @param id - The user ID for which to create the OTP.
  * @returns The Axios response or undefined if an error occurs.
  */
-export const createOtpService = async (id: string) => {
+export const createOtpService = async (invitationId: string) => {
   try {
     const response = await axios.post(routes.flexAdmin.auth.createSignUpOtp, {
-      id: id,
+      invitation_id: invitationId,
     });
     return response;
   } catch (error) {
@@ -24,24 +39,30 @@ export const createOtpService = async (id: string) => {
 
 /**
  * Verifies the OTP for a user during signup.
- * @param id - The user ID.
  * @param otp - The OTP to verify.
  * @param name - The user's name.
  * @param password - The user's password.
+ * @param phone - The user's phone number.
+ * @param countryCode - The country code of the user's phone number.
+ * @param invitationToken - The invitation token for the user.
  * @returns The Axios response or undefined if an error occurs.
  */
 export const verifyOtpService = async (
-  id: string,
   otp: string,
   name: string,
-  password: string
+  password: string,
+  phone: string,
+  countryCode: string,
+  invitationToken: string
 ) => {
   try {
     const response = await axios.post(routes.flexAdmin.auth.verifySignUpOtp, {
-      id: id,
       otp: otp,
       name: name,
       password: password,
+      phone: phone,
+      country_code: countryCode,
+      invitation_token: invitationToken,
     });
     return response;
   } catch (error) {

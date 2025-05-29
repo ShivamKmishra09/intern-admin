@@ -11,6 +11,7 @@ export const routes = {
   flexAdmin: {
     auth: {
       inviteUser: `${serviceUrls.flexAdmin}/users/invite`,
+      validateInvitationToken: `${serviceUrls.flexAdmin}/auth/sign-up/validate-invitation`,
       createSignUpOtp: `${serviceUrls.flexAdmin}/auth/sign-up/create-otp`,
       verifySignUpOtp: `${serviceUrls.flexAdmin}/auth/sign-up/verify-otp`,
       signIn: `${serviceUrls.flexAdmin}/auth/sign-in`,
