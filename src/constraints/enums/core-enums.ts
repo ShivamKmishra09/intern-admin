@@ -10,17 +10,6 @@ export enum UserAccountStatus {
   SIGN_UP = "SIGN_UP",
 }
 
-export enum AvailableRoles {
-  ADMIN = "ADMIN",
-  USER = "USER",
-  SUPER_ADMIN = "SUPER_ADMIN",
-  DEPARTMENT_ADMIN = "DEPARTMENT_ADMIN",
-  TALENT = "TALENT",
-  CLIENT = "CLIENT",
-  FLEXTERN_TALENT = "FLEXTERN_TALENT",
-  FLEXTERN_CLIENT = "FLEXTERN_CLIENT",
-}
-
 export enum ApplicationContext {
   USER = "USER",
   TENANT = "TENANT",

@@ -40,7 +40,7 @@ import { UserAccountStatus } from "@/constraints/enums/core-enums";
 // User Card Component for Mobile View
 interface UserCardProps {
   user: User;
-  formatDate: (date: string) => string;
+  formatDate: (timestamp: number) => string;
   onViewPermissions: (user: User) => void;
   onEditUser: (user: User) => void;
   onDeleteUser: (user: User) => void;
@@ -123,7 +123,7 @@ const UserCard: React.FC<UserCardProps> = ({
       <div className="flex items-center justify-between border-t border-gray-300 pt-3 mt-2">
         <div className="text-xs text-gray-500 flex items-center">
           <Calendar size={12} className="mr-1" />
-          Last login: {formatDate(user.lastLogin.toString())}
+          Last login: {formatDate(user.lastLogin)}
         </div>
         <PermissionWrapper allowedPermissions={["users.permissions.view"]}>
           <Button

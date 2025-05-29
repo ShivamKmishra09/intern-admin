@@ -114,8 +114,7 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
     return user.appRoles
       .map((roleObj: any) => ({
         id: roleObj.id || roleObj._id,
-        displayName:
-          roleObj.displayName || roleObj.display_name || roleObj.role,
+        displayName: roleObj.displayName || roleObj.role,
         name: roleObj.name,
       }))
       .filter((roleObj) => roles.includes(roleObj.displayName))

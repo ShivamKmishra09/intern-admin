@@ -14,7 +14,7 @@ interface UserListProps {
   onViewPermissions: (user: User) => void;
   onEditUser: (user: User) => void;
   onDeleteUser: (user: User) => void;
-  formatDate: (date: string) => string;
+  formatDate: (timestamp: number) => string;
 }
 
 const UserList: React.FC<UserListProps> = ({

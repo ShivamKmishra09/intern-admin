@@ -109,8 +109,8 @@ const AppUsersPage: React.FC = () => {
   const selectedTenant = userDetails.selectedTenant;
   const isUserContext = userDetails.selectedTenant === null;
 
-  const formatDate = (timestamp: string) => {
-    return formatEpochToHumanReadable(Number(timestamp));
+  const formatDate = (timestamp: number): string => {
+    return formatEpochToHumanReadable(timestamp);
   };
 
   const handleOpenPermissionsModal = (user: User) => {
