@@ -730,6 +730,13 @@ export const parseTeamFormationResponse = (
   };
 };
 
+export const parseInvitationToken = (response: any) => {
+  return {
+    invitationId: response.invitation_id,
+    email: response.data.email,
+  };
+};
+
 export const parseAvatarPresignedUrl = (response: any): AvatarPresignedUrl => {
   return {
     uploadUrl: response.upload_url,

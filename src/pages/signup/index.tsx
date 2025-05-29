@@ -1,4 +1,14 @@
 /* eslint-disable react/react-in-jsx-scope */
+/* eslint-disable @typescript-eslint/no-unused-vars */
+import { ToastType } from "@/constraints/enums/core-enums";
+import routes from "@/routes/index";
+import {
+  createOtpService,
+  validateInvitationService,
+  verifyOtpService,
+} from "@/services/auth-service";
+import { showToastMessage } from "@/utils/core-utils";
+import { yupResolver } from "@hookform/resolvers/yup";
 import {
   Button,
   Input,
@@ -6,28 +16,12 @@ import {
   TrumioName,
   Typography,
 } from "@trumio/trumio-design-system";
-import { yupResolver } from "@hookform/resolvers/yup";
+import { useEffect, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import * as yup from "yup";
-import { useState, useEffect } from "react";
-import { Controller, useForm, useWatch } from "react-hook-form";
-import { jwtDecode } from "jwt-decode";
-import { useCoreStore } from "@/stores/core-store";
-import { showToastMessage } from "@/utils/core-utils";
-import { ToastType } from "@/constraints/enums/core-enums";
-import { createOtpService, verifyOtpService } from "@/services/auth-service";
-import { useNavigate } from "react-router-dom";
 import VerifyOtp from "./components/VeriftyOtp";
-import { Link } from "react-router-dom";
-import routes from "@/routes/index";
-import { logout } from "@/utils/core-utils";
-
-interface InvitationTokenPayload {
-  email: string;
-  user_id: string;
-  token_type: string;
-  iat: number;
-  exp?: number;
-}
+import { parseInvitationToken } from "@/utils/parsing-utils";
 
 interface SignupFormData {
   firstName: string;
@@ -35,6 +29,8 @@ interface SignupFormData {
   email: string;
   password: string;
   confirmPassword: string;
+  countryCode: string;
+  phone: string;
 }
 
 const signupSchema = yup.object().shape({
@@ -56,22 +52,29 @@ const signupSchema = yup.object().shape({
     .string()
     .oneOf([yup.ref("password")], "Passwords must match")
     .required("Confirm password is required"),
+  countryCode: yup.string().required("Country code is required"),
+  phone: yup.string().required("Phone number is required"),
 });
 
 const Signup = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [userId, setUserId] = useState("");
+  const [invitationId, setInvitationId] = useState("");
+  const [invitationToken, setInvitationToken] = useState("");
   const [isOtpSent, setIsOtpSent] = useState(false);
   const [isOtpVerified, setIsOtpVerified] = useState(false);
   const [isOtpLoading, setIsOtpLoading] = useState(false);
-  const [otp, setOtp] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+  const [invitationError, setInvitationError] = useState("");
 
   const {
     handleSubmit,
     formState: { errors },
     setValue,
     control,
+    getValues,
+    trigger,
   } = useForm<SignupFormData>({
     resolver: yupResolver(signupSchema),
     defaultValues: {
@@ -80,76 +83,58 @@ const Signup = () => {
       email: "",
       password: "",
       confirmPassword: "",
+      countryCode: "+91", // Default country code, can be changed as needed
+      phone: "",
     },
   });
 
-  const userDetails = useCoreStore((state) => state.userDetails);
-  const populateUserDetails = useCoreStore(
-    (state) => state.populateUserDetails
-  );
-  const isUserDetailsLoading = useCoreStore(
-    (state) => state.isUserDetailsLoading
-  );
-
-  const localFormData = useWatch({ control });
-  const queryParams = new URLSearchParams(location.search);
-  const requestToken = queryParams.get("invitation_token");
-
   useEffect(() => {
-    if (requestToken) {
-      const decodedToken = jwtDecode<InvitationTokenPayload>(requestToken);
-      // console.log(decodedToken);
-      if (decodedToken) {
-        const { email, user_id } = decodedToken;
-        const expiryDate = decodedToken.exp
-          ? new Date(decodedToken.exp * 1000)
-          : null;
-        const currentDate = new Date();
-
-        if (expiryDate && expiryDate < currentDate) {
-          console.error("Token has expired");
-          showToastMessage(ToastType.ERROR, "Token has expired");
-          return;
-        }
-        setUserId(user_id);
-
-        if (email && email !== localFormData.email) {
+    const validateInvitation = async () => {
+      setIsLoading(true);
+      const queryParams = new URLSearchParams(location.search);
+      const token = queryParams.get("invitation_token");
+      if (token) {
+        setInvitationToken(token);
+        try {
+          const response = await validateInvitationService(token);
+          const { invitationId, email } = parseInvitationToken(
+            response?.data.data
+          );
+          setInvitationId(invitationId);
           setValue("email", email);
+          setIsLoading(false);
+        } catch (error) {
+          setInvitationError("Invalid invitation token.");
+          setIsLoading(false);
         }
+      } else {
+        setInvitationError("Invitation token is required.");
+        setIsLoading(false);
       }
-    }
-  }, [requestToken, setValue, localFormData?.email]);
-
-  useEffect(() => {
-    populateUserDetails();
-    if (userDetails && userDetails.id === userId) {
-      showToastMessage(ToastType.SUCCESS, "Account already exists");
-      navigate(routes.dashboard.path);
-    }
-
-    const onSuccess = () => {
-      showToastMessage(ToastType.SUCCESS, "Logged out successfully");
     };
-
-    if (!isUserDetailsLoading && userDetails && userDetails.id !== userId) {
-      logout(onSuccess);
-    }
-  }, [populateUserDetails, userId]);
+    validateInvitation();
+  }, [setValue, location.search]);
 
   const onVerifyOtp = async (otp: string) => {
-    setOtp(otp);
-    await handleSubmit(onSubmit)();
+    await onSubmit(getValues(), otp);
   };
-  const onSubmit = async (data: SignupFormData) => {
+  const onSubmit = async (data: SignupFormData, otpFromChild?: string) => {
     setIsSubmitting(true);
-    if (!userId) {
-      showToastMessage(ToastType.ERROR, "Token has expired");
-      return;
-    }
     try {
+      if (!invitationToken || !invitationId) {
+        showToastMessage(ToastType.ERROR, "Invalid invitation.");
+        setIsSubmitting(false);
+        return;
+      }
       const name = data.firstName + " " + data.lastName;
-      // console.log(otp, name, userId, data.password);
-      const response = await verifyOtpService(userId, otp, name, data.password);
+      const response = await verifyOtpService(
+        otpFromChild ?? "",
+        name,
+        data.password,
+        data.phone,
+        data.countryCode,
+        invitationToken
+      );
       // console.log("OTP verification response:", response);
       if (response && response.status === 200) {
         setIsOtpVerified(true);
@@ -157,7 +142,7 @@ const Signup = () => {
           ToastType.SUCCESS,
           response.data.message || "Account created successfully"
         );
-        navigate(routes.signin.path);
+        navigate(routes.dashboard.path);
       } else {
         showToastMessage(
           ToastType.ERROR,
@@ -174,7 +159,7 @@ const Signup = () => {
   const handleSendOtp = async () => {
     setIsOtpLoading(true);
     try {
-      const response = await createOtpService(userId);
+      const response = await createOtpService(invitationId);
       // console.log("OTP response:", response);
       // Check for a successful response (customize as per your service's return shape)
       if (response && response.status === 200) {
@@ -195,6 +180,47 @@ const Signup = () => {
       setIsOtpLoading(false);
     }
   };
+
+  const handleMainFormSubmit = async (data: SignupFormData) => {
+    await onSubmit(data);
+  };
+
+  const handleSendOtpWithValidation = async () => {
+    const isValid = await trigger();
+    if (isValid) {
+      await handleSendOtp();
+    } else {
+      showToastMessage(ToastType.ERROR, "Please fill in all required fields.");
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="h-screen flex items-center justify-center bg-grey-50">
+        <Typography size="18" variant="regular">
+          Loading...
+        </Typography>
+      </div>
+    );
+  }
+
+  if (invitationError) {
+    return (
+      <div className="h-screen flex items-center justify-center bg-grey-50">
+        <div className="max-w-md p-8 bg-white rounded-lg shadow-md text-center">
+          <Typography size="18" variant="semibold" className="text-red-600">
+            {invitationError}
+          </Typography>
+          <Link
+            to={routes.signin.path}
+            className="text-primary font-medium cursor-pointer block mt-4"
+          >
+            Go to Sign In
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="h-screen flex items-center justify-center bg-grey-50">
@@ -222,7 +248,10 @@ const Signup = () => {
           </Typography>
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <form
+          onSubmit={handleSubmit(handleMainFormSubmit)}
+          className="space-y-4"
+        >
           <div className="grid grid-cols-2 gap-4">
             <div>
               <Controller
@@ -263,22 +292,42 @@ const Signup = () => {
               />
             </div>
           </div>
-
-          <Controller
-            name="email"
-            control={control}
-            render={({ field }) => (
-              <>
-                <Input
-                  {...field}
-                  label="Email"
-                  placeholder="Enter your email"
-                  value={field.value || ""}
-                  disabled={true}
-                />
-              </>
-            )}
-          />
+          <div className="flex flex-row gap-4">
+            <div className="w-21">
+              <Controller
+                name="countryCode"
+                control={control}
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    label="Country Code"
+                    placeholder="Enter your country code"
+                    value={field.value || ""}
+                    onchange={field.onChange}
+                    hasError={errors.countryCode ? true : false}
+                    errorMessage={errors.countryCode?.message}
+                  />
+                )}
+              />
+            </div>
+            <div className="w-full">
+              <Controller
+                name="phone"
+                control={control}
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    label="Phone"
+                    placeholder="Enter your phone number"
+                    value={field.value || ""}
+                    onchange={field.onChange}
+                    hasError={errors.phone ? true : false}
+                    errorMessage={errors.phone?.message}
+                  />
+                )}
+              />
+            </div>
+          </div>
           <Controller
             name="password"
             control={control}
@@ -315,11 +364,26 @@ const Signup = () => {
               </>
             )}
           />
+          <Controller
+            name="email"
+            control={control}
+            render={({ field }) => (
+              <>
+                <Input
+                  {...field}
+                  label="Email"
+                  placeholder="Enter your email"
+                  value={field.value || ""}
+                  disabled={true}
+                />
+              </>
+            )}
+          />
           {!isOtpSent && (
             <Button
               variant="primary"
               className="w-full mt-2"
-              onClick={handleSendOtp}
+              onClick={handleSendOtpWithValidation}
               disabled={isOtpLoading}
             >
               {isOtpLoading ? "Sending OTP..." : "Send OTP"}

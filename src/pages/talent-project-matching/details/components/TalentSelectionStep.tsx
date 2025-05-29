@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Search } from "react-feather";
+import { FileText, Search } from "react-feather";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
 import { useTpmStore } from "@/stores/tpm-store";
 import {
@@ -13,6 +13,10 @@ import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
 import { BoxSkeleton } from "@trumio/trumio-design-system";
 import SecondaryButton from "@/components/common/buttons/SecondaryButton";
+import { Loader2 } from "lucide-react";
+import TextButton from "@/components/common/buttons/TextButton";
+import { getTpmDownloadUrl } from "@/services/tpm-service";
+import { Talent } from "@/constraints/types/tpm-types";
 
 interface TalentSelectionStepProps {
   workflowId: string;
@@ -28,6 +32,7 @@ const TalentSelectionStep: React.FC<TalentSelectionStepProps> = ({
   const [isLoading, setIsLoading] = useState(true);
   const [isStartingEvaluation, setIsStartingEvaluation] = useState(false);
   const { talents, setTalents } = useTpmStore();
+  const [isResumeLoading, setIsResumeLoading] = useState<string | null>(null);
 
   const loadTalents = async () => {
     if (!workflowId) {
@@ -99,10 +104,25 @@ const TalentSelectionStep: React.FC<TalentSelectionStepProps> = ({
     );
   }
 
+  const viewTalentResume = async (talent: Talent) => {
+    try {
+      setIsResumeLoading(talent.id);
+      const downloadUrl = await getTpmDownloadUrl(talent.resumeFileKey);
+      window.open(downloadUrl, "_blank");
+    } catch (error) {
+      showToastMessage(ToastType.ERROR, "Failed to load resume");
+    } finally {
+      setIsResumeLoading(null);
+    }
+  };
+
   return (
     <Card className="shadow-sm border-0">
       <CardHeader>
         <CardTitle>Select Talents for Evaluation</CardTitle>
+        <p className="text-sm text-gray-500">
+          {selectedTalents.length} talents selected
+        </p>
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
@@ -119,11 +139,17 @@ const TalentSelectionStep: React.FC<TalentSelectionStepProps> = ({
                 className="pl-9"
               />
             </div>
-            <SecondaryButton onClick={handleSelectAll}>
+            <SecondaryButton onClick={handleSelectAll} disabled>
               {selectedTalents.length === filteredTalents.length
                 ? "Deselect All"
                 : "Select All"}
             </SecondaryButton>
+            <PrimaryButton
+              onClick={handleStartEvaluation}
+              disabled={selectedTalents.length === 0 || isStartingEvaluation}
+            >
+              {isStartingEvaluation ? "Starting..." : "Start Evaluation"}
+            </PrimaryButton>
           </div>
 
           <div className="space-y-2">
@@ -135,13 +161,14 @@ const TalentSelectionStep: React.FC<TalentSelectionStepProps> = ({
               filteredTalents.map((talent) => (
                 <div
                   key={talent.id}
-                  className="p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                  className="p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors flex flex-wrap justify-between"
                 >
                   <div className="flex items-center gap-4">
                     <Checkbox
                       checked={selectedTalents.includes(talent.id)}
                       onCheckedChange={() => handleTalentSelect(talent.id)}
                       className="text-white size-5"
+                      disabled
                     />
                     <div>
                       <p className="font-medium">{talent.name}</p>
@@ -150,21 +177,23 @@ const TalentSelectionStep: React.FC<TalentSelectionStepProps> = ({
                       </p>
                     </div>
                   </div>
+                  <div className="flex items-center gap-2">
+                    <TextButton
+                      text="View Resume"
+                      onClick={() => viewTalentResume(talent)}
+                      disabled={isResumeLoading === talent.id}
+                      icon={
+                        isResumeLoading === talent.id ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <FileText className="h-4 w-4" />
+                        )
+                      }
+                    />
+                  </div>
                 </div>
               ))
             )}
-          </div>
-
-          <div className="flex justify-between items-center pt-4">
-            <p className="text-sm text-gray-500">
-              {selectedTalents.length} talents selected
-            </p>
-            <PrimaryButton
-              onClick={handleStartEvaluation}
-              disabled={selectedTalents.length === 0 || isStartingEvaluation}
-            >
-              {isStartingEvaluation ? "Starting..." : "Start Evaluation"}
-            </PrimaryButton>
           </div>
         </div>
       </CardContent>

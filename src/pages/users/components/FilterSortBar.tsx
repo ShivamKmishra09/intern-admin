@@ -45,7 +45,7 @@ const FilterSortBar: React.FC<FilterSortBarProps> = ({
               <span className="hidden sm:inline">
                 {sortBy
                   ? sortOptions.find((option) => option.value === sortBy)?.label
-                  : "Sort"}
+                  : "Sort By"}
               </span>
             </button>
           </DropdownMenuTrigger>

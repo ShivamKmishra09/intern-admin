@@ -26,16 +26,20 @@ type PaginationMetadata = {
  * @param props.pageSize Number of items per page (default: 10)
  * @param props.loader Optional custom loader component to show while loading more items
  * @param props.className Optional CSS class name
+ * @param props.reset Reset the pagination state
+ * @param props.emptyComponent Optional component to render when no items are found
+ * @param props.loaderClassName Optional CSS class name for the loader container
  * @returns Paginated list component
  */
 function PaginatedList<T>({
   renderItem,
   loadMore,
   pageSize = 10,
-  loader = <GenericSpinner className="size-10" />,
+  loader = <GenericSpinner className="size-10 flex justify-center" />,
   className,
   reset,
   emptyComponent,
+  loaderClassName: loaderClassName,
 }: {
   renderItem: (item: T) => React.ReactNode;
   loadMore: (page: number, pageSize: number) => Promise<ParsedPaginatedData<T>>;
@@ -44,6 +48,7 @@ function PaginatedList<T>({
   className?: string;
   reset?: boolean;
   emptyComponent?: React.ReactNode;
+  loaderClassName?: string;
 }) {
   /** Default metadata state for pagination */
   const DEFAULT_METADATA: PaginationMetadata = {
@@ -130,10 +135,14 @@ function PaginatedList<T>({
 
   return (
     <div ref={containerRef} className={cn("overflow-y-auto", className)}>
+      {isLoading && (
+        <div className={cn("col-span-full w-full", loaderClassName)}>
+          {loader}
+        </div>
+      )}
       {data.map((item, index) => (
         <div key={index}>{renderItem(item)}</div>
       ))}
-      {isLoading && <div className="p-4">{loader}</div>}
       {!isLoading &&
         !data.length &&
         (emptyComponent ? (

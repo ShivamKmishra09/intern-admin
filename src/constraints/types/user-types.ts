@@ -47,3 +47,9 @@ export interface BaseUser {
   email: string;
   roles: string[];
 }
+
+export interface UpdateData {
+  appRoles?: string[];
+  accountStatus?: string;
+  name?: string;
+}

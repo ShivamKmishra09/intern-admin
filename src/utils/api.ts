@@ -11,6 +11,7 @@ export const routes = {
   flexAdmin: {
     auth: {
       inviteUser: `${serviceUrls.flexAdmin}/users/invite`,
+      validateInvitationToken: `${serviceUrls.flexAdmin}/auth/sign-up/validate-invitation`,
       createSignUpOtp: `${serviceUrls.flexAdmin}/auth/sign-up/create-otp`,
       verifySignUpOtp: `${serviceUrls.flexAdmin}/auth/sign-up/verify-otp`,
       signIn: `${serviceUrls.flexAdmin}/auth/sign-in`,
@@ -64,6 +65,7 @@ export const routes = {
         `${serviceUrls.tpm}/workflows/${workflowId}`,
       create: `${serviceUrls.tpm}/workflows`,
       getUploadUrl: `${serviceUrls.tpm}/workflows/excel/upload-url`,
+      getDownloadUrl: `${serviceUrls.tpm}/workflows/download/url`,
       getTalents: (workflowId: string) =>
         `${serviceUrls.tpm}/workflows/${workflowId}/talents`,
       startEvaluation: (workflowId: string) =>

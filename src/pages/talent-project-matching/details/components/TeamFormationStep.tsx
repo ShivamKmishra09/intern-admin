@@ -1,6 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { Badge } from "@/components/ui/badge";
-import { AlertCircle, Search, Users, Star } from "react-feather";
+import {
+  AlertCircle,
+  Search,
+  Users,
+  Star,
+  RefreshCw,
+  Loader,
+} from "react-feather";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { BoxSkeleton } from "@trumio/trumio-design-system";
 import { fetchTeamFormationResults } from "@/services/tpm-service";
@@ -20,18 +27,29 @@ import SortButton, {
   SortField,
   SortOrder,
 } from "@/components/common/buttons/SortButton";
+import SecondaryButton from "@/components/common/buttons/SecondaryButton";
+import PrimaryButton from "@/components/common/buttons/PrimaryButton";
+import {
+  startTeamFormationProcess,
+  fetchWorkflowDetails,
+} from "@/actions/tpm-actions";
+import { Loader2 } from "lucide-react";
 
 interface TeamFormationStepProps {
   workflowStatus: WorkflowStatus;
+  onTeamFormationStart?: () => void;
 }
 
 const TeamFormationStep: React.FC<TeamFormationStepProps> = ({
   workflowStatus,
+  onTeamFormationStart,
 }) => {
   const { workflowId } = useParams<{ workflowId: string }>();
   const [teams, setTeams] = useState<TeamFormationTeam[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [isRetrying, setIsRetrying] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [_error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [sortField, setSortField] = useState<SortField>("default");
   const [sortOrder, setSortOrder] = useState<SortOrder>("asc");
@@ -60,6 +78,25 @@ const TeamFormationStep: React.FC<TeamFormationStepProps> = ({
       );
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleRefresh = async () => {
+    if (!workflowId) return;
+
+    setIsRefreshing(true);
+    try {
+      // Fetch both team formation results and workflow details
+      await Promise.all([
+        loadTeamFormationResults(),
+        fetchWorkflowDetails(workflowId),
+      ]);
+      showToastMessage(ToastType.SUCCESS, "Status refreshed successfully");
+    } catch (error) {
+      console.error("Failed to refresh status:", error);
+      showToastMessage(ToastType.ERROR, "Failed to refresh status");
+    } finally {
+      setIsRefreshing(false);
     }
   };
 
@@ -121,6 +158,21 @@ const TeamFormationStep: React.FC<TeamFormationStepProps> = ({
 
   const sortedTeams = sortTeams(filteredTeams);
 
+  const handleRetry = async () => {
+    if (!workflowId) return;
+
+    setIsRetrying(true);
+    try {
+      await startTeamFormationProcess(workflowId);
+      onTeamFormationStart?.();
+    } catch (error) {
+      console.error("Failed to restart team formation:", error);
+      showToastMessage(ToastType.ERROR, "Failed to restart team formation");
+    } finally {
+      setIsRetrying(false);
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="space-y-4">
@@ -141,21 +193,76 @@ const TeamFormationStep: React.FC<TeamFormationStepProps> = ({
     );
   }
 
-  if (error) {
+  if (workflowStatus === WorkflowStatus.TEAM_FORMATION_FAILED) {
     return (
-      <Alert variant="destructive">
-        <AlertCircle className="h-4 w-4" />
-        <AlertDescription>{error}</AlertDescription>
-      </Alert>
+      <div className="space-y-6">
+        <Alert variant="destructive" className="bg-red-50 border-red-200">
+          <AlertCircle className="h-5 w-5 text-red-600" />
+          <AlertDescription className="text-red-700">
+            <div className="flex flex-col gap-2">
+              <p className="font-medium">Team Formation Failed</p>
+              <p className="text-sm text-red-600/80">
+                There was an error while forming teams. Please try again.
+              </p>
+            </div>
+          </AlertDescription>
+        </Alert>
+        <div className="flex justify-end">
+          <PrimaryButton
+            onClick={handleRetry}
+            disabled={isRetrying}
+            className="gap-2"
+          >
+            {isRetrying ? (
+              <>
+                <Loader className="h-4 w-4 animate-spin" />
+                Retrying...
+              </>
+            ) : (
+              <>
+                <RefreshCw className="h-4 w-4" />
+                Retry Team Formation
+              </>
+            )}
+          </PrimaryButton>
+        </div>
+      </div>
     );
   }
 
-  if (teams.length === 0) {
+  if (workflowStatus === WorkflowStatus.TEAM_FORMATION_IN_PROGRESS) {
     return (
-      <Alert>
-        <AlertCircle className="h-4 w-4" />
-        <AlertDescription>No teams have been formed yet.</AlertDescription>
-      </Alert>
+      <div className="space-y-6">
+        <div className="bg-primary-light border border-primary/20 rounded-lg p-6">
+          <div className="flex items-center gap-3 mb-4">
+            <Loader2 size={16} className="animate-spin text-primary" />
+            <h3 className="text-lg font-medium text-primary">Forming Teams</h3>
+          </div>
+          <p className="text-sm text-primary mb-4">
+            We're currently analyzing talent evaluations and forming optimal
+            teams. This may take a few minutes.
+          </p>
+        </div>
+        <div className="flex justify-end">
+          <SecondaryButton
+            onClick={handleRefresh}
+            disabled={isRefreshing}
+            className="gap-2"
+          >
+            {isRefreshing ? (
+              <>
+                <Loader className="h-4 w-4 animate-spin" />
+                Refreshing...
+              </>
+            ) : (
+              <>
+                <RefreshCw className="h-4 w-4" />
+                Refresh
+              </>
+            )}
+          </SecondaryButton>
+        </div>
+      </div>
     );
   }
 

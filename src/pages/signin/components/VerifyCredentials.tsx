@@ -4,7 +4,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import routes from "@/routes";
 import { useNavigate } from "react-router-dom";
-import { Link } from "react-router-dom";
+import React from "react";
 
 interface VerifyCredentialsProps {
   onSubmit: (data: { email: string; password: string }) => Promise<void>;
@@ -82,18 +82,6 @@ const VerifyCredentials: React.FC<VerifyCredentialsProps> = ({
       >
         {isSubmitting ? "Signing In..." : "Sign In"}
       </Button>
-
-      <div className="text-center mt-4">
-        <Typography size="14" variant="regular" className="text-grey-500">
-          Don't have an account?{" "}
-          <Link
-            to={routes.signup.path}
-            className="text-primary font-medium cursor-pointer"
-          >
-            Sign Up
-          </Link>
-        </Typography>
-      </div>
     </form>
   );
 };
