@@ -5,6 +5,7 @@ import {
   CreateWorkflowRequest,
   Talent,
   TalentResponse,
+  TeamFormationResponse,
 } from "@/constraints/types/tpm-types";
 import { Roles } from "@/constraints/types/core-types";
 import { decimalToPercentage } from "@/utils/miscellaneous-utils";
@@ -697,5 +698,30 @@ export const convertToTenantCreateRequest = (payload: {
     abbreviation: payload.abbreviation,
     org_slug_id: payload.orgSlugId,
     deployment_url: payload.deploymentUrl,
+  };
+};
+
+export const parseTeamFormationResponse = (
+  response: any
+): TeamFormationResponse => {
+  return {
+    data: response.data.map((team: any) => ({
+      members: team.members.map((member: any) => ({
+        talentId: member.talent_id,
+        name: member.name,
+        identifier: member.identifier,
+        score: member.score,
+        originalTeamLabel: member.original_team_label,
+        modifiedTeamLabel: member.modified_team_label,
+      })),
+      memberCount: team.member_count,
+      teamLabel: team.team_label,
+      statistics: {
+        avgScore: team.statistics.avg_score,
+        minScore: team.statistics.min_score,
+        maxScore: team.statistics.max_score,
+      },
+    })),
+    status: response.status,
   };
 };

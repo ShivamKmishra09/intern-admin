@@ -1,116 +1,207 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import PrimaryButton from "@/components/common/buttons/PrimaryButton";
-import { Star } from "react-feather";
-
-interface Team {
-  id: number;
-  name: string;
-  members: {
-    id: number;
-    name: string;
-    email: string;
-    skills: string[];
-    finalScore: number;
-  }[];
-  averageScore: number;
-  skills: string[];
-}
+import { AlertCircle, Search } from "react-feather";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { BoxSkeleton, ParagraphSkeleton } from "@trumio/trumio-design-system";
+import { fetchTeamFormationResults } from "@/services/tpm-service";
+import { TeamFormationTeam } from "@/constraints/types/tpm-types";
+import { showToastMessage } from "@/utils/core-utils";
+import { ToastType } from "@/constraints/enums/core-enums";
+import { useParams } from "react-router-dom";
+import { WorkflowStatus } from "@/constraints/enums/tpm-enums";
+import { Input } from "@/components/ui/input";
 
 interface TeamFormationStepProps {
-  teams: Team[];
-  onAllocateProjects: () => void;
+  workflowStatus: WorkflowStatus;
 }
 
 const TeamFormationStep: React.FC<TeamFormationStepProps> = ({
-  teams,
-  onAllocateProjects,
+  workflowStatus,
 }) => {
+  const { workflowId } = useParams<{ workflowId: string }>();
+  const [teams, setTeams] = useState<TeamFormationTeam[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const loadTeamFormationResults = async () => {
+    if (!workflowId) {
+      setError("Workflow ID not found");
+      return;
+    }
+
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const response = await fetchTeamFormationResults(workflowId);
+      if (response?.data) {
+        setTeams(response.data);
+      } else {
+        setError("No team formation data available");
+      }
+    } catch (err) {
+      setError("Failed to load team formation results");
+      showToastMessage(
+        ToastType.ERROR,
+        "Failed to load team formation results"
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (workflowStatus === WorkflowStatus.TEAM_FORMATION_COMPLETED) {
+      loadTeamFormationResults();
+    }
+  }, [workflowStatus, workflowId]);
+
+  const filteredTeams = teams.filter((team) => {
+    const searchLower = searchQuery.toLowerCase();
+    return (
+      team.teamLabel.toLowerCase().includes(searchLower) ||
+      team.members.some(
+        (member) =>
+          member.name.toLowerCase().includes(searchLower) ||
+          member.identifier.toLowerCase().includes(searchLower) ||
+          (member.skills || []).some((skill) =>
+            skill.toLowerCase().includes(searchLower)
+          )
+      )
+    );
+  });
+
+  if (isLoading) {
+    return (
+      <div className="space-y-4">
+        <BoxSkeleton className="h-8 w-full mb-6" />
+        {[1, 2, 3].map((i) => (
+          <div key={i} className="shadow-card p-6">
+            <BoxSkeleton className="h-8 w-full mb-6" />
+            <ParagraphSkeleton className="w-full" />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <Alert variant="destructive">
+        <AlertCircle className="h-4 w-4" />
+        <AlertDescription>{error}</AlertDescription>
+      </Alert>
+    );
+  }
+
+  if (teams.length === 0) {
+    return (
+      <Alert>
+        <AlertCircle className="h-4 w-4" />
+        <AlertDescription>No teams have been formed yet.</AlertDescription>
+      </Alert>
+    );
+  }
+
   return (
-    <Card className="shadow-sm border-0">
-      <CardHeader>
-        <CardTitle>Formed Teams</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-6">
-          {teams.map((team) => (
-            <div
-              key={team.id}
-              className="p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
-            >
-              <div className="flex justify-between items-start mb-4">
-                <div>
-                  <h3 className="text-lg font-medium">{team.name}</h3>
-                  <div className="flex items-center gap-2 mt-1">
-                    <Badge
-                      variant="secondary"
-                      className="bg-primary/10 text-primary"
+    <div className="space-y-6">
+      <div className="relative">
+        <Search
+          className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
+          size={16}
+        />
+        <Input
+          placeholder="Search teams, members, or skills..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="pl-10"
+        />
+      </div>
+
+      {filteredTeams.length === 0 ? (
+        <Alert>
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription>
+            No teams match your search criteria.
+          </AlertDescription>
+        </Alert>
+      ) : (
+        filteredTeams.map((team) => (
+          <Card
+            key={team.teamLabel}
+            className="overflow-hidden border-none shadow-card"
+          >
+            <CardHeader className="pb-2">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-lg font-semibold">
+                  Team {team.teamLabel}
+                </CardTitle>
+                <Badge variant="secondary" className="text-xs">
+                  {team.memberCount} members
+                </Badge>
+              </div>
+              <div className="flex items-center gap-2 mt-2">
+                <Badge variant="outline" className="text-xs">
+                  Avg Score: {team.statistics.avgScore.toFixed(1)}
+                </Badge>
+                <Badge variant="outline" className="text-xs">
+                  Min: {team.statistics.minScore.toFixed(1)}
+                </Badge>
+                <Badge variant="outline" className="text-xs">
+                  Max: {team.statistics.maxScore.toFixed(1)}
+                </Badge>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <ScrollArea className="h-[200px] pr-4">
+                <div className="space-y-3">
+                  {team.members.map((member) => (
+                    <div
+                      key={member.talentId}
+                      className="flex items-start justify-between p-3 rounded-lg bg-gray-50/50 hover:bg-gray-50 transition-colors"
                     >
-                      {team.members.length} members
-                    </Badge>
-                    <Badge
-                      variant="secondary"
-                      className="bg-yellow-100 text-yellow-600"
-                    >
-                      <Star size={12} className="mr-1" />
-                      {team.averageScore}% avg score
-                    </Badge>
-                  </div>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {team.skills.map((skill, index) => (
-                    <Badge
-                      key={index}
-                      variant="secondary"
-                      className="bg-gray-100 text-gray-600"
-                    >
-                      {skill}
-                    </Badge>
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2">
+                          <span className="font-medium">{member.name}</span>
+                          {member.modifiedTeamLabel && (
+                            <Badge variant="secondary" className="text-xs">
+                              Moved from {member.originalTeamLabel}
+                            </Badge>
+                          )}
+                        </div>
+                        <p className="text-sm text-gray-500 mt-1">
+                          {member.identifier}
+                        </p>
+                        <div className="flex flex-wrap gap-1 mt-2">
+                          {(member.skills || []).map((skill) => (
+                            <Badge
+                              key={skill}
+                              variant="outline"
+                              className="text-xs"
+                            >
+                              {skill}
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+                      <Badge
+                        variant="secondary"
+                        className="text-xs shrink-0 ml-4"
+                      >
+                        Score: {member.score.toFixed(1)}
+                      </Badge>
+                    </div>
                   ))}
                 </div>
-              </div>
-
-              <div className="space-y-3">
-                {team.members.map((member) => (
-                  <div
-                    key={member.id}
-                    className="flex items-center justify-between p-3 bg-white rounded-lg"
-                  >
-                    <div>
-                      <p className="font-medium">{member.name}</p>
-                      <p className="text-sm text-gray-500">{member.email}</p>
-                      <div className="flex flex-wrap gap-2 mt-1">
-                        {member.skills.map((skill, index) => (
-                          <span
-                            key={index}
-                            className="px-2 py-0.5 bg-primary/10 text-primary text-xs rounded-full"
-                          >
-                            {skill}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                    <Badge
-                      variant="secondary"
-                      className="bg-green-100 text-green-600"
-                    >
-                      {member.finalScore}%
-                    </Badge>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
-
-          <div className="flex justify-end pt-4">
-            <PrimaryButton onClick={onAllocateProjects}>
-              Allocate Projects
-            </PrimaryButton>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+              </ScrollArea>
+            </CardContent>
+          </Card>
+        ))
+      )}
+    </div>
   );
 };
 
