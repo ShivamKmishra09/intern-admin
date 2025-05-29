@@ -22,3 +22,10 @@ export interface PullRequestFilterProps {
   // uniqueAuthors: string[];
   // clearFilters: () => void;
 }
+
+export type ProjectMeetingMeta = {
+  projectId: string;
+  page?: number;
+  pageSize?: number;
+  searchQuery?: string;
+};

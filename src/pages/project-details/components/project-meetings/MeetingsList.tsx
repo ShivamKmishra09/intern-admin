@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Card,
   CardContent,
@@ -7,37 +7,33 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import {
-  CheckSquare,
-  ListChecks,
-  MessageCircle,
-  Users,
-  Video,
-  Calendar,
-  ChevronDown,
-  ChevronUp,
-  Clock,
-  Search,
-  Filter,
-} from "lucide-react";
-import GenericAvatar from "@/components/common/avatars/GenericAvatar";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Video, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { meetingTypes } from "@/mocks/meeting-types";
-import { ProjectMeetingsProps } from "@/constraints/types/project-types";
+import {
+  ProjectMeetingsProps,
+  ScrumMeeting,
+} from "@/constraints/types/project-types";
+import PaginatedList from "@/components/common/lists/PaginatedList";
+import { BoxSkeleton } from "@trumio/trumio-design-system";
+import MeetingCard from "./MeetingsCard";
+import EmptyMeeting from "./EmptyMeeting";
+import { getProjectMeetingService } from "@/services/project-service";
+import { showToastMessage } from "@/utils/core-utils";
+import { ToastType } from "@/constraints/enums/core-enums";
 
 const MeetingsList: React.FC<ProjectMeetingsProps> = ({ project }) => {
   const [expandedMeetings, setExpandedMeetings] = useState<
     Record<string, boolean>
   >({});
   const [searchTerm, setSearchTerm] = useState("");
-  const [meetingType, setMeetingType] = useState("All");
+  // const [meetingType, setMeetingType] = useState("All"); // Commented out as per prompt
+  const [meetingCount, setMeetingCount] = useState(0);
+  const [reset, setReset] = useState(false);
+
+  // Reset pagination when search changes
+  useEffect(() => {
+    setReset(true);
+  }, [searchTerm]);
 
   const toggleMeeting = (meetingId: string) => {
     setExpandedMeetings((prev) => ({
@@ -46,18 +42,43 @@ const MeetingsList: React.FC<ProjectMeetingsProps> = ({ project }) => {
     }));
   };
 
-  const isExpanded = (meetingId: string) =>
-    expandedMeetings[meetingId] || false;
+  const loadMoreMeetings = async (page: number, pageSize: number) => {
+    try {
+      const metaData = {
+        page,
+        pageSize,
+        searchQuery: searchTerm,
+        projectId: project.id,
+      };
 
-  const filteredMeetings = project.scrumMeetings?.filter((meeting) => {
-    const matchesSearch =
-      meeting.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      meeting.summary.toLowerCase().includes(searchTerm.toLowerCase());
+      const { data, metadata } = await getProjectMeetingService(metaData);
+      setMeetingCount(metadata.totalRecords);
+      if (reset) setReset(false);
+      return {
+        data,
+        metadata,
+      };
+    } catch (error) {
+      showToastMessage(ToastType.ERROR, "Failed to load project meetings.");
+      return {
+        data: [],
+        metadata: {
+          currentPage: page,
+          pageSize,
+          totalRecords: 0,
+          hasNextPage: false,
+        },
+      };
+    }
+  };
 
-    const matchesType = meetingType === "All" || meeting.type === meetingType;
-
-    return matchesSearch && matchesType;
-  });
+  const loader = (
+    <div className="flex flex-col gap-2">
+      {[...Array(2)].map((_, idx) => (
+        <BoxSkeleton key={idx} className="h-24 w-full rounded-lg" />
+      ))}
+    </div>
+  );
 
   return (
     <Card className="bg-white border-none shadow-none gap-y-0">
@@ -70,7 +91,7 @@ const MeetingsList: React.FC<ProjectMeetingsProps> = ({ project }) => {
               variant="secondary"
               className="ml-1 bg-primary-light text-primary-dark font-medium"
             >
-              {project.scrumMeetings?.length || 0}
+              {meetingCount}
             </Badge>
           </CardTitle>
           <CardDescription>Team meetings and discussions</CardDescription>
@@ -90,6 +111,7 @@ const MeetingsList: React.FC<ProjectMeetingsProps> = ({ project }) => {
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
               </div>
+              {/* 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" className="flex items-center gap-2">
@@ -110,135 +132,24 @@ const MeetingsList: React.FC<ProjectMeetingsProps> = ({ project }) => {
                   ))}
                 </DropdownMenuContent>
               </DropdownMenu>
+              */}
             </div>
           </div>
-
-          {filteredMeetings?.map((meeting) => (
-            <Card
-              key={meeting.id}
-              className="border-none shadow-card transition-all hover:shadow-md overflow-hidden bg-white"
-            >
-              <CardHeader
-                className="pb-2 cursor-pointer"
-                onClick={() => toggleMeeting(meeting.id)}
-              >
-                <div className="flex justify-between items-start">
-                  <div>
-                    <CardTitle className="text-base flex items-center gap-2">
-                      <MessageCircle size={16} className="text-blue-500" />
-                      {meeting.title}
-                    </CardTitle>
-                    <CardDescription className="flex items-center gap-2 mt-1">
-                      <span className="flex items-center">
-                        <Calendar size={14} className="mr-1" />
-                        {new Date(meeting.date).toLocaleDateString()}
-                      </span>
-                      <span>•</span>
-                      <span className="flex items-center">
-                        <Clock size={14} className="mr-1" />
-                        {meeting.startTime} - {meeting.endTime}
-                      </span>
-                    </CardDescription>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Badge
-                      variant="outline"
-                      className="flex items-center gap-1 bg-blue-50 text-primary-dark border-blue-200"
-                    >
-                      <Users size={14} />
-                      {meeting.participants.length} Participants
-                    </Badge>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-8 w-8 p-0"
-                      aria-label={
-                        isExpanded(meeting.id)
-                          ? "Collapse meeting details"
-                          : "Expand meeting details"
-                      }
-                    >
-                      {isExpanded(meeting.id) ? (
-                        <ChevronUp size={16} />
-                      ) : (
-                        <ChevronDown size={16} />
-                      )}
-                    </Button>
-                  </div>
-                </div>
-              </CardHeader>
-              {isExpanded(meeting.id) && (
-                <CardContent className="pb-4 animate-in fade-in-50 duration-200">
-                  <div className="space-y-4">
-                    <div>
-                      <h4 className="text-sm font-medium mb-2 flex items-center gap-2">
-                        <MessageCircle size={16} className="text-gray-500" />
-                        Summary
-                      </h4>
-                      <p className="text-sm text-gray-700 bg-white p-3 rounded-md border border-gray-100">
-                        {meeting.summary}
-                      </p>
-                    </div>
-
-                    <div>
-                      <h4 className="text-sm font-medium mb-2 flex items-center gap-2">
-                        <ListChecks size={16} className="text-gray-500" />
-                        Action Items
-                      </h4>
-                      <ul className="space-y-2 bg-white p-3 rounded-md border border-gray-100">
-                        {meeting.actionItems.map((item, index) => (
-                          <li
-                            key={index}
-                            className="flex items-start gap-2 text-sm"
-                          >
-                            <CheckSquare
-                              size={16}
-                              className="text-green-500 mt-0.5 flex-shrink-0"
-                            />
-                            <span>{item.text}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div>
-                      <h4 className="text-sm font-medium mb-2 flex items-center gap-2">
-                        <Users size={16} className="text-gray-500" />
-                        Participants
-                      </h4>
-                      <div className="flex flex-wrap gap-2">
-                        {meeting.participants.map((participant, index) => (
-                          <div
-                            key={index}
-                            className="flex items-center gap-1 bg-white border border-gray-100 hover:bg-gray-50 rounded-full px-3 py-1 text-xs transition-colors cursor-default"
-                          >
-                            <GenericAvatar
-                              name={participant.name}
-                              size="xs"
-                              className="h-5 w-5 mr-1"
-                            />
-                            {participant.name}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
-              )}
-            </Card>
-          ))}
-
-          {!filteredMeetings?.length && (
-            <div className="text-center py-12 text-gray-500 bg-white rounded-lg border border-dashed border-gray-200">
-              <Video size={48} className="mx-auto mb-4 opacity-30" />
-              <p className="font-medium">No meetings found</p>
-              <p className="text-sm mt-1">
-                {project.scrumMeetings?.length
-                  ? "Try adjusting your search or filter criteria"
-                  : "Team meetings will appear here once scheduled"}
-              </p>
-            </div>
-          )}
+          <PaginatedList
+            renderItem={(meeting: ScrumMeeting) => (
+              <MeetingCard
+                meeting={meeting}
+                expanded={!!expandedMeetings[meeting.id]}
+                onToggle={() => toggleMeeting(meeting.id)}
+              />
+            )}
+            loader={loader}
+            loadMore={loadMoreMeetings}
+            pageSize={5}
+            className="p-2"
+            emptyComponent={<EmptyMeeting />}
+            reset={reset}
+          />
         </div>
       </CardContent>
     </Card>

@@ -1,22 +1,29 @@
 import axios from "axios";
 import { routes } from "@/utils/api";
 import { handleError } from "@/utils/error-utils";
-import { parseProjectList, parseProjectTodos } from "@/utils/parsing-utils";
+import {
+  parseProjectList,
+  parseProjectTodos,
+  parseScrumMeetings,
+} from "@/utils/parsing-utils";
 import {
   AddTodo,
   ProjectListItem,
   ProjectListMeta,
+  ScrumMeeting,
   UpdateTodo,
   PullRequest,
   PullRequestParams,
 } from "@/constraints/types/project-types";
 import { ParsedPaginatedData } from "@/constraints/types/core-types";
+import { ProjectMeetingMeta } from "@/constraints/types/project-details-types";
 import {
   parseProject,
   parseProjectTeam,
   parsePullRequests,
 } from "@/utils/parsing-utils";
 import { mockProjectPullRequests } from "@/mocks/project-mocks";
+
 /**
  * Fetch a paginated list of projects.
  * @param {Object} metaData - Query params for filtering and pagination.
@@ -214,6 +221,58 @@ export const deleteProjectTodoService = async (todoId: string) => {
       "An unexpected error occurred while deleting todo"
     );
     return null;
+  }
+};
+
+/**
+ * Fetches a paginated list of meetings for a project.
+ * @param metaData - Pagination and filter parameters for meetings
+ * @returns Promise resolving to paginated meeting data
+ */
+export const getProjectMeetingService = async (
+  metaData: ProjectMeetingMeta
+): Promise<ParsedPaginatedData<ScrumMeeting>> => {
+  try {
+    const params = {
+      page: metaData.page,
+      page_size: metaData.pageSize,
+      search_query: metaData.searchQuery,
+    };
+    const config = {
+      withCredentials: true,
+      params,
+    };
+
+    const response = await axios.get(
+      routes.flexAdmin.project.getProjectMeetings.replace(
+        ":projectId",
+        metaData.projectId
+      ),
+      config
+    );
+    return {
+      data: parseScrumMeetings(response.data.data.data),
+      metadata: {
+        currentPage: response.data.data.metadata.current_page,
+        pageSize: response.data.data.metadata.page_size,
+        totalRecords: response.data.data.metadata.total_records,
+        hasNextPage: response.data.data.metadata.has_next_page,
+      },
+    };
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while fetching project meetings"
+    );
+    return {
+      data: [],
+      metadata: {
+        currentPage: 0,
+        pageSize: 0,
+        totalRecords: 0,
+        hasNextPage: false,
+      },
+    };
   }
 };
 
