@@ -94,3 +94,8 @@ export enum MilestoneStatus {
   IN_REVIEW = "IN_REVIEW",
   CREATED = "CREATED",
 }
+
+export enum PullRequestStatus {
+  OPEN = "open",
+  CLOSED = "closed",
+}

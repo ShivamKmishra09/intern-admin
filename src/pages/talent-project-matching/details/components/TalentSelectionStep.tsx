@@ -29,26 +29,27 @@ const TalentSelectionStep: React.FC<TalentSelectionStepProps> = ({
   const [isStartingEvaluation, setIsStartingEvaluation] = useState(false);
   const { talents, setTalents } = useTpmStore();
 
-  useEffect(() => {
-    const loadTalents = async () => {
-      if (!workflowId) {
-        showToastMessage(ToastType.ERROR, "Workflow ID is required");
-        return;
-      }
+  const loadTalents = async () => {
+    if (!workflowId) {
+      showToastMessage(ToastType.ERROR, "Workflow ID is required");
+      return;
+    }
 
-      setIsLoading(true);
-      try {
-        const data = await fetchTalentsByWorkflowId(workflowId);
-        setTalents(data);
-        // Select all talents by default
-        setSelectedTalents(data.map((talent) => talent.id));
-      } catch (error) {
-        console.error("Failed to load talents:", error);
-        showToastMessage(ToastType.ERROR, "Failed to load talents");
-      } finally {
-        setIsLoading(false);
-      }
-    };
+    setIsLoading(true);
+    try {
+      const data = await fetchTalentsByWorkflowId(workflowId);
+      setTalents(data);
+      // Select all talents by default
+      setSelectedTalents(data.map((talent) => talent.id));
+    } catch (error) {
+      console.error("Failed to load talents:", error);
+      showToastMessage(ToastType.ERROR, "Failed to load talents");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
     loadTalents();
   }, [workflowId, setTalents]);
 
@@ -134,21 +135,20 @@ const TalentSelectionStep: React.FC<TalentSelectionStepProps> = ({
               filteredTalents.map((talent) => (
                 <div
                   key={talent.id}
-                  className="flex items-center gap-4 p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                  className="p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
                 >
-                  <Checkbox
-                    checked={selectedTalents.includes(talent.id)}
-                    onCheckedChange={() => handleTalentSelect(talent.id)}
-                    className="text-white size-5"
-                  />
-                  <div className="flex-1">
-                    <p className="font-medium">{talent.name}</p>
-                    <p className="text-sm text-gray-500">{talent.identifier}</p>
-                    {/* {talent.result?.assessmentResult && (
-                      <Badge>
-                        Assessment Done
-                      </Badge>
-                    )} */}
+                  <div className="flex items-center gap-4">
+                    <Checkbox
+                      checked={selectedTalents.includes(talent.id)}
+                      onCheckedChange={() => handleTalentSelect(talent.id)}
+                      className="text-white size-5"
+                    />
+                    <div>
+                      <p className="font-medium">{talent.name}</p>
+                      <p className="text-sm text-gray-500">
+                        {talent.identifier}
+                      </p>
+                    </div>
                   </div>
                 </div>
               ))

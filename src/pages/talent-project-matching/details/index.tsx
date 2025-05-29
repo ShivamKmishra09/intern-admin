@@ -62,20 +62,6 @@ interface Step {
   component?: React.ReactNode;
 }
 
-interface Talent {
-  id: number;
-  name: string;
-  email: string;
-  skills: string[];
-  resumeScore?: number;
-  assessmentScore?: number;
-  finalScore?: number;
-  evaluationStatus?: "pending" | "in_progress" | "completed" | "error";
-  errorMessage?: string;
-  allottedTeam?: string;
-  team?: string;
-}
-
 interface Team {
   id: number;
   name: string;
@@ -373,9 +359,10 @@ const TpmWorkflowDetailsPage: React.FC = () => {
   const { workflowId } = useParams<{ workflowId: string }>();
   const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState(1);
+  const [selectedTalents, setSelectedTalents] = useState<string[]>([]);
   const [workflow, setWorkflow] = useState<TpmWorkflow | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [teams, _setTeams] = useState<Team[]>([
+  const [teams] = useState<Team[]>([
     {
       id: 1,
       name: "Team A",
@@ -405,7 +392,7 @@ const TpmWorkflowDetailsPage: React.FC = () => {
       skills: [],
     },
   ]);
-  const [projects, _setProjects] = useState<Project[]>([
+  const [projects] = useState<Project[]>([
     {
       id: "1",
       name: "E-commerce Platform",
@@ -503,7 +490,6 @@ const TpmWorkflowDetailsPage: React.FC = () => {
       selected: false,
     },
   ]);
-  const [talents, _setTalents] = useState<Talent[]>([]);
 
   // Map workflow status to step number
   const getStepFromStatus = (status: WorkflowStatus): number => {
@@ -601,8 +587,8 @@ const TpmWorkflowDetailsPage: React.FC = () => {
         return (
           <TalentSelectionStep
             workflowId={workflowId}
-            onEvaluate={(_selectedTalents) => {
-              // Handle evaluation start
+            onEvaluate={(selectedTalents) => {
+              setSelectedTalents(selectedTalents);
               setCurrentStep(2);
             }}
           />
@@ -610,11 +596,8 @@ const TpmWorkflowDetailsPage: React.FC = () => {
       case 2:
         return (
           <TalentEvaluationStep
-            talents={talents}
-            onFormTeams={() => {
-              // Handle team formation start
-              console.log("Starting team formation");
-            }}
+            workflowId={workflowId}
+            selectedTalents={selectedTalents}
           />
         );
       case 3:

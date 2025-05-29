@@ -9,6 +9,8 @@ import {
   BarChart,
   Users,
   // Code,
+  Video,
+  Code,
   // Video,
   CheckSquare,
 } from "lucide-react";
@@ -19,6 +21,8 @@ import { useProjectStore } from "@/stores/project-store";
 import ProjectOverview from "./components/project-overview/ProjectOverviewTab";
 import ProjectTeam from "./components/project-team/ProjectTeamTab";
 // import ProjectCode from "./components/project-code/ProjectCodeTab";
+import MeetingsTab from "./components/project-meetings/ProjectMeetingsTab";
+import ProjectCode from "./components/project-code/ProjectCodeTab";
 // import MeetingsTab from "./components/project-meetings/ProjectMeetingsTab";
 import ProjectTodos from "./components/project-todos/ProjectTodosTab";
 
@@ -52,6 +56,20 @@ const tabItems = [
   //   icon: Code,
   //   component: ProjectCode,
   // },
+  {
+    id: "meetings",
+    label: "Meetings",
+    description: "Scrum meetings and discussions",
+    icon: Video,
+    component: MeetingsTab,
+  },
+  {
+    id: "code",
+    label: "Code",
+    description: "Pull requests and repositories",
+    icon: Code,
+    component: ProjectCode,
+  },
   // {
   //   id: "meetings",
   //   label: "Meetings",

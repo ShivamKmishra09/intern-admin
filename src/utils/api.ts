@@ -1,5 +1,5 @@
 const baseUrl = import.meta.env.VITE_APP_BASE_URL;
-const sandboxBaseUrl = import.meta.env.VITE_SANDBOX_BASE__URL;
+const sandboxBaseUrl = import.meta.env.VITE_SANDBOX_BASE_URL;
 
 const serviceUrls = {
   // flexAdmin: `${baseUrl}/api/v1`,
@@ -44,6 +44,7 @@ export const routes = {
     },
     project: {
       getProject: `${serviceUrls.flexAdmin}/project/overview/:projectId`,
+      getProjectMeetings: `${serviceUrls.flexAdmin}/project/:projectId/meetings/paginated`,
     },
     todo: {
       createTodo: `${serviceUrls.flexAdmin}/todos/todo`,

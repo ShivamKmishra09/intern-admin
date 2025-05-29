@@ -1,34 +1,35 @@
 import React from "react";
 import PullRequestCard from "./PullRequestCard";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import EmptyPullRequests from "./EmptyPullRequests";
+// import EmptyPullRequests from "./EmptyPullRequests";
 import { PullRequestTabContentProps } from "@/constraints/types/project-types";
+import PaginatedList from "@/components/common/lists/PaginatedList";
+import { BoxSkeleton } from "@trumio/trumio-design-system";
 
 const PullRequestTabContent: React.FC<PullRequestTabContentProps> = ({
-  pullRequests,
-  emptyIcon,
-  emptyMessage,
-  searchTerm,
-  filterAuthor,
-  clearFilters,
+  loadMore,
+  reset,
 }) => {
+  const renderPullRequest = (pr: any) => (
+    <PullRequestCard key={pr.id} pullRequest={pr} />
+  );
+
+  const loader = (
+    <div className="flex flex-col gap-2">
+      {[...Array(2)].map((_, idx) => (
+        <BoxSkeleton key={idx} className="h-24 w-full rounded-lg" />
+      ))}
+    </div>
+  );
+
   return (
-    <ScrollArea className="max-h-[600px]">
-      <div className="space-y-4 pr-4">
-        {pullRequests.length > 0 ? (
-          pullRequests.map((pr) => (
-            <PullRequestCard key={pr.id} pullRequest={pr} />
-          ))
-        ) : (
-          <EmptyPullRequests
-            icon={emptyIcon}
-            message={emptyMessage}
-            hasFilters={!!(searchTerm || filterAuthor)}
-            clearFilters={clearFilters}
-          />
-        )}
-      </div>
-    </ScrollArea>
+    <PaginatedList
+      renderItem={renderPullRequest}
+      loadMore={loadMore}
+      pageSize={10}
+      loader={loader}
+      className="p-2"
+      reset={reset} // You might want to control this with a state variable
+    />
   );
 };
 

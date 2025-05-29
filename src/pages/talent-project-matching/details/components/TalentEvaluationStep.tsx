@@ -1,89 +1,100 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Search, AlertTriangle, CheckCircle } from "react-feather";
-import PrimaryButton from "@/components/common/buttons/PrimaryButton";
-import { Progress } from "@/components/ui/progress";
-import { Badge } from "@/components/ui/badge";
-import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
-
-interface Talent {
-  id: number;
-  name: string;
-  email: string;
-  skills: string[];
-  resumeScore?: number;
-  assessmentScore?: number;
-  finalScore?: number;
-  evaluationStatus?: "pending" | "in_progress" | "completed" | "error";
-  errorMessage?: string;
-}
+import { Search } from "react-feather";
+import { useTpmStore } from "@/stores/tpm-store";
+import { fetchTalentsByWorkflowId } from "@/actions/tpm-actions";
+import { showToastMessage } from "@/utils/core-utils";
+import { ToastType } from "@/constraints/enums/core-enums";
+import { BoxSkeleton } from "@trumio/trumio-design-system";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { TalentEvaluationStatus } from "@/constraints/enums/tpm-enums";
+import { debounce } from "lodash";
+import TalentEvaluationContent from "./evaluation/TalentEvaluationContent";
+import TalentAccordionHeader from "./evaluation/TalentAccordionHeader";
 
 interface TalentEvaluationStepProps {
-  talents: Talent[];
-  onFormTeams: () => void;
+  workflowId: string;
+  selectedTalents: string[];
 }
 
+const POLLING_INTERVAL = 5000; // 5 seconds
+const DEBOUNCE_DELAY = 300; // 300ms for search debounce
+
 const TalentEvaluationStep: React.FC<TalentEvaluationStepProps> = ({
-  talents,
-  onFormTeams,
+  workflowId,
 }) => {
   const [searchQuery, setSearchQuery] = useState("");
-  const [manualScore, setManualScore] = useState<{ [key: number]: number }>({});
+  const [isLoading, setIsLoading] = useState(true);
+  const [openAccordion, setOpenAccordion] = useState<string | undefined>(
+    undefined
+  );
+  const { talents, setTalents } = useTpmStore();
 
-  const filteredTalents = talents.filter(
-    (talent) =>
-      talent.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      talent.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      talent.skills.some((skill) =>
-        skill.toLowerCase().includes(searchQuery.toLowerCase())
-      )
+  const loadTalents = useCallback(async () => {
+    if (!workflowId) {
+      showToastMessage(ToastType.ERROR, "Workflow ID is required");
+      return;
+    }
+
+    try {
+      const data = await fetchTalentsByWorkflowId(workflowId);
+      setTalents(data);
+    } catch (error) {
+      console.error("Failed to load talents:", error);
+      showToastMessage(ToastType.ERROR, "Failed to load talents");
+    } finally {
+      setIsLoading(false);
+    }
+  }, [workflowId, setTalents]);
+
+  // Debounced search handler
+  const debouncedSearch = useMemo(
+    () => debounce((value: string) => setSearchQuery(value), DEBOUNCE_DELAY),
+    []
   );
 
-  const getEvaluationStatus = (talent: Talent) => {
-    switch (talent.evaluationStatus) {
-      case "pending":
-        return (
-          <Badge variant="secondary" className="bg-gray-100 text-gray-600">
-            Pending
-          </Badge>
-        );
-      case "in_progress":
-        return (
-          <Badge variant="secondary" className="bg-blue-100 text-blue-600">
-            In Progress
-          </Badge>
-        );
-      case "completed":
-        return (
-          <Badge variant="secondary" className="bg-green-100 text-green-600">
-            Completed
-          </Badge>
-        );
-      case "error":
-        return (
-          <Badge variant="secondary" className="bg-red-100 text-red-600">
-            Error
-          </Badge>
-        );
-      default:
-        return null;
-    }
-  };
+  useEffect(() => {
+    loadTalents();
+  }, [loadTalents]);
 
-  const handleManualScoreChange = (talentId: number, score: string) => {
-    const numericScore = parseInt(score);
-    if (!isNaN(numericScore) && numericScore >= 0 && numericScore <= 100) {
-      setManualScore((prev) => ({ ...prev, [talentId]: numericScore }));
-    }
-  };
+  useEffect(() => {
+    const hasInProgressEvaluations = talents.some(
+      (talent) =>
+        talent.metadata?.evaluation?.status ===
+        TalentEvaluationStatus.IN_PROGRESS
+    );
 
-  const allEvaluationsCompleted = talents.every(
-    (talent) =>
-      talent.evaluationStatus === "completed" ||
-      (talent.evaluationStatus === "error" && manualScore[talent.id])
+    if (!hasInProgressEvaluations) return;
+
+    const pollInterval = setInterval(loadTalents, POLLING_INTERVAL);
+    return () => clearInterval(pollInterval);
+  }, [talents, loadTalents]);
+
+  const filteredTalents = useMemo(
+    () =>
+      talents.filter(
+        (talent) =>
+          talent.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          talent.identifier.toLowerCase().includes(searchQuery.toLowerCase())
+      ),
+    [talents, searchQuery]
   );
+
+  if (isLoading) {
+    return (
+      <div className="flex flex-col gap-y-4">
+        {Array.from({ length: 10 }).map((_, index) => (
+          <BoxSkeleton key={index} className="h-40 w-full" />
+        ))}
+      </div>
+    );
+  }
 
   return (
     <Card className="shadow-sm border-0">
@@ -92,122 +103,50 @@ const TalentEvaluationStep: React.FC<TalentEvaluationStepProps> = ({
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
-          <div className="flex items-center gap-4">
-            <div className="relative flex-1">
-              <Search
-                className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
-                size={16}
-              />
-              <Input
-                placeholder="Search talents by name, email, or skills..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-9"
-              />
-            </div>
+          <div className="relative">
+            <Search
+              className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
+              size={16}
+            />
+            <Input
+              placeholder="Search talents by name or identifier..."
+              onChange={(e) => debouncedSearch(e.target.value)}
+              className="pl-9"
+            />
           </div>
 
-          <div className="space-y-2 max-h-[400px] overflow-y-auto">
-            {filteredTalents.map((talent) => (
-              <div
-                key={talent.id}
-                className="p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
-              >
-                <div className="flex justify-between items-start mb-3">
-                  <div>
-                    <p className="font-medium">{talent.name}</p>
-                    <p className="text-sm text-gray-500">{talent.email}</p>
-                  </div>
-                  {getEvaluationStatus(talent)}
-                </div>
-
-                {talent.evaluationStatus === "in_progress" && (
-                  <div className="space-y-2">
-                    <Progress value={75} className="h-2" />
-                    <p className="text-sm text-gray-500 text-right">75%</p>
-                  </div>
-                )}
-
-                {talent.evaluationStatus === "error" && (
-                  <div className="space-y-3">
-                    <Alert variant="destructive">
-                      <AlertTriangle className="text-red-600" size={16} />
-                      <AlertTitle>Evaluation Failed</AlertTitle>
-                      <AlertDescription>{talent.errorMessage}</AlertDescription>
-                    </Alert>
-                    <div className="flex items-center gap-3">
-                      <Input
-                        type="number"
-                        min={0}
-                        max={100}
-                        placeholder="Enter manual score"
-                        value={manualScore[talent.id] || ""}
-                        onChange={(e) =>
-                          handleManualScoreChange(talent.id, e.target.value)
-                        }
-                        className="w-32"
-                      />
-                      <Button
-                        variant="outline"
-                        onClick={() =>
-                          setManualScore((prev) => {
-                            const newScores = { ...prev };
-                            delete newScores[talent.id];
-                            return newScores;
-                          })
-                        }
-                      >
-                        Clear
-                      </Button>
-                    </div>
-                  </div>
-                )}
-
-                {talent.evaluationStatus === "completed" && (
-                  <div className="grid grid-cols-3 gap-4 mt-2">
-                    <div className="space-y-1">
-                      <p className="text-sm text-gray-500">Resume Score</p>
-                      <p className="text-lg font-medium">
-                        {talent.resumeScore}%
-                      </p>
-                    </div>
-                    <div className="space-y-1">
-                      <p className="text-sm text-gray-500">Assessment Score</p>
-                      <p className="text-lg font-medium">
-                        {talent.assessmentScore}%
-                      </p>
-                    </div>
-                    <div className="space-y-1">
-                      <p className="text-sm text-gray-500">Final Score</p>
-                      <p className="text-lg font-medium">
-                        {talent.finalScore}%
-                      </p>
-                    </div>
-                  </div>
-                )}
+          <div className="space-y-2">
+            {filteredTalents.length === 0 ? (
+              <div className="text-center py-8 text-gray-500">
+                No talents found
               </div>
-            ))}
-          </div>
-
-          <div className="flex justify-between items-center pt-4">
-            <div className="flex items-center gap-2">
-              {allEvaluationsCompleted ? (
-                <CheckCircle className="text-green-500" size={16} />
-              ) : (
-                <AlertTriangle className="text-yellow-500" size={16} />
-              )}
-              <p className="text-sm text-gray-500">
-                {allEvaluationsCompleted
-                  ? "All evaluations completed"
-                  : "Some evaluations are still in progress"}
-              </p>
-            </div>
-            <PrimaryButton
-              onClick={onFormTeams}
-              disabled={!allEvaluationsCompleted}
-            >
-              Form Teams
-            </PrimaryButton>
+            ) : (
+              <Accordion
+                type="single"
+                collapsible
+                className="w-full"
+                value={openAccordion}
+                onValueChange={setOpenAccordion}
+              >
+                {filteredTalents.map((talent) => (
+                  <AccordionItem
+                    key={talent.id}
+                    value={talent.id}
+                    className="border-b border-gray-200"
+                  >
+                    <AccordionTrigger className="hover:no-underline">
+                      <TalentAccordionHeader
+                        talent={talent}
+                        isOpen={openAccordion === talent.id}
+                      />
+                    </AccordionTrigger>
+                    <AccordionContent>
+                      <TalentEvaluationContent talent={talent} />
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            )}
           </div>
         </div>
       </CardContent>

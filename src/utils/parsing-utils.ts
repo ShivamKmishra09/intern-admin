@@ -9,7 +9,6 @@ import {
 import { Roles } from "@/constraints/types/core-types";
 import { decimalToPercentage } from "@/utils/miscellaneous-utils";
 import { mockTenants } from "@/mocks/core-mocks";
-import { ProjectListItem } from "@/constraints/types/project-types";
 import { mockProjects } from "@/mocks/project-mocks";
 import { UserAccountStatus } from "@/constraints/enums/core-enums";
 import {
@@ -18,7 +17,11 @@ import {
   MilestoneSubmission,
   TeamMember,
   ProjectTodo,
+  ScrumMeeting,
+  PullRequest,
+  ProjectListItem,
 } from "@/constraints/types/project-types";
+import { TalentEvaluationStatus } from "@/constraints/enums/tpm-enums";
 
 /**
  * Parses raw user details into a UserDetails object.
@@ -471,6 +474,9 @@ export const parseTalent = (talent: any): Talent => {
     identifier: talent.identifier,
     resumeFileKey: talent.resume_file_key,
     result: {
+      score: talent.result?.score,
+      assessmentScore: talent.result?.assessment_score,
+      resumeScore: talent.result?.resume_score,
       assessmentResult: {
         name: talent.result.assessment_result.name,
         sections: talent.result.assessment_result.sections.map(
@@ -480,8 +486,29 @@ export const parseTalent = (talent: any): Talent => {
           })
         ),
       },
+      resumeResult: talent.result?.resume_result && {
+        competencies: talent.result.resume_result.competencies?.map(
+          (competency: any) => ({
+            name: competency.name,
+            score: competency.score,
+          })
+        ),
+      },
     },
     workflowId: talent.workflow_id,
+    metadata: {
+      evaluation: {
+        status:
+          talent?.metadata?.evaluation?.status ??
+          TalentEvaluationStatus.PENDING,
+        error: talent?.metadata?.evaluation?.error,
+        promptTokens: talent?.metadata?.evaluation?.prompt_tokens,
+        completionTokens: talent?.metadata?.evaluation?.completion_tokens,
+        totalTokens: talent?.metadata?.evaluation?.total_tokens,
+        cost: talent?.metadata?.evaluation?.cost,
+        evaluatedAt: talent?.metadata?.evaluation?.evaluated_at,
+      },
+    },
   };
 };
 
@@ -490,6 +517,136 @@ export const parseTalents = (response: any): TalentResponse => {
     data: response.data.map((talent: any) => parseTalent(talent)),
     status: response.status,
   };
+};
+
+export const parseScrumMeetings = (meetingsData: any[]): ScrumMeeting[] => {
+  if (!meetingsData || !Array.isArray(meetingsData)) {
+    return [];
+  }
+
+  return meetingsData.map((meeting: any) => ({
+    id: meeting._id,
+    title: meeting.title,
+    date: meeting.start_time
+      ? new Date(meeting.start_time).toISOString().split("T")[0]
+      : "",
+    startTime: meeting.start_time || "",
+    endTime: meeting.end_time || "",
+    type: meeting.trigger || "meeting_end",
+    participants: Array.isArray(meeting.participants)
+      ? meeting.participants.map((participant: any) => ({
+          name: participant.name,
+          email: participant.email,
+          firstName: participant.first_name,
+          lastName: participant.last_name,
+        }))
+      : [],
+    summary: meeting.summary || "",
+    actionItems: Array.isArray(meeting.action_items)
+      ? meeting.action_items.map((item: any) => ({
+          text: item.text,
+        }))
+      : [],
+    sessionId: meeting.session_id || "",
+    trigger: meeting.trigger || "",
+    owner: {
+      name: meeting.owner?.name || "",
+      email: meeting.owner?.email,
+      firstName: meeting.owner?.first_name,
+      lastName: meeting.owner?.last_name,
+    },
+    keyQuestions: Array.isArray(meeting.key_questions)
+      ? meeting.key_questions.map((question: any) => ({
+          text: question.text,
+        }))
+      : [],
+    topics: Array.isArray(meeting.topics)
+      ? meeting.topics.map((topic: any) => ({
+          text: topic.text,
+        }))
+      : [],
+    reportUrl: meeting.report_url || "",
+    chapterSummaries: Array.isArray(meeting.chapter_summaries)
+      ? meeting.chapter_summaries.map((chapter: any) => ({
+          title: chapter.title,
+          description: chapter.description,
+          topics: Array.isArray(chapter.topics)
+            ? chapter.topics.map((topic: any) => ({
+                text: topic.text,
+              }))
+            : [],
+        }))
+      : [],
+    transcript: {
+      speakerBlocks: Array.isArray(meeting.transcript?.speaker_blocks)
+        ? meeting.transcript.speaker_blocks.map((block: any) => ({
+            startTime: block.start_time,
+            endTime: block.end_time,
+            speaker: {
+              name: block.speaker?.name || "",
+            },
+            words: block.words || "",
+          }))
+        : [],
+      speakers: Array.isArray(meeting.transcript?.speakers)
+        ? meeting.transcript.speakers.map((speaker: any) => ({
+            name: speaker.name,
+          }))
+        : [],
+    },
+    projectId: meeting.project_id || "",
+    createdAt: meeting.created_at || 0,
+    updatedAt: meeting.updated_at || 0,
+    isDeleted: meeting.is_deleted || false,
+  }));
+};
+
+export const parsePullRequests = (prListData: any): PullRequest[] => {
+  if (!prListData || !Array.isArray(prListData)) {
+    return [];
+  }
+
+  // Assuming prListData is the "data" array from the mock
+  const allResults = prListData.reduce((acc: any[], curr: any) => {
+    return acc.concat(curr.results);
+  }, []);
+
+  return allResults.map((pr: any) => ({
+    id: pr._id,
+    title: pr.title,
+    number: pr.number,
+    url: pr.url,
+    createdAt: pr.pr_created_at,
+    status: pr.state,
+    author: pr.github_user,
+    llmAnalysis:
+      pr.github_llm_analysis && pr.github_llm_analysis.length > 0
+        ? {
+            timestamp: {
+              $date: pr.github_llm_analysis[0].timestamp,
+            },
+            metadata: {
+              analysedAt: pr.github_llm_analysis[0].metadata.analysed_at,
+              llmMetrics: pr.github_llm_analysis[0].metadata.llm_metrics || [],
+              llmSummary: {
+                estimatedEffortToReview:
+                  pr.github_llm_analysis[0].metadata.llm_summary
+                    ?.estimated_effort_to_review ?? 0,
+                keyIssuesToReview:
+                  pr.github_llm_analysis[0].metadata.llm_summary
+                    ?.key_issues_to_review ?? [],
+                score:
+                  pr.github_llm_analysis[0].metadata.llm_summary?.score ?? "0",
+                securityConcerns:
+                  pr.github_llm_analysis[0].metadata.llm_summary
+                    ?.security_concerns ?? "No",
+              },
+              overall_summary:
+                pr.github_llm_analysis[0].metadata.overall_summary || "",
+            },
+          }
+        : undefined,
+  }));
 };
 
 /**

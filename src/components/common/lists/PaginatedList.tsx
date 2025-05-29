@@ -35,6 +35,7 @@ function PaginatedList<T>({
   loader = <GenericSpinner className="size-10" />,
   className,
   reset,
+  emptyComponent,
 }: {
   renderItem: (item: T) => React.ReactNode;
   loadMore: (page: number, pageSize: number) => Promise<ParsedPaginatedData<T>>;
@@ -42,6 +43,7 @@ function PaginatedList<T>({
   loader?: React.ReactNode;
   className?: string;
   reset?: boolean;
+  emptyComponent?: React.ReactNode;
 }) {
   /** Default metadata state for pagination */
   const DEFAULT_METADATA: PaginationMetadata = {
@@ -101,6 +103,14 @@ function PaginatedList<T>({
 
   // Initial data load
   useEffect(() => {
+    setData([]);
+    setMetadata({
+      currentPage: 0,
+      pageSize,
+      totalRecords: 0,
+      hasNextPage: true,
+    });
+    setIsLoading(false);
     fetchData();
   }, []);
 
@@ -124,9 +134,13 @@ function PaginatedList<T>({
         <div key={index}>{renderItem(item)}</div>
       ))}
       {isLoading && <div className="p-4">{loader}</div>}
-      {!isLoading && !data.length && (
-        <div className="p-4 text-center text-gray-500">No items found.</div>
-      )}
+      {!isLoading &&
+        !data.length &&
+        (emptyComponent ? (
+          <>{emptyComponent}</>
+        ) : (
+          <div className="p-4 text-center text-gray-500">No items found.</div>
+        ))}
       {data.length > 0 && !metadata.hasNextPage && (
         <div className="p-4 text-center text-gray-500">
           No more items to load.
