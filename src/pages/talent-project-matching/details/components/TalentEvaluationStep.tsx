@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Search, RefreshCw, Loader } from "react-feather";
+import { Search, RefreshCw, Loader, LogIn } from "react-feather";
 import { useTpmStore } from "@/stores/tpm-store";
 import { fetchTalentsByWorkflowId } from "@/actions/tpm-actions";
 import { showToastMessage } from "@/utils/core-utils";
@@ -21,11 +21,13 @@ import { debounce } from "lodash";
 import TalentEvaluationContent from "./evaluation/TalentEvaluationContent";
 import TalentAccordionHeader from "./evaluation/TalentAccordionHeader";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
-import SecondaryButton from "@/components/common/buttons/SecondaryButton";
+import classNames from "classnames";
 import {
   startTeamFormationProcess,
   fetchWorkflowDetails,
 } from "@/actions/tpm-actions";
+import { ArrowRight, Loader2 } from "lucide-react";
+import TextButton from "@/components/common/buttons/TextButton";
 
 interface TalentEvaluationStepProps {
   workflowId: string;
@@ -49,6 +51,7 @@ const TalentEvaluationStep: React.FC<TalentEvaluationStepProps> = ({
     undefined
   );
   const { talents, setTalents } = useTpmStore();
+  const [isExportLoading, setIsExportLoading] = useState(false);
 
   const loadTalents = useCallback(async () => {
     if (!workflowId) {
@@ -128,44 +131,90 @@ const TalentEvaluationStep: React.FC<TalentEvaluationStepProps> = ({
   if (isLoading) {
     return (
       <div className="flex flex-col gap-y-4">
+        <div className="flex justify-between">
+          <BoxSkeleton className="h-8 w-40" />
+          <BoxSkeleton className="h-8 w-40" />
+        </div>
+        <BoxSkeleton className="h-8 w-full" />
         {Array.from({ length: 10 }).map((_, index) => (
-          <BoxSkeleton key={index} className="h-40 w-full" />
+          <div key={index} className="flex flex-col shadow-card p-6 gap-y-2">
+            <div className="flex justify-between">
+              <BoxSkeleton className="h-4 w-60" />
+              <BoxSkeleton className="h-4 w-60" />
+            </div>
+            <BoxSkeleton className="h-4 w-3/5" />
+          </div>
         ))}
       </div>
     );
   }
 
+  const exportResults = async () => {
+    setIsExportLoading(true);
+    try {
+      // TODO
+    } catch (error) {
+      console.error("Failed to export results:", error);
+      showToastMessage(ToastType.ERROR, "Failed to export results");
+    } finally {
+      setIsExportLoading(false);
+    }
+  };
+
   return (
     <Card className="shadow-sm border-0">
       <CardHeader className="flex flex-row items-center justify-between">
-        <CardTitle>Talent Evaluation Results</CardTitle>
-        <div className="flex items-center gap-3">
-          <SecondaryButton
-            onClick={handleRefresh}
-            disabled={isRefreshing}
-            className="gap-2"
+        <div className="flex items-center gap-2">
+          <CardTitle>Talent Evaluation Results</CardTitle>
+          <div
+            onClick={() => !isRefreshing && handleRefresh()}
+            className={classNames(
+              "gap-2 text-primary p-2 rounded-md transition-colors cursor-pointer hover:bg-primary-light",
+              {
+                "bg-primary-light/50 text-primary/50": isRefreshing,
+              }
+            )}
           >
             {isRefreshing ? (
-              <>
-                <Loader className="h-4 w-4 animate-spin" />
-                Refreshing...
-              </>
+              <Loader size={16} className="animate-spin" />
             ) : (
-              <>
-                <RefreshCw className="h-4 w-4" />
-                Refresh Status
-              </>
+              <RefreshCw size={16} />
             )}
-          </SecondaryButton>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3">
           {workflowStatus === WorkflowStatus.EVALUATION_COMPLETED &&
             allEvaluationsCompleted && (
-              <PrimaryButton
-                onClick={handleStartTeamFormation}
-                disabled={isStartingTeamFormation}
-                className="gap-2"
-              >
-                {isStartingTeamFormation ? <>Starting...</> : "Form Teams"}
-              </PrimaryButton>
+              <div className="flex items-center gap-2">
+                <TextButton
+                  text="Export Results"
+                  onClick={exportResults}
+                  disabled={isExportLoading}
+                  iconPosition="right"
+                  icon={
+                    isExportLoading ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <LogIn className="h-4 w-4" />
+                    )
+                  }
+                />
+                <PrimaryButton
+                  onClick={handleStartTeamFormation}
+                  disabled={isStartingTeamFormation}
+                  className="gap-2"
+                >
+                  {isStartingTeamFormation ? (
+                    <>Starting...</>
+                  ) : (
+                    <>
+                      Form Teams
+                      <ArrowRight size={16} />
+                    </>
+                  )}
+                </PrimaryButton>
+              </div>
             )}
         </div>
       </CardHeader>
