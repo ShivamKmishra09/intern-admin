@@ -119,3 +119,8 @@ export type TenantUser = {
   updatedAt: number;
   userType: string;
 };
+
+export type AvatarPresignedUrl = {
+  uploadUrl: string;
+  fileKey: string;
+};

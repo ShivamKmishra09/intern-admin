@@ -7,6 +7,7 @@ import {
   parseTenantUsers,
   convertToUserUpdateRequest,
   convertToTenantCreateRequest,
+  parseAvatarPresignedUrl,
 } from "@/utils/parsing-utils";
 import { ParsedPaginatedData } from "@/constraints/types/core-types";
 import axios from "axios";
@@ -94,9 +95,6 @@ export const createTenantService = async (tenantData: {
       payload,
       config
     );
-    if (response.status !== 200) {
-      console.error(response.data);
-    }
     return parseTenant(response.data.data);
   } catch (error) {
     handleError(
@@ -293,6 +291,11 @@ export const getTenantUsersService = async (
   }
 };
 
+/**
+ * Retrieves blob SAS token parameters.
+ * @returns A Promise that resolves to the blob SAS token parameters.
+ * @throws {Error} If the blob SAS token retrieval fails or an unexpected error occurs.
+ */
 export const getBlobSasTokenParamsService = async () => {
   const config = { withCredentials: true };
   try {
@@ -309,6 +312,55 @@ export const getBlobSasTokenParamsService = async () => {
     handleError(
       error as Error,
       "An unexpected error occurred while fetching blob SAS token parameters"
+    );
+  }
+};
+
+/**
+ * Edits a user's profile information.
+ * @param editData - The data to update (name, fileKey)
+ * @returns The Axios response or undefined if an error occurs
+ */
+export const editProfileService = async (editData: {
+  name?: string;
+  fileKey?: string;
+}) => {
+  const config = { withCredentials: true };
+  try {
+    const response = await axios.put(
+      routes.flexAdmin.user.editUserProfile,
+      {
+        name: editData.name,
+        file_key: editData.fileKey,
+      },
+      config
+    );
+    return response;
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while editing profile"
+    );
+  }
+};
+
+/**
+ * Gets a signed URL or parameters for uploading a user avatar.
+ * @param fileName - The name of the file to upload
+ * @returns The Axios response or undefined if an error occurs
+ */
+export const uploadAvatarService = async (fileName: string) => {
+  const config = { withCredentials: true, params: { filename: fileName } };
+  try {
+    const response = await axios.get(
+      routes.flexAdmin.user.uploadAvatar,
+      config
+    );
+    return parseAvatarPresignedUrl(response.data.data);
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while uploading avatar"
     );
   }
 };

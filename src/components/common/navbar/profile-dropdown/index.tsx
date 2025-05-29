@@ -129,7 +129,7 @@ export default function ProfileDropdown() {
                 <div className="flex flex-row items-center gap-x-3.5">
                   <GenericAvatar
                     name={`${userDetails.name}`}
-                    // imageUri={userDetails.imageUri}
+                    imageUri={userDetails.logo}
                     size="sm"
                   />
                   <div>

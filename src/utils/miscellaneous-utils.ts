@@ -87,7 +87,16 @@ export const addQueryParams = (
 ): string => {
   if (!url) return "";
 
-  const urlObj = new URL(url);
+  let urlObj: URL;
+  try {
+    // Use window.location.origin as base for relative URLs
+    urlObj = new URL(url, window.location.origin);
+  } catch (e) {
+    // If url is still invalid, return as is or empty string
+    console.error("Invalid URL passed to addQueryParams:", url, e);
+    return url;
+  }
+
   Object.entries(params).forEach(([key, value]) => {
     urlObj.searchParams.append(key, value);
   });

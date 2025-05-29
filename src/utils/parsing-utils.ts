@@ -1,4 +1,8 @@
-import { TenantDetails, UserDetails } from "@/constraints/types/core-types";
+import {
+  AvatarPresignedUrl,
+  TenantDetails,
+  UserDetails,
+} from "@/constraints/types/core-types";
 import {
   TpmWorkflow,
   CreateWorkflowPayload,
@@ -723,5 +727,12 @@ export const parseTeamFormationResponse = (
       },
     })),
     status: response.status,
+  };
+};
+
+export const parseAvatarPresignedUrl = (response: any): AvatarPresignedUrl => {
+  return {
+    uploadUrl: response.upload_url,
+    fileKey: response.file_key,
   };
 };
