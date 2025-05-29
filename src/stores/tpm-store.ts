@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { Talent } from "@/constraints/types/tpm-types";
+import { Talent, TpmWorkflow } from "@/constraints/types/tpm-types";
 
 interface TalentStatus {
   status: "IN_PROGRESS" | "COMPLETED" | "FAILED";
@@ -10,14 +10,18 @@ interface TalentStatus {
 interface TpmStore {
   talents: Talent[];
   talentStatuses: Record<string, TalentStatus>;
+  workflow: TpmWorkflow | null;
   setTalents: (talents: Talent[]) => void;
   clearTalents: () => void;
   updateTalentStatus: (talentId: string, status: TalentStatus) => void;
+  setWorkflow: (workflow: TpmWorkflow) => void;
+  clearWorkflow: () => void;
 }
 
 export const useTpmStore = create<TpmStore>((set) => ({
   talents: [],
   talentStatuses: {},
+  workflow: null,
   setTalents: (talents) => set({ talents }),
   clearTalents: () => set({ talents: [], talentStatuses: {} }),
   updateTalentStatus: (talentId, status) =>
@@ -27,4 +31,6 @@ export const useTpmStore = create<TpmStore>((set) => ({
         [talentId]: status,
       },
     })),
+  setWorkflow: (workflow) => set({ workflow }),
+  clearWorkflow: () => set({ workflow: null }),
 }));

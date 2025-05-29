@@ -103,6 +103,9 @@ const TalentSelectionStep: React.FC<TalentSelectionStepProps> = ({
     <Card className="shadow-sm border-0">
       <CardHeader>
         <CardTitle>Select Talents for Evaluation</CardTitle>
+        <p className="text-sm text-gray-500">
+          {selectedTalents.length} talents selected
+        </p>
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
@@ -119,11 +122,17 @@ const TalentSelectionStep: React.FC<TalentSelectionStepProps> = ({
                 className="pl-9"
               />
             </div>
-            <SecondaryButton onClick={handleSelectAll}>
+            <SecondaryButton onClick={handleSelectAll} disabled>
               {selectedTalents.length === filteredTalents.length
                 ? "Deselect All"
                 : "Select All"}
             </SecondaryButton>
+            <PrimaryButton
+              onClick={handleStartEvaluation}
+              disabled={selectedTalents.length === 0 || isStartingEvaluation}
+            >
+              {isStartingEvaluation ? "Starting..." : "Start Evaluation"}
+            </PrimaryButton>
           </div>
 
           <div className="space-y-2">
@@ -142,6 +151,7 @@ const TalentSelectionStep: React.FC<TalentSelectionStepProps> = ({
                       checked={selectedTalents.includes(talent.id)}
                       onCheckedChange={() => handleTalentSelect(talent.id)}
                       className="text-white size-5"
+                      disabled
                     />
                     <div>
                       <p className="font-medium">{talent.name}</p>
@@ -153,18 +163,6 @@ const TalentSelectionStep: React.FC<TalentSelectionStepProps> = ({
                 </div>
               ))
             )}
-          </div>
-
-          <div className="flex justify-between items-center pt-4">
-            <p className="text-sm text-gray-500">
-              {selectedTalents.length} talents selected
-            </p>
-            <PrimaryButton
-              onClick={handleStartEvaluation}
-              disabled={selectedTalents.length === 0 || isStartingEvaluation}
-            >
-              {isStartingEvaluation ? "Starting..." : "Start Evaluation"}
-            </PrimaryButton>
           </div>
         </div>
       </CardContent>

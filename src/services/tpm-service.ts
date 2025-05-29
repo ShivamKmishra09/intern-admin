@@ -134,6 +134,12 @@ export const getWorkflowById = async (
   }
 };
 
+/**
+ * Creates a new workflow.
+ * @param payload The workflow creation payload
+ * @returns A Promise that resolves to undefined on success
+ * @throws {Error} If the workflow creation fails or an unexpected error occurs.
+ */
 export const createWorkflow = async (
   payload: CreateWorkflowPayload
 ): Promise<undefined> => {
@@ -185,6 +191,12 @@ export const getPullRequestAnalytics = async (
   }
 };
 
+/**
+ * Gets a pre-signed URL for uploading a file.
+ * @param fileName The name of the file to upload
+ * @returns A Promise that resolves to the upload URL data
+ * @throws {Error} If getting the upload URL fails or an unexpected error occurs.
+ */
 export const getWorkflowUploadUrl = async (fileName: string) => {
   const config = {
     withCredentials: true,
@@ -204,6 +216,12 @@ export const getWorkflowUploadUrl = async (fileName: string) => {
   }
 };
 
+/**
+ * Fetches talents associated with a workflow.
+ * @param workflowId The ID of the workflow to fetch talents for
+ * @returns A Promise that resolves to the talent response data
+ * @throws {Error} If fetching talents fails or an unexpected error occurs.
+ */
 export const getTalentsByWorkflowId = async (
   workflowId: string
 ): Promise<TalentResponse> => {
@@ -229,6 +247,13 @@ export const getTalentsByWorkflowId = async (
   }
 };
 
+/**
+ * Starts the evaluation process for selected talents in a workflow.
+ * @param workflowId The ID of the workflow
+ * @param selectedTalentIds Array of talent IDs to evaluate
+ * @returns A Promise that resolves to void on success
+ * @throws {Error} If starting evaluation fails or an unexpected error occurs.
+ */
 export const startEvaluation = async (
   workflowId: string,
   selectedTalentIds: string[]
@@ -252,6 +277,12 @@ export const startEvaluation = async (
   }
 };
 
+/**
+ * Starts the team formation process for a workflow.
+ * @param workflowId The ID of the workflow
+ * @returns A Promise that resolves to void on success
+ * @throws {Error} If starting team formation fails or an unexpected error occurs.
+ */
 export const startTeamFormation = async (workflowId: string): Promise<void> => {
   const config = {
     withCredentials: true,
@@ -272,6 +303,12 @@ export const startTeamFormation = async (workflowId: string): Promise<void> => {
   }
 };
 
+/**
+ * Fetches team formation results for a workflow.
+ * @param workflowId The ID of the workflow
+ * @returns A Promise that resolves to the team formation response data
+ * @throws {Error} If fetching team formation results fails or an unexpected error occurs.
+ */
 export const fetchTeamFormationResults = async (
   workflowId: string
 ): Promise<TeamFormationResponse> => {

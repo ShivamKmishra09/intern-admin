@@ -30,11 +30,11 @@ import {
   getWorkflowStatusColor,
   getWorkflowStatusLabel,
 } from "@/static/content/tpm-content";
-import { getWorkflowById } from "@/services/tpm-service";
-import { TpmWorkflow } from "@/constraints/types/tpm-types";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
 import GenericSpinner from "@/components/common/spinners/GenericSpinner";
+import { fetchWorkflowDetails } from "@/actions/tpm-actions";
+import { useTpmStore } from "@/stores/tpm-store";
 
 // --- Types --------------------------------------------------------
 
@@ -190,12 +190,14 @@ const WorkflowConfigCard: React.FC<{
                 </div>
               </div>
             </div>
-            <Badge
-              variant="outline"
-              className={`text-xs ${getWorkflowStatusColor(status)}`}
-            >
-              {getWorkflowStatusLabel(status)}
-            </Badge>
+            {status !== WorkflowStatus.CREATED && (
+              <Badge
+                variant="outline"
+                className={`text-xs ${getWorkflowStatusColor(status)}`}
+              >
+                {getWorkflowStatusLabel(status)}
+              </Badge>
+            )}
           </div>
         </div>
       </CardHeader>
@@ -360,8 +362,9 @@ const TpmWorkflowDetailsPage: React.FC = () => {
   const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState(1);
   const [selectedTalents, setSelectedTalents] = useState<string[]>([]);
-  const [workflow, setWorkflow] = useState<TpmWorkflow | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const { workflow } = useTpmStore();
   const [teams] = useState<Team[]>([
     {
       id: 1,
@@ -500,6 +503,7 @@ const TpmWorkflowDetailsPage: React.FC = () => {
       case WorkflowStatus.EVALUATION_COMPLETED:
         return 2;
       case WorkflowStatus.TEAM_FORMATION_IN_PROGRESS:
+      case WorkflowStatus.TEAM_FORMATION_FAILED:
       case WorkflowStatus.TEAM_FORMATION_COMPLETED:
         return 3;
       case WorkflowStatus.PROJECT_ALLOCATION_IN_PROGRESS:
@@ -510,35 +514,40 @@ const TpmWorkflowDetailsPage: React.FC = () => {
     }
   };
 
+  const loadWorkflowDetails = async () => {
+    if (!workflowId) {
+      showToastMessage(ToastType.ERROR, "Workflow ID not found");
+      navigate(routes.tpmWorkflows.path);
+      return;
+    }
+
+    try {
+      const workflowData = await fetchWorkflowDetails(workflowId);
+      if (workflowData) {
+        setCurrentStep(
+          getStepFromStatus(workflowData.status as WorkflowStatus)
+        );
+      } else {
+        showToastMessage(ToastType.ERROR, "Workflow not found");
+        navigate(routes.tpmWorkflows.path);
+      }
+    } catch (error) {
+      showToastMessage(ToastType.ERROR, "Failed to fetch workflow details");
+      navigate(routes.tpmWorkflows.path);
+    } finally {
+      setIsLoading(false);
+      setIsRefreshing(false);
+    }
+  };
+
   useEffect(() => {
-    const fetchWorkflow = async () => {
-      if (!workflowId) {
-        showToastMessage(ToastType.ERROR, "Workflow ID not found");
-        navigate(routes.tpmWorkflows.path);
-        return;
-      }
-
-      try {
-        const response = await getWorkflowById(workflowId);
-        if (response?.data) {
-          setWorkflow(response.data);
-          setCurrentStep(
-            getStepFromStatus(response.data.status as WorkflowStatus)
-          );
-        } else {
-          showToastMessage(ToastType.ERROR, "Workflow not found");
-          navigate(routes.tpmWorkflows.path);
-        }
-      } catch (error) {
-        showToastMessage(ToastType.ERROR, "Failed to fetch workflow details");
-        navigate(routes.tpmWorkflows.path);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchWorkflow();
+    loadWorkflowDetails();
   }, [workflowId, navigate]);
+
+  const handleTeamFormationStart = async () => {
+    setIsRefreshing(true);
+    await loadWorkflowDetails();
+  };
 
   if (isLoading) {
     return (
@@ -598,6 +607,8 @@ const TpmWorkflowDetailsPage: React.FC = () => {
           <TalentEvaluationStep
             workflowId={workflowId}
             selectedTalents={selectedTalents}
+            workflowStatus={workflow.status}
+            onTeamFormationStart={handleTeamFormationStart}
           />
         );
       case 3:
@@ -669,7 +680,13 @@ const TpmWorkflowDetailsPage: React.FC = () => {
 
       <StepProgress steps={steps} current={currentStep} />
 
-      {renderStepContent()}
+      {isRefreshing ? (
+        <div className="flex items-center justify-center min-h-[200px]">
+          <GenericSpinner size="md" />
+        </div>
+      ) : (
+        renderStepContent()
+      )}
     </div>
   );
 };

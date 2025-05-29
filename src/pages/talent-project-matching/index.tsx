@@ -19,6 +19,7 @@ import PaginatedList from "@/components/common/lists/PaginatedList";
 import { ParsedPaginatedData } from "@/constraints/types/core-types";
 import { cn } from "@/lib/utils";
 import { BoxSkeleton } from "@trumio/trumio-design-system";
+import { WorkflowStatus } from "@/constraints/enums/tpm-enums";
 
 // Loading skeleton component
 const WorkflowSkeleton: React.FC = () => (
@@ -54,12 +55,14 @@ const WorkflowCard: React.FC<{
     <CardHeader className="pb-2">
       <div className="flex justify-between items-start">
         <CardTitle className="text-xl">{workflow.name}</CardTitle>
-        <Badge
-          variant="outline"
-          className={getWorkflowStatusColor(workflow.status)}
-        >
-          {getWorkflowStatusLabel(workflow.status)}
-        </Badge>
+        {workflow.status !== WorkflowStatus.CREATED && (
+          <Badge
+            variant="outline"
+            className={getWorkflowStatusColor(workflow.status)}
+          >
+            {getWorkflowStatusLabel(workflow.status)}
+          </Badge>
+        )}
       </div>
       <p className="text-sm text-gray-500">
         Updated{" "}

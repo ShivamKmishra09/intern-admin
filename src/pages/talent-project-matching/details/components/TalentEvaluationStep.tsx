@@ -13,14 +13,21 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { TalentEvaluationStatus } from "@/constraints/enums/tpm-enums";
+import {
+  TalentEvaluationStatus,
+  WorkflowStatus,
+} from "@/constraints/enums/tpm-enums";
 import { debounce } from "lodash";
 import TalentEvaluationContent from "./evaluation/TalentEvaluationContent";
 import TalentAccordionHeader from "./evaluation/TalentAccordionHeader";
+import PrimaryButton from "@/components/common/buttons/PrimaryButton";
+import { startTeamFormation } from "@/services/tpm-service";
 
 interface TalentEvaluationStepProps {
   workflowId: string;
   selectedTalents: string[];
+  workflowStatus: WorkflowStatus;
+  onTeamFormationStart: () => void;
 }
 
 const POLLING_INTERVAL = 5000; // 5 seconds
@@ -28,9 +35,12 @@ const DEBOUNCE_DELAY = 300; // 300ms for search debounce
 
 const TalentEvaluationStep: React.FC<TalentEvaluationStepProps> = ({
   workflowId,
+  workflowStatus,
+  onTeamFormationStart,
 }) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [isLoading, setIsLoading] = useState(true);
+  const [isStartingTeamFormation, setIsStartingTeamFormation] = useState(false);
   const [openAccordion, setOpenAccordion] = useState<string | undefined>(
     undefined
   );
@@ -52,6 +62,25 @@ const TalentEvaluationStep: React.FC<TalentEvaluationStepProps> = ({
       setIsLoading(false);
     }
   }, [workflowId, setTalents]);
+
+  const handleStartTeamFormation = async () => {
+    if (!workflowId) return;
+
+    setIsStartingTeamFormation(true);
+    try {
+      await startTeamFormation(workflowId);
+      showToastMessage(
+        ToastType.SUCCESS,
+        "Team formation started successfully"
+      );
+      onTeamFormationStart();
+    } catch (error) {
+      console.error("Failed to start team formation:", error);
+      showToastMessage(ToastType.ERROR, "Failed to start team formation");
+    } finally {
+      setIsStartingTeamFormation(false);
+    }
+  };
 
   // Debounced search handler
   const debouncedSearch = useMemo(
@@ -86,6 +115,13 @@ const TalentEvaluationStep: React.FC<TalentEvaluationStepProps> = ({
     [talents, searchQuery]
   );
 
+  const allEvaluationsCompleted = useMemo(() => {
+    return talents.every(
+      (talent) =>
+        talent.metadata?.evaluation?.status === TalentEvaluationStatus.COMPLETED
+    );
+  }, [talents]);
+
   if (isLoading) {
     return (
       <div className="flex flex-col gap-y-4">
@@ -98,8 +134,17 @@ const TalentEvaluationStep: React.FC<TalentEvaluationStepProps> = ({
 
   return (
     <Card className="shadow-sm border-0">
-      <CardHeader>
+      <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle>Talent Evaluation Results</CardTitle>
+        {workflowStatus === WorkflowStatus.EVALUATION_COMPLETED &&
+          allEvaluationsCompleted && (
+            <PrimaryButton
+              onClick={handleStartTeamFormation}
+              disabled={isStartingTeamFormation}
+            >
+              {isStartingTeamFormation ? "Starting..." : "Form Teams"}
+            </PrimaryButton>
+          )}
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
