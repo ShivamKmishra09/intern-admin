@@ -214,11 +214,52 @@ export interface ScrumMeeting {
   participants: Array<{
     name: string;
     email?: string;
+    firstName?: string;
+    lastName?: string;
   }>;
   summary: string;
   actionItems: Array<{
     text: string;
   }>;
+  sessionId: string;
+  trigger: string;
+  owner: {
+    name: string;
+    email?: string;
+    firstName?: string;
+    lastName?: string;
+  };
+  keyQuestions: Array<{
+    text: string;
+  }>;
+  topics: Array<{
+    text: string;
+  }>;
+  reportUrl: string;
+  chapterSummaries: Array<{
+    title: string;
+    description: string;
+    topics: Array<{
+      text: string;
+    }>;
+  }>;
+  transcript: {
+    speakerBlocks: Array<{
+      startTime: number;
+      endTime: number;
+      speaker: {
+        name: string;
+      };
+      words: string;
+    }>;
+    speakers: Array<{
+      name: string;
+    }>;
+  };
+  projectId: string;
+  createdAt: number;
+  updatedAt: number;
+  isDeleted: boolean;
 }
 
 export interface MetricCardProps {
@@ -238,9 +279,7 @@ export interface PullRequestTabContentProps {
 }
 
 export interface ProjectMeetingsProps {
-  project: {
-    scrumMeetings?: ScrumMeeting[];
-  };
+  project: ProjectDetailItem;
 }
 
 export interface SortableTodoItemProps {
