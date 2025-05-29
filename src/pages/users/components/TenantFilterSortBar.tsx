@@ -50,7 +50,7 @@ const TenantFilterSortBar: React.FC<TenantFilterSortBarProps> = ({
               <span className="hidden sm:inline">
                 {sortBy
                   ? sortOptions.find((option) => option.value === sortBy)?.label
-                  : "Sort"}
+                  : "Sort By"}
               </span>
             </button>
           </DropdownMenuTrigger>
