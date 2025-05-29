@@ -84,4 +84,20 @@ export const mockUsers = [
       "projects.update",
     ],
   },
+  {
+    id: 6,
+    name: "Random Random",
+    email: "random.random@example.com",
+    roles: ["Project Advisor", "Support Agent"],
+    status: "Restricted",
+    lastLogin: "2023-10-13T11:05:00Z",
+    permissions: [
+      "users.read",
+      "users.update",
+      "tenants.read",
+      "projects.create",
+      "projects.read",
+      "projects.update",
+    ],
+  },
 ];

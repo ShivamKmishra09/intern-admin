@@ -52,12 +52,12 @@ const TenantsPage: React.FC = () => {
   const handleAddTenant = async (newTenant: TenantFormFields) => {
     try {
       setIsTenantAdding(true);
-      await createTenantService(
-        newTenant.name,
-        newTenant.abbreviation,
-        newTenant.orgSlugId,
-        newTenant.deploymentUrl
-      );
+      await createTenantService({
+        name: newTenant.name,
+        abbreviation: newTenant.abbreviation,
+        orgSlugId: newTenant.orgSlugId,
+        deploymentUrl: newTenant.deploymentUrl,
+      });
       populateTenants({ force: true });
       showToastMessage(ToastType.SUCCESS, "Tenant added successfully");
     } catch (error) {

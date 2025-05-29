@@ -42,11 +42,11 @@ export default function GenericAvatar({
   };
 
   return (
-    <Avatar className={cn(className, "size-auto")}>
+    <Avatar className={cn(sizeStyles[size].className, className)}>
       <AvatarImage
         src={imageUri}
         alt={`${displayName}'s avatar`}
-        className={cn(className, "object-cover")}
+        className={cn("object-cover", sizeStyles[size].className, className)}
       />
       <AvatarFallback
         className={cn(

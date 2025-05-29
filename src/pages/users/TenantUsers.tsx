@@ -5,33 +5,16 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  CardFooter,
 } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import {
-  Search,
-  UserPlus,
-  Mail,
-  Phone,
-  Calendar,
-  User,
-  CheckCircle,
-  XCircle,
-} from "lucide-react";
+import { UserPlus } from "lucide-react";
 import { formatEpochToHumanReadable } from "@/utils/date-utils";
 import { useCoreStore } from "@/stores/core-store";
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
-import PermissionWrapper from "@/components/common/wrappers/PermissionWrapper";
-import { Button } from "@/components/ui/button";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { TenantUser } from "@/constraints/types/core-types";
-import { mockTenantUsers } from "@/mocks/core-mocks";
+import TenantUserList from "./components/TenantUserList";
+// import { TenantUser } from "@/constraints/types/user-types";
+// import { showToastMessage } from "@/utils/core-utils";
+// import { ToastType } from "@/constraints/enums/core-enums";
+import TenantFilterSortBar from "./components/TenantFilterSortBar";
 
 // Context Banner Component
 interface ContextBannerProps {
@@ -57,14 +40,14 @@ const ContextBanner: React.FC<ContextBannerProps> = ({ selectedTenant }) => {
         )}
         <div>
           <h2 className="text-lg font-semibold">
-            {!selectedTenant
-              ? "Tenant User Management"
-              : `${selectedTenant?.name} Users`}
+            {selectedTenant
+              ? `${selectedTenant.name} Users`
+              : "Tenant User Management"}
           </h2>
           <p className="text-sm text-gray-500">
-            {!selectedTenant
-              ? "Managing tenant users"
-              : `Managing users for ${selectedTenant.name}`}
+            {selectedTenant
+              ? `Managing users for ${selectedTenant.name}`
+              : "Managing tenant users"}
           </p>
         </div>
       </div>
@@ -73,43 +56,34 @@ const ContextBanner: React.FC<ContextBannerProps> = ({ selectedTenant }) => {
 };
 
 function TenantUsers() {
-  const [users, _setUsers] = useState<TenantUser[]>(mockTenantUsers);
   const [searchTerm, setSearchTerm] = useState("");
+  const [selectedRoles, setSelectedRoles] = useState<string[]>([]);
+  const [selectedAccountStatus, setSelectedAccountStatus] = useState("");
+  const [sortBy, setSortBy] = useState("");
+  const [applyFilter, setApplyFilter] = useState(false);
 
-  // const currentTenantIndex = useCoreStore((state) => state.currentTenantIndex);
   const populateTenants = useCoreStore((state) => state.populateTenants);
 
   useEffect(() => {
     populateTenants();
-    // In a real application, you would fetch users here
   }, [populateTenants]);
 
+  useEffect(() => {
+    setApplyFilter(true);
+  }, [searchTerm, selectedRoles, selectedAccountStatus, sortBy]);
+
   const userDetails = useCoreStore((state) => state.userDetails);
-
   const selectedTenant = userDetails.selectedTenant;
-
-  const filteredUsers = users.filter(
-    (user) =>
-      user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.accountStatus.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.userType.toLowerCase().includes(searchTerm.toLowerCase())
-  );
 
   const formatDate = (timestamp: number) => {
     return formatEpochToHumanReadable(timestamp);
   };
 
-  const getStatusBadgeColor = (status: string) => {
-    switch (status) {
-      case "ACTIVE":
-        return "bg-green-500";
-      case "INACTIVE":
-        return "bg-yellow-500";
-      case "SIGN_UP":
-        return "bg-blue-500";
-      default:
-        return "bg-gray-500";
-    }
+  const handleClearFilters = () => {
+    setSearchTerm("");
+    setSelectedRoles([]);
+    setSelectedAccountStatus("");
+    setSortBy("");
   };
 
   return (
@@ -123,170 +97,44 @@ function TenantUsers() {
           <Card className="border-none shadow-none">
             <CardHeader className="pb-2">
               <div className="flex justify-between items-center">
-                <CardTitle>Tenant Users</CardTitle>
+                <div>
+                  <CardTitle className="flex items-center gap-2">
+                    Tenant Users
+                  </CardTitle>
+                </div>
               </div>
               <CardDescription>
                 {selectedTenant
-                  ? `Manage users for ${selectedTenant?.name}`
+                  ? `Manage users for ${selectedTenant.name}`
                   : "Manage tenant users"}
               </CardDescription>
             </CardHeader>
             <CardContent>
-              {/* Search and Filter */}
-              <div className="flex items-center mb-4">
-                <div className="relative flex-1">
-                  <Search
-                    className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
-                    size={18}
-                  />
-                  <Input
-                    placeholder="Search users..."
-                    className="pl-10"
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                  />
-                </div>
+              {/* Search, Filter and Sort */}
+              <TenantFilterSortBar
+                searchTerm={searchTerm}
+                setSearchTerm={setSearchTerm}
+                selectedRoles={selectedRoles}
+                setSelectedRoles={setSelectedRoles}
+                selectedAccountStatus={selectedAccountStatus}
+                setSelectedAccountStatus={setSelectedAccountStatus}
+                sortBy={sortBy}
+                setSortBy={setSortBy}
+                onClearFilters={handleClearFilters}
+              />
+
+              {/* Users List */}
+              <div className="block mt-6">
+                <TenantUserList
+                  searchTerm={searchTerm}
+                  selectedRoles={selectedRoles}
+                  selectedAccountStatus={selectedAccountStatus}
+                  sortBy={sortBy}
+                  applyFilter={applyFilter}
+                  setApplyFilter={setApplyFilter}
+                  formatDate={formatDate}
+                />
               </div>
-
-              {filteredUsers.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {filteredUsers.map((user) => (
-                    <Card
-                      key={user.id}
-                      className="bg-white overflow-hidden border border-gray-100 shadow-sm hover:shadow-md transition-all duration-200"
-                    >
-                      <CardHeader className="p-4 pb-2 border-b border-gray-100">
-                        <div className="flex justify-between items-center">
-                          <div className="flex items-center gap-2">
-                            <div className="bg-primary/10 rounded-full p-2">
-                              <User size={18} className="text-primary" />
-                            </div>
-                            <div>
-                              <h3 className="font-medium text-base truncate max-w-[180px]">
-                                {user.email}
-                              </h3>
-                              <p className="text-xs text-muted-foreground">
-                                {user.userType}
-                              </p>
-                            </div>
-                          </div>
-                          <Badge
-                            className={`${getStatusBadgeColor(user.accountStatus)}`}
-                          >
-                            {user.accountStatus}
-                          </Badge>
-                        </div>
-                      </CardHeader>
-                      <CardContent className="p-4 pt-3">
-                        <div className="grid grid-cols-2 gap-3 text-sm">
-                          <div className="flex items-start gap-2">
-                            <Calendar
-                              size={16}
-                              className="text-gray-400 mt-0.5"
-                            />
-                            <div>
-                              <p className="text-xs text-muted-foreground">
-                                Created
-                              </p>
-                              <p>{formatDate(user.createdAt)}</p>
-                            </div>
-                          </div>
-                          <div className="flex items-start gap-2">
-                            <User size={16} className="text-gray-400 mt-0.5" />
-                            <div>
-                              <p className="text-xs text-muted-foreground">
-                                Checkpoint
-                              </p>
-                              <p>{user.checkpoint}</p>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="mt-3 pt-3 border-t border-gray-100">
-                          <p className="text-xs text-muted-foreground mb-2">
-                            Verification Status
-                          </p>
-                          <div className="flex gap-3">
-                            <TooltipProvider>
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <div className="flex items-center gap-1">
-                                    <Mail size={14} className="text-gray-500" />
-                                    {user.emailVerified ? (
-                                      <CheckCircle
-                                        size={16}
-                                        className="text-green-500"
-                                      />
-                                    ) : (
-                                      <XCircle
-                                        size={16}
-                                        className="text-red-500"
-                                      />
-                                    )}
-                                  </div>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                  <p>
-                                    Email:{" "}
-                                    {user.emailVerified
-                                      ? "Verified"
-                                      : "Not Verified"}
-                                  </p>
-                                </TooltipContent>
-                              </Tooltip>
-                            </TooltipProvider>
-
-                            <TooltipProvider>
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <div className="flex items-center gap-1">
-                                    <Phone
-                                      size={14}
-                                      className="text-gray-500"
-                                    />
-                                    {user.phoneVerified ? (
-                                      <CheckCircle
-                                        size={16}
-                                        className="text-green-500"
-                                      />
-                                    ) : (
-                                      <XCircle
-                                        size={16}
-                                        className="text-red-500"
-                                      />
-                                    )}
-                                  </div>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                  <p>
-                                    Phone:{" "}
-                                    {user.phoneVerified
-                                      ? "Verified"
-                                      : "Not Verified"}
-                                  </p>
-                                </TooltipContent>
-                              </Tooltip>
-                            </TooltipProvider>
-                          </div>
-                        </div>
-                      </CardContent>
-                      <CardFooter className="p-3 pt-0 flex justify-end gap-2">
-                        <PermissionWrapper allowedPermissions={["users.read"]}>
-                          <Button variant="secondary" size="sm">
-                            Details
-                          </Button>
-                        </PermissionWrapper>
-                      </CardFooter>
-                    </Card>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-8 bg-gray-50 rounded-lg">
-                  <p className="text-muted-foreground">
-                    No users found matching your search criteria
-                  </p>
-                </div>
-              )}
             </CardContent>
           </Card>
         </main>

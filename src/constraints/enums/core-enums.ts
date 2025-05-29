@@ -3,6 +3,13 @@ export enum UserRole {
   PROJECT_ADVISOR = "PROJECT_ADVISOR",
 }
 
+export enum UserAccountStatus {
+  ACTIVE = "ACTIVE",
+  INACTIVE = "INACTIVE",
+  RESTRICTED = "RESTRICTED",
+  SIGN_UP = "SIGN_UP",
+}
+
 export enum ApplicationContext {
   USER = "USER",
   TENANT = "TENANT",
