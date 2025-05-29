@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Search } from "react-feather";
+import { Search, RefreshCw, Loader } from "react-feather";
 import { useTpmStore } from "@/stores/tpm-store";
 import { fetchTalentsByWorkflowId } from "@/actions/tpm-actions";
 import { showToastMessage } from "@/utils/core-utils";
@@ -21,7 +21,11 @@ import { debounce } from "lodash";
 import TalentEvaluationContent from "./evaluation/TalentEvaluationContent";
 import TalentAccordionHeader from "./evaluation/TalentAccordionHeader";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
-import { startTeamFormation } from "@/services/tpm-service";
+import SecondaryButton from "@/components/common/buttons/SecondaryButton";
+import {
+  startTeamFormationProcess,
+  fetchWorkflowDetails,
+} from "@/actions/tpm-actions";
 
 interface TalentEvaluationStepProps {
   workflowId: string;
@@ -30,7 +34,6 @@ interface TalentEvaluationStepProps {
   onTeamFormationStart: () => void;
 }
 
-const POLLING_INTERVAL = 5000; // 5 seconds
 const DEBOUNCE_DELAY = 300; // 300ms for search debounce
 
 const TalentEvaluationStep: React.FC<TalentEvaluationStepProps> = ({
@@ -40,6 +43,7 @@ const TalentEvaluationStep: React.FC<TalentEvaluationStepProps> = ({
 }) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [isStartingTeamFormation, setIsStartingTeamFormation] = useState(false);
   const [openAccordion, setOpenAccordion] = useState<string | undefined>(
     undefined
@@ -52,6 +56,7 @@ const TalentEvaluationStep: React.FC<TalentEvaluationStepProps> = ({
       return;
     }
 
+    setIsLoading(true);
     try {
       const data = await fetchTalentsByWorkflowId(workflowId);
       setTalents(data);
@@ -63,16 +68,27 @@ const TalentEvaluationStep: React.FC<TalentEvaluationStepProps> = ({
     }
   }, [workflowId, setTalents]);
 
+  const handleRefresh = async () => {
+    if (!workflowId) return;
+
+    setIsRefreshing(true);
+    try {
+      await Promise.all([loadTalents(), fetchWorkflowDetails(workflowId)]);
+      showToastMessage(ToastType.SUCCESS, "Status refreshed successfully");
+    } catch (error) {
+      console.error("Failed to refresh status:", error);
+      showToastMessage(ToastType.ERROR, "Failed to refresh status");
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+
   const handleStartTeamFormation = async () => {
     if (!workflowId) return;
 
     setIsStartingTeamFormation(true);
     try {
-      await startTeamFormation(workflowId);
-      showToastMessage(
-        ToastType.SUCCESS,
-        "Team formation started successfully"
-      );
+      await startTeamFormationProcess(workflowId);
       onTeamFormationStart();
     } catch (error) {
       console.error("Failed to start team formation:", error);
@@ -91,19 +107,6 @@ const TalentEvaluationStep: React.FC<TalentEvaluationStepProps> = ({
   useEffect(() => {
     loadTalents();
   }, [loadTalents]);
-
-  useEffect(() => {
-    const hasInProgressEvaluations = talents.some(
-      (talent) =>
-        talent.metadata?.evaluation?.status ===
-        TalentEvaluationStatus.IN_PROGRESS
-    );
-
-    if (!hasInProgressEvaluations) return;
-
-    const pollInterval = setInterval(loadTalents, POLLING_INTERVAL);
-    return () => clearInterval(pollInterval);
-  }, [talents, loadTalents]);
 
   const filteredTalents = useMemo(
     () =>
@@ -136,15 +139,35 @@ const TalentEvaluationStep: React.FC<TalentEvaluationStepProps> = ({
     <Card className="shadow-sm border-0">
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle>Talent Evaluation Results</CardTitle>
-        {workflowStatus === WorkflowStatus.EVALUATION_COMPLETED &&
-          allEvaluationsCompleted && (
-            <PrimaryButton
-              onClick={handleStartTeamFormation}
-              disabled={isStartingTeamFormation}
-            >
-              {isStartingTeamFormation ? "Starting..." : "Form Teams"}
-            </PrimaryButton>
-          )}
+        <div className="flex items-center gap-3">
+          <SecondaryButton
+            onClick={handleRefresh}
+            disabled={isRefreshing}
+            className="gap-2"
+          >
+            {isRefreshing ? (
+              <>
+                <Loader className="h-4 w-4 animate-spin" />
+                Refreshing...
+              </>
+            ) : (
+              <>
+                <RefreshCw className="h-4 w-4" />
+                Refresh Status
+              </>
+            )}
+          </SecondaryButton>
+          {workflowStatus === WorkflowStatus.EVALUATION_COMPLETED &&
+            allEvaluationsCompleted && (
+              <PrimaryButton
+                onClick={handleStartTeamFormation}
+                disabled={isStartingTeamFormation}
+                className="gap-2"
+              >
+                {isStartingTeamFormation ? <>Starting...</> : "Form Teams"}
+              </PrimaryButton>
+            )}
+        </div>
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
