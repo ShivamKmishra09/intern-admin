@@ -18,17 +18,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-
-// User type definition based on the mock data structure
-type User = {
-  id: number;
-  name: string;
-  email: string;
-  roles: string[];
-  status: string;
-  lastLogin: string;
-  permissions: string[];
-};
+import { updateUserService } from "@/services/user-service";
+import { showToastMessage } from "@/utils/core-utils";
+import {
+  ToastType,
+  UserAccountStatus,
+  ServerResponseStatus,
+} from "@/constraints/enums/core-enums";
+import { User } from "@/constraints/types/user-types";
 
 interface EditUserModalProps {
   isOpen: boolean;
@@ -47,6 +44,7 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
   const [email, setEmail] = useState("");
   const [roles, setRoles] = useState<string[]>([]);
   const [status, setStatus] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
   const availableRoles = [
     "Admin",
@@ -64,18 +62,63 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
     }
   }, [user]);
 
-  const handleSave = () => {
-    if (user) {
+  const handleSave = async () => {
+    if (!user) return;
+
+    setIsLoading(true);
+
+    try {
+      const backendStatus =
+        status === "Active"
+          ? UserAccountStatus.ACTIVE
+          : UserAccountStatus.INACTIVE;
+      const roleIds = getRoleIds();
+
+      const response = await updateUserService(user.id, {
+        name,
+        appRoles: roleIds,
+        accountStatus: backendStatus,
+      });
+
+      if (!response || response.data.status !== ServerResponseStatus.SUCCESS) {
+        showToastMessage(ToastType.ERROR, "Failed to update user");
+        return;
+      }
+
       const updatedUser = {
         ...user,
         name,
-        email,
         roles,
         status,
       };
+
       onSave(updatedUser);
+      showToastMessage(ToastType.SUCCESS, "User updated successfully");
       onOpenChange(false);
+    } catch (error) {
+      showToastMessage(ToastType.ERROR, "Failed to update user");
+    } finally {
+      setIsLoading(false);
     }
+  };
+
+  const getRoleIds = (): string[] => {
+    if (!user?.appRoles || !Array.isArray(user.appRoles)) {
+      return roles;
+    }
+
+    if (user.appRoles.length === 0 || typeof user.appRoles[0] !== "object") {
+      return roles;
+    }
+
+    return user.appRoles
+      .map((roleObj: any) => ({
+        id: roleObj.id || roleObj._id,
+        displayName: roleObj.displayName || roleObj.role,
+        name: roleObj.name,
+      }))
+      .filter((roleObj) => roles.includes(roleObj.displayName))
+      .map((roleObj) => roleObj.id);
   };
 
   const handleRoleToggle = (role: string) => {
@@ -151,8 +194,8 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button onClick={handleSave} disabled={roles.length === 0}>
-            Save Changes
+          <Button onClick={handleSave} disabled={!roles.length || isLoading}>
+            {isLoading ? "Saving..." : "Save Changes"}
           </Button>
         </DialogFooter>
       </DialogContent>

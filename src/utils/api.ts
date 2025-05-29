@@ -22,6 +22,9 @@ export const routes = {
     },
     user: {
       me: `${serviceUrls.flexAdmin}/users/me`,
+      update: (userId: string) => `${serviceUrls.flexAdmin}/users/${userId}`,
+      delete: (userId: string) => `${serviceUrls.flexAdmin}/users/${userId}`,
+      search: `${serviceUrls.flexAdmin}/users`,
       getSasToken: `${serviceUrls.flexAdmin}/users/sas-token`,
     },
     passwordReset: {
@@ -63,6 +66,10 @@ export const routes = {
         `${serviceUrls.tpm}/workflows/${workflowId}/talents`,
       startEvaluation: (workflowId: string) =>
         `${serviceUrls.tpm}/workflows/${workflowId}/evaluation/start`,
+      startTeamFormation: (workflowId: string) =>
+        `${serviceUrls.tpm}/workflows/${workflowId}/team-formation/start`,
+      getTeamFormationResults: (workflowId: string) =>
+        `${serviceUrls.tpm}/workflows/${workflowId}/team-formation/results`,
     },
     analytics: {
       getByProjectId: (projectId: string) =>

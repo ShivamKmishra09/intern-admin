@@ -6,15 +6,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Search, UserPlus } from "react-feather";
+import { UserPlus } from "react-feather";
 import { useCoreStore } from "@/stores/core-store";
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
-import { ToastType } from "@/constraints/enums/core-enums";
+import { ToastType, UserAccountStatus } from "@/constraints/enums/core-enums";
 import PermissionWrapper from "@/components/common/wrappers/PermissionWrapper";
 import AddUserModal from "@/components/common/modals/user/AddUserModal";
 import DeleteUserModal from "@/components/common/modals/user/DeleteUserModal";
-import UsersList from "./components/UsersList";
+import UserList from "./components/UserList";
 import PermissionsModal from "@/components/common/modals/user/PermissionsModal";
 import EditUserModal from "@/components/common/modals/user/EditUserModal";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
@@ -23,9 +22,11 @@ import { useNavigate } from "react-router-dom";
 import routes from "@/routes";
 import { inviteUserService } from "@/services/auth-service";
 import { showToastMessage } from "@/utils/core-utils";
-import { mockUsers } from "@/mocks/user-mocks";
-
-type User = (typeof mockUsers)[0];
+import { deleteUserService } from "@/services/user-service";
+import RestoreUserModal from "@/components/common/modals/user/RestoreUserModal";
+import { User } from "@/constraints/types/user-types";
+import FilterSortBar from "./components/FilterSortBar";
+import { formatEpochToHumanReadable } from "@/utils/date-utils";
 
 // Context Banner Component
 interface ContextBannerProps {
@@ -51,14 +52,14 @@ const ContextBanner: React.FC<ContextBannerProps> = ({ selectedTenant }) => {
         )}
         <div>
           <h2 className="text-lg font-semibold">
-            {!selectedTenant
-              ? "User Management"
-              : `${selectedTenant?.name} Users`}
+            {selectedTenant
+              ? `${selectedTenant.name} Users`
+              : "User Management"}
           </h2>
           <p className="text-sm text-gray-500">
-            {!selectedTenant
-              ? "Managing all system users"
-              : `Managing users for ${selectedTenant.name}`}
+            {selectedTenant
+              ? `Managing users for ${selectedTenant.name}`
+              : "Managing all system users"}
           </p>
         </div>
       </div>
@@ -66,34 +67,12 @@ const ContextBanner: React.FC<ContextBannerProps> = ({ selectedTenant }) => {
   );
 };
 
-// Search Bar Component
-interface SearchBarProps {
-  searchTerm: string;
-  setSearchTerm: (term: string) => void;
-}
-
-const SearchBar: React.FC<SearchBarProps> = ({ searchTerm, setSearchTerm }) => {
-  return (
-    <div className="flex items-center mb-4">
-      <div className="relative flex-1">
-        <Search
-          className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
-          size={18}
-        />
-        <Input
-          placeholder="Search users..."
-          className="pl-10"
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-        />
-      </div>
-    </div>
-  );
-};
-
 const AppUsersPage: React.FC = () => {
-  const [users, setUsers] = useState(mockUsers);
   const [searchTerm, setSearchTerm] = useState("");
+  const [selectedRoles] = useState<string[]>([]);
+  const [selectedStatus] = useState("");
+  const [sortBy, setSortBy] = useState("");
+  const [applyFilter, setApplyFilter] = useState(false);
   const [isPermissionsModalOpen, setIsPermissionsModalOpen] = useState(false);
   const [selectedUserPermissions, setSelectedUserPermissions] = useState<
     string[]
@@ -111,49 +90,43 @@ const AppUsersPage: React.FC = () => {
   // Add user state
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
-  const populateTenants = useCoreStore((state) => state.populateTenants);
+  // Restore user state
+  const [isRestoreModalOpen, setIsRestoreModalOpen] = useState(false);
+  const [userToRestore, setUserToRestore] = useState<User | null>(null);
 
+  const populateTenants = useCoreStore((state) => state.populateTenants);
   const navigate = useNavigate();
 
   useEffect(() => {
     populateTenants();
-    // In a real application, you would fetch users here
   }, [populateTenants]);
 
-  const userDetails = useCoreStore((state) => state.userDetails);
+  useEffect(() => {
+    setApplyFilter(true);
+  }, [searchTerm, selectedRoles, selectedStatus, sortBy]);
 
+  const userDetails = useCoreStore((state) => state.userDetails);
   const selectedTenant = userDetails.selectedTenant;
   const isUserContext = userDetails.selectedTenant === null;
 
-  const filteredUsers = users.filter(
-    (user) =>
-      user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.roles.some((role) =>
-        role.toLowerCase().includes(searchTerm.toLowerCase())
-      )
-  );
-
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return new Intl.DateTimeFormat("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(date);
+  const formatDate = (timestamp: number): string => {
+    return formatEpochToHumanReadable(timestamp);
   };
 
   const handleOpenPermissionsModal = (user: User) => {
-    setSelectedUserPermissions(user.permissions);
+    setSelectedUserPermissions(user.permissions[0] || []);
     setSelectedUserName(user.name);
     setIsPermissionsModalOpen(true);
   };
 
   const handleEditUser = (user: User) => {
-    setUserToEdit(user);
-    setIsEditModalOpen(true);
+    if (user.status === UserAccountStatus.RESTRICTED) {
+      setUserToRestore(user);
+      setIsRestoreModalOpen(true);
+    } else {
+      setUserToEdit(user);
+      setIsEditModalOpen(true);
+    }
   };
 
   const handleDeleteUser = (user: User) => {
@@ -161,26 +134,44 @@ const AppUsersPage: React.FC = () => {
     setIsDeleteModalOpen(true);
   };
 
-  const handleSaveUser = (updatedUser: User) => {
-    setUsers(
-      users.map((user) => (user.id === updatedUser.id ? updatedUser : user))
-    );
+  const handleSaveUser = () => {
+    setApplyFilter(true);
   };
 
-  const handleConfirmDelete = (userId: number) => {
-    setUsers(users.filter((user) => user.id !== userId));
+  const handleConfirmDelete = async (userId: string) => {
+    try {
+      const response = await deleteUserService(userId);
+      const message =
+        response?.status === 200
+          ? response.data.data.message
+          : "Failed to delete user";
+      const toastType =
+        response?.status === 200 ? ToastType.SUCCESS : ToastType.ERROR;
+
+      showToastMessage(toastType, message);
+      if (response?.status === 200) {
+        setApplyFilter(true); // Refresh the list
+      }
+    } catch (error) {
+      showToastMessage(
+        ToastType.ERROR,
+        "An error occurred while deleting user"
+      );
+    }
   };
 
   const handleAddUser = async (email: string, roles: string[]) => {
     try {
       const response = await inviteUserService(email, roles);
-      if (response && response.status === 200) {
-        showToastMessage(ToastType.SUCCESS, response.data.message);
-      } else {
-        showToastMessage(
-          ToastType.ERROR,
-          response?.data.message || "Failed to invite user"
-        );
+      const isSuccess = response?.status === 200;
+      const message = isSuccess
+        ? response.data.message
+        : response?.data.message || "Failed to invite user";
+      const toastType = isSuccess ? ToastType.SUCCESS : ToastType.ERROR;
+
+      showToastMessage(toastType, message);
+      if (isSuccess) {
+        setApplyFilter(true); // Refresh the list
       }
     } catch (error) {
       showToastMessage(
@@ -191,6 +182,18 @@ const AppUsersPage: React.FC = () => {
       setIsAddModalOpen(false);
     }
   };
+
+  const handleRestoreUser = async () => {
+    setApplyFilter(true);
+  };
+
+  // const handleClearFilters = () => {
+  //   setSearchTerm("");
+  //   setSelectedRoles([]);
+  //   setSelectedStatus("");
+  //   setSortBy("");
+  // };
+
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="flex flex-col">
@@ -202,7 +205,11 @@ const AppUsersPage: React.FC = () => {
           <Card className="border-none shadow-none">
             <CardHeader className="pb-2">
               <div className="flex justify-between items-center">
-                <CardTitle>Users</CardTitle>
+                <div>
+                  <CardTitle className="flex items-center gap-2">
+                    Users
+                  </CardTitle>
+                </div>
                 <div className="flex gap-2">
                   <PermissionWrapper allowedPermissions={["users.create"]}>
                     <SecondaryButton
@@ -225,20 +232,27 @@ const AppUsersPage: React.FC = () => {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              {/* Search and Filter */}
-              <SearchBar
+              {/* Search, Filter and Sort */}
+              <FilterSortBar
                 searchTerm={searchTerm}
                 setSearchTerm={setSearchTerm}
+                sortBy={sortBy}
+                setSortBy={setSortBy}
               />
 
-              {/* Mobile Users List */}
-              <div className="block">
-                <UsersList
-                  users={filteredUsers}
-                  formatDate={formatDate}
+              {/* Users List */}
+              <div className="block mt-6">
+                <UserList
+                  searchTerm={searchTerm}
+                  selectedRoles={selectedRoles}
+                  selectedStatus={selectedStatus}
+                  sortBy={sortBy}
+                  applyFilter={applyFilter}
+                  setApplyFilter={setApplyFilter}
                   onViewPermissions={handleOpenPermissionsModal}
                   onEditUser={handleEditUser}
                   onDeleteUser={handleDeleteUser}
+                  formatDate={formatDate}
                 />
               </div>
             </CardContent>
@@ -275,6 +289,14 @@ const AppUsersPage: React.FC = () => {
         onOpenChange={setIsDeleteModalOpen}
         user={userToDelete}
         onConfirm={handleConfirmDelete}
+      />
+
+      {/* Restore User Modal */}
+      <RestoreUserModal
+        isOpen={isRestoreModalOpen}
+        onOpenChange={setIsRestoreModalOpen}
+        user={userToRestore || undefined}
+        onRestore={handleRestoreUser}
       />
     </div>
   );

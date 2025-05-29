@@ -2,12 +2,14 @@ import {
   TpmWorkflow,
   CreateWorkflowPayload,
   TalentResponse,
+  TeamFormationResponse,
 } from "@/constraints/types/tpm-types";
 import { handleError } from "@/utils/error-utils";
 import {
   parseTpmWorkflow,
   convertToWorkflowRequest,
   parseTalents,
+  parseTeamFormationResponse,
 } from "@/utils/parsing-utils";
 import { routes } from "@/utils/api";
 import axios from "axios";
@@ -247,5 +249,49 @@ export const startEvaluation = async (
       "An unexpected error occurred while starting evaluation"
     );
     throw error;
+  }
+};
+
+export const startTeamFormation = async (workflowId: string): Promise<void> => {
+  const config = {
+    withCredentials: true,
+  };
+
+  try {
+    await axios.put(
+      routes.tpm.workflows.startTeamFormation(workflowId),
+      {},
+      config
+    );
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while starting team formation"
+    );
+    throw error;
+  }
+};
+
+export const fetchTeamFormationResults = async (
+  workflowId: string
+): Promise<TeamFormationResponse> => {
+  const config = {
+    withCredentials: true,
+  };
+  try {
+    const response = await axios.get(
+      `${routes.tpm.workflows.getTeamFormationResults(workflowId)}`,
+      config
+    );
+    return parseTeamFormationResponse(response.data);
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while fetching team formation results"
+    );
+    return {
+      data: [],
+      status: "ERROR",
+    };
   }
 };

@@ -166,3 +166,31 @@ export interface TalentResponse {
   data: Talent[];
   status: string;
 }
+
+export interface TeamFormationMember {
+  talentId: string;
+  name: string;
+  identifier: string;
+  score: number;
+  originalTeamLabel: string;
+  modifiedTeamLabel?: string;
+  skills: string[];
+}
+
+export interface TeamFormationStatistics {
+  avgScore: number;
+  minScore: number;
+  maxScore: number;
+}
+
+export interface TeamFormationTeam {
+  members: TeamFormationMember[];
+  memberCount: number;
+  teamLabel: string;
+  statistics: TeamFormationStatistics;
+}
+
+export interface TeamFormationResponse {
+  data: TeamFormationTeam[];
+  status: string;
+}

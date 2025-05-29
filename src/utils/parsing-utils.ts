@@ -5,11 +5,13 @@ import {
   CreateWorkflowRequest,
   Talent,
   TalentResponse,
+  TeamFormationResponse,
 } from "@/constraints/types/tpm-types";
 import { Roles } from "@/constraints/types/core-types";
 import { decimalToPercentage } from "@/utils/miscellaneous-utils";
 import { mockTenants } from "@/mocks/core-mocks";
 import { mockProjects } from "@/mocks/project-mocks";
+import { UserAccountStatus } from "@/constraints/enums/core-enums";
 import {
   ProjectDetailItem,
   Milestone,
@@ -255,6 +257,99 @@ export const parseProjectList = (projectList: any): ProjectListItem[] => {
     openPRs: mockProjects[0].openPRs,
     closedPRs: mockProjects[0].closedPRs,
   }));
+};
+
+/**
+ * Parses a raw user object from backend to camelCase format.
+ * @param user - The raw user object from backend.
+ * @returns The parsed user object in camelCase.
+ */
+export const parseUser = (user: any) => {
+  const permissionStrings = (user.permissions || []).map(
+    (perm: any) => perm.permission
+  );
+
+  let roles = [];
+  let appRoles = [];
+
+  if (user.app_roles && Array.isArray(user.app_roles)) {
+    if (user.app_roles.length > 0 && typeof user.app_roles[0] === "object") {
+      roles = user.app_roles.map((role: any) => role.display_name || role.role);
+      appRoles = user.app_roles;
+    } else {
+      roles = user.app_roles;
+      appRoles = user.app_roles;
+    }
+  }
+
+  return {
+    id: user._id || user.id,
+    _id: user._id || user.id,
+    name: user.name || "Unknown User",
+    email: user.email || "No email",
+    roles: roles,
+    status:
+      user.status === UserAccountStatus.ACTIVE
+        ? UserAccountStatus.ACTIVE
+        : user.status === UserAccountStatus.INACTIVE
+          ? UserAccountStatus.INACTIVE
+          : UserAccountStatus.RESTRICTED,
+    lastLogin: user.last_active,
+    permissions: [permissionStrings],
+    imageUrl: user.image_url || null,
+    createdAt: user.created_at || Date.now(),
+    lastActive: user.last_active || Date.now(),
+    appRoles: appRoles,
+    accountStatus: user.status,
+    userType: user.user_type,
+  };
+};
+
+/**
+ * Parses an array of raw user objects from backend to camelCase format.
+ * @param users - The array of raw user objects from backend.
+ * @returns The array of parsed user objects in camelCase.
+ */
+export const parseUsers = (users: any[]) => {
+  return users.map(parseUser);
+};
+
+/**
+ * Parses a raw tenant user object from backend to camelCase format.
+ * @param user - The raw tenant user object from backend.
+ * @returns The parsed tenant user object in camelCase.
+ */
+export const parseTenantUser = (user: any) => {
+  return {
+    id: user._id || user.id,
+    email: user.email,
+    emailVerified: user.email_verified,
+    phone: user.phone,
+    phoneVerified: user.phone_verified,
+    countryCode: user.country_code,
+    userType: user.user_type,
+    isFlextern: user.is_flextern,
+    oauthType: user.oauth_type,
+    checkpoint: user.checkpoint,
+    retryCount: user.retry_count,
+    lastActive: user.last_active,
+    lastLogin: user.last_login,
+    status: user.status,
+    createdAt: user.created_at,
+    updatedAt: user.updated_at,
+    isDeleted: user.is_deleted,
+    appRoles: user.app_roles || [],
+    roles: user.roles || [],
+  };
+};
+
+/**
+ * Parses an array of raw tenant user objects from backend to camelCase format.
+ * @param users - The array of raw tenant user objects from backend.
+ * @returns The array of parsed tenant user objects in camelCase.
+ */
+export const parseTenantUsers = (users: any[]) => {
+  return users.map(parseTenantUser);
 };
 
 export const parseProject = (project: any): ProjectDetailItem => {
@@ -553,4 +648,80 @@ export const parsePullRequests = (prListData: any): PullRequest[] => {
           }
         : undefined,
   }));
+};
+
+/**
+ * Convert a frontend user update payload to a backend request format.
+ * @param payload - The frontend user update payload in camelCase.
+ * @returns The backend request format in snake_case.
+ */
+export const convertToUserUpdateRequest = (payload: {
+  name?: string;
+  appRoles?: string[];
+  userType?: string;
+  accountStatus?: string;
+}) => {
+  const request: any = {};
+
+  if (payload.name !== undefined) {
+    request.name = payload.name;
+  }
+
+  if (payload.appRoles !== undefined) {
+    request.app_roles = payload.appRoles;
+  }
+
+  if (payload.userType !== undefined) {
+    request.user_type = payload.userType;
+  }
+
+  if (payload.accountStatus !== undefined) {
+    request.account_status = payload.accountStatus;
+  }
+
+  return request;
+};
+
+/**
+ * Convert frontend tenant creation payload to a backend accepted format.
+ * @param payload - The frontend tenant creation payload in camelCase.
+ * @returns The backend request format in snake_case.
+ */
+export const convertToTenantCreateRequest = (payload: {
+  name: string;
+  abbreviation: string;
+  orgSlugId: string;
+  deploymentUrl: string;
+}) => {
+  return {
+    name: payload.name,
+    abbreviation: payload.abbreviation,
+    org_slug_id: payload.orgSlugId,
+    deployment_url: payload.deploymentUrl,
+  };
+};
+
+export const parseTeamFormationResponse = (
+  response: any
+): TeamFormationResponse => {
+  return {
+    data: response.data.map((team: any) => ({
+      members: team.members.map((member: any) => ({
+        talentId: member.talent_id,
+        name: member.name,
+        identifier: member.identifier,
+        score: member.score,
+        originalTeamLabel: member.original_team_label,
+        modifiedTeamLabel: member.modified_team_label,
+      })),
+      memberCount: team.member_count,
+      teamLabel: team.team_label,
+      statistics: {
+        avgScore: team.statistics.avg_score,
+        minScore: team.statistics.min_score,
+        maxScore: team.statistics.max_score,
+      },
+    })),
+    status: response.status,
+  };
 };

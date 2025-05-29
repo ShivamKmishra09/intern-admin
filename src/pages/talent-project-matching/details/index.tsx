@@ -601,15 +601,7 @@ const TpmWorkflowDetailsPage: React.FC = () => {
           />
         );
       case 3:
-        return (
-          <TeamFormationStep
-            teams={teams}
-            onAllocateProjects={() => {
-              // Handle project allocation start
-              console.log("Starting project allocation");
-            }}
-          />
-        );
+        return <TeamFormationStep workflowStatus={workflow.status} />;
       case 4:
         return (
           <ProjectAllocationStep

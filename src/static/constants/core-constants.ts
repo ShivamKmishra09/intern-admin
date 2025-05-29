@@ -53,3 +53,8 @@ export const USER_NAVBAR_ITEMS = [
     allowedPermissions: ["pages.sandbox"],
   },
 ];
+
+export const sortOptions = [
+  { value: "name", label: "Name/Email" },
+  { value: "last_active", label: "Last Active" },
+];
