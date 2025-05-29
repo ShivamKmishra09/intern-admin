@@ -44,6 +44,8 @@ export type CoreState = {
   isTenantsLoading: boolean;
   tenants: TenantDetails[];
   isSelectingTenant: boolean;
+
+  blobSasTokenParams: Record<string, string> | undefined;
 };
 
 export type CoreActions = {
@@ -51,6 +53,7 @@ export type CoreActions = {
   populateTenants: (options?: { force?: boolean }) => void;
   selectTenant: (tenantId: string | null) => void;
   resetStore: () => void;
+  populateBlobSasTokenParams: (options?: { force?: boolean }) => void;
 };
 
 export type CoreStore = CoreState & CoreActions;
