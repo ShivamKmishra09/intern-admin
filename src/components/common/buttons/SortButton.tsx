@@ -72,14 +72,14 @@ const SortButton: React.FC<SortButtonProps> = ({
   return (
     <div className={`relative ${className}`} ref={dropdownRef}>
       <TextButton
-        text={`Sort by ${getCurrentLabel()}`}
+        text={`${getCurrentLabel()}`}
         icon={getSortIcon()}
         iconPosition="right"
         onClick={() => setIsOpen(!isOpen)}
         className="gap-2"
       />
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-50">
+        <div className="absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white z-50 border-grey-border">
           <div className="py-1" role="menu" aria-orientation="vertical">
             {options.map((option) => (
               <button
@@ -95,7 +95,11 @@ const SortButton: React.FC<SortButtonProps> = ({
                 <span>{option.label}</span>
                 {option.field === currentField && (
                   <span className="text-primary">
-                    {currentOrder === "asc" ? "↑" : "↓"}
+                    {currentOrder === "asc" ? (
+                      <ArrowDown size={14} />
+                    ) : (
+                      <ArrowUp size={14} />
+                    )}
                   </span>
                 )}
               </button>
