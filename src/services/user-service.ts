@@ -108,3 +108,23 @@ export const createTenantService = async (
     return [];
   }
 };
+
+export const getBlobSasTokenParamsService = async () => {
+  const config = { withCredentials: true };
+  try {
+    const response = await axios.get(routes.flexAdmin.user.getSasToken, config);
+    const sasUrlParams = new URLSearchParams(response.data.data);
+
+    const formattedSasParams: Record<string, string | null> = {};
+
+    sasUrlParams.forEach((value, key) => {
+      formattedSasParams[key] = value;
+    });
+    return formattedSasParams;
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while fetching blob SAS token parameters"
+    );
+  }
+};

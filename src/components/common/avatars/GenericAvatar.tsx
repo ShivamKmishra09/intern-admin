@@ -1,7 +1,8 @@
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import { stringToColour } from "@/utils/miscellaneous-utils";
-
+import { useCoreStore } from "@/stores/core-store";
+import { addQueryParams } from "@/utils/miscellaneous-utils";
 /**
  * GenericAvatar component that displays either an image or initials fallback
  *
@@ -17,8 +18,13 @@ export default function GenericAvatar({
   imageUri,
   name,
   className,
+  useSasToken = true,
   size = "md",
 }: GenericAvatarProps) {
+  const blobSasTokenParams = useCoreStore((state) => state.blobSasTokenParams);
+  const imageUriAdjustedForSasToken = useSasToken
+    ? addQueryParams(imageUri, blobSasTokenParams)
+    : imageUri;
   // Handle empty name gracefully
   const displayName = name?.trim() || "User";
 
@@ -44,7 +50,7 @@ export default function GenericAvatar({
   return (
     <Avatar className={cn(className, "size-auto")}>
       <AvatarImage
-        src={imageUri}
+        src={imageUriAdjustedForSasToken}
         alt={`${displayName}'s avatar`}
         className={cn(className, "object-cover")}
       />
@@ -75,5 +81,6 @@ type GenericAvatarProps = {
   imageUri?: string;
   name: string;
   className?: string;
+  useSasToken?: boolean;
   size?: "xs" | "sm" | "md" | "lg" | "xl";
 };

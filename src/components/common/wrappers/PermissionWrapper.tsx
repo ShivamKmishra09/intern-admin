@@ -42,9 +42,13 @@ const PermissionWrapper = ({
     (state) => state.userDetails.selectedTenant !== null
   );
 
+  const populateBlobSasTokenParams = useCoreStore(
+    (state) => state.populateBlobSasTokenParams
+  );
   useEffect(() => {
     populateUserDetails();
-  }, [populateUserDetails]);
+    populateBlobSasTokenParams();
+  }, [populateUserDetails, populateBlobSasTokenParams]);
 
   if (isUserDetailsLoading) {
     return (

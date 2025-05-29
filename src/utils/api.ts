@@ -22,6 +22,7 @@ export const routes = {
     },
     user: {
       me: `${serviceUrls.flexAdmin}/users/me`,
+      getSasToken: `${serviceUrls.flexAdmin}/users/sas-token`,
     },
     passwordReset: {
       request: `${serviceUrls.flexAdmin}/forgot-password`,

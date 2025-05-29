@@ -9,6 +9,7 @@ import {
   populateUserDetailsAction,
   populateTenantsAction,
   selectTenantAction,
+  populateBlobSasTokenParams,
 } from "@/actions/core-actions";
 
 const defaultInitialState: CoreState = {
@@ -17,6 +18,7 @@ const defaultInitialState: CoreState = {
   isUserDetailsLoading: true,
   isTenantsLoading: true,
   isSelectingTenant: false,
+  blobSasTokenParams: undefined,
 };
 
 export const useCoreStore = create<CoreStore>((set, get) => ({
@@ -31,4 +33,6 @@ export const useCoreStore = create<CoreStore>((set, get) => ({
     selectTenantAction(set, get, tenantId);
   },
   resetStore: () => set({ ...defaultInitialState }),
+  populateBlobSasTokenParams: (options?: { force?: boolean }) =>
+    populateBlobSasTokenParams(set, get, options),
 }));
