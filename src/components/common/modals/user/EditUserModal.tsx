@@ -27,7 +27,7 @@ import {
 } from "@/constraints/enums/core-enums";
 import { UpdateData, User } from "@/constraints/types/user-types";
 import { useRoleStore } from "@/stores/roles-store";
-import GenericSpinner from "@/components/common/spinners/GenericSpinner";
+import { BoxSkeleton } from "@trumio/trumio-design-system";
 
 interface EditUserModalProps {
   isOpen: boolean;
@@ -161,7 +161,11 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
             <Label>Roles</Label>
             <div className="flex flex-wrap gap-2">
               {isRolesLoading ? (
-                <GenericSpinner className="size-10 flex justify-center"></GenericSpinner>
+                <div className="flex flex-wrap gap-2">
+                  {[...Array(3)].map((_, index) => (
+                    <BoxSkeleton key={index} className="h-6 w-20" />
+                  ))}
+                </div>
               ) : (
                 availableRoles.map((role) => (
                   <Badge

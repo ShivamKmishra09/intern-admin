@@ -26,6 +26,9 @@ type PaginationMetadata = {
  * @param props.pageSize Number of items per page (default: 10)
  * @param props.loader Optional custom loader component to show while loading more items
  * @param props.className Optional CSS class name
+ * @param props.reset Reset the pagination state
+ * @param props.emptyComponent Optional component to render when no items are found
+ * @param props.loaderClassName Optional CSS class name for the loader container
  * @returns Paginated list component
  */
 function PaginatedList<T>({
@@ -36,6 +39,7 @@ function PaginatedList<T>({
   className,
   reset,
   emptyComponent,
+  loaderClassName: loaderClassName,
 }: {
   renderItem: (item: T) => React.ReactNode;
   loadMore: (page: number, pageSize: number) => Promise<ParsedPaginatedData<T>>;
@@ -44,6 +48,7 @@ function PaginatedList<T>({
   className?: string;
   reset?: boolean;
   emptyComponent?: React.ReactNode;
+  loaderClassName?: string;
 }) {
   /** Default metadata state for pagination */
   const DEFAULT_METADATA: PaginationMetadata = {
@@ -66,7 +71,7 @@ function PaginatedList<T>({
   const fetchData = async () => {
     const currentPage = reset ? 0 : metadata.currentPage;
     const hasNextPage = reset ? true : metadata.hasNextPage;
-    if (!hasNextPage) return;
+    if (isLoading || !hasNextPage) return;
     setIsLoading(true);
     try {
       const { data: newData, metadata: newMetadata } = await loadMore(
@@ -129,15 +134,15 @@ function PaginatedList<T>({
   }, [reset]);
 
   return (
-    <div ref={containerRef} className={cn("", className)}>
-      {data.map((item, index) => (
-        <div key={index}>{renderItem(item)}</div>
-      ))}
+    <div ref={containerRef} className={cn("overflow-y-auto", className)}>
       {isLoading && (
-        <div className="fixed inset-0 flex items-center justify-center">
+        <div className={cn("col-span-full w-full", loaderClassName)}>
           {loader}
         </div>
       )}
+      {data.map((item, index) => (
+        <div key={index}>{renderItem(item)}</div>
+      ))}
       {!isLoading &&
         !data.length &&
         (emptyComponent ? (
@@ -145,7 +150,7 @@ function PaginatedList<T>({
         ) : (
           <div className="p-4 text-center text-gray-500">No items found.</div>
         ))}
-      {!metadata.hasNextPage && (
+      {data.length > 0 && !metadata.hasNextPage && (
         <div className="p-4 text-center text-gray-500">
           No more items to load.
         </div>
