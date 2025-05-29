@@ -1,10 +1,8 @@
 import React, { useState, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { AlertCircle, Search } from "react-feather";
+import { AlertCircle, Search, Users, Star } from "react-feather";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { BoxSkeleton, ParagraphSkeleton } from "@trumio/trumio-design-system";
+import { BoxSkeleton } from "@trumio/trumio-design-system";
 import { fetchTeamFormationResults } from "@/services/tpm-service";
 import { TeamFormationTeam } from "@/constraints/types/tpm-types";
 import { showToastMessage } from "@/utils/core-utils";
@@ -12,6 +10,16 @@ import { ToastType } from "@/constraints/enums/core-enums";
 import { useParams } from "react-router-dom";
 import { WorkflowStatus } from "@/constraints/enums/tpm-enums";
 import { Input } from "@/components/ui/input";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import SortButton, {
+  SortField,
+  SortOrder,
+} from "@/components/common/buttons/SortButton";
 
 interface TeamFormationStepProps {
   workflowStatus: WorkflowStatus;
@@ -25,6 +33,8 @@ const TeamFormationStep: React.FC<TeamFormationStepProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [sortField, setSortField] = useState<SortField>("default");
+  const [sortOrder, setSortOrder] = useState<SortOrder>("asc");
 
   const loadTeamFormationResults = async () => {
     if (!workflowId) {
@@ -59,6 +69,41 @@ const TeamFormationStep: React.FC<TeamFormationStepProps> = ({
     }
   }, [workflowStatus, workflowId]);
 
+  const sortTeams = (teams: TeamFormationTeam[]) => {
+    return [...teams].sort((a, b) => {
+      let comparison = 0;
+      switch (sortField) {
+        case "default":
+          const aNum = parseInt(a.teamLabel.replace(/\D/g, ""));
+          const bNum = parseInt(b.teamLabel.replace(/\D/g, ""));
+          comparison = aNum - bNum;
+          break;
+        case "members":
+          comparison = a.memberCount - b.memberCount;
+          break;
+        case "avg":
+          comparison = a.statistics.avgScore - b.statistics.avgScore;
+          break;
+        case "min":
+          comparison = a.statistics.minScore - b.statistics.minScore;
+          break;
+        case "max":
+          comparison = a.statistics.maxScore - b.statistics.maxScore;
+          break;
+      }
+      return sortOrder === "asc" ? comparison : -comparison;
+    });
+  };
+
+  const handleSort = (field: SortField) => {
+    if (field === sortField) {
+      setSortOrder(sortOrder === "asc" ? "desc" : "asc");
+    } else {
+      setSortField(field);
+      setSortOrder("asc");
+    }
+  };
+
   const filteredTeams = teams.filter((team) => {
     const searchLower = searchQuery.toLowerCase();
     return (
@@ -74,14 +119,22 @@ const TeamFormationStep: React.FC<TeamFormationStepProps> = ({
     );
   });
 
+  const sortedTeams = sortTeams(filteredTeams);
+
   if (isLoading) {
     return (
       <div className="space-y-4">
         <BoxSkeleton className="h-8 w-full mb-6" />
         {[1, 2, 3].map((i) => (
-          <div key={i} className="shadow-card p-6">
-            <BoxSkeleton className="h-8 w-full mb-6" />
-            <ParagraphSkeleton className="w-full" />
+          <div
+            key={i}
+            className="flex flex-row justify-between items-center shadow-card p-6"
+          >
+            <BoxSkeleton className="h-8 w-56" />
+            <div className="flex gap-4">
+              <BoxSkeleton className="h-6 w-10" />
+              <BoxSkeleton className="h-6 w-10" />
+            </div>
           </div>
         ))}
       </div>
@@ -108,16 +161,24 @@ const TeamFormationStep: React.FC<TeamFormationStepProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="relative">
-        <Search
-          className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
-          size={16}
-        />
-        <Input
-          placeholder="Search teams, members, or skills..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="pl-10"
+      <div className="flex flex-row gap-4">
+        <div className="relative flex-1">
+          <Search
+            className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
+            size={16}
+          />
+          <Input
+            placeholder="Search teams, members, or skills..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-10"
+          />
+        </div>
+        <SortButton
+          currentField={sortField}
+          currentOrder={sortOrder}
+          onSort={handleSort}
+          className="justify-end"
         />
       </div>
 
@@ -129,35 +190,58 @@ const TeamFormationStep: React.FC<TeamFormationStepProps> = ({
           </AlertDescription>
         </Alert>
       ) : (
-        filteredTeams.map((team) => (
-          <Card
-            key={team.teamLabel}
-            className="overflow-hidden border-none shadow-card"
-          >
-            <CardHeader className="pb-2">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-lg font-semibold">
-                  Team {team.teamLabel}
-                </CardTitle>
-                <Badge variant="secondary" className="text-xs">
-                  {team.memberCount} members
-                </Badge>
-              </div>
-              <div className="flex items-center gap-2 mt-2">
-                <Badge variant="outline" className="text-xs">
-                  Avg Score: {team.statistics.avgScore.toFixed(1)}
-                </Badge>
-                <Badge variant="outline" className="text-xs">
-                  Min: {team.statistics.minScore.toFixed(1)}
-                </Badge>
-                <Badge variant="outline" className="text-xs">
-                  Max: {team.statistics.maxScore.toFixed(1)}
-                </Badge>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <ScrollArea className="h-[200px] pr-4">
-                <div className="space-y-3">
+        <Accordion type="single" collapsible className="space-y-4">
+          {sortedTeams.map((team) => (
+            <AccordionItem
+              key={team.teamLabel}
+              value={team.teamLabel}
+              className="border-none bg-white rounded-lg shadow-card px-4"
+            >
+              <AccordionTrigger className="hover:no-underline py-4">
+                <div className="flex items-center justify-between w-full pr-4">
+                  <div className="flex items-center gap-2">
+                    <Users className="text-primary" size={18} />
+                    <span className="text-lg font-semibold">
+                      Team {team.teamLabel}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <Badge
+                      variant="secondary"
+                      className="text-xs bg-primary/10 text-primary"
+                    >
+                      {team.memberCount} members
+                    </Badge>
+                    <div className="flex items-center gap-2">
+                      <Badge
+                        variant="outline"
+                        className="text-xs bg-yellow-50 text-yellow-700 border-yellow-200"
+                      >
+                        <Star className="w-3 h-3 mr-1" />
+                        {team.statistics.avgScore.toFixed(1)}
+                        <span className="ml-1 text-yellow-600/70">avg</span>
+                      </Badge>
+                      <div className="flex items-center text-xs text-gray-400">
+                        <Badge
+                          variant="outline"
+                          className="text-xs bg-blue-50 text-blue-700 border-blue-200"
+                        >
+                          {team.statistics.minScore.toFixed(1)}
+                        </Badge>
+                        <span className="mx-1">→</span>
+                        <Badge
+                          variant="outline"
+                          className="text-xs bg-green-50 text-green-700 border-green-200"
+                        >
+                          {team.statistics.maxScore.toFixed(1)}
+                        </Badge>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </AccordionTrigger>
+              <AccordionContent>
+                <div className="space-y-3 pb-4">
                   {team.members.map((member) => (
                     <div
                       key={member.talentId}
@@ -167,8 +251,11 @@ const TeamFormationStep: React.FC<TeamFormationStepProps> = ({
                         <div className="flex items-center gap-2">
                           <span className="font-medium">{member.name}</span>
                           {member.modifiedTeamLabel && (
-                            <Badge variant="secondary" className="text-xs">
-                              Moved from {member.originalTeamLabel}
+                            <Badge
+                              variant="secondary"
+                              className="text-xs bg-blue-50 text-blue-700"
+                            >
+                              Moved from Team {member.originalTeamLabel}
                             </Badge>
                           )}
                         </div>
@@ -180,7 +267,7 @@ const TeamFormationStep: React.FC<TeamFormationStepProps> = ({
                             <Badge
                               key={skill}
                               variant="outline"
-                              className="text-xs"
+                              className="text-xs bg-gray-50 text-gray-700 border-gray-200"
                             >
                               {skill}
                             </Badge>
@@ -189,17 +276,17 @@ const TeamFormationStep: React.FC<TeamFormationStepProps> = ({
                       </div>
                       <Badge
                         variant="secondary"
-                        className="text-xs shrink-0 ml-4"
+                        className="text-xs shrink-0 ml-4 bg-primary/10 text-primary"
                       >
                         Score: {member.score.toFixed(1)}
                       </Badge>
                     </div>
                   ))}
                 </div>
-              </ScrollArea>
-            </CardContent>
-          </Card>
-        ))
+              </AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
       )}
     </div>
   );
