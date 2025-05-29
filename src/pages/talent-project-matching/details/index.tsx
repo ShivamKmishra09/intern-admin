@@ -35,6 +35,8 @@ import { ToastType } from "@/constraints/enums/core-enums";
 import GenericSpinner from "@/components/common/spinners/GenericSpinner";
 import { fetchWorkflowDetails } from "@/actions/tpm-actions";
 import { useTpmStore } from "@/stores/tpm-store";
+import { Download, Loader2 } from "lucide-react";
+import { getTpmDownloadUrl } from "@/services/tpm-service";
 
 // --- Types --------------------------------------------------------
 
@@ -155,7 +157,19 @@ const WorkflowConfigCard: React.FC<{
   const [openModal, setOpenModal] = useState<"resume" | "assessment" | null>(
     null
   );
+  const [isConfigFileLoading, setIsConfigFileLoading] = useState(false);
 
+  const downloadConfigFile = async () => {
+    setIsConfigFileLoading(true);
+    try {
+      const downloadUrl = await getTpmDownloadUrl(configFile.fileKey);
+      window.open(downloadUrl, "_blank");
+    } catch (error) {
+      showToastMessage(ToastType.ERROR, "Failed to load configuration file");
+    } finally {
+      setIsConfigFileLoading(false);
+    }
+  };
   return (
     <Card className="shadow-sm mb-6 border-0">
       <CardHeader className="pb-0 px-4">
@@ -204,8 +218,8 @@ const WorkflowConfigCard: React.FC<{
       <CardContent className="px-4 pt-3">
         <div className="space-y-4">
           {/* Config File Information */}
-          <div className="bg-gray-50/50 p-4 rounded-lg mb-4">
-            <div className="flex items-start justify-between">
+          <div className="bg-primary-light/30 hover:bg-primary-light/50 transition-colors p-4 rounded-lg mb-4">
+            <div className="flex items-center justify-between">
               <div>
                 <div className="flex items-center gap-2 mb-2">
                   <FileText className="text-primary" size={16} />
@@ -220,12 +234,27 @@ const WorkflowConfigCard: React.FC<{
                   </Badge>
                 </div>
               </div>
+              <div className="flex items-center gap-2">
+                <TextButton
+                  text="Download"
+                  onClick={downloadConfigFile}
+                  disabled={isConfigFileLoading}
+                  iconPosition="right"
+                  icon={
+                    isConfigFileLoading ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Download className="h-4 w-4" />
+                    )
+                  }
+                />
+              </div>
             </div>
           </div>
 
           {/* Overview Section */}
           <div className="grid grid-cols-4 gap-3">
-            <div className="bg-gray-50/50 p-3 rounded-lg hover:bg-gray-50/80 transition-colors">
+            <div className="bg-primary-light/30 p-3 rounded-lg hover:bg-primary-light/50 transition-colors">
               <div className="flex items-center justify-between h-full">
                 <div className="flex flex-col">
                   <div className="flex items-center gap-1.5 mb-1.5">
@@ -239,7 +268,7 @@ const WorkflowConfigCard: React.FC<{
               </div>
             </div>
 
-            <div className="bg-gray-50/50 p-3 rounded-lg hover:bg-gray-50/80 transition-colors">
+            <div className="bg-primary-light/30 p-3 rounded-lg hover:bg-primary-light/50 transition-colors">
               <div className="flex items-center justify-between h-full">
                 <div className="flex flex-col">
                   <div className="flex items-center gap-1.5 mb-1.5">
@@ -260,7 +289,7 @@ const WorkflowConfigCard: React.FC<{
               </div>
             </div>
 
-            <div className="bg-gray-50/50 p-3 rounded-lg hover:bg-gray-50/80 transition-colors">
+            <div className="bg-primary-light/30 p-3 rounded-lg hover:bg-primary-light/50 transition-colors">
               <div className="flex items-center justify-between h-full">
                 <div className="flex flex-col">
                   <div className="flex items-center gap-1.5 mb-1.5">
@@ -279,7 +308,7 @@ const WorkflowConfigCard: React.FC<{
               </div>
             </div>
 
-            <div className="bg-gray-50/50 p-3 rounded-lg hover:bg-gray-50/80 transition-colors">
+            <div className="bg-primary-light/30 p-3 rounded-lg hover:bg-primary-light/50 transition-colors">
               <div className="flex items-center justify-between h-full">
                 <div className="flex flex-col">
                   <div className="flex items-center gap-1.5 mb-1.5">
@@ -580,12 +609,12 @@ const TpmWorkflowDetailsPage: React.FC = () => {
       description: "View formed teams",
       icon: <Users size={16} />,
     },
-    {
-      id: 4,
-      name: "Project Allocation",
-      description: "Allocate projects to teams",
-      icon: <FileText size={16} />,
-    },
+    // {
+    //   id: 4,
+    //   name: "Project Allocation",
+    //   description: "Allocate projects to teams",
+    //   icon: <FileText size={16} />,
+    // },
   ];
 
   const renderStepContent = () => {

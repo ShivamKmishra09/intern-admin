@@ -25,7 +25,9 @@ import {
   UserAccountStatus,
   ServerResponseStatus,
 } from "@/constraints/enums/core-enums";
-import { User } from "@/constraints/types/user-types";
+import { UpdateData, User } from "@/constraints/types/user-types";
+import { useRoleStore } from "@/stores/roles-store";
+import { BoxSkeleton } from "@trumio/trumio-design-system";
 
 interface EditUserModalProps {
   isOpen: boolean;
@@ -46,12 +48,17 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
   const [status, setStatus] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  const availableRoles = [
-    "Admin",
-    "Project Advisor",
-    "Tenant Manager",
-    "Support Agent",
-  ];
+  const {
+    roles: availableRoles,
+    isRolesLoading,
+    populateRoles,
+  } = useRoleStore();
+
+  useEffect(() => {
+    if (isOpen) {
+      populateRoles();
+    }
+  }, [isOpen, populateRoles]);
 
   useEffect(() => {
     if (user) {
@@ -68,17 +75,19 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
     setIsLoading(true);
 
     try {
-      const backendStatus =
-        status === "Active"
-          ? UserAccountStatus.ACTIVE
-          : UserAccountStatus.INACTIVE;
-      const roleIds = getRoleIds();
-
-      const response = await updateUserService(user.id, {
+      const updateData: UpdateData = {
         name,
-        appRoles: roleIds,
-        accountStatus: backendStatus,
-      });
+        appRoles: getRoleIds(),
+      };
+
+      if (status !== user.status) {
+        updateData.accountStatus =
+          status === "Active"
+            ? UserAccountStatus.ACTIVE
+            : UserAccountStatus.INACTIVE;
+      }
+
+      const response = await updateUserService(user.id, updateData);
 
       if (!response || response.data.status !== ServerResponseStatus.SUCCESS) {
         showToastMessage(ToastType.ERROR, "Failed to update user");
@@ -104,28 +113,19 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
 
   const getRoleIds = (): string[] => {
     if (!user?.appRoles || !Array.isArray(user.appRoles)) {
-      return roles;
+      return [];
     }
 
-    if (user.appRoles.length === 0 || typeof user.appRoles[0] !== "object") {
-      return roles;
-    }
-
-    return user.appRoles
-      .map((roleObj: any) => ({
-        id: roleObj.id || roleObj._id,
-        displayName: roleObj.displayName || roleObj.role,
-        name: roleObj.name,
-      }))
-      .filter((roleObj) => roles.includes(roleObj.displayName))
-      .map((roleObj) => roleObj.id);
+    return availableRoles
+      .filter((role) => roles.includes(role.displayName))
+      .map((role) => role.id);
   };
 
-  const handleRoleToggle = (role: string) => {
-    if (roles.includes(role)) {
-      setRoles(roles.filter((r) => r !== role));
+  const handleRoleToggle = (roleDisplayName: string) => {
+    if (roles.includes(roleDisplayName)) {
+      setRoles(roles.filter((r) => r !== roleDisplayName));
     } else {
-      setRoles([...roles, role]);
+      setRoles([...roles, roleDisplayName]);
     }
   };
 
@@ -160,16 +160,26 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
           <div className="space-y-2">
             <Label>Roles</Label>
             <div className="flex flex-wrap gap-2">
-              {availableRoles.map((role) => (
-                <Badge
-                  key={role}
-                  variant={roles.includes(role) ? "default" : "outline"}
-                  className={`cursor-pointer ${roles.includes(role) ? "bg-primary-light text-primary-dark" : ""}`}
-                  onClick={() => handleRoleToggle(role)}
-                >
-                  {role}
-                </Badge>
-              ))}
+              {isRolesLoading ? (
+                <div className="flex flex-wrap gap-2">
+                  {[...Array(3)].map((_, index) => (
+                    <BoxSkeleton key={index} className="h-6 w-20" />
+                  ))}
+                </div>
+              ) : (
+                availableRoles.map((role) => (
+                  <Badge
+                    key={role.id}
+                    variant={
+                      roles.includes(role.displayName) ? "default" : "outline"
+                    }
+                    className={`cursor-pointer ${roles.includes(role.displayName) ? "bg-primary-light text-primary-dark" : ""}`}
+                    onClick={() => handleRoleToggle(role.displayName)}
+                  >
+                    {role.displayName}
+                  </Badge>
+                ))
+              )}
             </div>
             {roles.length === 0 && (
               <p className="text-xs text-red-500 mt-1">
@@ -181,7 +191,7 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
             <Label htmlFor="status">Status</Label>
             <Select value={status} onValueChange={setStatus}>
               <SelectTrigger>
-                <SelectValue placeholder="Select status" />
+                <SelectValue>{status || "Select status"}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="Active">Active</SelectItem>

@@ -29,12 +29,11 @@ import SortButton, {
 } from "@/components/common/buttons/SortButton";
 import SecondaryButton from "@/components/common/buttons/SecondaryButton";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
-import { Progress } from "@/components/ui/progress";
 import {
   startTeamFormationProcess,
   fetchWorkflowDetails,
 } from "@/actions/tpm-actions";
-import GenericSpinner from "@/components/common/spinners/GenericSpinner";
+import { Loader2 } from "lucide-react";
 
 interface TeamFormationStepProps {
   workflowStatus: WorkflowStatus;
@@ -234,16 +233,15 @@ const TeamFormationStep: React.FC<TeamFormationStepProps> = ({
   if (workflowStatus === WorkflowStatus.TEAM_FORMATION_IN_PROGRESS) {
     return (
       <div className="space-y-6">
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
+        <div className="bg-primary-light border border-primary/20 rounded-lg p-6">
           <div className="flex items-center gap-3 mb-4">
-            <GenericSpinner className="size-4" />
-            <h3 className="text-lg font-medium text-blue-700">Forming Teams</h3>
+            <Loader2 size={16} className="animate-spin text-primary" />
+            <h3 className="text-lg font-medium text-primary">Forming Teams</h3>
           </div>
-          <p className="text-sm text-blue-600/80 mb-4">
+          <p className="text-sm text-primary mb-4">
             We're currently analyzing talent evaluations and forming optimal
             teams. This may take a few minutes.
           </p>
-          <Progress value={undefined} className="h-2 bg-blue-100" />
         </div>
         <div className="flex justify-end">
           <SecondaryButton
@@ -259,7 +257,7 @@ const TeamFormationStep: React.FC<TeamFormationStepProps> = ({
             ) : (
               <>
                 <RefreshCw className="h-4 w-4" />
-                Refresh Status
+                Refresh
               </>
             )}
           </SecondaryButton>
