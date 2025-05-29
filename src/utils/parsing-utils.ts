@@ -725,3 +725,10 @@ export const parseTeamFormationResponse = (
     status: response.status,
   };
 };
+
+export const parseInvitationToken = (response: any) => {
+  return {
+    invitationId: response.invitation_id,
+    email: response.data.email,
+  };
+};

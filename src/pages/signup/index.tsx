@@ -21,6 +21,7 @@ import { Controller, useForm } from "react-hook-form";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import * as yup from "yup";
 import VerifyOtp from "./components/VeriftyOtp";
+import { parseInvitationToken } from "@/utils/parsing-utils";
 
 interface SignupFormData {
   firstName: string;
@@ -59,8 +60,8 @@ const Signup = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [InvitationId, setInvitationId] = useState("");
-  const [InvitationToken, setInvitationToken] = useState("");
+  const [invitationId, setInvitationId] = useState("");
+  const [invitationToken, setInvitationToken] = useState("");
   const [isOtpSent, setIsOtpSent] = useState(false);
   const [isOtpVerified, setIsOtpVerified] = useState(false);
   const [isOtpLoading, setIsOtpLoading] = useState(false);
@@ -88,31 +89,30 @@ const Signup = () => {
   });
 
   useEffect(() => {
-    const queryParams = new URLSearchParams(location.search);
-    const token = queryParams.get("invitation_token");
-    if (token) {
-      setInvitationToken(token);
-      validateInvitationService(token)
-        .then((response) => {
-          if (response && response.status === 200) {
-            setInvitationId(response.data.data.invitation_id);
-            setValue("email", response.data.data.email);
-            setIsLoading(false);
-          } else {
-            setInvitationError(
-              response?.data.message || "Failed to validate invitation token."
-            );
-            setIsLoading(false);
-          }
-        })
-        .catch(() => {
-          setInvitationError("Failed to validate invitation.");
+    const validateInvitation = async () => {
+      setIsLoading(true);
+      const queryParams = new URLSearchParams(location.search);
+      const token = queryParams.get("invitation_token");
+      if (token) {
+        setInvitationToken(token);
+        try {
+          const response = await validateInvitationService(token);
+          const { invitationId, email } = parseInvitationToken(
+            response?.data.data
+          );
+          setInvitationId(invitationId);
+          setValue("email", email);
           setIsLoading(false);
-        });
-    } else {
-      setInvitationError("Invitation token is missing.");
-      setIsLoading(false);
-    }
+        } catch (error) {
+          setInvitationError("Invalid invitation token.");
+          setIsLoading(false);
+        }
+      } else {
+        setInvitationError("Invitation token is required.");
+        setIsLoading(false);
+      }
+    };
+    validateInvitation();
   }, [setValue, location.search]);
 
   const onVerifyOtp = async (otp: string) => {
@@ -120,11 +120,12 @@ const Signup = () => {
   };
   const onSubmit = async (data: SignupFormData, otpFromChild?: string) => {
     setIsSubmitting(true);
-    if (!InvitationToken || !InvitationId) {
-      showToastMessage(ToastType.ERROR, "Invalid invitation.");
-      return;
-    }
     try {
+      if (!invitationToken || !invitationId) {
+        showToastMessage(ToastType.ERROR, "Invalid invitation.");
+        setIsSubmitting(false);
+        return;
+      }
       const name = data.firstName + " " + data.lastName;
       const response = await verifyOtpService(
         otpFromChild ?? "",
@@ -132,7 +133,7 @@ const Signup = () => {
         data.password,
         data.phone,
         data.countryCode,
-        InvitationToken
+        invitationToken
       );
       // console.log("OTP verification response:", response);
       if (response && response.status === 200) {
@@ -158,7 +159,7 @@ const Signup = () => {
   const handleSendOtp = async () => {
     setIsOtpLoading(true);
     try {
-      const response = await createOtpService(InvitationId);
+      const response = await createOtpService(invitationId);
       // console.log("OTP response:", response);
       // Check for a successful response (customize as per your service's return shape)
       if (response && response.status === 200) {
