@@ -1,7 +1,12 @@
-import React from "react";
+import React, { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Talent } from "@/constraints/types/tpm-types";
 import { EVALUATION_STATUS_STYLES } from "@/static/content/tpm-content";
+import { getTpmDownloadUrl } from "@/services/tpm-service";
+import { FileText, Loader2 } from "lucide-react";
+import TextButton from "@/components/common/buttons/TextButton";
+import { showToastMessage } from "@/utils/core-utils";
+import { ToastType } from "@/constraints/enums/core-enums";
 
 interface TalentAccordionHeaderProps {
   talent: Talent;
@@ -12,8 +17,21 @@ const TalentAccordionHeader: React.FC<TalentAccordionHeaderProps> = ({
   talent,
   isOpen = false,
 }) => {
+  const [isResumeLoading, setIsResumeLoading] = useState(false);
   const status = talent.metadata?.evaluation?.status;
   const style = status ? EVALUATION_STATUS_STYLES[status] : null;
+
+  const viewTalentResume = async () => {
+    try {
+      setIsResumeLoading(true);
+      const downloadUrl = await getTpmDownloadUrl(talent.resumeFileKey);
+      window.open(downloadUrl, "_blank");
+    } catch (error) {
+      showToastMessage(ToastType.ERROR, "Failed to load resume");
+    } finally {
+      setIsResumeLoading(false);
+    }
+  };
 
   return (
     <div className="flex-1 text-left py-1">
@@ -69,6 +87,18 @@ const TalentAccordionHeader: React.FC<TalentAccordionHeaderProps> = ({
             )}
           </div>
         </div>
+        <TextButton
+          text="View Resume"
+          onClick={viewTalentResume}
+          disabled={isResumeLoading}
+          icon={
+            isResumeLoading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <FileText className="h-4 w-4" />
+            )
+          }
+        />
       </div>
     </div>
   );

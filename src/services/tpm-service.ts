@@ -332,3 +332,30 @@ export const fetchTeamFormationResults = async (
     };
   }
 };
+
+/**
+ * Gets a download URL for a file.
+ * @param fileKey The key of the file to download
+ * @returns A Promise that resolves to the download URL
+ * @throws {Error} If getting the download URL fails or an unexpected error occurs.
+ */
+export const getTpmDownloadUrl = async (fileKey: string) => {
+  const config = {
+    withCredentials: true,
+    params: {
+      file_key: fileKey,
+    },
+  };
+  try {
+    const response = await axios.get(
+      routes.tpm.workflows.getDownloadUrl,
+      config
+    );
+    return response.data.data;
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while getting download URL"
+    );
+  }
+};

@@ -6,7 +6,7 @@ import EvaluationDetails from "./EvaluationDetails";
 import AssessmentResults from "./AssessmentResults";
 import ResumeCompetencies from "./ResumeCompetencies";
 import { Talent } from "@/constraints/types/tpm-types";
-import GenericSpinner from "@/components/common/spinners/GenericSpinner";
+import { Loader2 } from "lucide-react";
 
 interface TalentEvaluationContentProps {
   talent: Talent;
@@ -29,9 +29,7 @@ const TalentEvaluationContent: React.FC<TalentEvaluationContentProps> = ({
   if (status === TalentEvaluationStatus.IN_PROGRESS) {
     return (
       <div className="flex items-center gap-2 text-primary">
-        <div>
-          <GenericSpinner className="size-4" />
-        </div>
+        <Loader2 className="h-4 w-4 animate-spin" />
         We are running the evaluation for this talent. Please wait for a few
         minutes.
       </div>
