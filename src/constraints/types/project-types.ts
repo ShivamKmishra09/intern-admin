@@ -44,9 +44,9 @@ export interface ProjectListItem {
   postedAt?: number;
   secondaryStatus: string;
   currentMilestone?: number;
-  totalMilestones: number;
-  openPRs: number;
-  closedPRs: number;
+  totalMilestones?: number;
+  openPRs?: number;
+  closedPRs?: number;
   createdAt: number;
   updatedAt: number;
 }

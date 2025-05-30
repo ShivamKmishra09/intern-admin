@@ -108,14 +108,6 @@ function PaginatedList<T>({
 
   // Initial data load
   useEffect(() => {
-    setData([]);
-    setMetadata({
-      currentPage: 0,
-      pageSize,
-      totalRecords: 0,
-      hasNextPage: true,
-    });
-    setIsLoading(false);
     fetchData();
   }, []);
 
@@ -128,21 +120,20 @@ function PaginatedList<T>({
         totalRecords: 0,
         hasNextPage: true,
       });
-      setIsLoading(false);
       fetchData();
     }
   }, [reset]);
 
   return (
     <div ref={containerRef} className={cn("overflow-y-auto", className)}>
+      {data.map((item, index) => (
+        <div key={index}>{renderItem(item)}</div>
+      ))}
       {isLoading && (
         <div className={cn("col-span-full w-full", loaderClassName)}>
           {loader}
         </div>
       )}
-      {data.map((item, index) => (
-        <div key={index}>{renderItem(item)}</div>
-      ))}
       {!isLoading &&
         !data.length &&
         (emptyComponent ? (

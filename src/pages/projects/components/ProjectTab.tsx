@@ -25,8 +25,8 @@ const ProjectTabs: React.FC<{
   debouncedSearch,
   statusFilter,
   // updatedAtSort,
-  applyFilter,
-  setApplyFilter,
+  // applyFilter,
+  // setApplyFilter,
 }) => {
   return (
     <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
@@ -62,8 +62,8 @@ const ProjectTabs: React.FC<{
           searchQuery={debouncedSearch}
           statusFilter={statusFilter}
           // updatedAtSort={updatedAtSort}
-          applyFilter={applyFilter}
-          setApplyFilter={setApplyFilter}
+          // applyFilter={applyFilter}
+          // setApplyFilter={setApplyFilter}
         />
       </TabsContent>
 
@@ -72,8 +72,8 @@ const ProjectTabs: React.FC<{
           searchQuery={debouncedSearch}
           statusFilter="ACTIVE"
           // updatedAtSort={updatedAtSort}
-          applyFilter={applyFilter}
-          setApplyFilter={setApplyFilter}
+          // applyFilter={applyFilter}
+          // setApplyFilter={setApplyFilter}
         />
       </TabsContent>
 
@@ -82,8 +82,8 @@ const ProjectTabs: React.FC<{
           searchQuery={debouncedSearch}
           statusFilter={statusFilter}
           // updatedAtSort={true}
-          applyFilter={applyFilter}
-          setApplyFilter={setApplyFilter}
+          // applyFilter={applyFilter}
+          // setApplyFilter={setApplyFilter}
         />
       </TabsContent>
 
