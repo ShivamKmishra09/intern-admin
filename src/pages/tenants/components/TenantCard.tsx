@@ -47,19 +47,19 @@ const TenantCard: React.FC<TenantCardProps> = ({
           <div className="ml-3">
             <h3 className="font-medium">{tenant.name}</h3>
             <div className="flex items-center text-sm text-gray-500">
-              <span className="mr-1">ID: {tenant.orgSlugId}</span>
+              <span className="mr-1">Abbr: {tenant.abbreviation}</span>
               <TooltipProvider>
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <button
-                      onClick={() => copyToClipboard(tenant.orgSlugId)}
+                      onClick={() => copyToClipboard(tenant.abbreviation)}
                       className="text-gray-400 hover:text-gray-600"
                     >
                       <Copy size={14} />
                     </button>
                   </TooltipTrigger>
                   <TooltipContent>
-                    <p>Copy ID</p>
+                    <p>Copy Abbreviation</p>
                   </TooltipContent>
                 </Tooltip>
               </TooltipProvider>

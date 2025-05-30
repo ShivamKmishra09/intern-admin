@@ -7,10 +7,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import { AlertCircle } from "lucide-react";
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
 import { TenantDetails } from "@/constraints/types/core-types";
+import PrimaryButton from "../../buttons/PrimaryButton";
+import SecondaryButton from "../../buttons/SecondaryButton";
 
 // Delete Tenant Modal Component
 interface DeleteTenantModalProps {
@@ -28,7 +29,7 @@ const DeleteTenantModal: React.FC<DeleteTenantModalProps> = ({
 }) => {
   const handleConfirm = () => {
     if (tenant) {
-      onConfirm(tenant.orgSlugId);
+      onConfirm(tenant.id);
       onOpenChange(false);
     }
   };
@@ -46,7 +47,7 @@ const DeleteTenantModal: React.FC<DeleteTenantModalProps> = ({
             will be permanently deleted.
           </DialogDescription>
         </DialogHeader>
-        <div className="mt-4 p-4 border rounded-md bg-gray-50">
+        <div className="mt-4 p-4 border-error rounded-md bg-gray-50">
           {tenant && (
             <div className="flex items-center gap-3">
               <GenericAvatar
@@ -71,12 +72,12 @@ const DeleteTenantModal: React.FC<DeleteTenantModalProps> = ({
           </p>
         </div>
         <DialogFooter className="mt-6">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+          <SecondaryButton onClick={() => onOpenChange(false)}>
             Cancel
-          </Button>
-          <Button variant="destructive" onClick={handleConfirm}>
+          </SecondaryButton>
+          <PrimaryButton error={true} onClick={handleConfirm}>
             Delete Tenant
-          </Button>
+          </PrimaryButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>

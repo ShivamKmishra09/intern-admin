@@ -12,7 +12,11 @@ import DeleteTenantModal from "@/components/common/modals/tenant/DeleteTenantMod
 import TenantCard from "@/pages/tenants/components/TenantCard";
 import { useCoreStore } from "@/stores/core-store";
 import { TenantDetails } from "@/constraints/types/core-types";
-import { createTenantService } from "@/services/user-service";
+import {
+  createTenantService,
+  deleteTenantService,
+  updateTenantService,
+} from "@/services/user-service";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
 import SearchBar from "./components/SearchBar";
@@ -71,11 +75,20 @@ const TenantsPage: React.FC = () => {
     setIsEditModalOpen(true);
   };
 
-  const handleSaveTenant = (updatedTenant: TenantDetails) => {
-    // setTenants(
-    //   tenants.map((t) => (t.id === updatedTenant.id ? updatedTenant : t))
-    // );
-    console.log(`Tenant with ID ${updatedTenant.orgSlugId} updated`);
+  const handleSaveTenant = async (updatedTenant: TenantDetails) => {
+    try {
+      await updateTenantService({
+        tenantId: updatedTenant.id,
+        name: updatedTenant.name,
+        deploymentUrl: updatedTenant.deploymentUrl,
+      });
+      setIsEditModalOpen(false);
+      populateTenants({ force: true });
+      showToastMessage(ToastType.SUCCESS, "Tenant updated successfully");
+    } catch (error) {
+      showToastMessage(ToastType.ERROR, "Failed to update tenant");
+    }
+    setSelectedTenant(null);
   };
 
   const handleDeleteTenant = (tenant: TenantDetails) => {
@@ -83,9 +96,16 @@ const TenantsPage: React.FC = () => {
     setIsDeleteModalOpen(true);
   };
 
-  const handleConfirmDelete = (tenantId: string) => {
-    // setTenants(tenants.filter((t) => t.id !== tenantId));
-    console.log(`Tenant with ID ${tenantId} deleted`);
+  const handleConfirmDelete = async (tenantId: string) => {
+    try {
+      await deleteTenantService(tenantId);
+      setIsDeleteModalOpen(false);
+      populateTenants({ force: true });
+    } catch (error) {
+      showToastMessage(ToastType.ERROR, "Failed to delete tenant");
+    }
+
+    setSelectedTenant(null);
   };
 
   return (
@@ -145,7 +165,7 @@ const TenantsPage: React.FC = () => {
                 ) : (
                   filteredTenants.map((tenant) => (
                     <TenantCard
-                      key={tenant.orgSlugId}
+                      key={tenant.id}
                       tenant={tenant}
                       onEdit={handleEditTenant}
                       onDelete={handleDeleteTenant}

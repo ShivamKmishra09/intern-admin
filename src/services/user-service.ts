@@ -11,6 +11,7 @@ import {
 import { ParsedPaginatedData } from "@/constraints/types/core-types";
 import axios from "axios";
 import { routes } from "@/utils/api";
+import { UpdateTenant } from "@/constraints/types/user-types";
 
 /**
  * Fetches the details of the currently authenticated user.
@@ -102,6 +103,58 @@ export const createTenantService = async (tenantData: {
     handleError(
       error as Error,
       "An unexpected error occurred while creating tenant"
+    );
+    return [];
+  }
+};
+
+/**
+ * Updates an existing tenant.
+ * @param updates - The updates to apply to the tenant
+ *- The ID of the tenant to update.
+ *- The new name for the tenant.
+ *- The new deployment URL for the tenant.
+ * @returns The updated tenant's data.
+ */
+export const updateTenantService = async (updates: UpdateTenant) => {
+  const config = { withCredentials: true };
+  const payload = {
+    name: updates.name,
+    deployment_url: updates.deploymentUrl,
+  };
+  try {
+    const response = await axios.put(
+      routes.flexAdmin.tenant.updateTenant(updates.tenantId),
+      payload,
+      config
+    );
+    return parseTenant(response.data.data);
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while updating tenant"
+    );
+    return [];
+  }
+};
+
+/**
+ * Deletes a tenant by its ID.
+ * @param tenantId - The ID of the tenant to delete
+ * @returns The Axios response or an empty array if an error occurs
+ */
+export const deleteTenantService = async (tenantId: string) => {
+  const config = { withCredentials: true };
+  try {
+    const response = await axios.delete(
+      routes.flexAdmin.tenant.deleteTenant(tenantId),
+      config
+    );
+    return response.data;
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while deleting tenant"
     );
     return [];
   }
