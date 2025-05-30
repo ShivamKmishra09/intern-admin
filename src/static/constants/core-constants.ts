@@ -65,3 +65,10 @@ export const USER_SORT_OPTIONS: { field: SortFields; label: string }[] = [
   { field: SortFields.NAME, label: "Name/Email" },
   { field: SortFields.LAST_ACTIVE, label: "Last Active" },
 ];
+
+export const ACCOUNT_STATUS_DISPLAY: Record<string, string> = {
+  ACTIVE: "Active",
+  INACTIVE: "Inactive",
+  PENDING: "Pending",
+  SUSPENDED: "Suspended",
+};
