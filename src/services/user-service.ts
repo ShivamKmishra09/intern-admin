@@ -108,6 +108,14 @@ export const createTenantService = async (tenantData: {
   }
 };
 
+/**
+ * Updates an existing tenant.
+ * @param updates - The updates to apply to the tenant
+ *- The ID of the tenant to update.
+ *- The new name for the tenant.
+ *- The new deployment URL for the tenant.
+ * @returns The updated tenant's data.
+ */
 export const updateTenantService = async (updates: UpdateTenant) => {
   const config = { withCredentials: true };
   const payload = {
@@ -130,6 +138,11 @@ export const updateTenantService = async (updates: UpdateTenant) => {
   }
 };
 
+/**
+ * Deletes a tenant by its ID.
+ * @param tenantId - The ID of the tenant to delete
+ * @returns The Axios response or an empty array if an error occurs
+ */
 export const deleteTenantService = async (tenantId: string) => {
   const config = { withCredentials: true };
   try {
