@@ -64,22 +64,25 @@ function PaginatedList<T>({
   const [isLoading, setIsLoading] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
+  const [currentPage, setCurrentPage] = useState(0);
+
   /**
    * Fetches the next page of data if available and not already loading
    * Updates the data and metadata state with new values
    */
   const fetchData = async () => {
-    const currentPage = reset ? 0 : metadata.currentPage;
+    const page = reset ? 0 : currentPage;
     const hasNextPage = reset ? true : metadata.hasNextPage;
     if (isLoading || !hasNextPage) return;
     setIsLoading(true);
     try {
       const { data: newData, metadata: newMetadata } = await loadMore(
-        currentPage + 1,
+        page + 1,
         pageSize
       );
-      setData((cur) => [...cur, ...newData]);
+      setData((prevData) => [...prevData, ...newData]);
       setMetadata(newMetadata);
+      setCurrentPage(page + 1);
     } finally {
       setIsLoading(false);
     }
@@ -135,14 +138,14 @@ function PaginatedList<T>({
 
   return (
     <div ref={containerRef} className={cn("overflow-y-auto", className)}>
+      {data.map((item, index) => (
+        <div key={index}>{renderItem(item)}</div>
+      ))}
       {isLoading && (
         <div className={cn("col-span-full w-full", loaderClassName)}>
           {loader}
         </div>
       )}
-      {data.map((item, index) => (
-        <div key={index}>{renderItem(item)}</div>
-      ))}
       {!isLoading &&
         !data.length &&
         (emptyComponent ? (
