@@ -47,7 +47,7 @@ const TenantCard: React.FC<TenantCardProps> = ({
           <div className="ml-3">
             <h3 className="font-medium">{tenant.name}</h3>
             <div className="flex items-center text-sm text-gray-500">
-              <span className="mr-1">Abbreviation: {tenant.abbreviation}</span>
+              <span className="mr-1">Abbr: {tenant.abbreviation}</span>
               <TooltipProvider>
                 <Tooltip>
                   <TooltipTrigger asChild>
