@@ -13,7 +13,10 @@ import { BoxSkeleton } from "@trumio/trumio-design-system";
 import { fetchTeamFormationResults } from "@/services/tpm-service";
 import { TeamFormationTeam } from "@/constraints/types/tpm-types";
 import { showToastMessage } from "@/utils/core-utils";
-import { ToastType } from "@/constraints/enums/core-enums";
+import {
+  ToastType,
+  SortOrder as CoreSortOrder,
+} from "@/constraints/enums/core-enums";
 import { useParams } from "react-router-dom";
 import { WorkflowStatus } from "@/constraints/enums/tpm-enums";
 import { Input } from "@/components/ui/input";
@@ -52,7 +55,7 @@ const TeamFormationStep: React.FC<TeamFormationStepProps> = ({
   const [_error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [sortField, setSortField] = useState<SortField>("default");
-  const [sortOrder, setSortOrder] = useState<SortOrder>("asc");
+  const [sortOrder, setSortOrder] = useState<SortOrder>(CoreSortOrder.ASC);
 
   const loadTeamFormationResults = async () => {
     if (!workflowId) {
@@ -128,16 +131,18 @@ const TeamFormationStep: React.FC<TeamFormationStepProps> = ({
           comparison = a.statistics.maxScore - b.statistics.maxScore;
           break;
       }
-      return sortOrder === "asc" ? comparison : -comparison;
+      return sortOrder === CoreSortOrder.ASC ? comparison : -comparison;
     });
   };
 
   const handleSort = (field: SortField) => {
     if (field === sortField) {
-      setSortOrder(sortOrder === "asc" ? "desc" : "asc");
+      setSortOrder(
+        sortOrder === CoreSortOrder.ASC ? CoreSortOrder.DESC : CoreSortOrder.ASC
+      );
     } else {
       setSortField(field);
-      setSortOrder("asc");
+      setSortOrder(CoreSortOrder.ASC);
     }
   };
 

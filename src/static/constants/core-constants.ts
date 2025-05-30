@@ -1,3 +1,4 @@
+import { SortFields } from "@/constraints/enums/core-enums";
 import routes from "@/routes";
 
 export const TENANT_NAVBAR_ITEMS = [
@@ -57,4 +58,10 @@ export const USER_NAVBAR_ITEMS = [
 export const sortOptions = [
   { value: "name", label: "Name/Email" },
   { value: "last_active", label: "Last Active" },
+];
+
+export const USER_SORT_OPTIONS: { field: SortFields; label: string }[] = [
+  { field: SortFields.DEFAULT, label: "Default Sort" },
+  { field: SortFields.NAME, label: "Name/Email" },
+  { field: SortFields.LAST_ACTIVE, label: "Last Active" },
 ];

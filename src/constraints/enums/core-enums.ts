@@ -99,3 +99,15 @@ export enum PullRequestStatus {
   OPEN = "open",
   CLOSED = "closed",
 }
+
+export enum SortOrder {
+  ASC = "asc",
+  DESC = "desc",
+}
+
+export enum SortFields {
+  DEFAULT = "default",
+  NAME = "name",
+  LAST_ACTIVE = "last_active",
+  EMAIL = "email",
+}
