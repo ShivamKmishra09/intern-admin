@@ -253,8 +253,8 @@ export const parseProjectList = (projectList: any): ProjectListItem[] => {
     secondaryStatus: project.secondary_status,
     currentMilestone: project.current_milestone,
     totalMilestones: project.total_milestones,
-    openPRs: project?.total_open_pull_requests,
-    closedPRs: project?.closed_prs,
+    openPRs: project?.pull_requests_statistics?.open,
+    closedPRs: project?.pull_requests_statistics?.closed,
   }));
 };
 

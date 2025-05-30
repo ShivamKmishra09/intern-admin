@@ -13,6 +13,7 @@ import {
 import classNames from "classnames";
 import PermissionWrapper from "../wrappers/PermissionWrapper";
 import HamburgerMenu from "./HamburgerMenu";
+import { convertToClickableUrl } from "@/utils/miscellaneous-utils";
 
 /**
  * Main navigation bar component for the Flexternships application.
@@ -62,7 +63,7 @@ export default function Navbar() {
         {/* External Link */}
         {!isUserContext && (
           <Link
-            to={selectedTenant?.deploymentUrl || ""}
+            to={convertToClickableUrl(selectedTenant?.deploymentUrl || "")}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center text-grey-800 hover:text-primary cursor-pointer"

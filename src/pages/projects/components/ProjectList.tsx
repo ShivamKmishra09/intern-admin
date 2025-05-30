@@ -2,9 +2,9 @@ import React, { useState, useEffect } from "react";
 import PaginatedList from "@/components/common/lists/PaginatedList";
 import ProjectCard from "./ProjectCard";
 import { getProjectListService } from "@/services/project-service";
-import { BoxSkeleton } from "@trumio/trumio-design-system";
+import ProjectCardLoader from "./ProjectCardLoader";
 import { ProjectListItem } from "@/constraints/types/project-types";
-import { Button } from "@/components/ui/button";
+import PrimaryButton from "@/components/common/buttons/PrimaryButton";
 const ProjectList: React.FC<{
   searchQuery: string;
   statusFilter: string;
@@ -56,14 +56,16 @@ const ProjectList: React.FC<{
   const loader = (
     <div className="flex flex-col gap-2">
       {[...Array(2)].map((_, idx) => (
-        <BoxSkeleton key={idx} className="h-65 w-full rounded-lg" />
+        <ProjectCardLoader key={idx} />
       ))}
     </div>
   );
   const ErrorState: React.FC<{ error: string }> = ({ error }) => (
     <div className="text-center py-10">
       <p className="text-red-500 mb-4">{error}</p>
-      <Button onClick={() => window.location.reload()}>Retry</Button>
+      <PrimaryButton onClick={() => window.location.reload()}>
+        Retry
+      </PrimaryButton>
     </div>
   );
   return (
