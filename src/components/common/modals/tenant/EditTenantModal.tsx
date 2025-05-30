@@ -7,11 +7,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AlertCircle } from "lucide-react";
 import { TenantDetails } from "@/constraints/types/core-types";
+import SecondaryButton from "../../buttons/SecondaryButton";
+import PrimaryButton from "../../buttons/PrimaryButton";
 
 // Edit Tenant Modal Component
 interface EditTenantModalProps {
@@ -29,10 +30,12 @@ const EditTenantModal: React.FC<EditTenantModalProps> = ({
 }) => {
   const [name, setName] = useState("");
   const [error, setError] = useState("");
+  const [deploymentUrl, setDeploymentUrl] = useState("");
 
   useEffect(() => {
     if (tenant) {
       setName(tenant.name);
+      setDeploymentUrl(tenant.deploymentUrl || "");
     }
   }, [tenant]);
 
@@ -42,10 +45,15 @@ const EditTenantModal: React.FC<EditTenantModalProps> = ({
       setError("Tenant name is required");
       return;
     }
+    if (!deploymentUrl.trim()) {
+      setError("Deployment URL is required");
+      return;
+    }
     if (tenant) {
       const updatedTenant = {
         ...tenant,
         name,
+        deploymentUrl: deploymentUrl.trim() || tenant.deploymentUrl,
       };
       onSave(updatedTenant);
       setError("");
@@ -78,22 +86,31 @@ const EditTenantModal: React.FC<EditTenantModalProps> = ({
             />
           </div>
           <div className="space-y-2">
-            <Label>Tenant ID</Label>
+            <Label htmlFor="edit-deployment-url">Deployment URL</Label>
             <Input
-              value={tenant?.orgSlugId || ""}
+              id="edit-deployment-url"
+              value={deploymentUrl}
+              onChange={(e) => setDeploymentUrl(e.target.value)}
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label>Abbreviation</Label>
+            <Input
+              value={tenant?.abbreviation || ""}
               readOnly
               className="bg-gray-100"
             />
             <p className="text-xs text-gray-500">
-              The tenant ID cannot be changed
+              The Abbreviation cannot be changed
             </p>
           </div>
         </div>
         <DialogFooter className="mt-6">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+          <SecondaryButton error={true} onClick={() => onOpenChange(false)}>
             Cancel
-          </Button>
-          <Button onClick={handleSave}>Save Changes</Button>
+          </SecondaryButton>
+          <PrimaryButton onClick={handleSave}>Save</PrimaryButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>

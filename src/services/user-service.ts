@@ -11,6 +11,7 @@ import {
 import { ParsedPaginatedData } from "@/constraints/types/core-types";
 import axios from "axios";
 import { routes } from "@/utils/api";
+import { UpdateTenant } from "@/constraints/types/user-types";
 
 /**
  * Fetches the details of the currently authenticated user.
@@ -102,6 +103,45 @@ export const createTenantService = async (tenantData: {
     handleError(
       error as Error,
       "An unexpected error occurred while creating tenant"
+    );
+    return [];
+  }
+};
+
+export const updateTenantService = async (updates: UpdateTenant) => {
+  const config = { withCredentials: true };
+  const payload = {
+    name: updates.name,
+    deployment_url: updates.deploymentUrl,
+  };
+  try {
+    const response = await axios.put(
+      routes.flexAdmin.tenant.updateTenant(updates.tenantId),
+      payload,
+      config
+    );
+    return parseTenant(response.data.data);
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while updating tenant"
+    );
+    return [];
+  }
+};
+
+export const deleteTenantService = async (tenantId: string) => {
+  const config = { withCredentials: true };
+  try {
+    const response = await axios.delete(
+      routes.flexAdmin.tenant.deleteTenant(tenantId),
+      config
+    );
+    return response.data;
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while deleting tenant"
     );
     return [];
   }
