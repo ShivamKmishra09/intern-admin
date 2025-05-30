@@ -37,6 +37,10 @@ export const routes = {
       selectTenant: `${serviceUrls.flexAdmin}/tenants/select`,
       getTenants: `${serviceUrls.flexAdmin}/tenants`,
       createTenant: `${serviceUrls.flexAdmin}/tenants`,
+      updateTenant: (tenantId: string) =>
+        `${serviceUrls.flexAdmin}/tenants/${tenantId}`,
+      deleteTenant: (tenantId: string) =>
+        `${serviceUrls.flexAdmin}/tenants/${tenantId}`,
     },
     projectListing: {
       list: `${serviceUrls.flexAdmin}/projects/list/paginated`,

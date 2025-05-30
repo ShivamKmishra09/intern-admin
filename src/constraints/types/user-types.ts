@@ -53,3 +53,9 @@ export interface UpdateData {
   accountStatus?: string;
   name?: string;
 }
+
+export interface UpdateTenant {
+  tenantId: string;
+  name?: string;
+  deploymentUrl?: string;
+}
