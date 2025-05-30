@@ -156,19 +156,26 @@ const ProjectCard: React.FC<{
           </div>
 
           <div className="flex flex-col items-end gap-2 ml-4">
-            <TooltipProvider>
-              <Tooltip delayDuration={300}>
-                <TooltipTrigger asChild>
-                  <div className="flex items-center gap-2 text-sm text-gray-600 bg-gray-50 px-2 py-1 rounded-md">
-                    <GitPullRequest size={16} className="text-indigo-500" />
-                    <span>{project.openPRs} open</span>
-                  </div>
-                </TooltipTrigger>
-                <TooltipContent side="left">
-                  {project.openPRs} open PRs, {project.closedPRs} closed PRs
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+            {project.openPRs !== undefined && (
+              <>
+                <TooltipProvider>
+                  <Tooltip delayDuration={300}>
+                    <TooltipTrigger asChild>
+                      <div className="flex items-center gap-2 text-sm text-gray-600 bg-gray-50 px-2 py-1 rounded-md">
+                        <GitPullRequest size={16} className="text-indigo-500" />
+                        <span>{project.openPRs} open</span>
+                      </div>
+                    </TooltipTrigger>
+                    <TooltipContent side="left">
+                      {project.openPRs} open PRs{" "}
+                      {project.closedPRs !== undefined
+                        ? `, ${project.closedPRs} closed PRs`
+                        : ""}
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              </>
+            )}
 
             <TooltipProvider>
               <Tooltip delayDuration={300}>

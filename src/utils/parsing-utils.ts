@@ -14,7 +14,6 @@ import {
 import { Roles } from "@/constraints/types/core-types";
 import { decimalToPercentage } from "@/utils/miscellaneous-utils";
 import { mockTenants } from "@/mocks/core-mocks";
-import { mockProjects } from "@/mocks/project-mocks";
 import { UserAccountStatus } from "@/constraints/enums/core-enums";
 import {
   ProjectDetailItem,
@@ -251,15 +250,15 @@ export const parseProjectList = (projectList: any): ProjectListItem[] => {
         }))
       : [],
     memberCount: project.member_count,
-    clientUserId: project.client_user_id ?? null,
-    postedAt: project.posted_at ?? null,
+    clientUserId: project.client_user_id,
+    postedAt: project.posted_at,
     createdAt: project.created_at,
     updatedAt: project.updated_at,
-    secondaryStatus: mockProjects[0].secondaryStatus,
-    currentMilestone: mockProjects[0].currentMilestone,
-    totalMilestones: mockProjects[0].totalMilestones,
-    openPRs: mockProjects[0].openPRs,
-    closedPRs: mockProjects[0].closedPRs,
+    secondaryStatus: project.secondary_status,
+    currentMilestone: project.current_milestone,
+    totalMilestones: project.total_milestones,
+    openPRs: project?.total_open_pull_requests,
+    closedPRs: project?.closed_prs,
   }));
 };
 
