@@ -28,9 +28,9 @@ import {
 } from "@/components/ui/tooltip";
 import MilestoneItem from "./MileStoneItems";
 import { useProjectStore } from "@/stores/project-store";
-import { BoxSkeleton } from "@trumio/trumio-design-system";
+import { ProjectOverviewLoader } from "./ProjectOverviewLoader";
 import { MilestoneStatus } from "@/constraints/enums/core-enums";
-
+import ExpandableText from "@/components/common/cards/ExpandableText";
 const ProjectOverviewTab: React.FC<{ project: ProjectDetailItem }> = (
   {
     // project,
@@ -49,12 +49,7 @@ const ProjectOverviewTab: React.FC<{ project: ProjectDetailItem }> = (
       : 0;
 
   if (isLoading || !project) {
-    return (
-      <div className="space-y-6">
-        <BoxSkeleton className="h-[320px] rounded-lg w-full mb-4" />
-        <BoxSkeleton className="h-[220px] rounded-lg w-full" />
-      </div>
-    );
+    return <ProjectOverviewLoader />;
   }
   return (
     <div className="space-y-6">
@@ -105,7 +100,9 @@ const ProjectOverviewTab: React.FC<{ project: ProjectDetailItem }> = (
               <h3 className="text-sm font-medium text-gray-500 mb-1">
                 Description
               </h3>
-              <p className="text-gray-900">{project.description}</p>
+              <ExpandableText className="text-gray-900">
+                {project.description}
+              </ExpandableText>
 
               <div className="mt-4">
                 <h3 className="text-sm font-medium text-gray-500 mb-1">
@@ -125,70 +122,72 @@ const ProjectOverviewTab: React.FC<{ project: ProjectDetailItem }> = (
               </div>
 
               <div className="mt-4">
-                <h3 className="text-sm font-medium text-gray-500 mb-1">
-                  Status Details
-                </h3>
-                <div className="flex flex-wrap gap-2">
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Badge
-                          variant="outline"
-                          className="flex items-center gap-1"
-                        >
-                          <Flag size={14} />
-                          {project.secondaryStatus}
-                        </Badge>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>Secondary status indicator</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-
-                  {project.primaryStatus === "Ongoing" && (
-                    <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Badge
-                            variant="secondary"
-                            className="flex items-center gap-1"
-                          >
-                            Milestone {project.completedMilestone} of{" "}
-                            {project.totalMilestones}
-                          </Badge>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          <p>Current milestone progress</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
-                  )}
-                </div>
-              </div>
-
-              <div className="mt-4">
-                {project.github && project.github.repoUrl && (
+                {project.secondaryStatus && (
                   <>
                     <h3 className="text-sm font-medium text-gray-500 mb-1">
-                      GitHub Repository
+                      Status Details
                     </h3>
-                    <a
-                      href={`https://${project.github.repoUrl}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-primary hover:underline flex items-center gap-1 group"
-                    >
-                      <Github size={16} />
-                      <span>{project.github.repoUrl}</span>
-                      <ExternalLink
-                        size={14}
-                        className="opacity-0 group-hover:opacity-100 transition-opacity"
-                      />
-                    </a>
+                    <div className="flex flex-wrap gap-2">
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Badge
+                              variant="outline"
+                              className="flex items-center gap-1"
+                            >
+                              <Flag size={14} />
+                              {project.secondaryStatus}
+                            </Badge>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p>Secondary status indicator</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+
+                      {project.primaryStatus === "Ongoing" && (
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Badge
+                                variant="secondary"
+                                className="flex items-center gap-1"
+                              >
+                                Milestone {project.completedMilestone} of{" "}
+                                {project.totalMilestones}
+                              </Badge>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p>Current milestone progress</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      )}
+                    </div>
                   </>
                 )}
               </div>
+
+              {project.github && project.github.repoUrl && (
+                <div className="mt-4">
+                  <h3 className="text-sm font-medium text-gray-500 mb-1">
+                    GitHub Repository
+                  </h3>
+                  <a
+                    href={`https://${project.github.repoUrl}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-primary hover:underline flex items-center gap-1 group"
+                  >
+                    <Github size={16} />
+                    <span>{project.github.repoUrl}</span>
+                    <ExternalLink
+                      size={14}
+                      className="opacity-0 group-hover:opacity-100 transition-opacity"
+                    />
+                  </a>
+                </div>
+              )}
             </div>
 
             <div>
@@ -226,38 +225,42 @@ const ProjectOverviewTab: React.FC<{ project: ProjectDetailItem }> = (
                   Timeline
                 </h3>
                 <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <Calendar size={16} className="text-gray-500" />
-                    <p className="text-gray-900">
-                      Created:{" "}
-                      <span className="font-medium">
-                        {new Date(project.createdAt).toLocaleDateString(
-                          undefined,
-                          {
-                            year: "numeric",
-                            month: "short",
-                            day: "numeric",
-                          }
-                        )}
-                      </span>
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Clock size={16} className="text-gray-500" />
-                    <p className="text-gray-900">
-                      Last Updated:{" "}
-                      <span className="font-medium">
-                        {new Date(project.updatedAt).toLocaleDateString(
-                          undefined,
-                          {
-                            year: "numeric",
-                            month: "short",
-                            day: "numeric",
-                          }
-                        )}
-                      </span>
-                    </p>
-                  </div>
+                  {project.createdAt && (
+                    <div className="flex items-center gap-2">
+                      <Calendar size={16} className="text-gray-500" />
+                      <p className="text-gray-900">
+                        Created:{" "}
+                        <span className="font-medium">
+                          {new Date(project.createdAt).toLocaleDateString(
+                            undefined,
+                            {
+                              year: "numeric",
+                              month: "short",
+                              day: "numeric",
+                            }
+                          )}
+                        </span>
+                      </p>
+                    </div>
+                  )}
+                  {project.updatedAt && (
+                    <div className="flex items-center gap-2">
+                      <Clock size={16} className="text-gray-500" />
+                      <p className="text-gray-900">
+                        Last Updated:{" "}
+                        <span className="font-medium">
+                          {new Date(project.updatedAt).toLocaleDateString(
+                            undefined,
+                            {
+                              year: "numeric",
+                              month: "short",
+                              day: "numeric",
+                            }
+                          )}
+                        </span>
+                      </p>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
