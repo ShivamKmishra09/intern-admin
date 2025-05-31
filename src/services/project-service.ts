@@ -99,7 +99,7 @@ export const getProjectTeamService = async (projectId: string) => {
       config
     );
     // const response = mockProjectTeam;
-    return parseProjectTeam(response.data.data.members);
+    return parseProjectTeam(response.data);
     // return parseProjectTeam(response.members);
   } catch (error) {
     handleError(
