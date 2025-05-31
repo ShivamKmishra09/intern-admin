@@ -62,8 +62,8 @@ const ProjectTodosTab: React.FC<{ project: ProjectDetailItem }> = ({
   const [statusFilter, setStatusFilter] = useState("All");
   const [todoToDelete, setTodoToDelete] = useState<ProjectTodo | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const [sortOrder, setSortOrder] = useState<"default" | "priority" | "date">(
-    "default"
+  const [sortOrder, setSortOrder] = useState<ProjectTodoSortBy>(
+    ProjectTodoSortBy.DEFAULT
   );
   const [showForm, setShowForm] = useState(false);
 
@@ -107,7 +107,7 @@ const ProjectTodosTab: React.FC<{ project: ProjectDetailItem }> = ({
   const sortTodos = (todos: ProjectTodo[]) => {
     const todosCopy = [...todos];
     const sortStrategies = {
-      priority: () =>
+      [ProjectTodoSortBy.PRIORITY]: () =>
         todosCopy.sort((a, b) => {
           const priorityOrder = { HIGH: 0, MEDIUM: 1, LOW: 2 };
           return (
@@ -115,8 +115,9 @@ const ProjectTodosTab: React.FC<{ project: ProjectDetailItem }> = ({
             priorityOrder[b.priority as keyof typeof priorityOrder]
           );
         }),
-      date: () => todosCopy.sort((a, b) => b.createdAt - a.createdAt),
-      default: () => todosCopy,
+      [ProjectTodoSortBy.DATE]: () =>
+        todosCopy.sort((a, b) => b.createdAt - a.createdAt),
+      [ProjectTodoSortBy.DEFAULT]: () => todosCopy,
     };
     return sortStrategies[sortOrder]();
   };
@@ -145,7 +146,6 @@ const ProjectTodosTab: React.FC<{ project: ProjectDetailItem }> = ({
 
   // Priority filter options
   const priorityOptions = [
-    { value: Priority.ALL, label: Priority.ALL },
     {
       value: Priority.HIGH,
       label: Priority.HIGH,
@@ -165,14 +165,12 @@ const ProjectTodosTab: React.FC<{ project: ProjectDetailItem }> = ({
 
   // Status filter options
   const statusOptions = [
-    { value: ProjectTodoStatus.ALL, label: ProjectTodoStatus.ALL },
     { value: ProjectTodoStatus.COMPLETED, label: ProjectTodoStatus.COMPLETED },
     { value: ProjectTodoStatus.PENDING, label: ProjectTodoStatus.PENDING },
   ];
 
   // Sort options
   const sortOptions = [
-    { value: ProjectTodoSortBy.DEFAULT, label: ProjectTodoSortBy.DEFAULT },
     { value: ProjectTodoSortBy.PRIORITY, label: ProjectTodoSortBy.PRIORITY },
     { value: ProjectTodoSortBy.DATE, label: ProjectTodoSortBy.DATE },
   ];
@@ -229,10 +227,6 @@ const ProjectTodosTab: React.FC<{ project: ProjectDetailItem }> = ({
   // Get project and milestone todos
   const projectTodos = todos.find((todo) => !todo.milestoneId);
   const milestoneTodos = todos.filter((todo) => todo.milestoneId);
-  // console.log("Project Todos:", projectTodos);
-  // console.log("Milestone Todos:", milestoneTodos);
-  // console.log("All Todos:", todos);
-
   // Get filtered project todos
   const filteredProjectTodos = filterTodos(projectTodos?.data || []);
   const completedProjectTodos = filteredProjectTodos.filter(
@@ -277,7 +271,12 @@ const ProjectTodosTab: React.FC<{ project: ProjectDetailItem }> = ({
       value: milestone.id,
       trigger: (
         <div className="flex items-center justify-between w-full">
-          <span>{milestone.name}</span>
+          <span className="flex items-center gap-2">
+            {milestone.name}
+            <Badge variant="outline" className="text-xs text-blue-500">
+              Milestone {milestone.sequence}
+            </Badge>
+          </span>
           <div className="flex items-center gap-2">
             {renderProgressIndicator(completedCount, totalCount)}
           </div>
@@ -296,15 +295,15 @@ const ProjectTodosTab: React.FC<{ project: ProjectDetailItem }> = ({
             </div>
           ) : todos.length === 0 ? (
             <>
-              <EmptyTodoState
-                hasTodos={false}
-                onCreateTodo={handleCreateTodo}
-              />
               {showForm && (
                 <AddTodoForm
                   onAdd={(data) => handleAddTodo(data, milestone.id)}
                 />
               )}
+              <EmptyTodoState
+                hasTodos={false}
+                onCreateTodo={handleCreateTodo}
+              />
             </>
           ) : (
             <DndContext
@@ -361,13 +360,13 @@ const ProjectTodosTab: React.FC<{ project: ProjectDetailItem }> = ({
             </div>
           ) : filteredProjectTodos.length === 0 ? (
             <>
+              {showForm && (
+                <AddTodoForm onAdd={(data) => handleAddTodo(data)} />
+              )}
               <EmptyTodoState
                 hasTodos={false}
                 onCreateTodo={handleCreateTodo}
               />
-              {showForm && (
-                <AddTodoForm onAdd={(data) => handleAddTodo(data)} />
-              )}
             </>
           ) : (
             <DndContext
@@ -399,7 +398,7 @@ const ProjectTodosTab: React.FC<{ project: ProjectDetailItem }> = ({
   ];
 
   return (
-    <Card>
+    <Card className="bg-white border-none">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <CheckSquare className="h-5 w-5" />
@@ -409,26 +408,28 @@ const ProjectTodosTab: React.FC<{ project: ProjectDetailItem }> = ({
       </CardHeader>
       <CardContent className="space-y-4">
         {/* Search and Filters */}
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <SearchInput value={searchTerm} onChange={setSearchTerm} />
-          <FilterDropdown
-            label="Priority"
-            options={priorityOptions}
-            currentValue={priorityFilter}
-            onChange={setPriorityFilter}
-          />
-          <FilterDropdown
-            options={statusOptions}
-            currentValue={statusFilter}
-            onChange={setStatusFilter}
-            label="Status"
-          />
-          <FilterDropdown
-            options={sortOptions}
-            currentValue={sortOrder}
-            onChange={(value) => setSortOrder(value as ProjectTodoSortBy)}
-            label="Sort by"
-          />
+          <div className="flex flex-wrap gap-2 pb-5">
+            <FilterDropdown
+              label="Priority"
+              options={priorityOptions}
+              currentValue={priorityFilter}
+              onChange={setPriorityFilter}
+            />
+            <FilterDropdown
+              options={statusOptions}
+              currentValue={statusFilter}
+              onChange={setStatusFilter}
+              label="Status"
+            />
+            <FilterDropdown
+              options={sortOptions}
+              currentValue={sortOrder}
+              onChange={(value) => setSortOrder(value as ProjectTodoSortBy)}
+              label="Sort by"
+            />
+          </div>
         </div>
 
         <CustomAccordion

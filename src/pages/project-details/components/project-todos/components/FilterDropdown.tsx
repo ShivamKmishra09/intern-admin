@@ -1,18 +1,11 @@
 import React from "react";
-import { Check } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Filter, ChevronDown } from "lucide-react";
+// import { Filter, ChevronDown } from "lucide-react";
+import { Dropdown } from "@trumio/trumio-design-system";
 
 // Filter dropdown component
 const FilterDropdown = ({
   label,
-  currentValue,
+  // currentValue,
   options,
   onChange,
 }: {
@@ -22,29 +15,19 @@ const FilterDropdown = ({
   onChange: (value: string) => void;
 }) => {
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="outline" className="flex items-center gap-2">
-          <Filter size={16} />
-          {label}: {currentValue}
-          <ChevronDown size={16} />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        {options.map((option) => (
-          <DropdownMenuItem
-            key={option.value}
-            onClick={() => onChange(option.value)}
-          >
-            {option.badge && option.badge}
-            {option.label}
-            {currentValue === option.value && (
-              <Check className="ml-2 h-4 w-4" />
-            )}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <Dropdown
+      label={label}
+      options={options}
+      onChange={(selected) => {
+        if (Array.isArray(selected)) {
+          onChange(selected[0]?.value || "");
+        } else {
+          onChange(selected?.value || "");
+        }
+      }}
+      placeholder={`Filter by ${label.toLowerCase()}`}
+      className="w-48"
+    />
   );
 };
 

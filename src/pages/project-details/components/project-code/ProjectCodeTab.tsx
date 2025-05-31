@@ -10,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { GitMerge, GitBranch, Github } from "lucide-react";
 import { ProjectDetailItem } from "@/constraints/types/project-types";
-import GitHubAnalytics from "./GitHubAnalytics";
+// import GitHubAnalytics from "./GitHubAnalytics";
 import GitHubRepoLink from "./GitHubRepoLink";
 import PullRequestFilter from "./PullRequestFilter";
 import PullRequestTabContent from "./PullRequestTabContent";
@@ -78,10 +78,10 @@ const ProjectCodeTab: React.FC<{ project: ProjectDetailItem }> = ({
 
   return (
     <div className="space-y-6">
-      <GitHubAnalytics
+      {/* <GitHubAnalytics
         title="GitHub Analytics"
         description="Repository activity and contribution metrics"
-      />
+      /> */}
 
       <Card className="h-full bg-white border-none shadow-none">
         <CardHeader className="flex flex-row items-center justify-between pb-2">
