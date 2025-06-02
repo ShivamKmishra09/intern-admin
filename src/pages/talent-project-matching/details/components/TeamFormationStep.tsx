@@ -16,6 +16,7 @@ import { showToastMessage } from "@/utils/core-utils";
 import {
   ToastType,
   SortOrder as CoreSortOrder,
+  SortOrder,
 } from "@/constraints/enums/core-enums";
 import { useParams } from "react-router-dom";
 import { WorkflowStatus } from "@/constraints/enums/tpm-enums";
@@ -26,10 +27,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import SortButton, {
-  SortField,
-  SortOrder,
-} from "@/components/common/buttons/SortButton";
+import SortButton, { SortField } from "@/components/common/buttons/SortButton";
 import SecondaryButton from "@/components/common/buttons/SecondaryButton";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
 import {

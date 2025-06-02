@@ -1,12 +1,10 @@
 import React from "react";
 import { Input } from "@/components/ui/input";
 import { Search } from "react-feather";
-import SortButton, {
-  SortField,
-  SortOrder,
-} from "@/components/common/buttons/SortButton";
+import SortButton, { SortField } from "@/components/common/buttons/SortButton";
 import {
   SortFields,
+  SortOrder,
   SortOrder as CoreSortOrder,
 } from "@/constraints/enums/core-enums";
 import { USER_SORT_OPTIONS } from "@/static/constants/core-constants";

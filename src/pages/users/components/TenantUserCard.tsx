@@ -7,6 +7,7 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import RoleBadge from "@/components/common/badges/RoleBadge";
 import {
   Mail,
   Phone,
@@ -96,9 +97,7 @@ const TenantUserCard: React.FC<TenantUserCardProps> = ({
             <p className="text-xs text-muted-foreground mb-2">Roles</p>
             <div className="flex flex-wrap gap-1">
               {user.roles.map((role, index) => (
-                <Badge key={index} variant="outline" className="text-xs">
-                  {role}
-                </Badge>
+                <RoleBadge key={index} role={role} />
               ))}
             </div>
           </div>

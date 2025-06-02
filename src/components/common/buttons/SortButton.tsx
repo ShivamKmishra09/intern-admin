@@ -4,7 +4,6 @@ import TextButton from "./TextButton";
 import { SortOrder } from "@/constraints/enums/core-enums";
 
 export type SortField = string;
-export type { SortOrder };
 
 interface SortOption {
   field: SortField;
