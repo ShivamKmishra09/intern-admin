@@ -12,6 +12,7 @@ import PermissionWrapper from "@/components/common/wrappers/PermissionWrapper";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
 import { TenantDetails } from "@/constraints/types/core-types";
+import { formatEpochToHumanReadable } from "@/utils/date-utils";
 
 // Tenant Card Component
 interface TenantCardProps {
@@ -28,15 +29,6 @@ const TenantCard: React.FC<TenantCardProps> = ({
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
     showToastMessage(ToastType.SUCCESS, "Copied to clipboard");
-  };
-
-  const formatDate = (dateValue: string | number) => {
-    const date = new Date(dateValue);
-    return new Intl.DateTimeFormat("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    }).format(date);
   };
 
   return (
@@ -109,7 +101,7 @@ const TenantCard: React.FC<TenantCardProps> = ({
 
       <div className="mt-3">
         <div className="text-sm text-gray-500 flex justify-between">
-          <span>Created: {formatDate(tenant.createdAt)}</span>
+          <span>Created: {formatEpochToHumanReadable(tenant.createdAt)}</span>
         </div>
       </div>
     </div>

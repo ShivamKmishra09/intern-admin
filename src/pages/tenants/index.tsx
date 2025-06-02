@@ -20,12 +20,12 @@ import {
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
 import SearchBar from "./components/SearchBar";
-import { BoxSkeleton } from "@trumio/trumio-design-system";
 import { TenantFormFields } from "@/constraints/types/core-types";
 import PermissionWrapper from "@/components/common/wrappers/PermissionWrapper";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
 import { Plus, Database } from "lucide-react";
 import GenericContextBanner from "@/components/common/cards/GenericContextBanner";
+import TenantListSkeleton from "./components/TenantLoader";
 
 // Main Tenants Page Component
 const TenantsPage: React.FC = () => {
@@ -150,14 +150,7 @@ const TenantsPage: React.FC = () => {
               {/* Tenants List */}
               <div className="space-y-4">
                 {isLoading ? (
-                  <div>
-                    {[...Array(3)].map((_, idx) => (
-                      <BoxSkeleton
-                        key={idx}
-                        className="h-24 rounded-lg mb-4 w-full"
-                      />
-                    ))}
-                  </div>
+                  <TenantListSkeleton />
                 ) : filteredTenants.length === 0 ? (
                   <div className="text-center py-8 text-gray-500">
                     No tenants found
