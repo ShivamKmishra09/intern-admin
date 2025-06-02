@@ -78,7 +78,7 @@ function PaginatedList<T>({
         currentPage + 1,
         pageSize
       );
-      setData((curr) => [...curr, ...newData]);
+      setData((cur) => [...cur, ...newData]);
       setMetadata(newMetadata);
     } finally {
       setIsLoading(false);
