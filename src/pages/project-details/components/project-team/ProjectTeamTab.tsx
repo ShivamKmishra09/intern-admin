@@ -1,5 +1,7 @@
-import React, { useEffect, useState } from "react";
+import GenericAvatar from "@/components/common/avatars/GenericAvatar";
 import { Users, Mail } from "lucide-react";
+import React, { useState } from "react";
+import { Badge } from "@/components/ui/badge";
 import {
   Card,
   CardContent,
@@ -7,24 +9,22 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import GenericAvatar from "@/components/common/avatars/GenericAvatar";
-import { ProjectDetailItem } from "@/constraints/types/project-types";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Badge } from "@/components/ui/badge";
+import { ProjectDetailItem } from "@/constraints/types/project-types";
 import { useProjectStore } from "@/stores/project-store";
 import { useParams } from "react-router-dom";
 import TeamCardLoader from "./ProjectTeamLoader";
+import { useEffect } from "react";
 
 const ProjectTeamTab: React.FC<{ project: ProjectDetailItem }> = ({
   project,
 }) => {
   const { projectId } = useParams<{ projectId: string }>();
-  // const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
   const teamMembers = useProjectStore((state) => state.teamMembers);
   const fetchMembers = useProjectStore(
@@ -32,16 +32,18 @@ const ProjectTeamTab: React.FC<{ project: ProjectDetailItem }> = ({
   );
   const loading = useProjectStore((store) => store.isTeamLoading);
   useEffect(() => {
-    // Fetch project data
     if (projectId) {
       fetchMembers(projectId);
     }
   }, [projectId]);
 
+  // Use firstName + lastName for search and display
   const filteredTeam = teamMembers?.filter(
     (member) =>
-      member.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      member.role.toLowerCase().includes(searchTerm.toLowerCase())
+      `${member.firstName} ${member.lastName}`
+        .toLowerCase()
+        .includes(searchTerm.toLowerCase()) ||
+      member.role?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
@@ -58,7 +60,7 @@ const ProjectTeamTab: React.FC<{ project: ProjectDetailItem }> = ({
             </CardDescription>
           </div>
           <Badge variant="outline" className="mt-2 sm:mt-0">
-            {project.team?.length || 0} members
+            {teamMembers?.length || 0} members
           </Badge>
         </div>
         <div className="mt-3">
@@ -94,24 +96,28 @@ const ProjectTeamTab: React.FC<{ project: ProjectDetailItem }> = ({
                     <TooltipProvider>
                       <Tooltip>
                         <TooltipTrigger>
-                          {(member.avatarUrl || member.name) && (
-                            <GenericAvatar
-                              imageUri={member.avatarUrl}
-                              name={member.name}
-                              className="h-12 w-12 flex-shrink-0"
-                              size="sm"
-                            />
-                          )}
+                          <GenericAvatar
+                            imageUri={member.avatarUrl || ""}
+                            name={`${member.firstName} ${member.lastName}`}
+                            className="h-12 w-12 flex-shrink-0"
+                            size="sm"
+                          />
                         </TooltipTrigger>
                         <TooltipContent>
-                          <p>{member.name}</p>
+                          <p>
+                            {member.firstName} {member.lastName}
+                          </p>
                         </TooltipContent>
                       </Tooltip>
                     </TooltipProvider>
                     <div className="min-w-0 flex-1">
-                      {member.name && (
+                      {member.firstName && member.lastName ? (
                         <h3 className="font-medium truncate text-base mb-1">
-                          {member.name}
+                          {member.firstName} {member.lastName}
+                        </h3>
+                      ) : (
+                        <h3 className="font-medium truncate text-base mb-1">
+                          {member.email}
                         </h3>
                       )}
                       {member.role && (
@@ -122,14 +128,14 @@ const ProjectTeamTab: React.FC<{ project: ProjectDetailItem }> = ({
                           <Badge variant="secondary">{member.role}</Badge>
                         </div>
                       )}
-                      {Array.isArray(member.skills) &&
-                        member.skills.length > 0 && (
+                      {Array.isArray(member.skill) &&
+                        member.skill.length > 0 && (
                           <div className="mb-2">
                             <span className="text-xs text-gray-500 mr-2">
                               Skills:
                             </span>
                             <div className="flex flex-wrap gap-1 mt-1">
-                              {member.skills.map((skill, idx) => (
+                              {member.skill.map((skill, idx) => (
                                 <Badge
                                   key={idx}
                                   variant="outline"
@@ -141,25 +147,24 @@ const ProjectTeamTab: React.FC<{ project: ProjectDetailItem }> = ({
                             </div>
                           </div>
                         )}
-                      {Array.isArray(member.tools) &&
-                        member.tools.length > 0 && (
-                          <div className="mb-2">
-                            <span className="text-xs text-gray-500 mr-2">
-                              Tools:
-                            </span>
-                            <div className="flex flex-wrap gap-1 mt-1">
-                              {member.tools.map((tool, idx) => (
-                                <Badge
-                                  key={idx}
-                                  variant="outline"
-                                  className="text-xs bg-blue-50 text-blue-700"
-                                >
-                                  {tool}
-                                </Badge>
-                              ))}
-                            </div>
+                      {Array.isArray(member.tool) && member.tool.length > 0 && (
+                        <div className="mb-2">
+                          <span className="text-xs text-gray-500 mr-2">
+                            Tools:
+                          </span>
+                          <div className="flex flex-wrap gap-1 mt-1">
+                            {member.tool.map((tool, idx) => (
+                              <Badge
+                                key={idx}
+                                variant="outline"
+                                className="text-xs bg-blue-50 text-blue-700"
+                              >
+                                {tool}
+                              </Badge>
+                            ))}
                           </div>
-                        )}
+                        </div>
+                      )}
                       {member.email && (
                         <div className="flex flex-col gap-1 items-start mt-2">
                           <TooltipProvider>
@@ -173,7 +178,10 @@ const ProjectTeamTab: React.FC<{ project: ProjectDetailItem }> = ({
                                 </div>
                               </TooltipTrigger>
                               <TooltipContent>
-                                <p>Send email to {member.name}</p>
+                                <p>
+                                  Send email to {member.firstName}{" "}
+                                  {member.lastName}
+                                </p>
                               </TooltipContent>
                             </Tooltip>
                           </TooltipProvider>

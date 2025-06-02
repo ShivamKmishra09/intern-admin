@@ -162,12 +162,14 @@ export interface MilestoneSubmission {
 
 export interface TeamMember {
   id: string;
-  name: string;
+  firstName: string;
+  lastName: string;
   role: string;
   avatarUrl?: string;
-  skills?: string[];
-  tools?: string[];
+  skill?: string[];
+  tool?: string[];
   email: string;
+  isDocumentSigned?: boolean;
 }
 
 export interface PullRequest {

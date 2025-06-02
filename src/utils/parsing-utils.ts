@@ -22,6 +22,7 @@ import {
   ProjectListItem,
 } from "@/constraints/types/project-types";
 import { TalentEvaluationStatus } from "@/constraints/enums/tpm-enums";
+// Removed unused import of 'last' from lodash
 
 /**
  * Parses raw user details into a UserDetails object.
@@ -437,15 +438,19 @@ export const parseProject = (project: any): ProjectDetailItem => {
   };
 };
 
-export const parseProjectTeam = (team: any): TeamMember[] => {
-  return team.map((member: any) => ({
-    id: member.user_id,
-    name: member.name,
-    role: member.role,
-    skills: member.skills,
-    tools: member.tools,
-    avtarUrl: member?.image_uri,
-    email: member.email,
+export const parseProjectTeam = (response: any): TeamMember[] => {
+  const team = Array.isArray(response?.data) ? response.data : response;
+  return team.map((data: any) => ({
+    id: data?._id,
+    firstName: data?.first_name,
+    lastName: data?.last_name,
+    role: data?.role_name,
+    skill: data?.skill_names ?? [],
+    tool: data?.tool_names ?? [],
+    avatarUrl: data?.image_uri ?? "",
+    email: data.user_email,
+    isDocumentSigned: data?.is_document_signed,
+    invitedOn: data?.invited_on,
   }));
 };
 
