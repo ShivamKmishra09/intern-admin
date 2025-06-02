@@ -14,7 +14,7 @@ import {
   ScrumMeeting,
 } from "@/constraints/types/project-types";
 import PaginatedList from "@/components/common/lists/PaginatedList";
-import { BoxSkeleton } from "@trumio/trumio-design-system";
+import MeetingsCardSkeleton from "./MeetingsLoader";
 import MeetingCard from "./MeetingsCard";
 import EmptyMeeting from "./EmptyMeeting";
 import { getProjectMeetingService } from "@/services/project-service";
@@ -32,7 +32,7 @@ const MeetingsList: React.FC<ProjectMeetingsProps> = ({ project }) => {
 
   // Reset pagination when search changes
   useEffect(() => {
-    setReset(true);
+    setReset((prev) => !prev);
   }, [searchTerm]);
 
   const toggleMeeting = (meetingId: string) => {
@@ -53,7 +53,6 @@ const MeetingsList: React.FC<ProjectMeetingsProps> = ({ project }) => {
 
       const { data, metadata } = await getProjectMeetingService(metaData);
       setMeetingCount(metadata.totalRecords);
-      if (reset) setReset(false);
       return {
         data,
         metadata,
@@ -75,7 +74,7 @@ const MeetingsList: React.FC<ProjectMeetingsProps> = ({ project }) => {
   const loader = (
     <div className="flex flex-col gap-2">
       {[...Array(2)].map((_, idx) => (
-        <BoxSkeleton key={idx} className="h-24 w-full rounded-lg" />
+        <MeetingsCardSkeleton key={idx} />
       ))}
     </div>
   );
