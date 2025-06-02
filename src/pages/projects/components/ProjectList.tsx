@@ -14,7 +14,7 @@ const ProjectList: React.FC<{
   statusFilter,
   // updatedAtSort,
 }) => {
-  const [reset, setReset] = useState(false);
+  const [reset, setReset] = useState(true);
   useEffect(() => {
     setReset(true);
   }, [searchQuery, statusFilter]);

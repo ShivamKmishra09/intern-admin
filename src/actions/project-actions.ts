@@ -139,14 +139,9 @@ export const createProjectTodoAction = async (
     });
     await createProjectTodoService(todo);
     await fetchProjectTodosAction(set, get, todo.projectId, todo.milestoneId);
-    set({
-      todos: get().todos.map((todoGroup) =>
-        todoGroup.milestoneId === todo.milestoneId
-          ? { ...todoGroup, isLoading: false }
-          : todoGroup
-      ),
-    });
   } catch (error) {
+    showToastMessage(ToastType.ERROR, "Failed to create todo");
+  } finally {
     set({
       todos: get().todos.map((todoGroup) =>
         todoGroup.milestoneId === todo.milestoneId
@@ -154,7 +149,6 @@ export const createProjectTodoAction = async (
           : todoGroup
       ),
     });
-    showToastMessage(ToastType.ERROR, "Failed to create todo");
   }
 };
 
@@ -179,14 +173,9 @@ export const updateProjectTodoAction = async (
       updates.projectId,
       updates.milestoneId
     );
-    set({
-      todos: get().todos.map((todoGroup) =>
-        todoGroup.milestoneId === updates.milestoneId
-          ? { ...todoGroup, isLoading: false }
-          : todoGroup
-      ),
-    });
   } catch (error) {
+    showToastMessage(ToastType.ERROR, "Failed to update todo");
+  } finally {
     set({
       todos: get().todos.map((todoGroup) =>
         todoGroup.milestoneId === updates.milestoneId
@@ -194,7 +183,6 @@ export const updateProjectTodoAction = async (
           : todoGroup
       ),
     });
-    showToastMessage(ToastType.ERROR, "Failed to update todo");
   }
 };
 
@@ -216,14 +204,9 @@ export const deleteProjectTodoAction = async (
     });
     await deleteProjectTodoService(todoId);
     await fetchProjectTodosAction(set, get, projectId, milestoneId);
-    set({
-      todos: get().todos.map((todoGroup) =>
-        todoGroup.milestoneId === milestoneId
-          ? { ...todoGroup, isLoading: false }
-          : todoGroup
-      ),
-    });
   } catch (error) {
+    showToastMessage(ToastType.ERROR, "Failed to delete todo");
+  } finally {
     set({
       todos: get().todos.map((todoGroup) =>
         todoGroup.milestoneId === milestoneId
@@ -231,6 +214,5 @@ export const deleteProjectTodoAction = async (
           : todoGroup
       ),
     });
-    showToastMessage(ToastType.ERROR, "Failed to delete todo");
   }
 };

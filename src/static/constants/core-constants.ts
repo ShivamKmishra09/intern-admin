@@ -1,5 +1,5 @@
 import routes from "@/routes";
-
+import { ProjectPrimaryStatus } from "@/constraints/enums/core-enums";
 export const TENANT_NAVBAR_ITEMS = [
   {
     path: routes.dashboard.path,
@@ -57,4 +57,24 @@ export const USER_NAVBAR_ITEMS = [
 export const sortOptions = [
   { value: "name", label: "Name/Email" },
   { value: "last_active", label: "Last Active" },
+];
+
+export const projectStatusOptions = [
+  { label: "Active", value: ProjectPrimaryStatus.ACTIVE },
+  { label: "Completed", value: ProjectPrimaryStatus.COMPLETED },
+  { label: "Draft", value: ProjectPrimaryStatus.DRAFT },
+  { label: "Open", value: ProjectPrimaryStatus.OPEN },
+  { label: "On Going", value: ProjectPrimaryStatus.ON_GOING },
+  { label: "Closed", value: ProjectPrimaryStatus.CLOSED },
+  {
+    label: "Terminated",
+    value: ProjectPrimaryStatus.TERMINATED,
+  },
+  { label: "Withdrawn", value: ProjectPrimaryStatus.WITHDRAWN },
+  {
+    label: "To Be Listed",
+    value: ProjectPrimaryStatus.TO_BE_LISTED,
+  },
+  { label: "Expired", value: ProjectPrimaryStatus.EXPIRED },
+  { label: "In Review", value: ProjectPrimaryStatus.IN_REVIEW },
 ];

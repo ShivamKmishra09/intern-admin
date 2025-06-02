@@ -2,7 +2,7 @@ import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
-import { ProjectPrimaryStatus } from "@/constraints/enums/core-enums";
+import { projectStatusOptions } from "@/static/constants/core-constants";
 import { Dropdown } from "@trumio/trumio-design-system";
 
 // Search and Filter Component
@@ -42,26 +42,7 @@ const SearchAndFilterBar: React.FC<{
             <div className="w-48">
               <Dropdown
                 label="Status"
-                options={[
-                  { label: "All Statuses", value: "" },
-                  { label: "Active", value: ProjectPrimaryStatus.ACTIVE },
-                  { label: "Completed", value: ProjectPrimaryStatus.COMPLETED },
-                  { label: "Draft", value: ProjectPrimaryStatus.DRAFT },
-                  { label: "Open", value: ProjectPrimaryStatus.OPEN },
-                  { label: "On Going", value: ProjectPrimaryStatus.ON_GOING },
-                  { label: "Closed", value: ProjectPrimaryStatus.CLOSED },
-                  {
-                    label: "Terminated",
-                    value: ProjectPrimaryStatus.TERMINATED,
-                  },
-                  { label: "Withdrawn", value: ProjectPrimaryStatus.WITHDRAWN },
-                  {
-                    label: "To Be Listed",
-                    value: ProjectPrimaryStatus.TO_BE_LISTED,
-                  },
-                  { label: "Expired", value: ProjectPrimaryStatus.EXPIRED },
-                  { label: "In Review", value: ProjectPrimaryStatus.IN_REVIEW },
-                ]}
+                options={projectStatusOptions}
                 placeholder="Filter by status"
                 onChange={(selected) => {
                   if (Array.isArray(selected)) {

@@ -106,22 +106,16 @@ function PaginatedList<T>({
     return () => window.removeEventListener("scroll", handleScroll);
   }, [handleScroll]);
 
-  // Initial data load
   useEffect(() => {
+    setData([]);
+    setMetadata({
+      currentPage: 0,
+      pageSize,
+      totalRecords: 0,
+      hasNextPage: true,
+    });
+    setIsLoading(false);
     fetchData();
-  }, []);
-
-  useEffect(() => {
-    if (reset) {
-      setData([]);
-      setMetadata({
-        currentPage: 0,
-        pageSize,
-        totalRecords: 0,
-        hasNextPage: true,
-      });
-      fetchData();
-    }
   }, [reset]);
 
   return (
