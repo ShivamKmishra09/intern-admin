@@ -9,13 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@trumio/trumio-design-system";
-import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-} from "@/components/ui/select";
+import { Dropdown } from "@trumio/trumio-design-system";
 import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { EditTodoSchema } from "@/schemas/project-schemas";
@@ -126,25 +120,20 @@ const EditTodoModal: React.FC<EditTodoModalProps> = ({
                 control={control}
                 render={({ field }) => (
                   <>
-                    <Select
-                      value={field.value}
-                      onValueChange={field.onChange}
-                      disabled={isSaving}
-                    >
-                      <SelectTrigger className="min-w-30">
-                        <SelectValue placeholder="Priority" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {PRIORITY_OPTIONS.map((option) => (
-                          <SelectItem key={option.value} value={option.value}>
-                            <span className="flex items-center gap-1">
-                              {option.icon}
-                              {option.label}
-                            </span>
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <Dropdown
+                      label="Priority"
+                      options={PRIORITY_OPTIONS}
+                      selected={PRIORITY_OPTIONS.find(
+                        (option) => option.value === field.value
+                      )}
+                      onChange={(selected) => {
+                        if (Array.isArray(selected)) {
+                          field.onChange(selected[0]?.value || "");
+                        } else {
+                          field.onChange(selected?.value || "");
+                        }
+                      }}
+                    />
                     {errors.priority && (
                       <span className="text-red-500 text-sm">
                         {errors.priority.message}

@@ -1,14 +1,7 @@
 import React from "react";
-import { Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import PrimaryButton from "@/components/common/buttons/PrimaryButton";
 import { Input } from "@trumio/trumio-design-system";
-import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-} from "@/components/ui/select";
+import { Dropdown } from "@trumio/trumio-design-system";
 import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { AddTodoSchema } from "@/schemas/project-schemas";
@@ -48,10 +41,7 @@ const AddTodoForm: React.FC<{
   };
 
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      className="flex gap-2 items-start pb-2"
-    >
+    <form onSubmit={handleSubmit(onSubmit)} className="flex gap-2 items-center">
       <Controller
         name="name"
         control={control}
@@ -67,43 +57,36 @@ const AddTodoForm: React.FC<{
           />
         )}
       />
-      <Controller
-        name="priority"
-        control={control}
-        render={({ field }) => (
-          <>
-            <Select
-              value={field.value}
-              onValueChange={field.onChange}
-              disabled={isLoading}
-            >
-              <SelectTrigger className="min-w-30">
-                <SelectValue placeholder="Priority" />
-              </SelectTrigger>
-              <SelectContent>
-                {PRIORITY_OPTIONS.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {errors.priority && (
-              <span className="text-red-500 text-sm">
-                {errors.priority.message}
-              </span>
-            )}
-          </>
-        )}
-      />
-      <Button
-        type="submit"
-        className="flex items-center gap-1 bg-primary hover:bg-primary/90"
-        disabled={isLoading}
-      >
-        <Plus size={16} />
-        Add
-      </Button>
+      <div className="flex flex-col gap-2 pb-5">
+        <Controller
+          name="priority"
+          control={control}
+          render={({ field }) => (
+            <>
+              <Dropdown
+                label="Priority"
+                options={PRIORITY_OPTIONS}
+                selected={PRIORITY_OPTIONS.find(
+                  (option) => option.value === field.value
+                )}
+                onChange={(selected) => {
+                  if (Array.isArray(selected)) {
+                    field.onChange(selected[0]?.value || "");
+                  } else {
+                    field.onChange(selected?.value || "");
+                  }
+                }}
+              />
+              {errors.priority && (
+                <span className="text-red-500 text-sm">
+                  {errors.priority.message}
+                </span>
+              )}
+            </>
+          )}
+        />
+      </div>
+      <PrimaryButton disabled={isLoading}>Add</PrimaryButton>
     </form>
   );
 };

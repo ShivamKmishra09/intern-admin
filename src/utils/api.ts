@@ -2,7 +2,6 @@ const baseUrl = import.meta.env.VITE_APP_BASE_URL;
 const sandboxBaseUrl = import.meta.env.VITE_SANDBOX_BASE_URL;
 
 const serviceUrls = {
-  // flexAdmin: `${baseUrl}/api/v1`,
   flexAdmin: `${baseUrl}/api/v1`,
   tpm: `${sandboxBaseUrl}/${import.meta.env.VITE_SANDBOX_TPM_PATH}api/v1`,
 };
@@ -39,6 +38,10 @@ export const routes = {
       selectTenant: `${serviceUrls.flexAdmin}/tenants/select`,
       getTenants: `${serviceUrls.flexAdmin}/tenants`,
       createTenant: `${serviceUrls.flexAdmin}/tenants`,
+      updateTenant: (tenantId: string) =>
+        `${serviceUrls.flexAdmin}/tenants/${tenantId}`,
+      deleteTenant: (tenantId: string) =>
+        `${serviceUrls.flexAdmin}/tenants/${tenantId}`,
     },
     projectListing: {
       list: `${serviceUrls.flexAdmin}/projects/list/paginated`,
@@ -49,6 +52,7 @@ export const routes = {
     project: {
       getProject: `${serviceUrls.flexAdmin}/project/overview/:projectId`,
       getProjectMeetings: `${serviceUrls.flexAdmin}/project/:projectId/meetings/paginated`,
+      getProjectPullRequests: `${serviceUrls.flexAdmin}/project/:projectId/pull-requests/paginated`,
     },
     todo: {
       createTodo: `${serviceUrls.flexAdmin}/todos/todo`,

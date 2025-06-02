@@ -22,7 +22,6 @@ import {
   parseProjectTeam,
   parsePullRequests,
 } from "@/utils/parsing-utils";
-import { mockProjectPullRequests } from "@/mocks/project-mocks";
 
 /**
  * Fetch a paginated list of projects.
@@ -290,19 +289,20 @@ export const getProjectPullRequestsService = async (
       page: metaData.currentPage,
       page_size: metaData.pageSize,
       project_id: metaData.pageSize,
-      pr_state: metaData.pullRequestState,
+      pull_request_state: metaData.pullRequestState,
       search_query: metaData.searchQuery,
     };
     const config = {
       withCredentials: true,
       params,
     };
-    console.log(config);
-    let response;
-    if (metaData.pullRequestState === "open")
-      response = mockProjectPullRequests;
-
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    const response = await axios.get(
+      routes.flexAdmin.project.getProjectPullRequests.replace(
+        ":projectId",
+        metaData.projectId
+      ),
+      config
+    );
 
     if (!response?.data?.data) {
       return {
@@ -316,12 +316,12 @@ export const getProjectPullRequestsService = async (
       };
     }
     return {
-      data: parsePullRequests(response.data.data),
+      data: parsePullRequests(response.data.data.data),
       metadata: {
-        currentPage: response.data.metadata.current_page,
-        pageSize: response.data.metadata.page_size,
-        totalRecords: response.data.metadata.total_records,
-        hasNextPage: response.data.metadata.has_next_page,
+        currentPage: response.data.data.metadata.current_page,
+        pageSize: response.data.data.metadata.page_size,
+        totalRecords: response.data.data.metadata.total_records,
+        hasNextPage: response.data.data.metadata.has_next_page,
       },
     };
   } catch (error) {
