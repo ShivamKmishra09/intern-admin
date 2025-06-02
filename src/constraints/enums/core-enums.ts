@@ -82,9 +82,9 @@ export enum ProjectTodoStatus {
 }
 
 export enum ProjectTodoSortBy {
-  DEFAULT = "default",
-  PRIORITY = "priority",
-  DATE = "date",
+  DEFAULT = "",
+  PRIORITY = "PRIORITY",
+  DATE = "DATE",
 }
 
 export enum MilestoneStatus {
