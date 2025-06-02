@@ -69,16 +69,16 @@ function PaginatedList<T>({
    * Updates the data and metadata state with new values
    */
   const fetchData = async () => {
-    const page = reset ? 0 : metadata.currentPage;
+    const currentPage = reset ? 0 : metadata.currentPage;
     const hasNextPage = reset ? true : metadata.hasNextPage;
     if (isLoading || !hasNextPage) return;
     setIsLoading(true);
     try {
       const { data: newData, metadata: newMetadata } = await loadMore(
-        page + 1,
+        currentPage + 1,
         pageSize
       );
-      setData((prevData) => [...prevData, ...newData]);
+      setData((curr) => [...curr, ...newData]);
       setMetadata(newMetadata);
     } finally {
       setIsLoading(false);
