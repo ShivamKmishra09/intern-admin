@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   ArrowLeft,
   Github,
@@ -19,11 +18,10 @@ import TextButton from "@/components/common/buttons/TextButton";
 import { useProjectStore } from "@/stores/project-store";
 import ProjectOverview from "./components/project-overview/ProjectOverviewTab";
 import ProjectTeam from "./components/project-team/ProjectTeamTab";
-// import ProjectCode from "./components/project-code/ProjectCodeTab";
 import MeetingsTab from "./components/project-meetings/ProjectMeetingsTab";
 import ProjectCode from "./components/project-code/ProjectCodeTab";
-// import MeetingsTab from "./components/project-meetings/ProjectMeetingsTab";
 import ProjectTodos from "./components/project-todos/ProjectTodosTab";
+import ProjectDetailsLoader from "./ProjectDetailsLoader";
 
 // Tab configuration
 const tabItems = [
@@ -48,13 +46,6 @@ const tabItems = [
     icon: CheckSquare,
     component: ProjectTodos,
   },
-  // {
-  //   id: "code",
-  //   label: "Code",
-  //   description: "Pull requests and repositories",
-  //   icon: Code,
-  //   component: ProjectCode,
-  // },
   {
     id: "meetings",
     label: "Meetings",
@@ -69,13 +60,6 @@ const tabItems = [
     icon: Code,
     component: ProjectCode,
   },
-  // {
-  //   id: "meetings",
-  //   label: "Meetings",
-  //   description: "Scrum meetings and discussions",
-  //   icon: Video,
-  //   component: MeetingsTab,
-  // },
 ];
 
 // Main component
@@ -96,25 +80,7 @@ const ProjectDetails: React.FC = () => {
   }, [projectId]);
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-gray-50">
-        <div className="container mx-auto px-4 py-6">
-          <div className="flex items-center mb-6">
-            <TextButton
-              text="Back to Projects"
-              icon={<ArrowLeft size={18} className="text-primary" />}
-              onClick={() => navigate("/projects")}
-            />
-            <Skeleton className="h-8 w-64" />
-          </div>
-
-          <div className="space-y-6">
-            <Skeleton className="h-[300px] w-full" />
-            <Skeleton className="h-[400px] w-full" />
-          </div>
-        </div>
-      </div>
-    );
+    return <ProjectDetailsLoader />;
   }
 
   if (!project || Object.keys(project).length === 0) {

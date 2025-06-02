@@ -117,29 +117,15 @@ function PaginatedList<T>({
     });
     setIsLoading(true);
     fetchData();
-  }, []);
-
-  useEffect(() => {
-    if (reset) {
-      setData([]);
-      setMetadata({
-        currentPage: 0,
-        pageSize,
-        totalRecords: 0,
-        hasNextPage: true,
-      });
-      setIsLoading(true);
-      fetchData();
-    }
   }, [reset]);
 
   return (
-    <div ref={containerRef} className={cn("w-full", className)}>
+    <div ref={containerRef} className={cn("overflow-y-auto", className)}>
       {data.map((item, index) => (
         <div key={index}>{renderItem(item)}</div>
       ))}
       {isLoading && (
-        <div className={cn("w-full flex justify-center py-4", loaderClassName)}>
+        <div className={cn("col-span-full w-full", loaderClassName)}>
           {loader}
         </div>
       )}

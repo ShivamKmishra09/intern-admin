@@ -1,42 +1,46 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import PaginatedList from "@/components/common/lists/PaginatedList";
-// import GenericSpinner from "@/components/common/spinners/GenericSpinner";
 import ProjectCard from "./ProjectCard";
 import { getProjectListService } from "@/services/project-service";
-import { BoxSkeleton } from "@trumio/trumio-design-system";
+import ProjectCardLoader from "./ProjectCardLoader";
 import { ProjectListItem } from "@/constraints/types/project-types";
-
+import PrimaryButton from "@/components/common/buttons/PrimaryButton";
 const ProjectList: React.FC<{
   searchQuery: string;
   statusFilter: string;
   // updatedAtSort: boolean;
-  applyFilter: boolean;
-  setApplyFilter: (apply: boolean) => void;
 }> = ({
   searchQuery,
   statusFilter,
   // updatedAtSort,
-  applyFilter,
-  setApplyFilter,
 }) => {
+  const [reset, setReset] = useState(true);
+  useEffect(() => {
+    setReset(true);
+  }, [searchQuery, statusFilter]);
+
   const loadMoreProjects = async (page: number, pageSize: number) => {
     try {
       const metaData = {
         page,
         pageSize,
         searchQuery: searchQuery || undefined,
-        filterStatus: statusFilter !== "All" ? statusFilter : undefined,
+        filterStatus: statusFilter !== "" ? statusFilter : undefined,
         // updatedAtSort,
       };
 
       const { data, metadata } = await getProjectListService(metaData);
-      setApplyFilter(false);
+      if (reset) {
+        setReset(false);
+      }
       return {
         data,
         metadata,
       };
     } catch (error) {
-      console.error("Error loading projects:", error);
+      if (reset) {
+        setReset(false);
+      }
       return {
         data: [],
         metadata: {
@@ -52,13 +56,21 @@ const ProjectList: React.FC<{
   const loader = (
     <div className="flex flex-col gap-2">
       {[...Array(2)].map((_, idx) => (
-        <BoxSkeleton key={idx} className="h-65 w-full rounded-lg" />
+        <ProjectCardLoader key={idx} />
       ))}
+    </div>
+  );
+  const ErrorState: React.FC<{ error: string }> = ({ error }) => (
+    <div className="text-center py-10">
+      <p className="text-red-500 mb-4">{error}</p>
+      <PrimaryButton onClick={() => window.location.reload()}>
+        Retry
+      </PrimaryButton>
     </div>
   );
   return (
     <PaginatedList
-      reset={applyFilter}
+      reset={reset}
       renderItem={(project: ProjectListItem) => (
         <ProjectCard project={project} />
       )}
@@ -66,6 +78,7 @@ const ProjectList: React.FC<{
       loadMore={loadMoreProjects}
       pageSize={5}
       className="p-2"
+      emptyComponent={<ErrorState error="No projects found" />}
     />
   );
 };

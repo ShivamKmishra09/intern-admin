@@ -7,9 +7,8 @@ import ProjectList from "./components/ProjectList";
 // Main Projects Page Component
 const ProjectsPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState("All");
+  const [statusFilter, setStatusFilter] = useState("");
   // const [updatedAtSort, setUpdatedAtSort] = useState(false);
-  const [applyFilter, setApplyFilter] = useState(false);
 
   const userDetails = useCoreStore((state) => state.userDetails);
   // const populateTenants = useCoreStore((state) => state.populateTenants);
@@ -48,11 +47,9 @@ const ProjectsPage: React.FC = () => {
         <SearchAndFilterBar
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}
-          statusFilter={statusFilter}
           setStatusFilter={setStatusFilter}
           // updatedAtSort={updatedAtSort}
           // setUpdatedAtSort={setUpdatedAtSort}
-          setApplyFilter={setApplyFilter}
         />
 
         <Card className="border-none shadow-none">
@@ -73,8 +70,6 @@ const ProjectsPage: React.FC = () => {
               searchQuery={debouncedSearch}
               statusFilter={statusFilter}
               // updatedAtSort={updatedAtSort}
-              applyFilter={applyFilter}
-              setApplyFilter={setApplyFilter}
             />
           </CardContent>
         </Card>
