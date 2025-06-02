@@ -16,20 +16,6 @@ const TeamCardLoader: React.FC = () => (
         <span className="text-xs text-gray-400">Role:</span>
         <Skeleton.Box className="h-6 w-20 rounded" />
       </div>
-      {/* Skills */}
-      <div className="mb-3">
-        <span className="text-xs text-gray-400">Skills:</span>
-        <div className="flex gap-2 mt-1">
-          <Skeleton.Box className="h-7 w-28 rounded" />
-        </div>
-      </div>
-      {/* Tools */}
-      <div>
-        <span className="text-xs text-gray-400">Tools:</span>
-        <div className="flex gap-2 mt-1">
-          <Skeleton.Box className="h-7 w-24 rounded" />
-        </div>
-      </div>
       {/* Email */}
       <div className="flex items-center gap-2 mt-2">
         <Mail size={18} className="text-gray-300" />

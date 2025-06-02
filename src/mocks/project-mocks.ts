@@ -93,16 +93,16 @@ const staticMilestones: Record<string, Milestone[]> = {
       ],
       pendingMembers: [],
       submissions: [
-        {
-          id: "proj-1-milestone-1-submission-0",
-          // title: "Requirements Documentation",
-          submittedBy: "Sarah Johnson",
-          submittedAt: "2025-03-31T00:00:00.000Z",
-          description:
-            "Comprehensive documentation of user requirements, use cases, and initial system architecture.",
-          // pdfUrl: "https://example.com/submissions/proj-1-1-0.pdf",
-          externalUrl: "https://github.com/org/proj-1/milestone/1",
-        },
+        // {
+        //   id: "proj-1-milestone-1-submission-0",
+        //   // title: "Requirements Documentation",
+        //   submittedBy: "Sarah Johnson",
+        //   submittedAt: "2025-03-31T00:00:00.000Z",
+        //   description:
+        //     "Comprehensive documentation of user requirements, use cases, and initial system architecture.",
+        //   // pdfUrl: "https://example.com/submissions/proj-1-1-0.pdf",
+        //   externalUrl: "https://github.com/org/proj-1/milestone/1",
+        // },
       ],
     },
     {
@@ -143,26 +143,26 @@ const staticMilestones: Record<string, Milestone[]> = {
       ],
       pendingMembers: [],
       submissions: [
-        {
-          id: "proj-1-milestone-2-submission-0",
-          title: "System Architecture Document",
-          submittedBy: "Michael Chen",
-          submittedAt: "2025-04-26T00:00:00.000Z",
-          description:
-            "Detailed system architecture including component diagrams, database schema, and API specifications.",
-          pdfUrl: "https://example.com/submissions/proj-1-2-0.pdf",
-          externalUrl: "https://github.com/org/proj-1/milestone/2",
-        },
-        {
-          id: "proj-1-milestone-2-submission-1",
-          title: "UI/UX Design Mockups",
-          submittedBy: "Emily Wilson",
-          submittedAt: "2025-04-23T00:00:00.000Z",
-          description:
-            "Complete set of UI/UX mockups for all application screens and user flows.",
-          pdfUrl: "https://example.com/submissions/proj-1-2-1.pdf",
-          externalUrl: undefined,
-        },
+        // {
+        //   id: "proj-1-milestone-2-submission-0",
+        //   title: "System Architecture Document",
+        //   submittedBy: "Michael Chen",
+        //   submittedAt: "2025-04-26T00:00:00.000Z",
+        //   description:
+        //     "Detailed system architecture including component diagrams, database schema, and API specifications.",
+        //   pdfUrl: "https://example.com/submissions/proj-1-2-0.pdf",
+        //   externalUrl: "https://github.com/org/proj-1/milestone/2",
+        // },
+        // {
+        //   id: "proj-1-milestone-2-submission-1",
+        //   title: "UI/UX Design Mockups",
+        //   submittedBy: "Emily Wilson",
+        //   submittedAt: "2025-04-23T00:00:00.000Z",
+        //   description:
+        //     "Complete set of UI/UX mockups for all application screens and user flows.",
+        //   pdfUrl: "https://example.com/submissions/proj-1-2-1.pdf",
+        //   externalUrl: undefined,
+        // },
       ],
     },
     {
@@ -201,26 +201,26 @@ const staticMilestones: Record<string, Milestone[]> = {
         },
       ],
       submissions: [
-        {
-          id: "proj-1-milestone-3-submission-0",
-          title: "Database Implementation",
-          submittedBy: "Michael Chen",
-          submittedAt: "2025-05-05T00:00:00.000Z",
-          description:
-            "Implementation of database schema, migrations, and core data access layer.",
-          pdfUrl: "https://example.com/submissions/proj-1-3-0.pdf",
-          externalUrl: "https://github.com/org/proj-1/milestone/3/progress",
-        },
-        {
-          id: "proj-1-milestone-3-submission-1",
-          title: "API Endpoints Implementation",
-          submittedBy: "David Rodriguez",
-          submittedAt: "2025-05-06T00:00:00.000Z",
-          description:
-            "Implementation of core API endpoints with authentication and basic validation.",
-          pdfUrl: "https://example.com/submissions/proj-1-3-1.pdf",
-          externalUrl: "https://github.com/org/proj-1/milestone/3/api",
-        },
+        // {
+        //     id: "proj-1-milestone-3-submission-0",
+        //     title: "Database Implementation",
+        //     submittedBy: "Michael Chen",
+        //     submittedAt: "2025-05-05T00:00:00.000Z",
+        //     description:
+        //       "Implementation of database schema, migrations, and core data access layer.",
+        //     pdfUrl: "https://example.com/submissions/proj-1-3-0.pdf",
+        //     externalUrl: "https://github.com/org/proj-1/milestone/3/progress",
+        //   },
+        //   {
+        //     id: "proj-1-milestone-3-submission-1",
+        //   title: "API Endpoints Implementation",
+        //   submittedBy: "David Rodriguez",
+        //   submittedAt: "2025-05-06T00:00:00.000Z",
+        //   description:
+        //     "Implementation of core API endpoints with authentication and basic validation.",
+        //   pdfUrl: "https://example.com/submissions/proj-1-3-1.pdf",
+        //   externalUrl: "https://github.com/org/proj-1/milestone/3/api",
+        // },
       ],
     },
     {
@@ -258,16 +258,16 @@ const staticMilestones: Record<string, Milestone[]> = {
         },
       ],
       submissions: [
-        {
-          id: "proj-1-milestone-4-submission-0",
-          title: "UI Components Implementation",
-          submittedBy: "Emily Wilson",
-          submittedAt: "2025-05-20T00:00:00.000Z",
-          description:
-            "Implementation of core UI components and responsive layouts based on the approved designs.",
-          pdfUrl: "https://example.com/submissions/proj-1-4-0.pdf",
-          externalUrl: "https://github.com/org/proj-1/milestone/4/ui",
-        },
+        // {
+        //   id: "proj-1-milestone-4-submission-0",
+        //   title: "UI Components Implementation",
+        //   submittedBy: "Emily Wilson",
+        //   submittedAt: "2025-05-20T00:00:00.000Z",
+        //   description:
+        //     "Implementation of core UI components and responsive layouts based on the approved designs.",
+        //   pdfUrl: "https://example.com/submissions/proj-1-4-0.pdf",
+        //   externalUrl: "https://github.com/org/proj-1/milestone/4/ui",
+        // },
       ],
     },
     {

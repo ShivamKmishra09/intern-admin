@@ -128,43 +128,6 @@ const ProjectTeamTab: React.FC<{ project: ProjectDetailItem }> = ({
                           <Badge variant="secondary">{member.role}</Badge>
                         </div>
                       )}
-                      {Array.isArray(member.skill) &&
-                        member.skill.length > 0 && (
-                          <div className="mb-2">
-                            <span className="text-xs text-gray-500 mr-2">
-                              Skills:
-                            </span>
-                            <div className="flex flex-wrap gap-1 mt-1">
-                              {member.skill.map((skill, idx) => (
-                                <Badge
-                                  key={idx}
-                                  variant="outline"
-                                  className="text-xs"
-                                >
-                                  {skill}
-                                </Badge>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-                      {Array.isArray(member.tool) && member.tool.length > 0 && (
-                        <div className="mb-2">
-                          <span className="text-xs text-gray-500 mr-2">
-                            Tools:
-                          </span>
-                          <div className="flex flex-wrap gap-1 mt-1">
-                            {member.tool.map((tool, idx) => (
-                              <Badge
-                                key={idx}
-                                variant="outline"
-                                className="text-xs bg-blue-50 text-blue-700"
-                              >
-                                {tool}
-                              </Badge>
-                            ))}
-                          </div>
-                        </div>
-                      )}
                       {member.email && (
                         <div className="flex flex-col gap-1 items-start mt-2">
                           <TooltipProvider>
