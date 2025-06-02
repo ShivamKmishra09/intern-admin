@@ -106,6 +106,7 @@ function PaginatedList<T>({
     return () => window.removeEventListener("scroll", handleScroll);
   }, [handleScroll]);
 
+  // Initial data load
   useEffect(() => {
     setData([]);
     setMetadata({
