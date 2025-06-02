@@ -115,7 +115,7 @@ function PaginatedList<T>({
       totalRecords: 0,
       hasNextPage: true,
     });
-    setIsLoading(false);
+    setIsLoading(true);
     fetchData();
   }, []);
 
@@ -128,21 +128,21 @@ function PaginatedList<T>({
         totalRecords: 0,
         hasNextPage: true,
       });
-      setIsLoading(false);
+      setIsLoading(true);
       fetchData();
     }
   }, [reset]);
 
   return (
-    <div ref={containerRef} className={cn("overflow-y-auto", className)}>
-      {isLoading && (
-        <div className={cn("col-span-full w-full", loaderClassName)}>
-          {loader}
-        </div>
-      )}
+    <div ref={containerRef} className={cn("w-full", className)}>
       {data.map((item, index) => (
         <div key={index}>{renderItem(item)}</div>
       ))}
+      {isLoading && (
+        <div className={cn("w-full flex justify-center py-4", loaderClassName)}>
+          {loader}
+        </div>
+      )}
       {!isLoading &&
         !data.length &&
         (emptyComponent ? (
@@ -150,7 +150,7 @@ function PaginatedList<T>({
         ) : (
           <div className="p-4 text-center text-gray-500">No items found.</div>
         ))}
-      {data.length > 0 && !metadata.hasNextPage && (
+      {!isLoading && data.length > 0 && !metadata.hasNextPage && (
         <div className="p-4 text-center text-gray-500">
           No more items to load.
         </div>

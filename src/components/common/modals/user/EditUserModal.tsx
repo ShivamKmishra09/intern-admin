@@ -10,7 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
+import RoleBadge from "@/components/common/badges/RoleBadge";
 import {
   Select,
   SelectContent,
@@ -28,6 +28,7 @@ import {
 import { UpdateData, User } from "@/constraints/types/user-types";
 import { useRoleStore } from "@/stores/roles-store";
 import { BoxSkeleton } from "@trumio/trumio-design-system";
+import { ACCOUNT_STATUS_DISPLAY } from "@/static/constants/core-constants";
 
 interface EditUserModalProps {
   isOpen: boolean;
@@ -121,12 +122,12 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
       .map((role) => role.id);
   };
 
-  const handleRoleToggle = (roleDisplayName: string) => {
-    if (roles.includes(roleDisplayName)) {
-      setRoles(roles.filter((r) => r !== roleDisplayName));
-    } else {
-      setRoles([...roles, roleDisplayName]);
-    }
+  const handleRoleToggle = (roleName: string) => {
+    setRoles((prev) =>
+      prev.includes(roleName)
+        ? prev.filter((r) => r !== roleName)
+        : [...prev, roleName]
+    );
   };
 
   return (
@@ -168,16 +169,13 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
                 </div>
               ) : (
                 availableRoles.map((role) => (
-                  <Badge
+                  <div
                     key={role.id}
-                    variant={
-                      roles.includes(role.displayName) ? "default" : "outline"
-                    }
-                    className={`cursor-pointer ${roles.includes(role.displayName) ? "bg-primary-light text-primary-dark" : ""}`}
+                    className={`cursor-pointer ${roles.includes(role.displayName) ? "opacity-100" : "opacity-50"}`}
                     onClick={() => handleRoleToggle(role.displayName)}
                   >
-                    {role.displayName}
-                  </Badge>
+                    <RoleBadge role={role.displayName} />
+                  </div>
                 ))
               )}
             </div>
@@ -191,11 +189,17 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
             <Label htmlFor="status">Status</Label>
             <Select value={status} onValueChange={setStatus}>
               <SelectTrigger>
-                <SelectValue>{status || "Select status"}</SelectValue>
+                <SelectValue>
+                  {ACCOUNT_STATUS_DISPLAY[status] || status}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="Active">Active</SelectItem>
-                <SelectItem value="Inactive">Inactive</SelectItem>
+                <SelectItem value={UserAccountStatus.ACTIVE}>
+                  {ACCOUNT_STATUS_DISPLAY[UserAccountStatus.ACTIVE]}
+                </SelectItem>
+                <SelectItem value={UserAccountStatus.INACTIVE}>
+                  {ACCOUNT_STATUS_DISPLAY[UserAccountStatus.INACTIVE]}
+                </SelectItem>
               </SelectContent>
             </Select>
           </div>

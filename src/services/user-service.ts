@@ -252,7 +252,7 @@ export const getAllUsersService = async (
       const { metadata, data } = response.data.data;
       return {
         metadata: {
-          currentPage: metadata.current_page - 1,
+          currentPage: metadata.current_page,
           pageSize: metadata.page_size,
           totalRecords: metadata.total_records,
           hasNextPage: metadata.has_next_page,
@@ -327,7 +327,7 @@ export const getTenantUsersService = async (
       const { metadata, data } = response.data.data;
       return {
         metadata: {
-          currentPage: metadata.current_page - 1, // Convert to 0-based
+          currentPage: metadata.current_page,
           pageSize: metadata.page_size,
           totalRecords: metadata.total_records,
           hasNextPage: metadata.has_next_page,
