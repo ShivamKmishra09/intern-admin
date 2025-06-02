@@ -86,8 +86,8 @@ export const addQueryParams = (
   params: Record<string, string> = {}
 ): string => {
   if (!url) return "";
-
   const urlObj = new URL(url);
+
   Object.entries(params).forEach(([key, value]) => {
     urlObj.searchParams.append(key, value);
   });

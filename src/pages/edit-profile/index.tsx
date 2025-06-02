@@ -1,6 +1,5 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useCoreStore } from "@/stores/core-store";
-import GenericAvatar from "@/components/common/avatars/GenericAvatar";
 import { getUserRoleDisplayName } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
 import { showToastMessage } from "@/utils/core-utils";
@@ -8,13 +7,17 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { useNavigate } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { ArrowLeft, Trash2, Upload, X } from "lucide-react";
-import { Save } from "lucide-react";
-
+import SecondaryButton from "@/components/common/buttons/SecondaryButton";
+import PrimaryButton from "@/components/common/buttons/PrimaryButton";
+import { ArrowLeft, X, Save } from "lucide-react";
+import { editProfileService } from "@/services/user-service";
+import UploadProfileAvatar from "@/components/common/avatars/UploadProfileAvatar";
+import GenericSpinner from "@/components/common/spinners/GenericSpinner";
+import DeleteConfirmationModal from "@/components/common/modals/DeleteConfirmationModal";
+import { maxSizeLimit } from "@/static/constants/core-constants";
 type ProfileFormData = {
   name: string;
-  imageUri?: string | null;
+  imageUri?: string;
 };
 
 const profileSchema = yup.object({
@@ -22,11 +25,6 @@ const profileSchema = yup.object({
   imageUri: yup.string().nullable().optional(),
 }) as yup.ObjectSchema<ProfileFormData>;
 
-/**
- * EditProfile component that allows users to edit their profile information
- *
- * @returns {JSX.Element} The rendered EditProfile component
- */
 export default function EditProfile() {
   const userDetails = useCoreStore((state) => state.userDetails);
   const isUserDetailsLoading = useCoreStore(
@@ -37,15 +35,15 @@ export default function EditProfile() {
   );
   const navigate = useNavigate();
 
-  const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [showConfirm, setShowConfirm] = useState(false);
 
   // Initialize react-hook-form
   const {
     register,
     handleSubmit,
     setValue,
+    reset,
     watch,
     formState: { errors, isDirty },
   } = useForm<ProfileFormData>({
@@ -56,63 +54,45 @@ export default function EditProfile() {
     },
   });
 
-  // Watch the imageUri field for changes
   const watchImageUri = watch("imageUri");
   const watchName = watch("name");
 
   useEffect(() => {
-    populateUserDetails();
+    if (!isUserDetailsLoading) populateUserDetails();
   }, [populateUserDetails]);
 
   useEffect(() => {
     if (userDetails && userDetails.id) {
       setValue("name", userDetails.name || "", { shouldDirty: false });
-      // setValue("imageUri", userDetails?.imageUri || "", { shouldDirty: false });
-      // setPreviewImage(userDetails.imageUri || null);
+      setValue("imageUri", userDetails.imageUri || "", { shouldDirty: false });
     }
   }, [userDetails, setValue]);
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const onSubmit = async (data: ProfileFormData) => {
+    if (showConfirm) return;
 
-    // Validate file size (max 5MB)
-    if (file.size > 5 * 1024 * 1024) {
-      showToastMessage(ToastType.ERROR, "Image size should be less than 5MB");
-      return;
-    }
-
-    // Create a preview URL for the selected image
-    const imageUrl = URL.createObjectURL(file);
-    setPreviewImage(imageUrl);
-
-    // In a real application, you would upload the file to a server
-    // and get back a URL to store in formData
-    // For now, we'll just update the preview
-    setValue("imageUri", imageUrl, { shouldDirty: true });
-  };
-
-  const triggerFileInput = () => {
-    fileInputRef.current?.click();
-  };
-
-  const removeImage = () => {
-    setPreviewImage(null);
-    setValue("imageUri", "", { shouldDirty: true });
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
-  };
-
-  const onSubmit = async (_data: ProfileFormData) => {
     try {
       setIsSubmitting(true);
-      // Simulate API call delay
-      await new Promise((resolve) => setTimeout(resolve, 1000));
 
-      // In a real application, you would call an API to update the user profile
-      // For now, we'll just show a success message
+      const payload: { name?: string; fileKey?: string } = {};
+
+      if (data.name !== userDetails.name) {
+        payload.name = data.name;
+      }
+      if (data.imageUri && data.imageUri !== userDetails.imageUri) {
+        payload.fileKey = data.imageUri;
+      }
+
+      if (Object.keys(payload).length === 0) {
+        showToastMessage(ToastType.ERROR, "No changes to save.");
+        setIsSubmitting(false);
+        return;
+      }
+
+      await editProfileService(payload);
       showToastMessage(ToastType.SUCCESS, "Profile updated successfully");
+      reset(data);
+      populateUserDetails({ force: true });
     } catch (error) {
       showToastMessage(
         ToastType.ERROR,
@@ -127,22 +107,21 @@ export default function EditProfile() {
 
   const handleCancel = () => {
     if (isDirty) {
-      if (
-        window.confirm(
-          "You have unsaved changes. Are you sure you want to leave?"
-        )
-      ) {
-        navigate(-1);
-      }
+      setShowConfirm(true);
     } else {
       navigate(-1);
     }
   };
 
+  const handleConfirmLeave = () => {
+    setShowConfirm(false);
+    navigate(-1);
+  };
+
   if (isUserDetailsLoading) {
     return (
       <div className="flex justify-center items-center h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+        <GenericSpinner className="size-10" />
       </div>
     );
   }
@@ -153,14 +132,10 @@ export default function EditProfile() {
         <main className="flex-1 p-4 md:p-6">
           <div className="container mx-auto py-8 px-4 max-w-4xl">
             <div className="mb-4">
-              <Button
-                variant="ghost"
-                className="flex items-center text-gray-600 hover:text-gray-900"
-                onClick={handleCancel}
-              >
+              <SecondaryButton onClick={handleCancel}>
                 <ArrowLeft size={16} className="mr-2" />
                 Back
-              </Button>
+              </SecondaryButton>
             </div>
 
             <div className="bg-white rounded-lg shadow-card p-6 ml-0 mr-auto">
@@ -176,55 +151,15 @@ export default function EditProfile() {
               <form onSubmit={handleSubmit(onSubmit)}>
                 <div className="flex flex-col md:flex-row gap-8 mb-8">
                   <div className="flex flex-col items-center">
-                    <div className="relative group">
-                      <GenericAvatar
-                        name={watchName || ""}
-                        imageUri={previewImage || watchImageUri || undefined}
-                        size="xl"
-                      />
-                      <div
-                        className="absolute inset-0 flex items-center justify-center bg-grey rounded-full opacity-0 group-hover:opacity-80 cursor-pointer transition-opacity"
-                        onClick={triggerFileInput}
-                        aria-label="Change profile picture"
-                        role="button"
-                        tabIndex={0}
-                        onKeyDown={(e) =>
-                          e.key === "Enter" && triggerFileInput()
-                        }
-                      >
-                        <Upload size={32} className="text-white" />
-                      </div>
-                    </div>
-                    <input
-                      type="file"
-                      ref={fileInputRef}
-                      onChange={handleImageUpload}
-                      accept="image/jpeg,image/png,image/gif"
-                      className="hidden"
-                      aria-label="Upload profile picture"
+                    <UploadProfileAvatar
+                      value={watchImageUri}
+                      maxSizeLimit={maxSizeLimit}
+                      onChange={(fileKey) =>
+                        setValue("imageUri", fileKey, { shouldDirty: true })
+                      }
+                      name={watchName}
+                      accept="jpeg,png,jpg"
                     />
-                    <div className="mt-4 flex gap-3">
-                      <button
-                        type="button"
-                        onClick={triggerFileInput}
-                        className="flex items-center gap-1 text-sm text-primary hover:text-primary-dark cursor-pointer"
-                        aria-label="Upload profile picture"
-                      >
-                        <Upload size={16} />
-                        <span>Upload</span>
-                      </button>
-                      {(previewImage || watchImageUri) && (
-                        <button
-                          type="button"
-                          onClick={removeImage}
-                          className="flex items-center gap-1 text-sm text-red-500 hover:text-red-700 cursor-pointer"
-                          aria-label="Remove profile picture"
-                        >
-                          <Trash2 size={16} />
-                          <span>Remove</span>
-                        </button>
-                      )}
-                    </div>
                     <p className="text-xs text-grey-500 mt-2 text-center">
                       Recommended: Square JPG or PNG
                       <br />
@@ -311,17 +246,14 @@ export default function EditProfile() {
                   )}
 
                 <div className="mt-8 flex justify-end gap-4">
-                  <button
-                    type="button"
+                  <SecondaryButton
                     onClick={handleCancel}
-                    className="flex items-center gap-2 border border-grey-300 text-grey-600 hover:text-grey-800 px-4 py-2 rounded-md transition-colors cursor-pointer"
                     disabled={isSubmitting}
                   >
                     <X size={18} />
                     <span>Cancel</span>
-                  </button>
-                  <button
-                    type="submit"
+                  </SecondaryButton>
+                  <PrimaryButton
                     className={`flex items-center gap-2 bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-md transition-colors cursor-pointer ${
                       isSubmitting ? "opacity-70 cursor-not-allowed" : ""
                     }`}
@@ -338,13 +270,22 @@ export default function EditProfile() {
                         <span>Save Changes</span>
                       </>
                     )}
-                  </button>
+                  </PrimaryButton>
                 </div>
               </form>
             </div>
           </div>
         </main>
       </div>
+      <DeleteConfirmationModal
+        isOpen={showConfirm}
+        onOpenChange={setShowConfirm}
+        onConfirm={handleConfirmLeave}
+        title="Unsaved Changes"
+        description="You have unsaved changes. Are you sure you want to leave this page?"
+        cancelText="Stay"
+        confirmText="Leave"
+      />
     </div>
   );
 }

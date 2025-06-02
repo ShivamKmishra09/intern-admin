@@ -6,7 +6,7 @@ export type UserDetails = {
   accountStatus: string;
   permissions: string[];
   selectedTenant: SelectedTenantDetails | null;
-  logo: string;
+  imageUri: string;
 };
 
 export type SelectedTenantDetails = {
@@ -118,4 +118,9 @@ export type TenantUser = {
   retryCount: number;
   updatedAt: number;
   userType: string;
+};
+
+export type AvatarPresignedUrl = {
+  uploadUrl: string;
+  fileKey: string;
 };
