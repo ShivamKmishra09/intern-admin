@@ -124,7 +124,7 @@ function PaginatedList<T>({
         <div key={index}>{renderItem(item)}</div>
       ))}
       {isLoading && (
-        <div className={cn("w-full flex justify-center py-4", loaderClassName)}>
+        <div className={cn("col-span-full w-full", loaderClassName)}>
           {loader}
         </div>
       )}
