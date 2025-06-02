@@ -36,18 +36,16 @@ const Signin = () => {
           response?.data.message || "OTP sent to your email"
         );
         setStep("otp");
-      } else {
-        showToastMessage(
-          ToastType.ERROR,
-          response?.data.message || "Signin failed"
-        );
       }
-      // Store email for the next step
-
       // Move to OTP step
-    } catch (error) {
-      console.error("Signin error:", error);
-      showToastMessage(ToastType.ERROR, "Signin failed. Please try again.");
+    } catch (error: unknown) {
+      // console.error(error);
+      showToastMessage(
+        ToastType.ERROR,
+        error instanceof Error
+          ? error.message
+          : "Signin failed. Please try again."
+      );
     } finally {
       setIsSubmitting(false);
     }

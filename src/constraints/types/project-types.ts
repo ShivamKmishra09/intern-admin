@@ -156,7 +156,7 @@ export interface MilestoneSubmission {
   userId?: string;
   submittedBy: string;
   submittedAt: string;
-  // submittedByName: string;
+  submittedByName: string;
   externalUrl?: string;
 }
 
@@ -166,8 +166,6 @@ export interface TeamMember {
   lastName: string;
   role: string;
   avatarUrl?: string;
-  skill?: string[];
-  tool?: string[];
   email: string;
   isDocumentSigned?: boolean;
 }

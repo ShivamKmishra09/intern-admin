@@ -411,10 +411,10 @@ export const parseProject = (project: any): ProjectDetailItem => {
                 description: s.description,
                 milestoneId: s.milestone_id,
                 isDeleted: !!s.is_deleted,
-                userId: s.user_id,
+                userId: s.uploaded_by.user_id,
                 submittedBy: s.uploaded_by,
                 submittedAt: s.uploaded_at ? String(s.uploaded_at) : "",
-                submittedByName: s.uploaded_by_name ?? s.uploaded_by_name ?? "",
+                submittedByName: `${s.uploaded_by.first_name} ${s.uploaded_by.last_name}`,
                 externalUrl: s.metadata?.url ?? "",
               }))
             : [];
@@ -449,8 +449,6 @@ export const parseProjectTeam = (response: any): TeamMember[] => {
     firstName: data?.first_name,
     lastName: data?.last_name,
     role: data?.role_name,
-    skill: data?.skill_names ?? [],
-    tool: data?.tool_names ?? [],
     avatarUrl: data?.image_uri ?? "",
     email: data.user_email,
     isDocumentSigned: data?.is_document_signed,
