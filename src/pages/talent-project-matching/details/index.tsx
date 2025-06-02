@@ -317,7 +317,7 @@ const WorkflowConfigCard: React.FC<{
                   </div>
                   <Badge variant="secondary" className="text-xs w-fit">
                     {teamStrategy === "similar"
-                      ? "Similar Skills"
+                      ? "Concentrated Teams"
                       : "Balanced Teams"}
                   </Badge>
                 </div>

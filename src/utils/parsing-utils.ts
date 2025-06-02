@@ -725,9 +725,9 @@ export const parseTeamFormationResponse = (
   };
 };
 
-export const parseInvitationToken = (response: any) => {
+export const parseInvitationToken = (data: any) => {
   return {
-    invitationId: response.invitation_id,
-    email: response.data.email,
+    invitationId: data.invitation_id,
+    email: data.email,
   };
 };

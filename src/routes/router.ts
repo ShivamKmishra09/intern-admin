@@ -120,6 +120,7 @@ const routesConfig: RouteConfig[] = [
     path: routes.tenants.path,
     element: Tenants,
     allowedPermissions: ["pages.tenants"],
+    allowedContexts: [ApplicationContext.USER],
   },
   {
     path: routes.notFound.path,
