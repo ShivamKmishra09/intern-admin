@@ -4,7 +4,7 @@ export const AddTodoSchema = yup.object().shape({
   name: yup.string().required("Name is required"),
   priority: yup
     .mixed<Priority>()
-    .oneOf(Object.values(Priority), "Priority must be High, Medium, or Low")
+    .oneOf(Object.values(Priority), "Select a priority")
     .required("Priority is required"),
 });
 
@@ -12,6 +12,6 @@ export const EditTodoSchema = yup.object().shape({
   name: yup.string().required("Name is required"),
   priority: yup
     .mixed<Priority>()
-    .oneOf(Object.values(Priority), "Priority must be High, Medium, or Low")
+    .oneOf(Object.values(Priority), "Select a priority")
     .required("Priority is required"),
 });

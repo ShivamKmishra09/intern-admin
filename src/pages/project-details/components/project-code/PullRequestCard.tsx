@@ -197,48 +197,51 @@ const PullRequestCard: React.FC<{ pullRequest: PullRequest }> = ({
                 </div>
               </div>
 
-              <div>
-                <h4 className="text-sm font-medium mb-2">
-                  Key Issues to Review
-                </h4>
-                <div className="space-y-3">
-                  {llmAnalysis.llmSummary.keyIssuesToReview.map(
-                    (issue, index) => (
-                      <div
-                        key={index}
-                        className="p-3 bg-white border rounded-md hover:border-blue-200 transition-colors"
-                      >
-                        <div className="flex justify-between flex-wrap gap-1">
-                          <h5 className="font-medium text-sm text-primary-dark">
-                            {issue.issueHeader}
-                          </h5>
-                          <TooltipProvider>
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <span className="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">
-                                  {issue.relevantFile.split("/").pop()} (L
-                                  {issue.startLine}-{issue.endLine})
-                                </span>
-                              </TooltipTrigger>
-                              <TooltipContent>
-                                <p>{issue.relevantFile}</p>
-                              </TooltipContent>
-                            </Tooltip>
-                          </TooltipProvider>
+              {llmAnalysis.llmSummary.keyIssuesToReview.length > 0 && (
+                <div>
+                  <h4 className="text-sm font-medium mb-2">
+                    Key Issues to Review
+                  </h4>
+                  <div className="space-y-3">
+                    {llmAnalysis.llmSummary.keyIssuesToReview.map(
+                      (issue, index) => (
+                        <div
+                          key={index}
+                          className="p-3 bg-white border rounded-md hover:border-blue-200 transition-colors"
+                        >
+                          <div className="flex justify-between flex-wrap gap-1">
+                            <h5 className="font-medium text-sm text-primary-dark">
+                              {issue.issueHeader}
+                            </h5>
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <span className="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">
+                                    {issue.relevantFile.split("/").pop()} (L
+                                    {issue.startLine}-{issue.endLine})
+                                  </span>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  <p>{issue.relevantFile}</p>
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                          </div>
+                          <p className="text-sm mt-1">{issue.issueContent}</p>
                         </div>
-                        <p className="text-sm mt-1">{issue.issueContent}</p>
-                      </div>
-                    )
-                  )}
+                      )
+                    )}
+                  </div>
                 </div>
-              </div>
-
-              <div>
-                <h4 className="text-sm font-medium mb-2">Overall Summary</h4>
-                <p className="text-sm bg-white p-3 border rounded-md">
-                  {llmAnalysis.overall_summary}
-                </p>
-              </div>
+              )}
+              {llmAnalysis.overall_summary && (
+                <div>
+                  <h4 className="text-sm font-medium mb-2">Overall Summary</h4>
+                  <p className="text-sm bg-white p-3 rounded-md">
+                    {llmAnalysis.overall_summary}
+                  </p>
+                </div>
+              )}
             </div>
           )}
         </CardContent>

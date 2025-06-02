@@ -14,7 +14,6 @@ import {
   // Video,
   CheckSquare,
 } from "lucide-react";
-import PrimaryButton from "@/components/common/buttons/PrimaryButton";
 import SecondaryButton from "@/components/common/buttons/SecondaryButton";
 import TextButton from "@/components/common/buttons/TextButton";
 import { useProjectStore } from "@/stores/project-store";
@@ -79,7 +78,6 @@ const ProjectDetails: React.FC = () => {
     if (projectId) {
       fetchProject(projectId);
     }
-    // if (!loading && projectId) console.log(project);
   }, [projectId]);
 
   if (loading) {
@@ -126,18 +124,21 @@ const ProjectDetails: React.FC = () => {
     );
   }
 
-  if (!project) {
+  if (!project || Object.keys(project).length === 0) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen">
+        <div className="mt-4">
+          <TextButton
+            text="Back to Projects"
+            icon={<ArrowLeft size={18} className="text-primary" />}
+            onClick={() => navigate("/projects")}
+          />
+        </div>
         <div className="container mx-auto px-4 py-6 text-center">
           <h1 className="text-2xl font-bold mb-4">Project Not Found</h1>
           <p className="mb-6">
             The project you're looking for doesn't exist or has been removed.
           </p>
-          <PrimaryButton onClick={() => navigate("/projects")}>
-            <ArrowLeft size={16} className="mr-2" />
-            Back to Projects
-          </PrimaryButton>
         </div>
       </div>
     );

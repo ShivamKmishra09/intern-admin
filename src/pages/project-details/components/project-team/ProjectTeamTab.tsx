@@ -36,7 +36,6 @@ const ProjectTeamTab: React.FC<{ project: ProjectDetailItem }> = ({
     if (projectId) {
       fetchMembers(projectId);
     }
-    // if (!loading && projectId) console.log(project);
   }, [projectId]);
 
   const filteredTeam = teamMembers?.filter(
@@ -46,7 +45,7 @@ const ProjectTeamTab: React.FC<{ project: ProjectDetailItem }> = ({
   );
 
   return (
-    <Card className="bg-white border-none shadow-none">
+    <Card className="bg-white border-none">
       <CardHeader className="pb-2">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
           <div>

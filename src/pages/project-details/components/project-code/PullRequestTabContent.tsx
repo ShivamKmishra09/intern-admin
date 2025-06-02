@@ -25,10 +25,10 @@ const PullRequestTabContent: React.FC<PullRequestTabContentProps> = ({
     <PaginatedList
       renderItem={renderPullRequest}
       loadMore={loadMore}
-      pageSize={10}
+      pageSize={5}
       loader={loader}
       className="p-2"
-      reset={reset} // You might want to control this with a state variable
+      reset={reset}
     />
   );
 };
