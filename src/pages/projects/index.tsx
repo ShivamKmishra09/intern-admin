@@ -24,10 +24,6 @@ const ProjectsPage: React.FC = () => {
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  // useEffect(() => {
-  //   populateTenants();
-  // }, []);
-
   const selectedTenant = userDetails.selectedTenant;
 
   return (

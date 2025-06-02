@@ -16,7 +16,7 @@ const ProjectList: React.FC<{
 }) => {
   const [reset, setReset] = useState(true);
   useEffect(() => {
-    setReset(true);
+    setReset((prev) => !prev);
   }, [searchQuery, statusFilter]);
 
   const loadMoreProjects = async (page: number, pageSize: number) => {
@@ -30,9 +30,6 @@ const ProjectList: React.FC<{
       };
 
       const { data, metadata } = await getProjectListService(metaData);
-      if (reset) {
-        setReset(false);
-      }
       return {
         data,
         metadata,
