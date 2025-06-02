@@ -326,9 +326,12 @@ const MilestoneItem: React.FC<{
                   </div>
 
                   <p className="text-xs text-gray-500 mt-1 flex items-center">
-                    <GenericAvatar name={submission.submittedBy} size="xs" />
+                    <GenericAvatar
+                      name={submission.submittedByName}
+                      size="xs"
+                    />
                     <span className="ml-1">
-                      Submitted by {submission.submittedBy}
+                      Submitted by {submission.submittedByName}
                     </span>
                   </p>
 

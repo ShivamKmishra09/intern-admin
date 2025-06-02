@@ -92,3 +92,5 @@ export const projectStatusOptions = [
   { label: "Expired", value: ProjectPrimaryStatus.EXPIRED },
   { label: "In Review", value: ProjectPrimaryStatus.IN_REVIEW },
 ];
+
+export const maxSizeLimit = 5 * 1024 * 1024; // 5MB
