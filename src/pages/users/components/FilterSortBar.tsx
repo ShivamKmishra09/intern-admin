@@ -32,8 +32,8 @@ const FilterSortBar: React.FC<FilterSortBarProps> = ({
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center">
+    <div className="flex flex-row items-center gap-4">
+      <div className="grow flex items-center">
         <div className="relative flex-1">
           <Search
             className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
@@ -54,7 +54,6 @@ const FilterSortBar: React.FC<FilterSortBarProps> = ({
           currentOrder={getCurrentSortState().order}
           onSort={handleSort}
           options={USER_SORT_OPTIONS}
-          className="min-w-[200px]"
         />
       </div>
     </div>
