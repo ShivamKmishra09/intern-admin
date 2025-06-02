@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import PaginatedList from "@/components/common/lists/PaginatedList";
 import TenantUserCard from "./TenantUserCard";
 import { getTenantUsersService } from "@/services/user-service";
@@ -9,8 +9,6 @@ interface TenantUserListProps {
   selectedRoles: string[];
   selectedAccountStatus: string;
   sortBy: string;
-  applyFilter: boolean;
-  setApplyFilter: (apply: boolean) => void;
   formatDate: (timestamp: number) => string;
 }
 
@@ -19,10 +17,14 @@ const TenantUserList: React.FC<TenantUserListProps> = ({
   selectedRoles,
   selectedAccountStatus,
   sortBy,
-  applyFilter,
-  setApplyFilter,
   formatDate,
 }) => {
+  const [reset, setReset] = useState(true);
+
+  useEffect(() => {
+    setReset((prev) => !prev);
+  }, [searchTerm, selectedRoles, selectedAccountStatus, sortBy]);
+
   const loadMoreUsers = async (page: number, pageSize: number) => {
     try {
       const result = await getTenantUsersService(
@@ -34,7 +36,6 @@ const TenantUserList: React.FC<TenantUserListProps> = ({
         sortBy || undefined
       );
 
-      setApplyFilter(false);
       return result;
     } catch (error) {
       console.error("Error loading tenant users:", error);
@@ -52,7 +53,7 @@ const TenantUserList: React.FC<TenantUserListProps> = ({
 
   return (
     <PaginatedList
-      reset={applyFilter}
+      reset={reset}
       renderItem={(user: TenantUser) => (
         <TenantUserCard key={user.id} user={user} formatDate={formatDate} />
       )}

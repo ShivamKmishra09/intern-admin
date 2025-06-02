@@ -72,7 +72,6 @@ const AppUsersPage: React.FC = () => {
   const [selectedRoles] = useState<string[]>([]);
   const [selectedStatus] = useState("");
   const [sortBy, setSortBy] = useState("");
-  const [applyFilter, setApplyFilter] = useState(false);
   const [isPermissionsModalOpen, setIsPermissionsModalOpen] = useState(false);
   const [selectedUserPermissions, setSelectedUserPermissions] = useState<
     string[]
@@ -100,10 +99,6 @@ const AppUsersPage: React.FC = () => {
   useEffect(() => {
     populateTenants();
   }, [populateTenants]);
-
-  useEffect(() => {
-    setApplyFilter(true);
-  }, [searchTerm, selectedRoles, selectedStatus, sortBy]);
 
   const userDetails = useCoreStore((state) => state.userDetails);
   const selectedTenant = userDetails.selectedTenant;
@@ -135,7 +130,7 @@ const AppUsersPage: React.FC = () => {
   };
 
   const handleSaveUser = () => {
-    setApplyFilter(true);
+    // Force refresh will be handled by UserList component
   };
 
   const handleConfirmDelete = async (userId: string) => {
@@ -150,7 +145,7 @@ const AppUsersPage: React.FC = () => {
 
       showToastMessage(toastType, message);
       if (response?.status === 200) {
-        setApplyFilter(true); // Refresh the list
+        // Force refresh will be handled by UserList component
       }
     } catch (error) {
       showToastMessage(
@@ -171,7 +166,7 @@ const AppUsersPage: React.FC = () => {
 
       showToastMessage(toastType, message);
       if (isSuccess) {
-        setApplyFilter(true); // Refresh the list
+        // Force refresh will be handled by UserList component
       }
     } catch (error) {
       showToastMessage(
@@ -184,7 +179,7 @@ const AppUsersPage: React.FC = () => {
   };
 
   const handleRestoreUser = async () => {
-    setApplyFilter(true);
+    // Force refresh will be handled by UserList component
   };
 
   // const handleClearFilters = () => {
@@ -247,8 +242,6 @@ const AppUsersPage: React.FC = () => {
                   selectedRoles={selectedRoles}
                   selectedStatus={selectedStatus}
                   sortBy={sortBy}
-                  applyFilter={applyFilter}
-                  setApplyFilter={setApplyFilter}
                   onViewPermissions={handleOpenPermissionsModal}
                   onEditUser={handleEditUser}
                   onDeleteUser={handleDeleteUser}

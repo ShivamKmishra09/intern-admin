@@ -60,17 +60,12 @@ function TenantUsers() {
   const [selectedRoles, setSelectedRoles] = useState<string[]>([]);
   const [selectedAccountStatus, setSelectedAccountStatus] = useState("");
   const [sortBy, setSortBy] = useState("");
-  const [applyFilter, setApplyFilter] = useState(false);
 
   const populateTenants = useCoreStore((state) => state.populateTenants);
 
   useEffect(() => {
     populateTenants();
   }, [populateTenants]);
-
-  useEffect(() => {
-    setApplyFilter(true);
-  }, [searchTerm, selectedRoles, selectedAccountStatus, sortBy]);
 
   const userDetails = useCoreStore((state) => state.userDetails);
   const selectedTenant = userDetails.selectedTenant;
@@ -122,8 +117,6 @@ function TenantUsers() {
                   selectedRoles={selectedRoles}
                   selectedAccountStatus={selectedAccountStatus}
                   sortBy={sortBy}
-                  applyFilter={applyFilter}
-                  setApplyFilter={setApplyFilter}
                   formatDate={formatDate}
                 />
               </div>

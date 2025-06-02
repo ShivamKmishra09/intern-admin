@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import PaginatedList from "@/components/common/lists/PaginatedList";
 import UserCard from "./UserCard";
 import { getAllUsersService } from "@/services/user-service";
@@ -9,8 +9,6 @@ interface UserListProps {
   selectedRoles: string[];
   selectedStatus: string;
   sortBy: string;
-  applyFilter: boolean;
-  setApplyFilter: (apply: boolean) => void;
   onViewPermissions: (user: User) => void;
   onEditUser: (user: User) => void;
   onDeleteUser: (user: User) => void;
@@ -22,13 +20,17 @@ const UserList: React.FC<UserListProps> = ({
   selectedRoles,
   selectedStatus,
   sortBy,
-  applyFilter,
-  setApplyFilter,
   onViewPermissions,
   onEditUser,
   onDeleteUser,
   formatDate,
 }) => {
+  const [reset, setReset] = useState(true);
+
+  useEffect(() => {
+    setReset((prev) => !prev);
+  }, [searchTerm, selectedRoles, selectedStatus, sortBy]);
+
   const loadMoreUsers = async (page: number, pageSize: number) => {
     try {
       const result = await getAllUsersService(
@@ -40,7 +42,6 @@ const UserList: React.FC<UserListProps> = ({
         sortBy || undefined
       );
 
-      setApplyFilter(false);
       return result;
     } catch (error) {
       console.error("Error loading users:", error);
@@ -58,7 +59,7 @@ const UserList: React.FC<UserListProps> = ({
 
   return (
     <PaginatedList
-      reset={applyFilter}
+      reset={reset}
       renderItem={(user: User) => (
         <UserCard
           key={user.id}
