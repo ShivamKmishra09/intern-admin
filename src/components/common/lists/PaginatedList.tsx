@@ -108,20 +108,15 @@ function PaginatedList<T>({
 
   // Initial data load
   useEffect(() => {
+    setData([]);
+    setMetadata({
+      currentPage: 0,
+      pageSize,
+      totalRecords: 0,
+      hasNextPage: true,
+    });
+    setIsLoading(true);
     fetchData();
-  }, []);
-
-  useEffect(() => {
-    if (reset) {
-      setData([]);
-      setMetadata({
-        currentPage: 0,
-        pageSize,
-        totalRecords: 0,
-        hasNextPage: true,
-      });
-      fetchData();
-    }
   }, [reset]);
 
   return (
@@ -141,7 +136,7 @@ function PaginatedList<T>({
         ) : (
           <div className="p-4 text-center text-gray-500">No items found.</div>
         ))}
-      {data.length > 0 && !metadata.hasNextPage && (
+      {!isLoading && data.length > 0 && !metadata.hasNextPage && (
         <div className="p-4 text-center text-gray-500">
           No more items to load.
         </div>

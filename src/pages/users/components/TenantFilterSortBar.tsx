@@ -1,12 +1,14 @@
 import React from "react";
 import { Input } from "@/components/ui/input";
+import { Search } from "react-feather";
+import SortButton, { SortField } from "@/components/common/buttons/SortButton";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { ArrowUp, Search } from "react-feather";
-import { sortOptions } from "@/static/constants/core-constants";
+  SortFields,
+  SortOrder as CoreSortOrder,
+  SortOrder,
+} from "@/constraints/enums/core-enums";
+import { USER_SORT_OPTIONS } from "@/static/constants/core-constants";
+
 interface TenantFilterSortBarProps {
   searchTerm: string;
   setSearchTerm: (term: string) => void;
@@ -16,7 +18,6 @@ interface TenantFilterSortBarProps {
   setSelectedAccountStatus: (status: string) => void;
   sortBy: string;
   setSortBy: (sort: string) => void;
-  onClearFilters: () => void;
 }
 
 const TenantFilterSortBar: React.FC<TenantFilterSortBarProps> = ({
@@ -25,9 +26,18 @@ const TenantFilterSortBar: React.FC<TenantFilterSortBarProps> = ({
   sortBy,
   setSortBy,
 }) => {
+  const getCurrentSortState = () => ({
+    field: (sortBy || SortFields.DEFAULT) as SortField,
+    order: CoreSortOrder.DESC as SortOrder,
+  });
+
+  const handleSort = (field: SortField) => {
+    setSortBy(field === SortFields.DEFAULT ? "" : field);
+  };
+
   return (
-    <div className="space-y-4">
-      <div className="flex items-center">
+    <div className="flex flex-row items-center gap-4">
+      <div className="grow flex items-center">
         <div className="relative flex-1">
           <Search
             className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
@@ -43,37 +53,12 @@ const TenantFilterSortBar: React.FC<TenantFilterSortBarProps> = ({
       </div>
 
       <div className="flex items-center gap-3">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button className="px-5 py-2.5 flex items-center justify-center min-w-16 rounded-md text-sm not-italic font-semibold leading-4.5 text-white cursor-pointer bg-primary-dark hover:shadow-button shadow-primary/50 transition-transform duration-100 ease-in-out transform active:scale-95 transition-shadow duration-200 gap-2">
-              <ArrowUp size={16} />
-              <span className="hidden sm:inline">
-                {sortBy
-                  ? sortOptions.find((option) => option.value === sortBy)?.label
-                  : "Sort By"}
-              </span>
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent className="w-48" align="start">
-            <div className="p-2 space-y-1">
-              <div
-                className="px-3 py-2 text-sm cursor-pointer hover:bg-gray-100 rounded"
-                onClick={() => setSortBy("")}
-              >
-                Default Sort
-              </div>
-              {sortOptions.map((option) => (
-                <div
-                  key={option.value}
-                  className="px-3 py-2 text-sm cursor-pointer hover:bg-gray-100 rounded"
-                  onClick={() => setSortBy(option.value)}
-                >
-                  {option.label}
-                </div>
-              ))}
-            </div>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <SortButton
+          currentField={getCurrentSortState().field}
+          currentOrder={getCurrentSortState().order}
+          onSort={handleSort}
+          options={USER_SORT_OPTIONS}
+        />
       </div>
     </div>
   );

@@ -12,16 +12,21 @@ import {
   updateProjectTodoService,
   deleteProjectTodoService,
 } from "@/services/project-service";
+import { showToastMessage } from "@/utils/core-utils";
+import { ToastType } from "@/constraints/enums/core-enums";
 
 export const fetchProjectDetailsAction = async (
   set: (state: Partial<ProjectDetailState>) => void,
   projectId: string
 ): Promise<void> => {
   set({ isLoading: true });
-
-  const project = await getprojectDetailService(projectId);
-
-  set({ isLoading: false, project });
+  try {
+    const project = await getprojectDetailService(projectId);
+    set({ isLoading: false, project });
+  } catch (error) {
+    set({ isLoading: false });
+    showToastMessage(ToastType.ERROR, "Failed to fetch project details");
+  }
 };
 
 export const fetchProjectTeamDetailsAction = async (
@@ -29,10 +34,13 @@ export const fetchProjectTeamDetailsAction = async (
   projectId: string
 ): Promise<void> => {
   set({ isTeamLoading: true });
-
-  const teamMembers = await getProjectTeamService(projectId);
-
-  set({ isTeamLoading: false, teamMembers });
+  try {
+    const teamMembers = await getProjectTeamService(projectId);
+    set({ isTeamLoading: false, teamMembers });
+  } catch (error) {
+    set({ isTeamLoading: false });
+    showToastMessage(ToastType.ERROR, "Failed to fetch team details");
+  }
 };
 
 // GET todos
@@ -111,6 +119,7 @@ export const fetchProjectTodosAction = async (
         ),
       });
     }
+    showToastMessage(ToastType.ERROR, "Failed to fetch todos");
   }
 };
 
@@ -120,22 +129,27 @@ export const createProjectTodoAction = async (
   get: () => ProjectDetailStore,
   todo: AddTodo
 ): Promise<void> => {
-  set({
-    todos: get().todos.map((todoGroup) =>
-      todoGroup.milestoneId === todo.milestoneId
-        ? { ...todoGroup, isLoading: true }
-        : todoGroup
-    ),
-  });
-  await createProjectTodoService(todo);
-  await fetchProjectTodosAction(set, get, todo.projectId, todo.milestoneId);
-  set({
-    todos: get().todos.map((todoGroup) =>
-      todoGroup.milestoneId === todo.milestoneId
-        ? { ...todoGroup, isLoading: false }
-        : todoGroup
-    ),
-  });
+  try {
+    set({
+      todos: get().todos.map((todoGroup) =>
+        todoGroup.milestoneId === todo.milestoneId
+          ? { ...todoGroup, isLoading: true }
+          : todoGroup
+      ),
+    });
+    await createProjectTodoService(todo);
+    await fetchProjectTodosAction(set, get, todo.projectId, todo.milestoneId);
+  } catch (error) {
+    showToastMessage(ToastType.ERROR, "Failed to create todo");
+  } finally {
+    set({
+      todos: get().todos.map((todoGroup) =>
+        todoGroup.milestoneId === todo.milestoneId
+          ? { ...todoGroup, isLoading: false }
+          : todoGroup
+      ),
+    });
+  }
 };
 
 // UPDATE todo
@@ -144,27 +158,32 @@ export const updateProjectTodoAction = async (
   get: () => ProjectDetailStore,
   updates: UpdateTodo
 ): Promise<void> => {
-  set({
-    todos: get().todos.map((todoGroup) =>
-      todoGroup.milestoneId === updates.milestoneId
-        ? { ...todoGroup, isLoading: true }
-        : todoGroup
-    ),
-  });
-  await updateProjectTodoService(updates);
-  await fetchProjectTodosAction(
-    set,
-    get,
-    updates.projectId,
-    updates.milestoneId
-  );
-  set({
-    todos: get().todos.map((todoGroup) =>
-      todoGroup.milestoneId === updates.milestoneId
-        ? { ...todoGroup, isLoading: false }
-        : todoGroup
-    ),
-  });
+  try {
+    set({
+      todos: get().todos.map((todoGroup) =>
+        todoGroup.milestoneId === updates.milestoneId
+          ? { ...todoGroup, isLoading: true }
+          : todoGroup
+      ),
+    });
+    await updateProjectTodoService(updates);
+    await fetchProjectTodosAction(
+      set,
+      get,
+      updates.projectId,
+      updates.milestoneId
+    );
+  } catch (error) {
+    showToastMessage(ToastType.ERROR, "Failed to update todo");
+  } finally {
+    set({
+      todos: get().todos.map((todoGroup) =>
+        todoGroup.milestoneId === updates.milestoneId
+          ? { ...todoGroup, isLoading: false }
+          : todoGroup
+      ),
+    });
+  }
 };
 
 // DELETE todo
@@ -175,20 +194,25 @@ export const deleteProjectTodoAction = async (
   projectId?: string,
   milestoneId?: string
 ): Promise<void> => {
-  set({
-    todos: get().todos.map((todoGroup) =>
-      todoGroup.milestoneId === milestoneId
-        ? { ...todoGroup, isLoading: true }
-        : todoGroup
-    ),
-  });
-  await deleteProjectTodoService(todoId);
-  await fetchProjectTodosAction(set, get, projectId, milestoneId);
-  set({
-    todos: get().todos.map((todoGroup) =>
-      todoGroup.milestoneId === milestoneId
-        ? { ...todoGroup, isLoading: false }
-        : todoGroup
-    ),
-  });
+  try {
+    set({
+      todos: get().todos.map((todoGroup) =>
+        todoGroup.milestoneId === milestoneId
+          ? { ...todoGroup, isLoading: true }
+          : todoGroup
+      ),
+    });
+    await deleteProjectTodoService(todoId);
+    await fetchProjectTodosAction(set, get, projectId, milestoneId);
+  } catch (error) {
+    showToastMessage(ToastType.ERROR, "Failed to delete todo");
+  } finally {
+    set({
+      todos: get().todos.map((todoGroup) =>
+        todoGroup.milestoneId === milestoneId
+          ? { ...todoGroup, isLoading: false }
+          : todoGroup
+      ),
+    });
+  }
 };

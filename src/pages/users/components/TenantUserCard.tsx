@@ -3,10 +3,11 @@ import {
   Card,
   CardContent,
   CardHeader,
-  CardFooter,
+  // CardFooter,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+// import { Button } from "@/components/ui/button";
+import RoleBadge from "@/components/common/badges/RoleBadge";
 import {
   Mail,
   Phone,
@@ -21,7 +22,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import PermissionWrapper from "@/components/common/wrappers/PermissionWrapper";
+// import PermissionWrapper from "@/components/common/wrappers/PermissionWrapper";
 import { TenantUser } from "@/constraints/types/user-types";
 
 interface TenantUserCardProps {
@@ -47,7 +48,7 @@ const TenantUserCard: React.FC<TenantUserCardProps> = ({
   };
 
   return (
-    <Card className="bg-white overflow-hidden border border-gray-100 shadow-sm hover:shadow-md transition-all duration-200">
+    <Card className="h-full bg-white overflow-hidden border border-gray-100 shadow-sm hover:shadow-md transition-all duration-200">
       <CardHeader className="p-4 pb-2 border-b border-gray-100">
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-2">
@@ -96,9 +97,7 @@ const TenantUserCard: React.FC<TenantUserCardProps> = ({
             <p className="text-xs text-muted-foreground mb-2">Roles</p>
             <div className="flex flex-wrap gap-1">
               {user.roles.map((role, index) => (
-                <Badge key={index} variant="outline" className="text-xs">
-                  {role}
-                </Badge>
+                <RoleBadge key={index} role={role} />
               ))}
             </div>
           </div>
@@ -160,13 +159,13 @@ const TenantUserCard: React.FC<TenantUserCardProps> = ({
         )}
       </CardContent>
 
-      <CardFooter className="p-3 pt-0 flex justify-end gap-2">
+      {/* <CardFooter className="p-3 pt-0 flex justify-end gap-2">
         <PermissionWrapper allowedPermissions={["users.read"]}>
           <Button variant="secondary" size="sm">
             Details
           </Button>
         </PermissionWrapper>
-      </CardFooter>
+      </CardFooter> */}
     </Card>
   );
 };

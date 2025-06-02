@@ -34,9 +34,16 @@ export const populateUserDetailsAction = async (
 
   set({ isUserDetailsLoading: true });
 
-  const userDetails = await getUserDetailsService();
-
-  set({ isUserDetailsLoading: false, userDetails });
+  try {
+    const userDetails = await getUserDetailsService();
+    set({ isUserDetailsLoading: false, userDetails });
+  } catch (error) {
+    set({ isUserDetailsLoading: false });
+    showToastMessage(
+      ToastType.ERROR,
+      error instanceof Error ? error.message : "Failed to fetch user details"
+    );
+  }
 };
 
 /**
@@ -58,9 +65,16 @@ export const populateTenantsAction = async (
 
   set({ isTenantsLoading: true });
 
-  const tenants = await getUserTenantsService();
-
-  set({ isTenantsLoading: false, tenants });
+  try {
+    const tenants = await getUserTenantsService();
+    set({ isTenantsLoading: false, tenants });
+  } catch (error) {
+    set({ isTenantsLoading: false });
+    showToastMessage(
+      ToastType.ERROR,
+      error instanceof Error ? error.message : "Failed to fetch tenants"
+    );
+  }
 };
 
 /**
@@ -78,10 +92,12 @@ export const selectTenantAction = async (
   set({ isSelectingTenant: true });
   try {
     await selectUserTenantsService(tenantId);
-
     await store.populateUserDetails({ force: true });
   } catch (error) {
-    showToastMessage(ToastType.ERROR, "Failed to select tenant");
+    showToastMessage(
+      ToastType.ERROR,
+      error instanceof Error ? error.message : "Failed to select tenant"
+    );
   } finally {
     set({ isSelectingTenant: false });
   }
@@ -98,8 +114,16 @@ export const populateRolesAction = async (
 
   set({ isRolesLoading: true });
 
-  const roles = await getRolesService();
-  set({ isRolesLoading: false, roles: roles });
+  try {
+    const roles = await getRolesService();
+    set({ isRolesLoading: false, roles: roles });
+  } catch (error) {
+    set({ isRolesLoading: false });
+    showToastMessage(
+      ToastType.ERROR,
+      error instanceof Error ? error.message : "Failed to fetch roles"
+    );
+  }
 };
 
 export const populateBlobSasTokenParams = async (
@@ -110,6 +134,15 @@ export const populateBlobSasTokenParams = async (
   const blobSasTokenParams = get().blobSasTokenParams;
   if (!isEmpty(blobSasTokenParams) && !options?.force) return;
 
-  const data = await getBlobSasTokenParamsService();
-  set({ blobSasTokenParams: data });
+  try {
+    const data = await getBlobSasTokenParamsService();
+    set({ blobSasTokenParams: data });
+  } catch (error) {
+    showToastMessage(
+      ToastType.ERROR,
+      error instanceof Error
+        ? error.message
+        : "Failed to fetch blob SAS token params"
+    );
+  }
 };

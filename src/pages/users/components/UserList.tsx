@@ -47,7 +47,7 @@ const UserList: React.FC<UserListProps> = ({
       return {
         data: [],
         metadata: {
-          currentPage: page - 1,
+          currentPage: page,
           pageSize,
           totalRecords: 0,
           hasNextPage: false,

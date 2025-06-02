@@ -26,6 +26,7 @@ import {
   ProjectListItem,
 } from "@/constraints/types/project-types";
 import { TalentEvaluationStatus } from "@/constraints/enums/tpm-enums";
+// Removed unused import of 'last' from lodash
 
 /**
  * Parses raw user details into a UserDetails object.
@@ -257,8 +258,8 @@ export const parseProjectList = (projectList: any): ProjectListItem[] => {
     secondaryStatus: project.secondary_status,
     currentMilestone: project.current_milestone,
     totalMilestones: project.total_milestones,
-    openPRs: project?.total_open_pull_requests,
-    closedPRs: project?.closed_prs,
+    openPRs: project?.pull_requests_statistics?.open,
+    closedPRs: project?.pull_requests_statistics?.closed,
   }));
 };
 
@@ -360,24 +361,24 @@ export const parseProject = (project: any): ProjectDetailItem => {
     id: project.project_id,
     name: project.name,
     description: project.description,
-    primaryStatus: project.status?.project_status ?? "",
-    secondaryStatus: project.status?.secondary_status ?? "",
+    primaryStatus: project.status?.project_status,
+    secondaryStatus: project.status?.secondary_status,
     ndaSigned: !!project.status?.nda_signed,
-    completedMilestone: project.milestones_progress?.completed_milestones ?? 0,
-    totalMilestones: project.milestones_progress?.total_milestones ?? 0,
+    completedMilestone: project.milestones_progress?.completed_milestones,
+    totalMilestones: project.milestones_progress?.total_milestones,
     github: {
       repoUrl: project.github?.repository,
-      branch: project.github?.branch ?? "",
+      branch: project.github?.branch,
     },
     pullRequestCount: {
-      open: project.pull_requests?.open ?? 0,
-      closed: project.pull_requests?.closed ?? 0,
-      merged: project.pull_requests?.merged ?? 0,
-      total: project.pull_requests?.total ?? 0,
+      open: project.pull_requests?.open,
+      closed: project.pull_requests?.closed,
+      merged: project.pull_requests?.merged,
+      total: project.pull_requests?.total,
     },
-    teamSize: project.team?.size ?? 0,
-    createdAt: project.timeline?.created_at ?? 0,
-    updatedAt: project.timeline?.updated_at ?? 0,
+    teamSize: project.team?.size,
+    createdAt: project.timeline?.created_at,
+    updatedAt: project.timeline?.updated_at,
     milestones: Array.isArray(project.milestones_overview)
       ? project.milestones_overview.map((m: any): Milestone => {
           // Parse team members
@@ -441,15 +442,19 @@ export const parseProject = (project: any): ProjectDetailItem => {
   };
 };
 
-export const parseProjectTeam = (team: any): TeamMember[] => {
-  return team.map((member: any) => ({
-    id: member.user_id,
-    name: member.name,
-    role: member.role,
-    skill: member.skill,
-    tool: member.tool,
-    avtarUrl: member?.avatar_url ?? "",
-    email: member.email ?? "",
+export const parseProjectTeam = (response: any): TeamMember[] => {
+  const team = Array.isArray(response?.data) ? response.data : response;
+  return team.map((data: any) => ({
+    id: data?._id,
+    firstName: data?.first_name,
+    lastName: data?.last_name,
+    role: data?.role_name,
+    skill: data?.skill_names ?? [],
+    tool: data?.tool_names ?? [],
+    avatarUrl: data?.image_uri ?? "",
+    email: data.user_email,
+    isDocumentSigned: data?.is_document_signed,
+    invitedOn: data?.invited_on,
   }));
 };
 

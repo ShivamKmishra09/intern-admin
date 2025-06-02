@@ -79,13 +79,6 @@ function TenantUsers() {
     return formatEpochToHumanReadable(timestamp);
   };
 
-  const handleClearFilters = () => {
-    setSearchTerm("");
-    setSelectedRoles([]);
-    setSelectedAccountStatus("");
-    setSortBy("");
-  };
-
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="flex flex-col">
@@ -120,7 +113,6 @@ function TenantUsers() {
                 setSelectedAccountStatus={setSelectedAccountStatus}
                 sortBy={sortBy}
                 setSortBy={setSortBy}
-                onClearFilters={handleClearFilters}
               />
 
               {/* Users List */}

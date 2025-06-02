@@ -1,9 +1,9 @@
 import React, { useState, useRef, useEffect } from "react";
 import { ArrowDown, ArrowUp } from "react-feather";
 import TextButton from "./TextButton";
+import { SortOrder } from "@/constraints/enums/core-enums";
 
-export type SortField = "default" | "members" | "avg" | "min" | "max";
-export type SortOrder = "asc" | "desc";
+export type SortField = string;
 
 interface SortOption {
   field: SortField;
@@ -41,7 +41,7 @@ const SortButton: React.FC<SortButtonProps> = ({
   };
 
   const getSortIcon = () => {
-    return currentOrder === "asc" ? (
+    return currentOrder === SortOrder.ASC ? (
       <ArrowUp className="h-4 w-4" />
     ) : (
       <ArrowDown className="h-4 w-4" />
@@ -86,16 +86,16 @@ const SortButton: React.FC<SortButtonProps> = ({
                 key={option.field}
                 onClick={() => handleSort(option.field)}
                 className={`
-                                    w-full text-left px-4 py-2 text-sm
-                                    ${option.field === currentField ? "bg-primary/10 text-primary" : "text-gray-700 hover:bg-gray-100"}
-                                    flex items-center justify-between
-                                `}
+                  w-full text-left px-4 py-2 text-sm
+                  ${option.field === currentField ? "bg-primary/10 text-primary" : "text-gray-700 hover:bg-gray-100"}
+                  flex items-center justify-between
+                `}
                 role="menuitem"
               >
                 <span>{option.label}</span>
                 {option.field === currentField && (
                   <span className="text-primary">
-                    {currentOrder === "asc" ? (
+                    {currentOrder === SortOrder.ASC ? (
                       <ArrowDown size={14} />
                     ) : (
                       <ArrowUp size={14} />

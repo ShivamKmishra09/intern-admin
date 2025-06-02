@@ -1,5 +1,6 @@
+import { SortFields } from "@/constraints/enums/core-enums";
 import routes from "@/routes";
-
+import { ProjectPrimaryStatus } from "@/constraints/enums/core-enums";
 export const TENANT_NAVBAR_ITEMS = [
   {
     path: routes.dashboard.path,
@@ -57,6 +58,39 @@ export const USER_NAVBAR_ITEMS = [
 export const sortOptions = [
   { value: "name", label: "Name/Email" },
   { value: "last_active", label: "Last Active" },
+];
+
+export const USER_SORT_OPTIONS: { field: SortFields; label: string }[] = [
+  { field: SortFields.DEFAULT, label: "Default Sort" },
+  { field: SortFields.NAME, label: "Name/Email" },
+  { field: SortFields.LAST_ACTIVE, label: "Last Active" },
+];
+
+export const ACCOUNT_STATUS_DISPLAY: Record<string, string> = {
+  ACTIVE: "Active",
+  INACTIVE: "Inactive",
+  PENDING: "Pending",
+  SUSPENDED: "Suspended",
+};
+
+export const projectStatusOptions = [
+  { label: "Active", value: ProjectPrimaryStatus.ACTIVE },
+  { label: "Completed", value: ProjectPrimaryStatus.COMPLETED },
+  { label: "Draft", value: ProjectPrimaryStatus.DRAFT },
+  { label: "Open", value: ProjectPrimaryStatus.OPEN },
+  { label: "On Going", value: ProjectPrimaryStatus.ON_GOING },
+  { label: "Closed", value: ProjectPrimaryStatus.CLOSED },
+  {
+    label: "Terminated",
+    value: ProjectPrimaryStatus.TERMINATED,
+  },
+  { label: "Withdrawn", value: ProjectPrimaryStatus.WITHDRAWN },
+  {
+    label: "To Be Listed",
+    value: ProjectPrimaryStatus.TO_BE_LISTED,
+  },
+  { label: "Expired", value: ProjectPrimaryStatus.EXPIRED },
+  { label: "In Review", value: ProjectPrimaryStatus.IN_REVIEW },
 ];
 
 export const maxSizeLimit = 5 * 1024 * 1024; // 5MB
