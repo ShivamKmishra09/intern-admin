@@ -410,12 +410,7 @@ export const parseProject = (project: any): ProjectDetailItem => {
                 userId: s.uploaded_by.user_id,
                 submittedBy: s.uploaded_by,
                 submittedAt: s.uploaded_at ? String(s.uploaded_at) : "",
-                submittedByName: [
-                  s.uploaded_by.first_name,
-                  s.uploaded_by.last_name,
-                ]
-                  .filter(Boolean)
-                  .join(" "),
+                submittedByName: `${s.uploaded_by.first_name} ${s.uploaded_by.last_name}`,
                 externalUrl: s.metadata?.url ?? "",
               }))
             : [];
