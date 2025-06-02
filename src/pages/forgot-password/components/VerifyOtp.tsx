@@ -147,11 +147,13 @@ const VerifyOtp: React.FC<VerifyOtpProps> = ({
       </div>
 
       <div className="flex justify-center mt-2">
-        Didn't receive code?{" "}
+        Didn't receive code?
         <Typography
           size="14"
           variant="regular"
-          className="text-primary cursor-pointer"
+          className={`text-primary cursor-pointer ml-2 ${
+            isResending ? "opacity-50 cursor-not-allowed" : ""
+          }`}
           onClick={onResendOtp}
           disabled={isResending}
         >

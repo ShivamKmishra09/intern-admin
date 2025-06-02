@@ -29,7 +29,7 @@ export const routes = {
     },
     passwordReset: {
       request: `${serviceUrls.flexAdmin}/forgot-password`,
-      verify: `${serviceUrls.flexAdmin}/verify-otp-forgot-password`,
+      verify: `${serviceUrls.flexAdmin}/forgot-password/verify-otp`,
       reset: `${serviceUrls.flexAdmin}/reset-password`,
     },
     tenant: {
