@@ -81,9 +81,15 @@ const ForgotPassword = () => {
         return;
       }
       if (response.status === 200) {
-        showToastMessage(ToastType.SUCCESS, response.data.message);
+        showToastMessage(
+          ToastType.SUCCESS,
+          response.data?.message || "OTP resent successfully"
+        );
       } else {
-        showToastMessage(ToastType.ERROR, response.data.message);
+        showToastMessage(
+          ToastType.ERROR,
+          response.data?.message || "Error resending OTP"
+        );
       }
     } catch (error) {
       console.error("OTP resend error:", error);

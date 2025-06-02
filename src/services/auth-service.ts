@@ -138,18 +138,18 @@ export const requestPasswordResetService = async (email: string) => {
 
 /**
  * Verifies the OTP for password reset.
- * @param userId - The user ID.
+ * @param email - The user email.
  * @param otp - The OTP to verify.
  * @returns The Axios response or undefined if an error occurs.
  */
 export const verifyPasswordResetOtpService = async (
-  userId: string,
+  email: string,
   otp: string
 ) => {
   try {
     const response = await axios.post(routes.flexAdmin.passwordReset.verify, {
-      user_id: userId,
-      otp: otp,
+      email: email,
+      code: otp,
     });
     return response;
   } catch (error) {
@@ -162,17 +162,17 @@ export const verifyPasswordResetOtpService = async (
 
 /**
  * Resets the password for a user.
- * @param userId - The user ID.
+ * @param email - The user email.
  * @param newPassword - The new password to set.
  * @returns The Axios response or undefined if an error occurs.
  */
 export const resetPasswordService = async (
-  userId: string,
+  email: string,
   newPassword: string
 ) => {
   try {
     const response = await axios.post(routes.flexAdmin.passwordReset.reset, {
-      user_id: userId,
+      email: email,
       new_password: newPassword,
     });
     return response;

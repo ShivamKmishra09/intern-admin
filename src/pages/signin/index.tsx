@@ -42,9 +42,6 @@ const Signin = () => {
           response?.data.message || "Signin failed"
         );
       }
-      // Store email for the next step
-
-      // Move to OTP step
     } catch (error) {
       console.error("Signin error:", error);
       showToastMessage(ToastType.ERROR, "Signin failed. Please try again.");
@@ -62,7 +59,7 @@ const Signin = () => {
       if (response && response.status === 200) {
         showToastMessage(
           ToastType.SUCCESS,
-          response.data.message || "OTP verified successfully"
+          response.data?.message || "OTP verified successfully"
         );
         setIsSubmitting(false);
         navigate(routes.dashboard.path);
@@ -84,13 +81,15 @@ const Signin = () => {
   };
 
   const resendOtp = async () => {
-    setIsSubmitting(true);
     try {
       // Handle OTP resend logic here
 
       const response = await signInService(email, password);
       if (response && response.status === 200) {
-        showToastMessage(ToastType.SUCCESS, response.data.message);
+        showToastMessage(
+          ToastType.SUCCESS,
+          response.data?.message || "OTP resent successfully"
+        );
       } else {
         showToastMessage(
           ToastType.ERROR,
@@ -99,8 +98,6 @@ const Signin = () => {
       }
     } catch (error) {
       console.error("OTP resend error:", error);
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
