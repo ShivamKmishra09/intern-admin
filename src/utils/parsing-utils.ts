@@ -53,7 +53,7 @@ export const parseUserDetails = (userDetails: any): UserDetails => {
           logo: mockTenants[0].logo,
         }
       : null,
-    logo: userDetails.image_url,
+    imageUri: userDetails.image_url,
   };
 };
 

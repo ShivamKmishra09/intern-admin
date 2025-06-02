@@ -14,7 +14,7 @@ import { editProfileService } from "@/services/user-service";
 import UploadProfileAvatar from "@/components/common/avatars/UploadProfileAvatar";
 import GenericSpinner from "@/components/common/spinners/GenericSpinner";
 import DeleteConfirmationModal from "@/components/common/modals/DeleteConfirmationModal";
-
+import { maxSizeLimit } from "@/static/constants/core-constants";
 type ProfileFormData = {
   name: string;
   imageUri?: string;
@@ -64,11 +64,11 @@ export default function EditProfile() {
   useEffect(() => {
     if (userDetails && userDetails.id) {
       setValue("name", userDetails.name || "", { shouldDirty: false });
-      setValue("imageUri", userDetails.logo || "", { shouldDirty: false });
+      setValue("imageUri", userDetails.imageUri || "", { shouldDirty: false });
     }
   }, [userDetails, setValue]);
 
-  const onSubmit = async (_data: ProfileFormData) => {
+  const onSubmit = async (data: ProfileFormData) => {
     if (showConfirm) return;
 
     try {
@@ -76,11 +76,11 @@ export default function EditProfile() {
 
       const payload: { name?: string; fileKey?: string } = {};
 
-      if (_data.name !== userDetails.name) {
-        payload.name = _data.name;
+      if (data.name !== userDetails.name) {
+        payload.name = data.name;
       }
-      if (_data.imageUri && _data.imageUri !== userDetails.logo) {
-        payload.fileKey = _data.imageUri;
+      if (data.imageUri && data.imageUri !== userDetails.imageUri) {
+        payload.fileKey = data.imageUri;
       }
 
       if (Object.keys(payload).length === 0) {
@@ -91,7 +91,7 @@ export default function EditProfile() {
 
       await editProfileService(payload);
       showToastMessage(ToastType.SUCCESS, "Profile updated successfully");
-      reset(_data);
+      reset(data);
       populateUserDetails({ force: true });
     } catch (error) {
       showToastMessage(
@@ -153,10 +153,12 @@ export default function EditProfile() {
                   <div className="flex flex-col items-center">
                     <UploadProfileAvatar
                       value={watchImageUri}
+                      maxSizeLimit={maxSizeLimit}
                       onChange={(fileKey) =>
                         setValue("imageUri", fileKey, { shouldDirty: true })
                       }
                       name={watchName}
+                      accept="jpeg,png,jpg"
                     />
                     <p className="text-xs text-grey-500 mt-2 text-center">
                       Recommended: Square JPG or PNG

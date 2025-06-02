@@ -58,3 +58,5 @@ export const sortOptions = [
   { value: "name", label: "Name/Email" },
   { value: "last_active", label: "Last Active" },
 ];
+
+export const maxSizeLimit = 5 * 1024 * 1024; // 5MB
