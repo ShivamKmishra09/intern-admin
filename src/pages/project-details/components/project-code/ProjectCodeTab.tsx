@@ -17,6 +17,7 @@ import PullRequestTabContent from "./PullRequestTabContent";
 import { getProjectPullRequestsService } from "@/services/project-service";
 import { PullRequestStatus, ToastType } from "@/constraints/enums/core-enums";
 import { showToastMessage } from "@/utils/core-utils";
+import PullRequestLoader from "./PullRequestLoader";
 
 const ProjectCodeTab: React.FC<{ project: ProjectDetailItem }> = ({
   project,
@@ -150,6 +151,7 @@ const ProjectCodeTab: React.FC<{ project: ProjectDetailItem }> = ({
               <PullRequestTabContent
                 loadMore={loadMorePullRequests}
                 reset={reset}
+                loader={<PullRequestLoader />}
                 // clearFilters={clearFilters}
               />
             </TabsContent>
@@ -158,6 +160,7 @@ const ProjectCodeTab: React.FC<{ project: ProjectDetailItem }> = ({
               <PullRequestTabContent
                 loadMore={loadMorePullRequests}
                 reset={reset}
+                loader={<PullRequestLoader />}
                 // clearFilters={clearFilters}
               />
             </TabsContent>

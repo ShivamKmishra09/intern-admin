@@ -388,7 +388,7 @@ export const parseProject = (project: any): ProjectDetailItem => {
                 .map((tm: any) => ({
                   id: tm.user_id,
                   name: tm.name,
-                  completedAt: tm.submitted_at ? String(tm.submitted_at) : "",
+                  completedAt: tm.submitted_at,
                 }))
             : [];
           const pendingMembers = Array.isArray(m.team_members)
@@ -413,7 +413,7 @@ export const parseProject = (project: any): ProjectDetailItem => {
                 isDeleted: !!s.is_deleted,
                 userId: s.uploaded_by.user_id,
                 submittedBy: s.uploaded_by,
-                submittedAt: s.uploaded_at ? String(s.uploaded_at) : "",
+                submittedAt: s.uploaded_at,
                 submittedByName: `${s.uploaded_by.first_name} ${s.uploaded_by.last_name}`,
                 externalUrl: s.metadata?.url ?? "",
               }))
@@ -612,13 +612,7 @@ export const parsePullRequests = (prListData: any): PullRequest[] => {
   if (!prListData || !Array.isArray(prListData)) {
     return [];
   }
-
-  // Assuming prListData is the "data" array from the mock
-  const allResults = prListData.reduce((acc: any[], curr: any) => {
-    return acc.concat(curr.results);
-  }, []);
-
-  return allResults.map((pr: any) => ({
+  return prListData.map((pr: any) => ({
     id: pr._id,
     title: pr.title,
     number: pr.number,
