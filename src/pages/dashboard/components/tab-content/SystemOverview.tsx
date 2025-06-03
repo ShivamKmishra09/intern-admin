@@ -10,7 +10,7 @@ import ActivityItem from "../../../../components/common/cards/ActivityItem";
 
 const SystemOverview: React.FC = () => (
   <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-    <Card className="lg:col-span-2">
+    <Card className="lg:col-span-2 border-none shadow-card border-grey-border bg-white">
       <CardHeader>
         <CardTitle>System Overview</CardTitle>
         <CardDescription>
@@ -24,7 +24,7 @@ const SystemOverview: React.FC = () => (
       </CardContent>
     </Card>
 
-    <Card>
+    <Card className="border-none shadow-card border-grey-border bg-white">
       <CardHeader>
         <CardTitle>Recent Activity</CardTitle>
         <CardDescription>Latest system events</CardDescription>

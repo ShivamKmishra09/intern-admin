@@ -9,7 +9,7 @@ export interface StatChange {
 export interface StatData {
   title: string;
   value: number;
-  change: StatChange;
+  change?: StatChange;
 }
 
 export interface StatsOverviewProps {
@@ -42,5 +42,6 @@ export interface TenantRowProps {
 export interface StatCardProps {
   title: string;
   value: number;
-  change: StatChange;
+  change?: StatChange;
+  className?: string;
 }
