@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import PaginatedList from "@/components/common/lists/PaginatedList";
 import UserCard from "./UserCard";
 import { getAllUsersService } from "@/services/user-service";
@@ -31,31 +31,34 @@ const UserList: React.FC<UserListProps> = ({
     setReset((prev) => !prev);
   }, [searchTerm, selectedRoles, selectedStatus, sortBy]);
 
-  const loadMoreUsers = async (page: number, pageSize: number) => {
-    try {
-      const result = await getAllUsersService(
-        page,
-        pageSize,
-        searchTerm || undefined,
-        selectedRoles.length > 0 ? selectedRoles : undefined,
-        selectedStatus || undefined,
-        sortBy || undefined
-      );
-
-      return result;
-    } catch (error) {
-      console.error("Error loading users:", error);
-      return {
-        data: [],
-        metadata: {
-          currentPage: page,
+  const loadMoreUsers = useCallback(
+    async (page: number, pageSize: number) => {
+      try {
+        const result = await getAllUsersService(
+          page,
           pageSize,
-          totalRecords: 0,
-          hasNextPage: false,
-        },
-      };
-    }
-  };
+          searchTerm || undefined,
+          selectedRoles.length > 0 ? selectedRoles : undefined,
+          selectedStatus || undefined,
+          sortBy || undefined
+        );
+
+        return result;
+      } catch (error) {
+        console.error("Error loading users:", error);
+        return {
+          data: [],
+          metadata: {
+            currentPage: page,
+            pageSize,
+            totalRecords: 0,
+            hasNextPage: false,
+          },
+        };
+      }
+    },
+    [searchTerm, selectedRoles, selectedStatus, sortBy]
+  );
 
   return (
     <PaginatedList

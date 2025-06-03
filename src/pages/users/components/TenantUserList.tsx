@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import PaginatedList from "@/components/common/lists/PaginatedList";
 import TenantUserCard from "./TenantUserCard";
 import { getTenantUsersService } from "@/services/user-service";
@@ -25,31 +25,34 @@ const TenantUserList: React.FC<TenantUserListProps> = ({
     setReset((prev) => !prev);
   }, [searchTerm, selectedRoles, selectedAccountStatus, sortBy]);
 
-  const loadMoreUsers = async (page: number, pageSize: number) => {
-    try {
-      const result = await getTenantUsersService(
-        page,
-        pageSize,
-        searchTerm || undefined,
-        selectedRoles.length > 0 ? selectedRoles : undefined,
-        selectedAccountStatus || undefined,
-        sortBy || undefined
-      );
-
-      return result;
-    } catch (error) {
-      console.error("Error loading tenant users:", error);
-      return {
-        data: [],
-        metadata: {
-          currentPage: page,
+  const loadMoreUsers = useCallback(
+    async (page: number, pageSize: number) => {
+      try {
+        const result = await getTenantUsersService(
+          page,
           pageSize,
-          totalRecords: 0,
-          hasNextPage: false,
-        },
-      };
-    }
-  };
+          searchTerm || undefined,
+          selectedRoles.length > 0 ? selectedRoles : undefined,
+          selectedAccountStatus || undefined,
+          sortBy || undefined
+        );
+
+        return result;
+      } catch (error) {
+        console.error("Error loading tenant users:", error);
+        return {
+          data: [],
+          metadata: {
+            currentPage: page,
+            pageSize,
+            totalRecords: 0,
+            hasNextPage: false,
+          },
+        };
+      }
+    },
+    [searchTerm, selectedRoles, selectedAccountStatus, sortBy]
+  );
 
   return (
     <PaginatedList

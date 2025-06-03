@@ -27,6 +27,7 @@ import RestoreUserModal from "@/components/common/modals/user/RestoreUserModal";
 import { User } from "@/constraints/types/user-types";
 import FilterSortBar from "./components/FilterSortBar";
 import { formatEpochToHumanReadable } from "@/utils/date-utils";
+import { useDebounce } from "@/hooks/useDebounce";
 
 // Context Banner Component
 interface ContextBannerProps {
@@ -72,6 +73,8 @@ const AppUsersPage: React.FC = () => {
   const [selectedRoles] = useState<string[]>([]);
   const [selectedStatus] = useState("");
   const [sortBy, setSortBy] = useState("");
+  const debouncedSearchTerm = useDebounce(searchTerm, 300);
+
   const [isPermissionsModalOpen, setIsPermissionsModalOpen] = useState(false);
   const [selectedUserPermissions, setSelectedUserPermissions] = useState<
     string[]
@@ -238,7 +241,7 @@ const AppUsersPage: React.FC = () => {
               {/* Users List */}
               <div className="block mt-6">
                 <UserList
-                  searchTerm={searchTerm}
+                  searchTerm={debouncedSearchTerm}
                   selectedRoles={selectedRoles}
                   selectedStatus={selectedStatus}
                   sortBy={sortBy}
