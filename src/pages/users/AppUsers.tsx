@@ -74,6 +74,8 @@ const AppUsersPage: React.FC = () => {
   const [selectedStatus] = useState("");
   const [sortBy, setSortBy] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
+  // refresh counter to handle refresh on Updating or Deleting user
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const [isPermissionsModalOpen, setIsPermissionsModalOpen] = useState(false);
   const [selectedUserPermissions, setSelectedUserPermissions] = useState<
@@ -133,7 +135,7 @@ const AppUsersPage: React.FC = () => {
   };
 
   const handleSaveUser = () => {
-    // Force refresh will be handled by UserList component
+    setRefreshKey((prev) => prev + 1);
   };
 
   const handleConfirmDelete = async (userId: string) => {
@@ -148,7 +150,7 @@ const AppUsersPage: React.FC = () => {
 
       showToastMessage(toastType, message);
       if (response?.status === 200) {
-        // Force refresh will be handled by UserList component
+        setRefreshKey((prev) => prev + 1);
       }
     } catch (error) {
       showToastMessage(
@@ -169,7 +171,7 @@ const AppUsersPage: React.FC = () => {
 
       showToastMessage(toastType, message);
       if (isSuccess) {
-        // Force refresh will be handled by UserList component
+        setRefreshKey((prev) => prev + 1);
       }
     } catch (error) {
       showToastMessage(
@@ -182,7 +184,7 @@ const AppUsersPage: React.FC = () => {
   };
 
   const handleRestoreUser = async () => {
-    // Force refresh will be handled by UserList component
+    setRefreshKey((prev) => prev + 1);
   };
 
   // const handleClearFilters = () => {
@@ -241,6 +243,7 @@ const AppUsersPage: React.FC = () => {
               {/* Users List */}
               <div className="block mt-6">
                 <UserList
+                  key={refreshKey}
                   searchTerm={debouncedSearchTerm}
                   selectedRoles={selectedRoles}
                   selectedStatus={selectedStatus}
