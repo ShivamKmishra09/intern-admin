@@ -3,6 +3,8 @@ import PaginatedList from "@/components/common/lists/PaginatedList";
 import TenantUserCard from "./TenantUserCard";
 import { getTenantUsersService } from "@/services/user-service";
 import { TenantUser } from "@/constraints/types/user-types";
+import { ToastType } from "@/constraints/enums/core-enums";
+import { showToastMessage } from "@/utils/core-utils";
 
 interface TenantUserListProps {
   searchTerm: string;
@@ -39,7 +41,12 @@ const TenantUserList: React.FC<TenantUserListProps> = ({
 
         return result;
       } catch (error) {
-        console.error("Error loading tenant users:", error);
+        showToastMessage(
+          ToastType.ERROR,
+          error instanceof Error
+            ? error.message
+            : "An unexpected error occurred while fetching user details"
+        );
         return {
           data: [],
           metadata: {

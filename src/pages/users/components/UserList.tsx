@@ -3,6 +3,8 @@ import PaginatedList from "@/components/common/lists/PaginatedList";
 import UserCard from "./UserCard";
 import { getAllUsersService } from "@/services/user-service";
 import { User } from "@/constraints/types/user-types";
+import { ToastType } from "@/constraints/enums/core-enums";
+import { showToastMessage } from "@/utils/core-utils";
 
 interface UserListProps {
   searchTerm: string;
@@ -45,7 +47,12 @@ const UserList: React.FC<UserListProps> = ({
 
         return result;
       } catch (error) {
-        console.error("Error loading users:", error);
+        showToastMessage(
+          ToastType.ERROR,
+          error instanceof Error
+            ? error.message
+            : "An unexpected error occurred while fetching user details"
+        );
         return {
           data: [],
           metadata: {
