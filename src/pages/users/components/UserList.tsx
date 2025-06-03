@@ -11,6 +11,7 @@ interface UserListProps {
   selectedRoles: string[];
   selectedStatus: string;
   sortBy: string;
+  refresh?: boolean;
   onViewPermissions: (user: User) => void;
   onEditUser: (user: User) => void;
   onDeleteUser: (user: User) => void;
@@ -22,6 +23,7 @@ const UserList: React.FC<UserListProps> = ({
   selectedRoles,
   selectedStatus,
   sortBy,
+  refresh: refresh,
   onViewPermissions,
   onEditUser,
   onDeleteUser,
@@ -36,7 +38,7 @@ const UserList: React.FC<UserListProps> = ({
       return;
     }
     setReset((prev) => !prev);
-  }, [searchTerm, selectedRoles, selectedStatus, sortBy]);
+  }, [searchTerm, selectedRoles, selectedStatus, sortBy, refresh]);
 
   const loadMoreUsers = useCallback(
     async (page: number, pageSize: number) => {
