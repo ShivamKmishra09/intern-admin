@@ -18,7 +18,7 @@ import {
 } from "@trumio/trumio-design-system";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import * as yup from "yup";
 import VerifyOtp from "./components/VeriftyOtp";
 import { parseInvitationToken } from "@/utils/parsing-utils";
@@ -57,7 +57,7 @@ const signupSchema = yup.object().shape({
 });
 
 const Signup = () => {
-  // const navigate = useNavigate();
+  const navigate = useNavigate();
   const location = useLocation();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [invitationId, setInvitationId] = useState("");
@@ -142,7 +142,7 @@ const Signup = () => {
           ToastType.SUCCESS,
           response.data.message || "Account created successfully"
         );
-        // navigate(routes.dashboard.path);
+        navigate(routes.signin.generate());
       } else {
         showToastMessage(
           ToastType.ERROR,
