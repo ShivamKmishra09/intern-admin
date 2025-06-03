@@ -46,7 +46,7 @@ const DeleteUserModal: React.FC<DeleteUserModalProps> = ({
             user?
           </DialogDescription>
         </DialogHeader>
-        <div className="mt-4 p-4 border rounded-md bg-gray-50">
+        <div className="mt-4 p-4 border-error rounded-md bg-gray-50">
           {user && (
             <div className="flex items-center gap-3">
               <GenericAvatar name={user.name} size="md" />
