@@ -1,16 +1,16 @@
-import React from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import PaginatedList from "@/components/common/lists/PaginatedList";
 import UserCard from "./UserCard";
 import { getAllUsersService } from "@/services/user-service";
 import { User } from "@/constraints/types/user-types";
+import { ToastType } from "@/constraints/enums/core-enums";
+import { showToastMessage } from "@/utils/core-utils";
 
 interface UserListProps {
   searchTerm: string;
   selectedRoles: string[];
   selectedStatus: string;
   sortBy: string;
-  applyFilter: boolean;
-  setApplyFilter: (apply: boolean) => void;
   onViewPermissions: (user: User) => void;
   onEditUser: (user: User) => void;
   onDeleteUser: (user: User) => void;
@@ -22,43 +22,54 @@ const UserList: React.FC<UserListProps> = ({
   selectedRoles,
   selectedStatus,
   sortBy,
-  applyFilter,
-  setApplyFilter,
   onViewPermissions,
   onEditUser,
   onDeleteUser,
   formatDate,
 }) => {
-  const loadMoreUsers = async (page: number, pageSize: number) => {
-    try {
-      const result = await getAllUsersService(
-        page,
-        pageSize,
-        searchTerm || undefined,
-        selectedRoles.length > 0 ? selectedRoles : undefined,
-        selectedStatus || undefined,
-        sortBy || undefined
-      );
+  const [reset, setReset] = useState(true);
 
-      setApplyFilter(false);
-      return result;
-    } catch (error) {
-      console.error("Error loading users:", error);
-      return {
-        data: [],
-        metadata: {
-          currentPage: page,
+  useEffect(() => {
+    setReset((prev) => !prev);
+  }, [searchTerm, selectedRoles, selectedStatus, sortBy]);
+
+  const loadMoreUsers = useCallback(
+    async (page: number, pageSize: number) => {
+      try {
+        const result = await getAllUsersService(
+          page,
           pageSize,
-          totalRecords: 0,
-          hasNextPage: false,
-        },
-      };
-    }
-  };
+          searchTerm || undefined,
+          selectedRoles.length > 0 ? selectedRoles : undefined,
+          selectedStatus || undefined,
+          sortBy || undefined
+        );
+
+        return result;
+      } catch (error) {
+        showToastMessage(
+          ToastType.ERROR,
+          error instanceof Error
+            ? error.message
+            : "An unexpected error occurred while fetching user details"
+        );
+        return {
+          data: [],
+          metadata: {
+            currentPage: page,
+            pageSize,
+            totalRecords: 0,
+            hasNextPage: false,
+          },
+        };
+      }
+    },
+    [searchTerm, selectedRoles, selectedStatus, sortBy]
+  );
 
   return (
     <PaginatedList
-      reset={applyFilter}
+      reset={reset}
       renderItem={(user: User) => (
         <UserCard
           key={user.id}

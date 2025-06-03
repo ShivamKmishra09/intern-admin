@@ -15,6 +15,7 @@ import TenantUserList from "./components/TenantUserList";
 // import { showToastMessage } from "@/utils/core-utils";
 // import { ToastType } from "@/constraints/enums/core-enums";
 import TenantFilterSortBar from "./components/TenantFilterSortBar";
+import { useDebounce } from "@/hooks/useDebounce";
 
 // Context Banner Component
 interface ContextBannerProps {
@@ -60,17 +61,13 @@ function TenantUsers() {
   const [selectedRoles, setSelectedRoles] = useState<string[]>([]);
   const [selectedAccountStatus, setSelectedAccountStatus] = useState("");
   const [sortBy, setSortBy] = useState("");
-  const [applyFilter, setApplyFilter] = useState(false);
+  const debouncedSearchTerm = useDebounce(searchTerm, 300);
 
   const populateTenants = useCoreStore((state) => state.populateTenants);
 
   useEffect(() => {
     populateTenants();
   }, [populateTenants]);
-
-  useEffect(() => {
-    setApplyFilter(true);
-  }, [searchTerm, selectedRoles, selectedAccountStatus, sortBy]);
 
   const userDetails = useCoreStore((state) => state.userDetails);
   const selectedTenant = userDetails.selectedTenant;
@@ -118,12 +115,10 @@ function TenantUsers() {
               {/* Users List */}
               <div className="block mt-6">
                 <TenantUserList
-                  searchTerm={searchTerm}
+                  searchTerm={debouncedSearchTerm}
                   selectedRoles={selectedRoles}
                   selectedAccountStatus={selectedAccountStatus}
                   sortBy={sortBy}
-                  applyFilter={applyFilter}
-                  setApplyFilter={setApplyFilter}
                   formatDate={formatDate}
                 />
               </div>
