@@ -79,7 +79,7 @@ export const getprojectDetailService = async (projectId: string) => {
   const config = { withCredentials: true };
   try {
     const response = await axios.get(
-      routes.flexAdmin.project.getProject.replace(":projectId", projectId),
+      routes.flexAdmin.project.getProject(projectId),
       config
     );
     return parseProject(response.data.data);
@@ -95,7 +95,7 @@ export const getProjectTeamService = async (projectId: string) => {
   const config = { withCredentials: true };
   try {
     const response = await axios.get(
-      routes.flexAdmin.team.projectTeam.replace(":projectId", projectId),
+      routes.flexAdmin.team.projectTeam(projectId),
       config
     );
     // const response = mockProjectTeam;
@@ -188,7 +188,7 @@ export const updateProjectTodoService = async (updates: UpdateTodo) => {
   };
   try {
     const response = await axios.put(
-      routes.flexAdmin.todo.updateTodo.replace(":todoId", updates.todoId),
+      routes.flexAdmin.todo.updateTodo(updates.todoId),
       payload,
       config
     );
@@ -211,7 +211,7 @@ export const deleteProjectTodoService = async (todoId: string) => {
   const config = { withCredentials: true };
   try {
     const response = await axios.delete(
-      routes.flexAdmin.todo.deleteTodo.replace(":todoId", todoId),
+      routes.flexAdmin.todo.deleteTodo(todoId),
       config
     );
     return response.data;
@@ -244,10 +244,7 @@ export const getProjectMeetingService = async (
     };
 
     const response = await axios.get(
-      routes.flexAdmin.project.getProjectMeetings.replace(
-        ":projectId",
-        metaData.projectId
-      ),
+      routes.flexAdmin.project.getProjectMeetings(metaData.projectId),
       config
     );
     return {
@@ -298,10 +295,7 @@ export const getProjectPullRequestsService = async (
       params,
     };
     const response = await axios.get(
-      routes.flexAdmin.project.getProjectPullRequests.replace(
-        ":projectId",
-        metaData.projectId
-      ),
+      routes.flexAdmin.project.getProjectPullRequests(metaData.projectId),
       config
     );
 
@@ -346,10 +340,7 @@ export const getProjectPullRequestCountsService = async (projectId: string) => {
   const config = { withCredentials: true };
   try {
     const response = await axios.get(
-      routes.flexAdmin.project.getPullRequestCounts.replace(
-        ":projectId",
-        projectId
-      ),
+      routes.flexAdmin.project.getPullRequestCounts(projectId),
       config
     );
     return parseProjectPullRequestCounts(response.data.data[0]);
