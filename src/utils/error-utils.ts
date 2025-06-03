@@ -1,7 +1,7 @@
 import axios from "axios";
 import { ServerResponseStatus } from "../constraints/enums/core-enums";
 import routes from "@/routes";
-import { logout } from "./core-utils";
+import { clearStoresAndStorage } from "./core-utils";
 
 /**
  * Handles errors from API requests, throwing appropriate error messages.
@@ -19,8 +19,8 @@ export const handleError = (error: Error, defaultErrorMessage: string) => {
       };
     };
     if (errorResponse.errorData.errorCode === 401) {
-      logout();
       window.location.href = routes.signin.generate();
+      clearStoresAndStorage();
     }
     if (
       errorResponse.status === ServerResponseStatus.FAIL &&

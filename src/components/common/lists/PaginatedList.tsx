@@ -62,20 +62,20 @@ function PaginatedList<T>({
     useState<PaginationMetadata>(DEFAULT_METADATA);
   const [data, setData] = useState<T[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [loadData, setLoadData] = useState(true);
   const containerRef = useRef<HTMLDivElement>(null);
 
   /**
    * Fetches the next page of data if available and not already loading
    * Updates the data and metadata state with new values
    */
-  const fetchData = async () => {
-    const currentPage = reset ? 0 : metadata.currentPage;
-    const hasNextPage = reset ? true : metadata.hasNextPage;
-    if (isLoading || !hasNextPage) return;
+  const fetchData = useCallback(async () => {
+    if (isLoading || !metadata.hasNextPage) return;
+
     setIsLoading(true);
     try {
       const { data: newData, metadata: newMetadata } = await loadMore(
-        currentPage + 1,
+        metadata.currentPage + 1,
         pageSize
       );
       setData((cur) => [...cur, ...newData]);
@@ -83,7 +83,13 @@ function PaginatedList<T>({
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [
+    metadata.currentPage,
+    metadata.hasNextPage,
+    isLoading,
+    loadMore,
+    pageSize,
+  ]);
 
   /**
    * Handles scroll events to detect when user reaches end of list
@@ -106,7 +112,8 @@ function PaginatedList<T>({
     return () => window.removeEventListener("scroll", handleScroll);
   }, [handleScroll]);
 
-  // Initial data load
+  // Handle reset - when reset prop changes, we reset state and trigger a fresh data load
+  // This Hook is called in case we clear the search bar etc
   useEffect(() => {
     setData([]);
     setMetadata({
@@ -115,9 +122,29 @@ function PaginatedList<T>({
       totalRecords: 0,
       hasNextPage: true,
     });
-    setIsLoading(true);
-    fetchData();
-  }, [reset]);
+    setLoadData(true);
+  }, [reset, pageSize]);
+
+  // Intial data Loading
+  useEffect(() => {
+    if (loadData) {
+      setLoadData(false);
+      const loadInitialData = async () => {
+        setIsLoading(true);
+        try {
+          const { data: newData, metadata: newMetadata } = await loadMore(
+            1,
+            pageSize
+          );
+          setData(newData);
+          setMetadata(newMetadata);
+        } finally {
+          setIsLoading(false);
+        }
+      };
+      loadInitialData();
+    }
+  }, [loadData, loadMore, pageSize]);
 
   return (
     <div ref={containerRef} className={cn("overflow-y-auto", className)}>

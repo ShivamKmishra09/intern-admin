@@ -5,7 +5,6 @@ import { v4 as uuidv4 } from "uuid";
 import { useCoreStore } from "@/stores/core-store";
 import { useRoleStore } from "@/stores/roles-store";
 import { signOutService } from "@/services/auth-service";
-// import routes from "@/routes";
 
 /**
  * Displays a toast message with appropriate styling based on the message type.
@@ -62,10 +61,7 @@ export const logout = async (
       ToastType.SUCCESS,
       response.data?.message || "Logged out successfully"
     );
-    useCoreStore.getState().resetStore();
-    useRoleStore.getState().resetStore?.();
-    localStorage.clear();
-    sessionStorage.clear();
+    clearStoresAndStorage();
     success?.();
   } catch (error: unknown) {
     showToastMessage(
@@ -77,4 +73,14 @@ export const logout = async (
   } finally {
     if (setIsLoggingOut) setIsLoggingOut(false);
   }
+};
+
+/**
+ * Clears all stores and storage.
+ */
+export const clearStoresAndStorage = () => {
+  useCoreStore.getState().resetStore();
+  useRoleStore.getState().resetStore?.();
+  localStorage.clear();
+  sessionStorage.clear();
 };
