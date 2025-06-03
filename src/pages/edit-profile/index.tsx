@@ -15,6 +15,8 @@ import UploadProfileAvatar from "@/components/common/avatars/UploadProfileAvatar
 import GenericSpinner from "@/components/common/spinners/GenericSpinner";
 import DeleteConfirmationModal from "@/components/common/modals/DeleteConfirmationModal";
 import { maxSizeLimit } from "@/static/constants/core-constants";
+import TextButton from "@/components/common/buttons/TextButton";
+
 type ProfileFormData = {
   name: string;
   imageUri?: string;
@@ -91,8 +93,8 @@ export default function EditProfile() {
 
       await editProfileService(payload);
       showToastMessage(ToastType.SUCCESS, "Profile updated successfully");
-      reset(data);
       populateUserDetails({ force: true });
+      reset(data);
     } catch (error) {
       showToastMessage(
         ToastType.ERROR,
@@ -132,10 +134,11 @@ export default function EditProfile() {
         <main className="flex-1 p-4 md:p-6">
           <div className="container mx-auto py-8 px-4 max-w-4xl">
             <div className="mb-4">
-              <SecondaryButton onClick={handleCancel}>
-                <ArrowLeft size={16} className="mr-2" />
-                Back
-              </SecondaryButton>
+              <TextButton
+                text="Back"
+                icon={<ArrowLeft size={16} className="mr-2" />}
+                onClick={handleCancel}
+              />
             </div>
 
             <div className="bg-white rounded-lg shadow-card p-6 ml-0 mr-auto">

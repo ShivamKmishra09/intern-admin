@@ -1,26 +1,12 @@
 import React from "react";
-import TextButton from "@/components/common/buttons/TextButton";
-import { EmptyPullRequestsProps } from "@/constraints/types/project-details-types";
+import { GitPullRequest } from "lucide-react";
 
-const EmptyPullRequests: React.FC<EmptyPullRequestsProps> = ({
-  icon,
-  message,
-  hasFilters,
-  clearFilters,
-}) => {
-  return (
-    <div className="text-center py-8 text-gray-500 bg-gray-50 rounded-lg">
-      {icon}
-      <p>{message}</p>
-      {hasFilters && (
-        <TextButton
-          text="Clear filters"
-          onClick={clearFilters}
-          className="mt-2 mx-auto"
-        />
-      )}
-    </div>
-  );
-};
+const EmptyPullRequests: React.FC = () => (
+  <div className="text-center py-12 text-gray-500 bg-white rounded-lg border border-dashed border-gray-200">
+    <GitPullRequest size={48} className="mx-auto mb-4 opacity-30" />
+    <p className="font-medium">No pull requests found</p>
+    <p className="text-sm mt-1">Pull requests will appear here once created</p>
+  </div>
+);
 
 export default EmptyPullRequests;

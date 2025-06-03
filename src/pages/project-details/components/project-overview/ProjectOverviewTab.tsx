@@ -6,13 +6,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import {
   Clock,
   CheckCircle,
-  AlertCircle,
-  Flag,
   Github,
   Users,
   Calendar,
@@ -29,8 +26,13 @@ import {
 import MilestoneItem from "./MileStoneItems";
 import { useProjectStore } from "@/stores/project-store";
 import { ProjectOverviewLoader } from "./ProjectOverviewLoader";
-import { MilestoneStatus } from "@/constraints/enums/core-enums";
+import {
+  MilestoneStatus,
+  ProjectPrimaryStatus,
+} from "@/constraints/enums/core-enums";
 import ExpandableText from "@/components/common/cards/ExpandableText";
+import { StatusBadge } from "@trumio/trumio-design-system";
+
 const ProjectOverviewTab: React.FC<{ project: ProjectDetailItem }> = (
   {
     // project,
@@ -65,27 +67,24 @@ const ProjectOverviewTab: React.FC<{ project: ProjectDetailItem }> = (
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Badge
-                    variant={
-                      project.primaryStatus === "Active"
-                        ? "default"
-                        : project.primaryStatus === "Completed"
-                          ? "secondary"
-                          : project.primaryStatus === "On Hold"
-                            ? "destructive"
-                            : "outline"
+                  <StatusBadge
+                    label={project.primaryStatus}
+                    type={
+                      project.primaryStatus === ProjectPrimaryStatus.ACTIVE ||
+                      project.primaryStatus === ProjectPrimaryStatus.ON_GOING
+                        ? "active"
+                        : project.primaryStatus ===
+                            ProjectPrimaryStatus.COMPLETED
+                          ? "invitation-sent"
+                          : project.primaryStatus ===
+                                ProjectPrimaryStatus.CLOSED ||
+                              ProjectPrimaryStatus.TERMINATED ||
+                              ProjectPrimaryStatus.WITHDRAWN ||
+                              ProjectPrimaryStatus.EXPIRED
+                            ? "expired"
+                            : "deactivated"
                     }
-                    className="flex items-center gap-1 px-3 py-1.5 text-sm"
-                  >
-                    {project.primaryStatus === "Active" && <Clock size={14} />}
-                    {project.primaryStatus === "Completed" && (
-                      <CheckCircle size={14} />
-                    )}
-                    {project.primaryStatus === "On Hold" && (
-                      <AlertCircle size={14} />
-                    )}
-                    {project.primaryStatus}
-                  </Badge>
+                  />
                 </TooltipTrigger>
                 <TooltipContent>
                   <p>Current project status</p>
@@ -131,13 +130,10 @@ const ProjectOverviewTab: React.FC<{ project: ProjectDetailItem }> = (
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
-                            <Badge
-                              variant="outline"
-                              className="flex items-center gap-1"
-                            >
-                              <Flag size={14} />
-                              {project.secondaryStatus}
-                            </Badge>
+                            <StatusBadge
+                              label={project.secondaryStatus}
+                              type="invitation-sent"
+                            />
                           </TooltipTrigger>
                           <TooltipContent>
                             <p>Secondary status indicator</p>
@@ -145,17 +141,16 @@ const ProjectOverviewTab: React.FC<{ project: ProjectDetailItem }> = (
                         </Tooltip>
                       </TooltipProvider>
 
-                      {project.primaryStatus === "Ongoing" && (
+                      {project.primaryStatus ===
+                        ProjectPrimaryStatus.ON_GOING && (
                         <TooltipProvider>
                           <Tooltip>
                             <TooltipTrigger asChild>
-                              <Badge
-                                variant="secondary"
-                                className="flex items-center gap-1"
-                              >
-                                Milestone {project.completedMilestone} of{" "}
-                                {project.totalMilestones}
-                              </Badge>
+                              <StatusBadge
+                                label={`Milestone ${project.completedMilestone} of ${project.totalMilestones}`}
+                                type="invitation-sent"
+                              />
+                              {/* Milestone {project.completedMilestone} of{" "} */}
                             </TooltipTrigger>
                             <TooltipContent>
                               <p>Current milestone progress</p>
@@ -277,9 +272,10 @@ const ProjectOverviewTab: React.FC<{ project: ProjectDetailItem }> = (
                 Track the progress of project milestones
               </CardDescription>
             </div>
-            <Badge variant="outline" className="flex items-center gap-1">
-              {completedMilestones} / {totalMilestones} completed
-            </Badge>
+            <StatusBadge
+              label={`${completedMilestones} / ${totalMilestones} completed`}
+              type="invitation-sent"
+            />
           </div>
         </CardHeader>
         <CardContent>

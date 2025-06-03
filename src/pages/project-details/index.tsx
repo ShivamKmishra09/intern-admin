@@ -22,7 +22,7 @@ import MeetingsTab from "./components/project-meetings/ProjectMeetingsTab";
 import ProjectCode from "./components/project-code/ProjectCodeTab";
 import ProjectTodos from "./components/project-todos/ProjectTodosTab";
 import ProjectDetailsLoader from "./ProjectDetailsLoader";
-
+import routes from "@/routes";
 // Tab configuration
 const tabItems = [
   {
@@ -90,7 +90,7 @@ const ProjectDetails: React.FC = () => {
           <TextButton
             text="Back to Projects"
             icon={<ArrowLeft size={18} className="text-primary" />}
-            onClick={() => navigate("/projects")}
+            onClick={() => navigate(routes.projects.path)}
           />
         </div>
         <div className="container mx-auto px-4 py-6 text-center">
@@ -110,7 +110,7 @@ const ProjectDetails: React.FC = () => {
           <TextButton
             text="Back to Projects"
             icon={<ArrowLeft size={18} className="text-primary" />}
-            onClick={() => navigate("/projects")}
+            onClick={() => navigate(routes.projects.path)}
           />
         </div>
 

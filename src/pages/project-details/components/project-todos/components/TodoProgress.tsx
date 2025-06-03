@@ -1,4 +1,4 @@
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@trumio/trumio-design-system";
 
 // Progress indicator component
 const TodoProgress = ({
@@ -12,25 +12,24 @@ const TodoProgress = ({
 
   const badgeVariants: {
     threshold: number;
-    variant: "destructive" | "default" | "secondary" | "outline";
+    type: "expired" | "invitation-sent" | "active" | "deactivated";
   }[] = [
-    { threshold: 30, variant: "destructive" },
-    { threshold: 70, variant: "default" },
-    { threshold: 101, variant: "secondary" },
+    { threshold: 30, type: "expired" },
+    { threshold: 70, type: "invitation-sent" },
+    { threshold: 101, type: "active" },
   ];
 
   const badgeVariant =
-    badgeVariants.find((b) => completionPercentage < b.threshold)?.variant ||
-    "secondary";
+    badgeVariants.find((b) => completionPercentage < b.threshold)?.type ||
+    "deactivated";
 
   return (
     <div className="flex items-center gap-2">
-      <Badge variant="outline" className="font-medium">
-        {completed}/{total} completed
-      </Badge>
-      <Badge variant={badgeVariant} className="font-medium">
-        {completionPercentage}%
-      </Badge>
+      <StatusBadge
+        label={`${completed}/${total} completed`}
+        type="deactivated"
+      />
+      <StatusBadge label={`${completionPercentage}%`} type={badgeVariant} />
     </div>
   );
 };

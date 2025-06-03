@@ -1,12 +1,10 @@
 import React, { useState } from "react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import {
   Clock,
   CheckCircle,
-  AlertCircle,
   Users,
   Calendar,
   UserCheck,
@@ -30,6 +28,7 @@ import { formatEpochToHumanReadable } from "@/utils/date-utils";
 import { convertToClickableUrl } from "@/utils/miscellaneous-utils";
 import SecondaryButton from "@/components/common/buttons/SecondaryButton";
 import { ExternalLink } from "react-feather";
+import { StatusBadge } from "@trumio/trumio-design-system";
 
 const statusMap: { [key in MilestoneStatus]: string } = {
   [MilestoneStatus.COMPLETED]: "Completed",
@@ -105,9 +104,7 @@ const MilestoneItem: React.FC<{
               <TooltipProvider>
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <Badge variant="destructive" className="text-xs">
-                      Overdue
-                    </Badge>
+                    <StatusBadge label="Overdue" type="expired" />
                   </TooltipTrigger>
                   <TooltipContent>
                     <p>This milestone is past its due date</p>
@@ -120,40 +117,18 @@ const MilestoneItem: React.FC<{
         </div>
         <div className="flex flex-col items-end gap-2">
           {milestone.status !== MilestoneStatus.CREATED && (
-            <Badge
-              variant={
-                milestone.status === MilestoneStatus.COMPLETED
-                  ? "secondary"
-                  : milestone.status === MilestoneStatus.IN_PROGRESS
-                    ? "default"
-                    : milestone.status === MilestoneStatus.IN_REVIEW
-                      ? "default"
-                      : "outline"
+            <StatusBadge
+              label={statusMap[milestone.status]}
+              type={
+                milestone.status === MilestoneStatus.IN_PROGRESS
+                  ? "active"
+                  : milestone.status === MilestoneStatus.COMPLETED
+                    ? "invitation-sent"
+                    : milestone.status === MilestoneStatus.NOT_STARTED
+                      ? "expired"
+                      : "deactivated"
               }
-              className={`text-sm px-3 py-1 ${
-                milestone.status === MilestoneStatus.COMPLETED
-                  ? "bg-success text-white"
-                  : milestone.status === MilestoneStatus.IN_PROGRESS
-                    ? "bg-orange-500 text-white"
-                    : milestone.status === MilestoneStatus.IN_REVIEW
-                      ? "bg-primary text-white"
-                      : ""
-              }`}
-            >
-              {milestone.status === MilestoneStatus.COMPLETED && (
-                <CheckCircle size={14} className="mr-1" />
-              )}
-              {milestone.status === MilestoneStatus.IN_PROGRESS && (
-                <Clock size={14} className="mr-1" />
-              )}
-              {milestone.status === MilestoneStatus.IN_REVIEW && (
-                <Eye size={14} className="mr-1" />
-              )}
-              {milestone.status === MilestoneStatus.NOT_STARTED && (
-                <AlertCircle size={14} className="mr-1" />
-              )}
-              {statusMap[milestone.status]}
-            </Badge>
+            />
           )}
           <span className="text-xs text-gray-500 flex items-center whitespace-nowrap">
             <Calendar size={12} className="mr-1" />
@@ -197,7 +172,7 @@ const MilestoneItem: React.FC<{
           variant={expanded ? "default" : "outline"}
           size="sm"
           onClick={() => setExpanded(!expanded)}
-          className="text-xs flex-1 transition-all duration-200"
+          className="text-xs flex-1 transition-all duration-200 border-none"
         >
           {expanded ? (
             <EyeOff size={14} className="mr-2" />
@@ -211,7 +186,7 @@ const MilestoneItem: React.FC<{
           variant={showSubmissions ? "default" : "outline"}
           size="sm"
           onClick={() => setShowSubmissions(!showSubmissions)}
-          className="text-xs flex-1 transition-all duration-200"
+          className="text-xs flex-1 transition-all duration-200 border-none"
           disabled={submissions.length === 0}
         >
           {showSubmissions ? (
@@ -312,13 +287,10 @@ const MilestoneItem: React.FC<{
                   className="p-3 bg-white rounded-md shadow-card border-grey-border"
                 >
                   <div className="flex justify-between items-start">
-                    <Badge
-                      variant="outline"
-                      className="text-xs border-none bg-gray-50"
-                    >
-                      <Calendar size={12} className="mr-1 text-gray-600" />
-                      {formatEpochToHumanReadable(submission.submittedAt)}
-                    </Badge>
+                    <StatusBadge
+                      label={formatEpochToHumanReadable(submission.submittedAt)}
+                      type="deactivated"
+                    />
                   </div>
 
                   <p className="text-xs text-gray-600 mt-2 flex items-center">

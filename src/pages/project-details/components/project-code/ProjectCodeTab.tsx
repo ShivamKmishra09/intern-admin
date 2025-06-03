@@ -7,7 +7,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@trumio/trumio-design-system";
 import { GitMerge, GitBranch, Github } from "lucide-react";
 import { ProjectDetailItem } from "@/constraints/types/project-types";
 // import GitHubAnalytics from "./GitHubAnalytics";
@@ -129,13 +129,11 @@ const ProjectCodeTab: React.FC<{ project: ProjectDetailItem }> = ({
                   data-state={activeTab === "open" ? "active" : "inactive"}
                 >
                   <GitBranch size={14} className="text-green-600" />
-                  Open PullRequests
-                  <Badge
-                    variant="secondary"
-                    className="ml-1 bg-green-100 text-green-800 font-medium"
-                  >
-                    {openPullRequests}
-                  </Badge>
+                  Open
+                  <StatusBadge
+                    label={`${openPullRequests}`}
+                    type="invitation-sent"
+                  />
                 </TabsTrigger>
                 <TabsTrigger
                   value="closed"
@@ -143,13 +141,11 @@ const ProjectCodeTab: React.FC<{ project: ProjectDetailItem }> = ({
                   data-state={activeTab === "closed" ? "active" : "inactive"}
                 >
                   <GitMerge size={14} className="text-purple-600" />
-                  Closed PullRequests
-                  <Badge
-                    variant="secondary"
-                    className="ml-1 bg-purple-100 text-purple-800 font-medium"
-                  >
-                    {closedPullRequests}
-                  </Badge>
+                  Closed
+                  <StatusBadge
+                    label={`${closedPullRequests}`}
+                    type="deactivated"
+                  />
                 </TabsTrigger>
               </TabsList>
 

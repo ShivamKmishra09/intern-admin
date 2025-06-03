@@ -6,7 +6,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Video, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
@@ -20,6 +19,7 @@ import EmptyMeeting from "./EmptyMeeting";
 import { getProjectMeetingService } from "@/services/project-service";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
+import { StatusBadge } from "@trumio/trumio-design-system";
 
 const MeetingsList: React.FC<ProjectMeetingsProps> = ({ project }) => {
   const [expandedMeetings, setExpandedMeetings] = useState<
@@ -86,12 +86,7 @@ const MeetingsList: React.FC<ProjectMeetingsProps> = ({ project }) => {
           <CardTitle className="flex items-center gap-2">
             <Video size={18} />
             Meetings
-            <Badge
-              variant="secondary"
-              className="ml-1 bg-primary-light text-primary-dark font-medium"
-            >
-              {meetingCount}
-            </Badge>
+            <StatusBadge label={`${meetingCount}`} type="invitation-sent" />
           </CardTitle>
           <CardDescription>Team meetings and discussions</CardDescription>
         </div>

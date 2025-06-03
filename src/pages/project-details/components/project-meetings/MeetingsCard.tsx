@@ -6,7 +6,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@trumio/trumio-design-system";
 import {
   CheckSquare,
   ListChecks,
@@ -40,7 +40,7 @@ const MeetingCard: React.FC<MeetingCardProps> = ({
 
   // Now use epoch with your utils, e.g. formatEpochToHumanReadable(epoch)
   return (
-    <Card className="border-none shadow-card transition-all hover:shadow-md overflow-hidden bg-white">
+    <Card className="border-none shadow-card transition-all hover:shadow-md overflow-hidden bg-white mb-4">
       <CardHeader className="pb-2 cursor-pointer" onClick={onToggle}>
         <div className="flex justify-between items-start">
           <div>
@@ -62,13 +62,10 @@ const MeetingCard: React.FC<MeetingCardProps> = ({
             </CardDescription>
           </div>
           <div className="flex items-center gap-2">
-            <Badge
-              variant="outline"
-              className="flex items-center gap-1 bg-blue-50 text-primary-dark border-blue-200"
-            >
-              <Users size={14} />
-              {meeting.participants.length} Participants
-            </Badge>
+            <StatusBadge
+              label={`${meeting.participants.length} participants`}
+              type="deactivated"
+            />
             <SecondaryButton
               className="h-8 w-8 p-0"
               aria-label={
