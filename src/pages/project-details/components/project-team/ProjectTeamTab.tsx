@@ -1,7 +1,6 @@
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
 import { Users, Mail } from "lucide-react";
 import React, { useState } from "react";
-import { Badge } from "@/components/ui/badge";
 import {
   Card,
   CardContent,
@@ -20,6 +19,7 @@ import { useProjectStore } from "@/stores/project-store";
 import { useParams } from "react-router-dom";
 import TeamCardLoader from "./ProjectTeamLoader";
 import { useEffect } from "react";
+import { StatusBadge } from "@trumio/trumio-design-system";
 
 const ProjectTeamTab: React.FC<{ project: ProjectDetailItem }> = ({
   project,
@@ -59,9 +59,10 @@ const ProjectTeamTab: React.FC<{ project: ProjectDetailItem }> = ({
               People working on the {project.name} project
             </CardDescription>
           </div>
-          <Badge variant="outline" className="mt-2 sm:mt-0">
-            {teamMembers?.length || 0} members
-          </Badge>
+          <StatusBadge
+            label={`${teamMembers?.length || 0} members`}
+            type="deactivated"
+          />
         </div>
         <div className="mt-3">
           <input
@@ -125,7 +126,10 @@ const ProjectTeamTab: React.FC<{ project: ProjectDetailItem }> = ({
                           <span className="text-xs text-gray-500 mr-2">
                             Role:
                           </span>
-                          <Badge variant="secondary">{member.role}</Badge>
+                          <StatusBadge
+                            label={member.role}
+                            type="invitation-sent"
+                          />
                         </div>
                       )}
                       {member.email && (

@@ -40,7 +40,6 @@ const SortableTodoItem: React.FC<SortableTodoItemProps> = ({
     opacity: isDragging ? 0.5 : 1,
     zIndex: isDragging ? 1 : 0,
   };
-
   return (
     <div
       ref={setNodeRef}

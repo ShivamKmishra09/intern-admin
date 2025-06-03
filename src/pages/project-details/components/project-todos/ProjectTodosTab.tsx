@@ -6,7 +6,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { CheckSquare } from "lucide-react";
 import { ProjectDetailItem } from "@/constraints/types/project-types";
 import {
@@ -42,6 +41,7 @@ import {
   ProjectTodoStatus,
   ProjectTodoSortBy,
 } from "@/constraints/enums/core-enums";
+import { StatusBadge } from "@trumio/trumio-design-system";
 
 const ProjectTodosTab: React.FC<{ project: ProjectDetailItem }> = ({
   project,
@@ -149,17 +149,17 @@ const ProjectTodosTab: React.FC<{ project: ProjectDetailItem }> = ({
     {
       value: Priority.HIGH,
       label: Priority.HIGH,
-      badge: <Badge variant="destructive">High</Badge>,
+      badge: <StatusBadge label={Priority.HIGH} type="expired" />,
     },
     {
       value: Priority.MEDIUM,
       label: Priority.MEDIUM,
-      badge: <Badge variant="secondary">Medium</Badge>,
+      badge: <StatusBadge label={Priority.MEDIUM} type="invitation-sent" />,
     },
     {
       value: Priority.LOW,
       label: Priority.LOW,
-      badge: <Badge variant="outline">Low</Badge>,
+      badge: <StatusBadge label={Priority.LOW} type="active" />,
     },
   ];
 
@@ -257,9 +257,7 @@ const ProjectTodosTab: React.FC<{ project: ProjectDetailItem }> = ({
     if (total === 0) {
       return (
         <div className="flex items-center gap-2">
-          <Badge variant="outline" className="text-xs">
-            No todos
-          </Badge>
+          <StatusBadge label="No todos" type="deactivated" />
         </div>
       );
     }
@@ -273,9 +271,10 @@ const ProjectTodosTab: React.FC<{ project: ProjectDetailItem }> = ({
         <div className="flex items-center justify-between w-full">
           <span className="flex items-center gap-2">
             {milestone.name}
-            <Badge variant="outline" className="text-xs text-blue-500">
-              Milestone {milestone.sequence}
-            </Badge>
+            <StatusBadge
+              label={`Milestone ${milestone.sequence}`}
+              type="invitation-sent"
+            />
           </span>
           <div className="flex items-center gap-2">
             {renderProgressIndicator(completedCount, totalCount)}

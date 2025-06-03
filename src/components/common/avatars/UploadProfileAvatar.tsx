@@ -5,6 +5,8 @@ import { uploadAvatarService } from "@/services/user-service";
 import { uploadFileToUrl } from "@/services/core-service";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
+import { useEffect } from "react";
+import { useCoreStore } from "@/stores/core-store";
 // import { ImageInput } from "@trumio/trumio-design-system";
 
 interface UploadProfileAvatarProps {
@@ -25,6 +27,13 @@ const UploadProfileAvatar: React.FC<UploadProfileAvatarProps> = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [localPreviewUrl, setLocalPreviewUrl] = useState<string | null>(null);
+  const [displayImage, setDisplayImage] = useState<string>("");
+
+  const { userDetails } = useCoreStore();
+
+  useEffect(() => {
+    setDisplayImage(userDetails?.imageUri || "");
+  }, [userDetails]);
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -82,7 +91,7 @@ const UploadProfileAvatar: React.FC<UploadProfileAvatarProps> = ({
             />
           </div>
         ) : (
-          <GenericAvatar name={name || ""} imageUri={value} size="xl" />
+          <GenericAvatar name={name || ""} imageUri={displayImage} size="xl" />
         )}
         <div
           className="absolute inset-0 flex items-center justify-center bg-grey rounded-full opacity-0 group-hover:opacity-80 cursor-pointer transition-opacity"

@@ -7,7 +7,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@trumio/trumio-design-system";
 import { GitMerge, GitBranch, Github } from "lucide-react";
 import { ProjectDetailItem } from "@/constraints/types/project-types";
 // import GitHubAnalytics from "./GitHubAnalytics";
@@ -132,27 +132,23 @@ const ProjectCodeTab: React.FC<{ project: ProjectDetailItem }> = ({
                   value="open"
                   className="cursor-pointer flex items-center gap-2 px-4 py-2 rounded-md transition-all duration-200 hover:bg-green-50 data-[state=active]:bg-green-50 data-[state=active]:text-green-700"
                 >
-                  <GitBranch size={16} className="text-green-600" />
+                  <GitBranch size={14} className="text-green-600" />
                   Open
-                  <Badge
-                    variant="secondary"
-                    className="ml-1 bg-green-100 text-green-800 font-medium"
-                  >
-                    {openPullRequests}
-                  </Badge>
+                  <StatusBadge
+                    label={`${openPullRequests}`}
+                    type="invitation-sent"
+                  />
                 </TabsTrigger>
                 <TabsTrigger
                   value="closed"
                   className="cursor-pointer flex items-center gap-2 px-4 py-2 rounded-md transition-all duration-200 hover:bg-purple-50 data-[state=active]:bg-purple-50 data-[state=active]:text-purple-700"
                 >
-                  <GitMerge size={16} className="text-purple-600" />
+                  <GitMerge size={14} className="text-purple-600" />
                   Closed
-                  <Badge
-                    variant="secondary"
-                    className="ml-1 bg-purple-100 text-purple-800 font-medium"
-                  >
-                    {closedPullRequests}
-                  </Badge>
+                  <StatusBadge
+                    label={`${closedPullRequests}`}
+                    type="deactivated"
+                  />
                 </TabsTrigger>
               </TabsList>
 

@@ -6,7 +6,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@trumio/trumio-design-system";
 import { Button } from "@/components/ui/button";
 import {
   GitPullRequest,
@@ -44,7 +44,7 @@ const PullRequestCard: React.FC<{ pullRequest: PullRequest }> = ({
         : "text-gray-500";
 
   return (
-    <Card className="transition-all hover:shadow-md bg-white border border-gray-100 shadow-sm">
+    <Card className="transition-all hover:shadow-md bg-white border border-gray-100 shadow-sm mb-2">
       <CardHeader
         className="pb-2 cursor-pointer"
         onClick={() => llmAnalysis && setExpanded(!expanded)}
@@ -80,18 +80,16 @@ const PullRequestCard: React.FC<{ pullRequest: PullRequest }> = ({
             </CardDescription>
           </div>
           <div className="flex flex-col items-end gap-2">
-            <Badge
-              variant={
+            <StatusBadge
+              label={pullRequest.status}
+              type={
                 pullRequest.status === PullRequestStatus.OPEN
-                  ? "default"
+                  ? "invitation-sent"
                   : pullRequest.status === PullRequestStatus.CLOSED
-                    ? "secondary"
-                    : "outline"
+                    ? "deactivated"
+                    : "deactivated"
               }
-              className={`h-fit ${pullRequest.status === PullRequestStatus.OPEN ? "bg-green-100 text-green-800 hover:bg-green-200" : ""}`}
-            >
-              {pullRequest.status}
-            </Badge>
+            />
             {llmAnalysis && (
               <span className="text-xs text-blue-500 flex items-center">
                 <AlertCircle size={12} className="mr-1" />
