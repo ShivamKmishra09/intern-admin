@@ -47,18 +47,26 @@ export const routes = {
       list: `${serviceUrls.flexAdmin}/projects/list/paginated`,
     },
     team: {
-      projectTeam: `${serviceUrls.flexAdmin}/project/:projectId/team`,
+      projectTeam: (projectId: string) =>
+        `${serviceUrls.flexAdmin}/project/${projectId}/team`,
     },
     project: {
-      getProject: `${serviceUrls.flexAdmin}/project/overview/:projectId`,
-      getProjectMeetings: `${serviceUrls.flexAdmin}/project/:projectId/meetings/paginated`,
-      getProjectPullRequests: `${serviceUrls.flexAdmin}/project/:projectId/pull-requests/paginated`,
+      getProject: (projectId: string) =>
+        `${serviceUrls.flexAdmin}/project/overview/${projectId}`,
+      getProjectMeetings: (projectId: string) =>
+        `${serviceUrls.flexAdmin}/project/${projectId}/meetings/paginated`,
+      getProjectPullRequests: (projectId: string) =>
+        `${serviceUrls.flexAdmin}/project/${projectId}/pull-requests/paginated`,
+      getPullRequestCounts: (projectId: string) =>
+        `${serviceUrls.flexAdmin}/project/${projectId}/pull-requests-count`,
     },
     todo: {
       createTodo: `${serviceUrls.flexAdmin}/todos/todo`,
       getTodos: `${serviceUrls.flexAdmin}/todos/todo`,
-      updateTodo: `${serviceUrls.flexAdmin}/todos/:todoId`,
-      deleteTodo: `${serviceUrls.flexAdmin}/todos/:todoId`,
+      updateTodo: (todoId: string) =>
+        `${serviceUrls.flexAdmin}/todos/${todoId}`,
+      deleteTodo: (todoId: string) =>
+        `${serviceUrls.flexAdmin}/todos/${todoId}`,
     },
   },
   tpm: {

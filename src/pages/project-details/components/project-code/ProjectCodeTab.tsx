@@ -14,7 +14,10 @@ import { ProjectDetailItem } from "@/constraints/types/project-types";
 import GitHubRepoLink from "./GitHubRepoLink";
 import PullRequestFilter from "./PullRequestFilter";
 import PullRequestTabContent from "./PullRequestTabContent";
-import { getProjectPullRequestsService } from "@/services/project-service";
+import {
+  getProjectPullRequestCountsService,
+  getProjectPullRequestsService,
+} from "@/services/project-service";
 import { PullRequestStatus, ToastType } from "@/constraints/enums/core-enums";
 import { showToastMessage } from "@/utils/core-utils";
 import PullRequestLoader from "./PullRequestLoader";
@@ -36,6 +39,17 @@ const ProjectCodeTab: React.FC<{ project: ProjectDetailItem }> = ({
     setReset((prev) => !prev);
   }, [searchTerm]);
 
+  useEffect(() => {
+    const fetchPullRequestCounts = async () => {
+      const counts = await getProjectPullRequestCountsService(project.id);
+      if (counts) {
+        setOpenPullRequests(counts.open);
+        setClosedPullRequests(counts.closed);
+      }
+    };
+    fetchPullRequestCounts();
+  }, [project.id]);
+
   const loadMorePullRequests = async (page: number, pageSize: number) => {
     const metaData = {
       currentPage: page,
@@ -47,10 +61,6 @@ const ProjectCodeTab: React.FC<{ project: ProjectDetailItem }> = ({
 
     try {
       const { data, metadata } = await getProjectPullRequestsService(metaData);
-      if (activeTab === PullRequestStatus.OPEN)
-        setOpenPullRequests(metadata.totalRecords);
-      if (activeTab === PullRequestStatus.CLOSED)
-        setClosedPullRequests(metadata.totalRecords);
       return {
         data,
         metadata,
