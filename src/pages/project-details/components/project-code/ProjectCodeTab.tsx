@@ -30,7 +30,7 @@ const ProjectCodeTab: React.FC<{ project: ProjectDetailItem }> = ({
   // const [applyFilter, setApplyFilter] = useState(false);
   const [openPullRequests, setOpenPullRequests] = useState(0);
   const [closedPullRequests, setClosedPullRequests] = useState(0);
-  const [reset, setReset] = useState(false);
+  const [reset, setReset] = useState(true);
 
   useEffect(() => {
     setReset((prev) => !prev);

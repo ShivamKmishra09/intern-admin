@@ -10,6 +10,7 @@ import {
   resetPasswordService,
   verifyPasswordResetOtpService,
 } from "@/services/auth-service";
+import routes from "@/routes";
 
 const ForgotPassword = () => {
   const navigate = useNavigate();
@@ -28,9 +29,11 @@ const ForgotPassword = () => {
       const response = await requestPasswordResetService(email);
       setIsOtpSent(true);
       showToastMessage(ToastType.SUCCESS, response?.data.message);
-    } catch (error) {
-      console.error("Error sending OTP:", error);
-      showToastMessage(ToastType.ERROR, "Error sending OTP");
+    } catch (error: unknown) {
+      showToastMessage(
+        ToastType.ERROR,
+        error instanceof Error ? error.message : "Error sending OTP"
+      );
     } finally {
       setIsOtpSending(false);
     }
@@ -42,9 +45,11 @@ const ForgotPassword = () => {
       const response = await verifyPasswordResetOtpService(email, otp);
       showToastMessage(ToastType.SUCCESS, response?.data.message);
       setisOtpVerified(true);
-    } catch (error) {
-      console.error("OTP verification error:", error);
-      showToastMessage(ToastType.ERROR, "Error verifying OTP");
+    } catch (error: unknown) {
+      showToastMessage(
+        ToastType.ERROR,
+        error instanceof Error ? error.message : "Error verifying OTP"
+      );
     } finally {
       setIsVerifying(false);
     }
@@ -55,16 +60,18 @@ const ForgotPassword = () => {
     try {
       const response = await requestPasswordResetService(email);
       showToastMessage(ToastType.SUCCESS, response?.data.message);
-    } catch (error) {
-      console.error("OTP resend error:", error);
-      showToastMessage(ToastType.ERROR, "Error resending OTP");
+    } catch (error: unknown) {
+      showToastMessage(
+        ToastType.ERROR,
+        error instanceof Error ? error.message : "Error resending OTP"
+      );
     } finally {
       setIsResending(false);
     }
   };
 
   const handleBackToSignin = () => {
-    navigate("/signin");
+    navigate(routes.signin.path);
   };
 
   const onResetPassword = async (password: string) => {
@@ -78,10 +85,12 @@ const ForgotPassword = () => {
       setEmail("");
       setIsVerifying(false);
       // Redirect to signin page after successful password reset
-      navigate("/signin");
-    } catch (error) {
-      console.error("Password reset error:", error);
-      showToastMessage(ToastType.ERROR, "Error resetting password");
+      navigate(routes.signin.path);
+    } catch (error: unknown) {
+      showToastMessage(
+        ToastType.ERROR,
+        error instanceof Error ? error.message : "Error resetting password"
+      );
     } finally {
       setIsSubmitting(false);
     }

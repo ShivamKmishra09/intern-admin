@@ -28,7 +28,7 @@ const MeetingsList: React.FC<ProjectMeetingsProps> = ({ project }) => {
   const [searchTerm, setSearchTerm] = useState("");
   // const [meetingType, setMeetingType] = useState("All"); // Commented out as per prompt
   const [meetingCount, setMeetingCount] = useState(0);
-  const [reset, setReset] = useState(false);
+  const [reset, setReset] = useState(true);
 
   // Reset pagination when search changes
   useEffect(() => {

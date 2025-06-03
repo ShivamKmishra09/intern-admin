@@ -30,10 +30,12 @@ const Signin = () => {
       setEmail(data.email);
       setPassword(data.password);
       const response = await signInService(data.email, data.password);
-      showToastMessage(ToastType.SUCCESS, response?.data.message);
+      showToastMessage(
+        ToastType.SUCCESS,
+        response?.data.message || "Otp sent to your email"
+      );
       setStep("otp");
     } catch (error: unknown) {
-      // console.error(error);
       showToastMessage(
         ToastType.ERROR,
         error instanceof Error
@@ -51,14 +53,18 @@ const Signin = () => {
       // Handle OTP verification logic here
 
       const response = await verifySignInOtpService(email, otp);
-      showToastMessage(ToastType.SUCCESS, response?.data.message);
+      showToastMessage(
+        ToastType.SUCCESS,
+        response?.data.message || "Signin successful"
+      );
       setIsSubmitting(false);
       navigate(routes.dashboard.path);
     } catch (error) {
-      console.error("OTP verification error:", error);
       showToastMessage(
         ToastType.ERROR,
-        "OTP verification failed. Please try again."
+        error instanceof Error
+          ? error.message
+          : "OTP verification failed. Please try again."
       );
     } finally {
       setIsSubmitting(false);
@@ -70,9 +76,17 @@ const Signin = () => {
       // Handle OTP resend logic here
 
       const response = await signInService(email, password);
-      showToastMessage(ToastType.SUCCESS, response?.data.message);
+      showToastMessage(
+        ToastType.SUCCESS,
+        response?.data.message || "Otp resent to your email"
+      );
     } catch (error) {
-      console.error("OTP resend error:", error);
+      showToastMessage(
+        ToastType.ERROR,
+        error instanceof Error
+          ? error.message
+          : "OTP resend failed. Please try again."
+      );
     }
   };
 
