@@ -62,8 +62,8 @@ function PaginatedList<T>({
     useState<PaginationMetadata>(DEFAULT_METADATA);
   const [data, setData] = useState<T[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [loadData, setLoadData] = useState(true);
   const containerRef = useRef<HTMLDivElement>(null);
+  const resetRef = useRef<boolean | undefined>(undefined);
 
   /**
    * Fetches the next page of data if available and not already loading
@@ -112,23 +112,14 @@ function PaginatedList<T>({
     return () => window.removeEventListener("scroll", handleScroll);
   }, [handleScroll]);
 
-  // Handle reset - when reset prop changes, we reset state and trigger a fresh data load
-  // This Hook is called in case we clear the search bar etc
+  // Handle initial load and reset in a single effect
   useEffect(() => {
-    setData([]);
-    setMetadata({
-      currentPage: 0,
-      pageSize,
-      totalRecords: 0,
-      hasNextPage: true,
-    });
-    setLoadData(true);
-  }, [reset, pageSize]);
+    const shouldLoad =
+      resetRef.current === undefined || resetRef.current !== reset;
 
-  // Intial data Loading
-  useEffect(() => {
-    if (loadData) {
-      setLoadData(false);
+    if (shouldLoad) {
+      resetRef.current = reset;
+
       const loadInitialData = async () => {
         setIsLoading(true);
         try {
@@ -142,9 +133,18 @@ function PaginatedList<T>({
           setIsLoading(false);
         }
       };
+
+      // Handling Initial Data Fetch
+      setData([]);
+      setMetadata({
+        currentPage: 0,
+        pageSize,
+        totalRecords: 0,
+        hasNextPage: true,
+      });
       loadInitialData();
     }
-  }, [loadData, loadMore, pageSize]);
+  }, [reset, pageSize, loadMore]);
 
   return (
     <div ref={containerRef} className={cn("overflow-y-auto", className)}>

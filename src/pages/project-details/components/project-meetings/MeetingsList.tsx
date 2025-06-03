@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Card,
   CardContent,
@@ -28,10 +28,15 @@ const MeetingsList: React.FC<ProjectMeetingsProps> = ({ project }) => {
   const [searchTerm, setSearchTerm] = useState("");
   // const [meetingType, setMeetingType] = useState("All"); // Commented out as per prompt
   const [meetingCount, setMeetingCount] = useState(0);
-  const [reset, setReset] = useState(true);
+  const [reset, setReset] = useState(false);
+  const initialLoad = useRef(true);
 
   // Reset pagination when search changes
   useEffect(() => {
+    if (initialLoad.current) {
+      initialLoad.current = false;
+      return;
+    }
     setReset((prev) => !prev);
   }, [searchTerm]);
 
