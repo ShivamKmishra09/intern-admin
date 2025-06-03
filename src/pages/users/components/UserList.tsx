@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import PaginatedList from "@/components/common/lists/PaginatedList";
 import UserCard from "./UserCard";
+import UserCardSkeleton from "./UserCardSkeleton";
 import { getAllUsersService } from "@/services/user-service";
 import { User } from "@/constraints/types/user-types";
 import { ToastType } from "@/constraints/enums/core-enums";
@@ -74,6 +75,14 @@ const UserList: React.FC<UserListProps> = ({
     [searchTerm, selectedRoles, selectedStatus, sortBy]
   );
 
+  const loader = (
+    <div className="space-y-4">
+      {[...Array(2)].map((_, idx) => (
+        <UserCardSkeleton key={idx} />
+      ))}
+    </div>
+  );
+
   return (
     <PaginatedList
       reset={reset}
@@ -90,7 +99,7 @@ const UserList: React.FC<UserListProps> = ({
       loadMore={loadMoreUsers}
       pageSize={10}
       className="space-y-4"
-      loaderClassName="col-span-full w-full flex items-center justify-center py-8"
+      loader={loader}
     />
   );
 };
