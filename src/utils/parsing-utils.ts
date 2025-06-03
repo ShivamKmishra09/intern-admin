@@ -26,6 +26,7 @@ import {
   ProjectListItem,
 } from "@/constraints/types/project-types";
 import { TalentEvaluationStatus } from "@/constraints/enums/tpm-enums";
+import { ProjectPullRequestCounts } from "@/constraints/types/project-details-types";
 // Removed unused import of 'last' from lodash
 
 /**
@@ -737,5 +738,14 @@ export const parseAvatarPresignedUrl = (response: any): AvatarPresignedUrl => {
   return {
     uploadUrl: response.upload_url,
     fileKey: response.file_key,
+  };
+};
+
+export const parseProjectPullRequestCounts = (
+  response: any
+): ProjectPullRequestCounts => {
+  return {
+    open: response.open_count,
+    closed: response.closed_count,
   };
 };

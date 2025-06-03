@@ -21,6 +21,7 @@ import {
   parseProject,
   parseProjectTeam,
   parsePullRequests,
+  parseProjectPullRequestCounts,
 } from "@/utils/parsing-utils";
 
 /**
@@ -338,5 +339,24 @@ export const getProjectPullRequestsService = async (
         hasNextPage: false,
       },
     };
+  }
+};
+
+export const getProjectPullRequestCountsService = async (projectId: string) => {
+  const config = { withCredentials: true };
+  try {
+    const response = await axios.get(
+      routes.flexAdmin.project.getPullRequestCounts.replace(
+        ":projectId",
+        projectId
+      ),
+      config
+    );
+    return parseProjectPullRequestCounts(response.data.data[0]);
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while fetching PR counts"
+    );
   }
 };

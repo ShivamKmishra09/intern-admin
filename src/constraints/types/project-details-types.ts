@@ -29,3 +29,8 @@ export type ProjectMeetingMeta = {
   pageSize?: number;
   searchQuery?: string;
 };
+
+export type ProjectPullRequestCounts = {
+  open: number;
+  closed: number;
+};

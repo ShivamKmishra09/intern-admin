@@ -20,6 +20,7 @@ export const fetchProjectDetailsAction = async (
   projectId: string
 ): Promise<void> => {
   set({ isLoading: true });
+  set({ project: undefined });
   try {
     const project = await getprojectDetailService(projectId);
     set({ isLoading: false, project });
