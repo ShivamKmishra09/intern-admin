@@ -150,7 +150,6 @@ const ProjectOverviewTab: React.FC<{ project: ProjectDetailItem }> = (
                                 label={`Milestone ${project.completedMilestone} of ${project.totalMilestones}`}
                                 type="invitation-sent"
                               />
-                              {/* Milestone {project.completedMilestone} of{" "} */}
                             </TooltipTrigger>
                             <TooltipContent>
                               <p>Current milestone progress</p>
