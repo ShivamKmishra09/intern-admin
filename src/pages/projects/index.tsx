@@ -3,7 +3,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useCoreStore } from "@/stores/core-store";
 import SearchAndFilterBar from "./components/SearchAndFilterBar";
 import ProjectList from "./components/ProjectList";
-
 // Main Projects Page Component
 const ProjectsPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState("");

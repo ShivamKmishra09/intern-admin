@@ -30,16 +30,12 @@ const Signin = () => {
       setEmail(data.email);
       setPassword(data.password);
       const response = await signInService(data.email, data.password);
-      if (response && response.status === 200) {
-        showToastMessage(
-          ToastType.SUCCESS,
-          response?.data.message || "OTP sent to your email"
-        );
-        setStep("otp");
-      }
-      // Move to OTP step
+      showToastMessage(
+        ToastType.SUCCESS,
+        response?.data.message || "Otp sent to your email"
+      );
+      setStep("otp");
     } catch (error: unknown) {
-      // console.error(error);
       showToastMessage(
         ToastType.ERROR,
         error instanceof Error
@@ -57,24 +53,18 @@ const Signin = () => {
       // Handle OTP verification logic here
 
       const response = await verifySignInOtpService(email, otp);
-      if (response && response.status === 200) {
-        showToastMessage(
-          ToastType.SUCCESS,
-          response.data.message || "OTP verified successfully"
-        );
-        setIsSubmitting(false);
-        navigate(routes.dashboard.path);
-      } else {
-        showToastMessage(
-          ToastType.ERROR,
-          response?.data.message || "OTP verification failed"
-        );
-      }
+      showToastMessage(
+        ToastType.SUCCESS,
+        response?.data.message || "Signin successful"
+      );
+      setIsSubmitting(false);
+      navigate(routes.dashboard.path);
     } catch (error) {
-      console.error("OTP verification error:", error);
       showToastMessage(
         ToastType.ERROR,
-        "OTP verification failed. Please try again."
+        error instanceof Error
+          ? error.message
+          : "OTP verification failed. Please try again."
       );
     } finally {
       setIsSubmitting(false);
@@ -82,23 +72,21 @@ const Signin = () => {
   };
 
   const resendOtp = async () => {
-    setIsSubmitting(true);
     try {
       // Handle OTP resend logic here
 
       const response = await signInService(email, password);
-      if (response && response.status === 200) {
-        showToastMessage(ToastType.SUCCESS, response.data.message);
-      } else {
-        showToastMessage(
-          ToastType.ERROR,
-          response?.data.message || "OTP resend failed"
-        );
-      }
+      showToastMessage(
+        ToastType.SUCCESS,
+        response?.data.message || "Otp resent to your email"
+      );
     } catch (error) {
-      console.error("OTP resend error:", error);
-    } finally {
-      setIsSubmitting(false);
+      showToastMessage(
+        ToastType.ERROR,
+        error instanceof Error
+          ? error.message
+          : "OTP resend failed. Please try again."
+      );
     }
   };
 

@@ -135,7 +135,7 @@ export interface Milestone {
   completedMembers: Array<{
     id: string;
     name: string;
-    completedAt: string;
+    completedAt: number;
   }>;
   pendingMembers: Array<{
     id: string;
@@ -155,7 +155,7 @@ export interface MilestoneSubmission {
   isDeleted?: boolean;
   userId?: string;
   submittedBy: string;
-  submittedAt: string;
+  submittedAt: number;
   submittedByName: string;
   externalUrl?: string;
 }
@@ -277,6 +277,7 @@ export interface PullRequestTabContentProps {
     page: number,
     pageSize: number
   ) => Promise<ParsedPaginatedData<PullRequest>>;
+  loader: React.ReactNode;
 }
 
 export interface ProjectMeetingsProps {

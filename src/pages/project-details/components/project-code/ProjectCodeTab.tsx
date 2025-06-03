@@ -17,6 +17,7 @@ import PullRequestTabContent from "./PullRequestTabContent";
 import { getProjectPullRequestsService } from "@/services/project-service";
 import { PullRequestStatus, ToastType } from "@/constraints/enums/core-enums";
 import { showToastMessage } from "@/utils/core-utils";
+import PullRequestLoader from "./PullRequestLoader";
 
 const ProjectCodeTab: React.FC<{ project: ProjectDetailItem }> = ({
   project,
@@ -29,10 +30,10 @@ const ProjectCodeTab: React.FC<{ project: ProjectDetailItem }> = ({
   // const [applyFilter, setApplyFilter] = useState(false);
   const [openPullRequests, setOpenPullRequests] = useState(0);
   const [closedPullRequests, setClosedPullRequests] = useState(0);
-  const [reset, setReset] = useState(false);
+  const [reset, setReset] = useState(true);
 
   useEffect(() => {
-    setReset(true);
+    setReset((prev) => !prev);
   }, [searchTerm]);
 
   const loadMorePullRequests = async (page: number, pageSize: number) => {
@@ -50,7 +51,6 @@ const ProjectCodeTab: React.FC<{ project: ProjectDetailItem }> = ({
         setOpenPullRequests(metadata.totalRecords);
       if (activeTab === PullRequestStatus.CLOSED)
         setClosedPullRequests(metadata.totalRecords);
-      if (reset) setReset(false);
       return {
         data,
         metadata,
@@ -76,6 +76,13 @@ const ProjectCodeTab: React.FC<{ project: ProjectDetailItem }> = ({
   //   setFilterAuthor(null);
   // };
 
+  const loader = (
+    <div className="flex flex-col gap-2">
+      {[...Array(2)].map((_, idx) => (
+        <PullRequestLoader key={idx} />
+      ))}
+    </div>
+  );
   return (
     <div className="space-y-6">
       {/* <GitHubAnalytics
@@ -150,6 +157,7 @@ const ProjectCodeTab: React.FC<{ project: ProjectDetailItem }> = ({
               <PullRequestTabContent
                 loadMore={loadMorePullRequests}
                 reset={reset}
+                loader={loader}
                 // clearFilters={clearFilters}
               />
             </TabsContent>
@@ -158,6 +166,7 @@ const ProjectCodeTab: React.FC<{ project: ProjectDetailItem }> = ({
               <PullRequestTabContent
                 loadMore={loadMorePullRequests}
                 reset={reset}
+                loader={loader}
                 // clearFilters={clearFilters}
               />
             </TabsContent>

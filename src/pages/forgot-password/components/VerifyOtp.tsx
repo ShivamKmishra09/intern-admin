@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { TrumioLogo, TrumioName } from "@trumio/trumio-design-system";
+import classNames from "classnames";
 
 interface VerifyOtpProps {
   onSubmit: (otp: string) => Promise<void>;
@@ -147,11 +148,13 @@ const VerifyOtp: React.FC<VerifyOtpProps> = ({
       </div>
 
       <div className="flex justify-center mt-2">
-        Didn't receive code?{" "}
+        Didn't receive code?
         <Typography
           size="14"
           variant="regular"
-          className="text-primary cursor-pointer"
+          className={classNames("text-primary cursor-pointer ml-2", {
+            "opacity-50 cursor-not-allowed": isResending,
+          })}
           onClick={onResendOtp}
           disabled={isResending}
         >

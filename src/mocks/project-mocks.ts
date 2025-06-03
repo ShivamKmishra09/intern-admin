@@ -68,27 +68,27 @@ const staticMilestones: Record<string, Milestone[]> = {
         {
           id: "proj-1-team-1",
           name: "Sarah Johnson",
-          completedAt: "2025-03-31T00:00:00.000Z",
+          completedAt: 1750291200000,
         },
         {
           id: "proj-1-team-2",
           name: "Michael Chen",
-          completedAt: "2025-03-30T00:00:00.000Z",
+          completedAt: 1750291200000,
         },
         {
           id: "proj-1-team-3",
           name: "Priya Patel",
-          completedAt: "2025-03-29T00:00:00.000Z",
+          completedAt: 1750291200000,
         },
         {
           id: "proj-1-team-4",
           name: "David Rodriguez",
-          completedAt: "2025-04-01T00:00:00.000Z",
+          completedAt: 1750291200000,
         },
         {
           id: "proj-1-team-5",
           name: "Emily Wilson",
-          completedAt: "2025-03-28T00:00:00.000Z",
+          completedAt: 1750291200000,
         },
       ],
       pendingMembers: [],
@@ -118,27 +118,27 @@ const staticMilestones: Record<string, Milestone[]> = {
         {
           id: "proj-1-team-1",
           name: "Sarah Johnson",
-          completedAt: "2025-04-25T00:00:00.000Z",
+          completedAt: 1750291200000,
         },
         {
           id: "proj-1-team-2",
           name: "Michael Chen",
-          completedAt: "2025-04-26T00:00:00.000Z",
+          completedAt: 1750291200000,
         },
         {
           id: "proj-1-team-3",
           name: "Priya Patel",
-          completedAt: "2025-04-27T00:00:00.000Z",
+          completedAt: 1750291200000,
         },
         {
           id: "proj-1-team-4",
           name: "David Rodriguez",
-          completedAt: "2025-04-24T00:00:00.000Z",
+          completedAt: 1750291200000,
         },
         {
           id: "proj-1-team-5",
           name: "Emily Wilson",
-          completedAt: "2025-04-23T00:00:00.000Z",
+          completedAt: 1750291200000,
         },
       ],
       pendingMembers: [],
@@ -178,12 +178,12 @@ const staticMilestones: Record<string, Milestone[]> = {
         {
           id: "proj-1-team-2",
           name: "Michael Chen",
-          completedAt: "2025-05-05T00:00:00.000Z",
+          completedAt: 1750291200000,
         },
         {
           id: "proj-1-team-4",
           name: "David Rodriguez",
-          completedAt: "2025-05-06T00:00:00.000Z",
+          completedAt: 1750291200000,
         },
       ],
       pendingMembers: [
@@ -236,7 +236,7 @@ const staticMilestones: Record<string, Milestone[]> = {
         {
           id: "proj-1-team-5",
           name: "Emily Wilson",
-          completedAt: "2025-05-20T00:00:00.000Z",
+          completedAt: 1750291200000,
         },
       ],
       pendingMembers: [

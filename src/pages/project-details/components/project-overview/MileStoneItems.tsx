@@ -28,6 +28,8 @@ import {
 } from "@/components/ui/tooltip";
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
 import { MilestoneStatus } from "@/constraints/enums/core-enums";
+import { formatEpochToHumanReadable } from "@/utils/date-utils";
+import { convertToClickableUrl } from "@/utils/miscellaneous-utils";
 
 const statusMap: { [key in MilestoneStatus]: string } = {
   [MilestoneStatus.COMPLETED]: "Completed",
@@ -248,17 +250,13 @@ const MilestoneItem: React.FC<{
                       <Tooltip>
                         <TooltipTrigger asChild>
                           <span className="text-[10px] text-gray-500">
-                            {new Date(
-                              member.completedAt || ""
-                            ).toLocaleDateString()}
+                            {formatEpochToHumanReadable(member.completedAt)}
                           </span>
                         </TooltipTrigger>
                         <TooltipContent>
                           <p>
                             Completed on{" "}
-                            {new Date(
-                              member.completedAt || ""
-                            ).toLocaleDateString()}
+                            {formatEpochToHumanReadable(member.completedAt)}
                           </p>
                         </TooltipContent>
                       </Tooltip>
@@ -298,7 +296,7 @@ const MilestoneItem: React.FC<{
       )}
 
       {showSubmissions && (
-        <div className="mt-4 p-4 bg-white rounded-lg border border-gray-100 animate-fadeIn">
+        <div className="mt-4 p-4 bg-white rounded-lg animate-fadeIn">
           <h4 className="text-sm font-medium mb-3 flex items-center">
             <FileCheck size={16} className="mr-2 text-gray-600" />
             Milestone Submissions ({submissions.length})
@@ -309,19 +307,12 @@ const MilestoneItem: React.FC<{
               {submissions.map((submission, idx) => (
                 <div
                   key={idx}
-                  className="p-3 bg-white border rounded-md hover:shadow-sm transition-shadow"
+                  className="p-3 bg-white rounded-md hover:shadow-sm transition-shadow"
                 >
                   <div className="flex justify-between items-start">
-                    {/* <h5 className="font-medium text-sm">{submission.title}</h5> */}
                     <Badge variant="outline" className="text-xs">
                       <Calendar size={12} className="mr-1" />
-                      {new Date(submission.submittedAt).toLocaleDateString(
-                        undefined,
-                        {
-                          month: "short",
-                          day: "numeric",
-                        }
-                      )}
+                      {formatEpochToHumanReadable(submission.submittedAt)}
                     </Badge>
                   </div>
 
@@ -363,7 +354,7 @@ const MilestoneItem: React.FC<{
                               asChild
                             >
                               <a
-                                href={submission.pdfUrl}
+                                href={convertToClickableUrl(submission.pdfUrl)}
                                 target="_blank"
                                 rel="noopener noreferrer"
                               >
@@ -389,7 +380,10 @@ const MilestoneItem: React.FC<{
                               className="text-xs"
                               asChild
                             >
-                              <a href={submission.pdfUrl} download>
+                              <a
+                                href={convertToClickableUrl(submission.pdfUrl)}
+                                download
+                              >
                                 <Download size={14} className="mr-1" />
                                 Download
                               </a>
@@ -413,7 +407,9 @@ const MilestoneItem: React.FC<{
                               asChild
                             >
                               <a
-                                href={submission.externalUrl}
+                                href={convertToClickableUrl(
+                                  submission.externalUrl
+                                )}
                                 target="_blank"
                                 rel="noopener noreferrer"
                               >
@@ -433,7 +429,7 @@ const MilestoneItem: React.FC<{
               ))}
             </div>
           ) : (
-            <div className="text-center py-6 bg-white rounded-md border">
+            <div className="text-center py-6 bg-white rounded-md">
               <FileText size={24} className="mx-auto mb-2 text-gray-300" />
               <p className="text-sm text-gray-500">No submissions yet</p>
             </div>

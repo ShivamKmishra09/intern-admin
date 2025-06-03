@@ -6,13 +6,13 @@ const ProjectDetailsLoader = () => {
     <div className="min-h-screen bg-gray-50">
       <div className="container mx-auto px-4 py-6">
         {/* Top bar: Back button and project name/id */}
-        <div className="flex items-center mb-6 gap-4">
-          <Skeleton.Box className="h-8 w-40 rounded" />{" "}
+        <div className="flex flex-col items-start mb-6 gap-4">
+          <Skeleton.Box className="h-8 w-40 rounded" />
           {/* Back to Projects button skeleton */}
           <div>
-            <Skeleton.Paragraph className="h-8 w-64 rounded mb-2" />{" "}
+            <Skeleton.Box className="h-8 w-64 rounded mb-2" />{" "}
             {/* Project name skeleton */}
-            <Skeleton.Paragraph className="h-5 w-40 rounded" />{" "}
+            <Skeleton.Box className="h-5 w-40 rounded" />{" "}
             {/* Project ID skeleton */}
           </div>
         </div>
