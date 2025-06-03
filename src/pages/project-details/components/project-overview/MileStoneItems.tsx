@@ -15,8 +15,6 @@ import {
   FileText,
   Eye,
   EyeOff,
-  ChevronDown,
-  Link,
   Download,
 } from "lucide-react";
 import { Milestone } from "@/constraints/types/project-types";
@@ -30,6 +28,8 @@ import GenericAvatar from "@/components/common/avatars/GenericAvatar";
 import { MilestoneStatus } from "@/constraints/enums/core-enums";
 import { formatEpochToHumanReadable } from "@/utils/date-utils";
 import { convertToClickableUrl } from "@/utils/miscellaneous-utils";
+import SecondaryButton from "@/components/common/buttons/SecondaryButton";
+import { ExternalLink } from "react-feather";
 
 const statusMap: { [key in MilestoneStatus]: string } = {
   [MilestoneStatus.COMPLETED]: "Completed",
@@ -119,41 +119,43 @@ const MilestoneItem: React.FC<{
           <p className="text-sm text-gray-500">{milestone.description}</p>
         </div>
         <div className="flex flex-col items-end gap-2">
-          <Badge
-            variant={
-              milestone.status === MilestoneStatus.COMPLETED
-                ? "secondary"
-                : milestone.status === MilestoneStatus.IN_PROGRESS
-                  ? "default"
-                  : milestone.status === MilestoneStatus.IN_REVIEW
+          {milestone.status !== MilestoneStatus.CREATED && (
+            <Badge
+              variant={
+                milestone.status === MilestoneStatus.COMPLETED
+                  ? "secondary"
+                  : milestone.status === MilestoneStatus.IN_PROGRESS
                     ? "default"
-                    : "outline"
-            }
-            className={`text-sm px-3 py-1 ${
-              milestone.status === MilestoneStatus.COMPLETED
-                ? "bg-success text-white"
-                : milestone.status === MilestoneStatus.IN_PROGRESS
-                  ? "bg-orange-500 text-white"
-                  : milestone.status === MilestoneStatus.IN_REVIEW
-                    ? "bg-primary text-white"
-                    : ""
-            }`}
-          >
-            {milestone.status === MilestoneStatus.COMPLETED && (
-              <CheckCircle size={14} className="mr-1" />
-            )}
-            {milestone.status === MilestoneStatus.IN_PROGRESS && (
-              <Clock size={14} className="mr-1" />
-            )}
-            {milestone.status === MilestoneStatus.IN_REVIEW && (
-              <Eye size={14} className="mr-1" />
-            )}
-            {milestone.status === MilestoneStatus.NOT_STARTED && (
-              <AlertCircle size={14} className="mr-1" />
-            )}
-            {statusMap[milestone.status]}
-          </Badge>
-          <span className="text-xs text-gray-500 flex items-center">
+                    : milestone.status === MilestoneStatus.IN_REVIEW
+                      ? "default"
+                      : "outline"
+              }
+              className={`text-sm px-3 py-1 ${
+                milestone.status === MilestoneStatus.COMPLETED
+                  ? "bg-success text-white"
+                  : milestone.status === MilestoneStatus.IN_PROGRESS
+                    ? "bg-orange-500 text-white"
+                    : milestone.status === MilestoneStatus.IN_REVIEW
+                      ? "bg-primary text-white"
+                      : ""
+              }`}
+            >
+              {milestone.status === MilestoneStatus.COMPLETED && (
+                <CheckCircle size={14} className="mr-1" />
+              )}
+              {milestone.status === MilestoneStatus.IN_PROGRESS && (
+                <Clock size={14} className="mr-1" />
+              )}
+              {milestone.status === MilestoneStatus.IN_REVIEW && (
+                <Eye size={14} className="mr-1" />
+              )}
+              {milestone.status === MilestoneStatus.NOT_STARTED && (
+                <AlertCircle size={14} className="mr-1" />
+              )}
+              {statusMap[milestone.status]}
+            </Badge>
+          )}
+          <span className="text-xs text-gray-500 flex items-center whitespace-nowrap">
             <Calendar size={12} className="mr-1" />
             Due: {formattedDueDate}
           </span>
@@ -169,7 +171,7 @@ const MilestoneItem: React.FC<{
           <span
             className={`font-medium ${
               completionPercentage === 100
-                ? "text-success"
+                ? "text-primary"
                 : completionPercentage > 50
                   ? "text-amber-600"
                   : ""
@@ -227,7 +229,7 @@ const MilestoneItem: React.FC<{
         <div className="mt-4 p-4 bg-white rounded-lg border border-gray-100 animate-fadeIn">
           <h4 className="text-sm font-medium mb-3 flex items-center">
             <Users size={16} className="mr-2 text-gray-600" />
-            Team Member Status
+            Submission Status
           </h4>
 
           {completedMembers.length > 0 && (
@@ -303,46 +305,39 @@ const MilestoneItem: React.FC<{
           </h4>
 
           {submissions.length > 0 ? (
-            <div className="space-y-3">
+            <div className="flex flex-col gap-3">
               {submissions.map((submission, idx) => (
                 <div
                   key={idx}
-                  className="p-3 bg-white rounded-md hover:shadow-sm transition-shadow"
+                  className="p-3 bg-white rounded-md shadow-card border-grey-border"
                 >
                   <div className="flex justify-between items-start">
-                    <Badge variant="outline" className="text-xs">
-                      <Calendar size={12} className="mr-1" />
+                    <Badge
+                      variant="outline"
+                      className="text-xs border-none bg-gray-50"
+                    >
+                      <Calendar size={12} className="mr-1 text-gray-600" />
                       {formatEpochToHumanReadable(submission.submittedAt)}
                     </Badge>
                   </div>
 
-                  <p className="text-xs text-gray-500 mt-1 flex items-center">
+                  <p className="text-xs text-gray-600 mt-2 flex items-center">
                     <GenericAvatar
                       name={submission.submittedByName}
                       size="xs"
                     />
-                    <span className="ml-1">
+                    <span className="ml-1 font-medium">
                       Submitted by {submission.submittedByName}
                     </span>
                   </p>
 
                   {submission.description && (
-                    <div className="text-sm mt-2 text-gray-700 bg-gray-50 p-2 rounded-md">
+                    <div className="text-sm mt-3 text-gray-700 bg-gray-50 p-3 rounded-md border border-gray-100">
                       <p className="line-clamp-2">{submission.description}</p>
-                      {submission.description.length > 120 && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-xs mt-1 h-6 px-2"
-                        >
-                          <ChevronDown size={12} className="mr-1" />
-                          Show more
-                        </Button>
-                      )}
                     </div>
                   )}
 
-                  <div className="flex gap-2 mt-3">
+                  <div className="flex gap-2 mt-4">
                     {submission.pdfUrl && (
                       <TooltipProvider>
                         <Tooltip>
@@ -350,7 +345,7 @@ const MilestoneItem: React.FC<{
                             <Button
                               size="sm"
                               variant="outline"
-                              className="text-xs"
+                              className="text-xs hover:bg-gray-50 transition-colors"
                               asChild
                             >
                               <a
@@ -374,20 +369,16 @@ const MilestoneItem: React.FC<{
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              className="text-xs"
-                              asChild
-                            >
+                            <SecondaryButton>
                               <a
                                 href={convertToClickableUrl(submission.pdfUrl)}
                                 download
+                                className="text-xs flex gap-x-1 items-center"
                               >
-                                <Download size={14} className="mr-1" />
                                 Download
+                                <Download size={14} />
                               </a>
-                            </Button>
+                            </SecondaryButton>
                           </TooltipTrigger>
                           <TooltipContent>
                             <p>Download PDF file</p>
@@ -400,23 +391,19 @@ const MilestoneItem: React.FC<{
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="text-xs"
-                              asChild
-                            >
+                            <SecondaryButton>
                               <a
                                 href={convertToClickableUrl(
                                   submission.externalUrl
                                 )}
+                                className="text-xs flex gap-x-2 items-center"
                                 target="_blank"
                                 rel="noopener noreferrer"
                               >
-                                <Link size={14} className="mr-1" />
                                 External Link
+                                <ExternalLink size={14} />
                               </a>
-                            </Button>
+                            </SecondaryButton>
                           </TooltipTrigger>
                           <TooltipContent>
                             <p>Open external resource</p>
@@ -429,9 +416,11 @@ const MilestoneItem: React.FC<{
               ))}
             </div>
           ) : (
-            <div className="text-center py-6 bg-white rounded-md">
-              <FileText size={24} className="mx-auto mb-2 text-gray-300" />
-              <p className="text-sm text-gray-500">No submissions yet</p>
+            <div className="text-center py-8 bg-white rounded-md border border-gray-100">
+              <FileText size={28} className="mx-auto mb-3 text-gray-300" />
+              <p className="text-sm text-gray-500 font-medium">
+                No submissions yet
+              </p>
             </div>
           )}
         </div>
