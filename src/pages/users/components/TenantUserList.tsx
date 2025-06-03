@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import PaginatedList from "@/components/common/lists/PaginatedList";
 import TenantUserCard from "./TenantUserCard";
 import { getTenantUsersService } from "@/services/user-service";
@@ -21,9 +21,14 @@ const TenantUserList: React.FC<TenantUserListProps> = ({
   sortBy,
   formatDate,
 }) => {
-  const [reset, setReset] = useState(true);
+  const [reset, setReset] = useState(false);
+  const loadData = useRef(true);
 
   useEffect(() => {
+    if (loadData.current) {
+      loadData.current = false;
+      return;
+    }
     setReset((prev) => !prev);
   }, [searchTerm, selectedRoles, selectedAccountStatus, sortBy]);
 
@@ -38,7 +43,6 @@ const TenantUserList: React.FC<TenantUserListProps> = ({
           selectedAccountStatus || undefined,
           sortBy || undefined
         );
-
         return result;
       } catch (error) {
         showToastMessage(

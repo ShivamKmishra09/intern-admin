@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import PaginatedList from "@/components/common/lists/PaginatedList";
 import ProjectCard from "./ProjectCard";
 import { getProjectListService } from "@/services/project-service";
@@ -14,8 +14,14 @@ const ProjectList: React.FC<{
   statusFilter,
   // updatedAtSort,
 }) => {
-  const [reset, setReset] = useState(true);
+  const [reset, setReset] = useState(false);
+  const initialLoad = useRef(true);
+
   useEffect(() => {
+    if (initialLoad.current) {
+      initialLoad.current = false;
+      return;
+    }
     setReset((prev) => !prev);
   }, [searchQuery, statusFilter]);
 

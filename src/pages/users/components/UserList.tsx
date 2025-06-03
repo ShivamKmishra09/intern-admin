@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import PaginatedList from "@/components/common/lists/PaginatedList";
 import UserCard from "./UserCard";
 import { getAllUsersService } from "@/services/user-service";
@@ -27,9 +27,14 @@ const UserList: React.FC<UserListProps> = ({
   onDeleteUser,
   formatDate,
 }) => {
-  const [reset, setReset] = useState(true);
+  const [reset, setReset] = useState(false);
+  const initialLoad = useRef(true);
 
   useEffect(() => {
+    if (initialLoad.current) {
+      initialLoad.current = false;
+      return;
+    }
     setReset((prev) => !prev);
   }, [searchTerm, selectedRoles, selectedStatus, sortBy]);
 
