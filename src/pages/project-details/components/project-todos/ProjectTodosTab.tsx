@@ -208,7 +208,7 @@ const ProjectTodosTab: React.FC<{ project: ProjectDetailItem }> = ({
     updateProjectTodo({
       todoId: id,
       isChecked: !isChecked,
-      milestoneId: milestoneId,
+      milestoneId: milestoneId ?? undefined,
       projectId: project.id,
     });
   };
