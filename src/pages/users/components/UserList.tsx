@@ -83,6 +83,7 @@ const UserList: React.FC<UserListProps> = ({
       loadMore={loadMoreUsers}
       pageSize={10}
       className="space-y-4"
+      loaderClassName="col-span-full w-full flex items-center justify-center py-8"
     />
   );
 };
