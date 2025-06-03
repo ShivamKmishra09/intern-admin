@@ -122,14 +122,13 @@ const ProjectCodeTab: React.FC<{ project: ProjectDetailItem }> = ({
             }
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-              <TabsList className="w-full sm:w-auto grid grid-cols-2 gap-2">
+              <TabsList className="w-full sm:w-auto flex gap-2">
                 <TabsTrigger
                   value="open"
-                  className="flex items-center justify-center gap-2 cursor-pointer"
-                  data-state={activeTab === "open" ? "active" : "inactive"}
+                  className="cursor-pointer flex items-center gap-2 px-4 py-2 rounded-md transition-all duration-200 hover:bg-green-50 data-[state=active]:bg-green-50 data-[state=active]:text-green-700"
                 >
-                  <GitBranch size={14} className="text-green-600" />
-                  Open PullRequests
+                  <GitBranch size={16} className="text-green-600" />
+                  Open
                   <Badge
                     variant="secondary"
                     className="ml-1 bg-green-100 text-green-800 font-medium"
@@ -139,11 +138,10 @@ const ProjectCodeTab: React.FC<{ project: ProjectDetailItem }> = ({
                 </TabsTrigger>
                 <TabsTrigger
                   value="closed"
-                  className="flex items-center justify-center gap-2 cursor-pointer"
-                  data-state={activeTab === "closed" ? "active" : "inactive"}
+                  className="cursor-pointer flex items-center gap-2 px-4 py-2 rounded-md transition-all duration-200 hover:bg-purple-50 data-[state=active]:bg-purple-50 data-[state=active]:text-purple-700"
                 >
-                  <GitMerge size={14} className="text-purple-600" />
-                  Closed PullRequests
+                  <GitMerge size={16} className="text-purple-600" />
+                  Closed
                   <Badge
                     variant="secondary"
                     className="ml-1 bg-purple-100 text-purple-800 font-medium"
