@@ -82,10 +82,7 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
       };
 
       if (status !== user.status) {
-        updateData.accountStatus =
-          status === "Active"
-            ? UserAccountStatus.ACTIVE
-            : UserAccountStatus.INACTIVE;
+        updateData.accountStatus = status;
       }
 
       const response = await updateUserService(user.id, updateData);

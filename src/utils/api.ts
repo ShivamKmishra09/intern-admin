@@ -8,6 +8,9 @@ const serviceUrls = {
 
 export const routes = {
   flexAdmin: {
+    dashboard: {
+      stats: `${serviceUrls.flexAdmin}/dashboard/stats`,
+    },
     auth: {
       inviteUser: `${serviceUrls.flexAdmin}/users/invite`,
       validateInvitationToken: `${serviceUrls.flexAdmin}/auth/sign-up/validate-invitation`,

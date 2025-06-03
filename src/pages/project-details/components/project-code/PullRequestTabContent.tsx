@@ -2,7 +2,15 @@ import React from "react";
 import PullRequestCard from "./PullRequestCard";
 import { PullRequestTabContentProps } from "@/constraints/types/project-types";
 import PaginatedList from "@/components/common/lists/PaginatedList";
-import EmptyPullRequests from "./EmptyPullRequests";
+import { GitPullRequest } from "lucide-react";
+
+const EmptyPullRequest: React.FC<{}> = () => (
+  <div className="text-center py-12 text-gray-500 bg-white rounded-lg border border-dashed border-gray-200">
+    <GitPullRequest size={48} className="mx-auto mb-4 opacity-30" />
+    <p className="font-medium">No pull requests found</p>
+    <p className="text-sm mt-1">Pull requests will appear here once raised</p>
+  </div>
+);
 
 const PullRequestTabContent: React.FC<PullRequestTabContentProps> = ({
   loadMore,
@@ -20,7 +28,7 @@ const PullRequestTabContent: React.FC<PullRequestTabContentProps> = ({
       pageSize={5}
       loader={loader}
       className="p-2"
-      emptyComponent={<EmptyPullRequests />}
+      emptyComponent={<EmptyPullRequest />}
       reset={reset}
     />
   );

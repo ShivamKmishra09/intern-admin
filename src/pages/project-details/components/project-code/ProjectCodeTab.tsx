@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Card,
   CardContent,
@@ -33,9 +33,14 @@ const ProjectCodeTab: React.FC<{ project: ProjectDetailItem }> = ({
   // const [applyFilter, setApplyFilter] = useState(false);
   const [openPullRequests, setOpenPullRequests] = useState(0);
   const [closedPullRequests, setClosedPullRequests] = useState(0);
-  const [reset, setReset] = useState(true);
+  const [reset, setReset] = useState(false);
+  const initialLoad = useRef(true);
 
   useEffect(() => {
+    if (initialLoad.current) {
+      initialLoad.current = false;
+      return;
+    }
     setReset((prev) => !prev);
   }, [searchTerm]);
 
@@ -122,11 +127,10 @@ const ProjectCodeTab: React.FC<{ project: ProjectDetailItem }> = ({
             }
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-              <TabsList className="w-full sm:w-auto grid grid-cols-2 gap-2">
+              <TabsList className="w-full sm:w-auto flex gap-2">
                 <TabsTrigger
                   value="open"
-                  className="flex items-center justify-center gap-2 cursor-pointer"
-                  data-state={activeTab === "open" ? "active" : "inactive"}
+                  className="cursor-pointer flex items-center gap-2 px-4 py-2 rounded-md transition-all duration-200 hover:bg-green-50 data-[state=active]:bg-green-50 data-[state=active]:text-green-700"
                 >
                   <GitBranch size={14} className="text-green-600" />
                   Open
@@ -137,8 +141,7 @@ const ProjectCodeTab: React.FC<{ project: ProjectDetailItem }> = ({
                 </TabsTrigger>
                 <TabsTrigger
                   value="closed"
-                  className="flex items-center justify-center gap-2 cursor-pointer"
-                  data-state={activeTab === "closed" ? "active" : "inactive"}
+                  className="cursor-pointer flex items-center gap-2 px-4 py-2 rounded-md transition-all duration-200 hover:bg-purple-50 data-[state=active]:bg-purple-50 data-[state=active]:text-purple-700"
                 >
                   <GitMerge size={14} className="text-purple-600" />
                   Closed
