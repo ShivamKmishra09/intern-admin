@@ -2,7 +2,7 @@ import React from "react";
 import { Skeleton } from "@trumio/trumio-design-system";
 import { Mail } from "lucide-react";
 const TeamCardLoader: React.FC = () => (
-  <div className="overflow-hidden border border-gray-200 rounded-lg bg-white p-6 flex gap-6 items-start min-h-[200px]">
+  <div className="overflow-hidden border border-gray-200 rounded-lg bg-white p-6 flex gap-6 items-start min-h-[150px]">
     {/* Avatar */}
     <div>
       <Skeleton.Box className="h-16 w-16 rounded-full mb-2" />
