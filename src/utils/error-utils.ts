@@ -19,8 +19,8 @@ export const handleError = (error: Error, defaultErrorMessage: string) => {
       };
     };
     if (errorResponse.errorData.errorCode === 401) {
-      clearStoresAndStorage();
       window.location.href = routes.signin.generate();
+      clearStoresAndStorage();
     }
     if (
       errorResponse.status === ServerResponseStatus.FAIL &&
