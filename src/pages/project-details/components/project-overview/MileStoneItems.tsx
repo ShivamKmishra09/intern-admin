@@ -29,6 +29,7 @@ import { convertToClickableUrl } from "@/utils/miscellaneous-utils";
 import SecondaryButton from "@/components/common/buttons/SecondaryButton";
 import { ExternalLink } from "react-feather";
 import { StatusBadge } from "@trumio/trumio-design-system";
+import { Badge } from "@/components/ui/badge";
 
 const statusMap: { [key in MilestoneStatus]: string } = {
   [MilestoneStatus.COMPLETED]: "Completed",
@@ -77,7 +78,6 @@ const MilestoneItem: React.FC<{
 
   // Determine card styling based on status
   const getCardStyle = () => {
-    if (isOverdue) return "border-red-300 bg-red-50";
     if (milestone.status === MilestoneStatus.COMPLETED)
       return "border-success bg-success/10";
     if (milestone.status === MilestoneStatus.IN_PROGRESS)
@@ -104,7 +104,9 @@ const MilestoneItem: React.FC<{
               <TooltipProvider>
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <StatusBadge label="Overdue" type="expired" />
+                    <Badge variant="outline" className="bg-error text-white">
+                      Overdue
+                    </Badge>
                   </TooltipTrigger>
                   <TooltipContent>
                     <p>This milestone is past its due date</p>
@@ -121,11 +123,11 @@ const MilestoneItem: React.FC<{
               label={statusMap[milestone.status]}
               type={
                 milestone.status === MilestoneStatus.IN_PROGRESS
-                  ? "active"
+                  ? "expired"
                   : milestone.status === MilestoneStatus.COMPLETED
-                    ? "invitation-sent"
-                    : milestone.status === MilestoneStatus.NOT_STARTED
-                      ? "expired"
+                    ? "active"
+                    : milestone.status === MilestoneStatus.IN_REVIEW
+                      ? "invitation-sent"
                       : "deactivated"
               }
             />
@@ -167,7 +169,7 @@ const MilestoneItem: React.FC<{
         />
       </div>
 
-      <div className="flex gap-3 mt-4">
+      <div className="flex gap-3 mt-6">
         <Button
           variant={expanded ? "default" : "outline"}
           size="sm"
@@ -233,7 +235,11 @@ const MilestoneItem: React.FC<{
                         <TooltipContent>
                           <p>
                             Completed on{" "}
-                            {formatEpochToHumanReadable(member.completedAt)}
+                            {formatEpochToHumanReadable(
+                              member.completedAt,
+                              false,
+                              true
+                            )}
                           </p>
                         </TooltipContent>
                       </Tooltip>
@@ -287,10 +293,14 @@ const MilestoneItem: React.FC<{
                   className="p-3 bg-white rounded-md shadow-card border-grey-border"
                 >
                   <div className="flex justify-between items-start">
-                    <StatusBadge
-                      label={formatEpochToHumanReadable(submission.submittedAt)}
-                      type="deactivated"
-                    />
+                    <div className="flex items-center gap-1 text-xs text-grey-500 bg-gray-100 py-1 px-2 rounded-md">
+                      <Calendar size={14} className="mr-1" />
+                      {formatEpochToHumanReadable(
+                        submission.submittedAt,
+                        true,
+                        true
+                      )}
+                    </div>
                   </div>
 
                   <p className="text-xs text-gray-600 mt-2 flex items-center">
