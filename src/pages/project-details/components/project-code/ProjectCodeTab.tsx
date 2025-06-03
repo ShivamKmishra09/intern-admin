@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Card,
   CardContent,
@@ -33,9 +33,14 @@ const ProjectCodeTab: React.FC<{ project: ProjectDetailItem }> = ({
   // const [applyFilter, setApplyFilter] = useState(false);
   const [openPullRequests, setOpenPullRequests] = useState(0);
   const [closedPullRequests, setClosedPullRequests] = useState(0);
-  const [reset, setReset] = useState(true);
+  const [reset, setReset] = useState(false);
+  const initialLoad = useRef(true);
 
   useEffect(() => {
+    if (initialLoad.current) {
+      initialLoad.current = false;
+      return;
+    }
     setReset((prev) => !prev);
   }, [searchTerm]);
 
