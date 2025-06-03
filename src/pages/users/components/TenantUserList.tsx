@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback, useRef } from "react";
 import PaginatedList from "@/components/common/lists/PaginatedList";
 import TenantUserCard from "./TenantUserCard";
+import TenantUserCardSkeleton from "./TenantUserCardSkeleton";
 import { getTenantUsersService } from "@/services/user-service";
 import { TenantUser } from "@/constraints/types/user-types";
 import { ToastType } from "@/constraints/enums/core-enums";
@@ -65,6 +66,14 @@ const TenantUserList: React.FC<TenantUserListProps> = ({
     [searchTerm, selectedRoles, selectedAccountStatus, sortBy]
   );
 
+  const loader = (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {[...Array(3)].map((_, idx) => (
+        <TenantUserCardSkeleton key={idx} />
+      ))}
+    </div>
+  );
+
   return (
     <PaginatedList
       reset={reset}
@@ -74,6 +83,7 @@ const TenantUserList: React.FC<TenantUserListProps> = ({
       loadMore={loadMoreUsers}
       pageSize={10}
       className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+      loader={loader}
       loaderClassName="col-span-full w-full flex items-center justify-center py-8"
     />
   );
