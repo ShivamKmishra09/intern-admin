@@ -142,7 +142,7 @@ const Signup = () => {
           ToastType.SUCCESS,
           response.data.message || "Account created successfully"
         );
-        navigate(routes.dashboard.path);
+        navigate(routes.signin.generate());
       } else {
         showToastMessage(
           ToastType.ERROR,
