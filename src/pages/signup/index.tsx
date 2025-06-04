@@ -22,7 +22,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import * as yup from "yup";
 import VerifyOtp from "./components/VeriftyOtp";
 import { parseInvitationToken } from "@/utils/parsing-utils";
-import { signOutService } from "@/services/auth-service";
+import { logout } from "@/utils/core-utils";
 interface SignupFormData {
   firstName: string;
   lastName: string;
@@ -122,7 +122,7 @@ const Signup = () => {
     setIsSubmitting(true);
 
     try {
-      await signOutService();
+      await logout();
       if (!invitationToken || !invitationId) {
         showToastMessage(ToastType.ERROR, "Invalid invitation.");
         setIsSubmitting(false);
