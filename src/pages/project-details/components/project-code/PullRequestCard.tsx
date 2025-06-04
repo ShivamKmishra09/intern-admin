@@ -10,26 +10,19 @@ import { StatusBadge } from "@trumio/trumio-design-system";
 import { Button } from "@/components/ui/button";
 import {
   GitPullRequest,
-  AlertTriangle,
-  FileCode,
-  Shield,
-  Wrench,
-  CheckSquare,
   AlertCircle,
   ExternalLink,
   ChevronDown,
   ChevronUp,
 } from "lucide-react";
 import { PullRequest } from "@/constraints/types/project-types";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
 import { PullRequestStatus } from "@/constraints/enums/core-enums";
 import Markdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import "github-markdown-css/github-markdown-light.css"; // Use the light theme CSS
+import { METRIC_INFO_MAPPING } from "@/static/constants/metrics-info-mapping";
+import { FeatherIcon, IconName } from "@/components/common/icons/FeatherIcon";
 
 const PullRequestCard: React.FC<{ pullRequest: PullRequest }> = ({
   pullRequest,
@@ -127,128 +120,35 @@ const PullRequestCard: React.FC<{ pullRequest: PullRequest }> = ({
                   Code Quality Metrics
                 </h4>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                  <MetricCard
-                    icon={<AlertTriangle size={16} />}
-                    label="Bugs"
-                    value={
-                      llmAnalysis.llmMetrics.find((m) => m.metric === "bugs")
-                        ?.value || "0"
-                    }
-                    good={
-                      llmAnalysis.llmMetrics.find((m) => m.metric === "bugs")
-                        ?.bestValue || false
-                    }
-                  />
-                  <MetricCard
-                    icon={<FileCode size={16} />}
-                    label="Code Smells"
-                    value={
-                      llmAnalysis.llmMetrics.find(
-                        (m) => m.metric === "code_smells"
-                      )?.value || "0"
-                    }
-                    good={
-                      llmAnalysis.llmMetrics.find(
-                        (m) => m.metric === "code_smells"
-                      )?.bestValue || false
-                    }
-                  />
-                  <MetricCard
-                    icon={<Shield size={16} />}
-                    label="Security Rating"
-                    value={
-                      llmAnalysis.llmMetrics.find(
-                        (m) => m.metric === "security_rating"
-                      )?.value || "0"
-                    }
-                    good={
-                      llmAnalysis.llmMetrics.find(
-                        (m) => m.metric === "security_rating"
-                      )?.bestValue || false
-                    }
-                  />
-                  <MetricCard
-                    icon={<Wrench size={16} />}
-                    label="Maintainability"
-                    value={
-                      llmAnalysis.llmMetrics.find(
-                        (m) => m.metric === "maintainability_rating"
-                      )?.value || "0"
-                    }
-                    good={
-                      llmAnalysis.llmMetrics.find(
-                        (m) => m.metric === "maintainability_rating"
-                      )?.bestValue || false
-                    }
-                  />
-                  <MetricCard
-                    icon={<CheckSquare size={16} />}
-                    label="Review Effort"
-                    value={`${llmAnalysis.llmSummary.estimatedEffortToReview} hrs`}
-                    good={llmAnalysis.llmSummary.estimatedEffortToReview < 4}
-                  />
-                  <MetricCard
-                    icon={<AlertCircle size={16} />}
-                    label="Security Concerns"
-                    value={llmAnalysis.llmSummary.securityConcerns}
-                    good={llmAnalysis.llmSummary.securityConcerns === "No"}
-                  />
+                  {llmAnalysis.llmMetrics.map((metric) => {
+                    const metricInfo =
+                      METRIC_INFO_MAPPING[
+                        metric.metric as keyof typeof METRIC_INFO_MAPPING
+                      ];
+                    return (
+                      <MetricCard
+                        icon={
+                          <FeatherIcon
+                            size={16}
+                            name={metricInfo.icon as IconName}
+                          />
+                        }
+                        label={metricInfo.label}
+                        value={metric.value}
+                        good={metric.bestValue || false}
+                      />
+                    );
+                  })}
                 </div>
               </div>
 
-              {llmAnalysis.llmSummary.keyIssuesToReview.length > 0 && (
-                <div>
-                  <h4 className="text-sm font-medium mb-2">
-                    Key Issues to Review
-                  </h4>
-                  <div className="space-y-3">
-                    {llmAnalysis.llmSummary.keyIssuesToReview.map(
-                      (issue, index) => (
-                        <div
-                          key={index}
-                          className="p-3 bg-white border rounded-md hover:border-blue-200 transition-colors"
-                        >
-                          <div className="flex justify-between flex-wrap gap-1">
-                            <h5 className="font-medium text-sm text-primary-dark">
-                              {issue.issueHeader}
-                            </h5>
-                            <TooltipProvider>
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <span className="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">
-                                    {issue.relevantFile.split("/").pop()} (L
-                                    {issue.startLine}-{issue.endLine})
-                                  </span>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                  <p>{issue.relevantFile}</p>
-                                </TooltipContent>
-                              </Tooltip>
-                            </TooltipProvider>
-                          </div>
-                          <p className="text-sm mt-1">{issue.issueContent}</p>
-                        </div>
-                      )
-                    )}
+              {llmAnalysis.llmSummary && (
+                <div className="pt-4">
+                  <div className="p-4 rounded-md markdown-body bg-white">
+                    <Markdown remarkPlugins={[remarkGfm]}>
+                      {llmAnalysis.llmSummary}
+                    </Markdown>
                   </div>
-                </div>
-              )}
-              {llmAnalysis.overallSummary && (
-                <div>
-                  <h4 className="text-sm font-medium mb-2">Overall Summary</h4>
-                  <p className="text-sm bg-white p-3 rounded-md">
-                    <Markdown>{llmAnalysis.overallSummary}</Markdown>
-                  </p>
-                </div>
-              )}
-              {llmAnalysis.llmDetailedFindings && (
-                <div>
-                  <h4 className="text-sm font-medium mb-2">
-                    LLM Detailed Findings
-                  </h4>
-                  <p className="text-sm bg-white p-3 rounded-md">
-                    {llmAnalysis.llmDetailedFindings}
-                  </p>
                 </div>
               )}
             </div>

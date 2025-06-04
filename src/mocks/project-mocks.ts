@@ -42,13 +42,7 @@ const mockLLMAnalysis: LLMAnalysis = {
         value: "Missing",
       },
     ],
-    llmSummary: {
-      estimatedEffortToReview: 1,
-      keyIssuesToReview: [],
-      score: "100",
-      securityConcerns: "Yes",
-    },
-    overallSummary:
+    llmSummary:
       "The code demonstrates exceptional quality with no detected bugs, vulnerabilities, or code smells. It achieves top ratings in security, reliability, and maintainability, showcasing robust design and adherence to best practices. Overall, the code is highly reliable, secure, and well-maintained, reflecting thorough development standards.",
     llmDetailedFindings:
       "The code demonstrates exceptional quality with no detected bugs, vulnerabilities, or code smells. It achieves top ratings in security, reliability, and maintainability, showcasing robust design and adherence to best practices. Overall, the code is highly reliable, secure, and well-maintained, reflecting thorough development standards.",

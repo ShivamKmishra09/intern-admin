@@ -630,21 +630,7 @@ export const parsePullRequests = (prListData: any): PullRequest[] => {
             metadata: {
               analysedAt: pr.github_llm_analysis[0].metadata.analysed_at,
               llmMetrics: pr.github_llm_analysis[0].metadata.llm_metrics || [],
-              llmSummary: {
-                estimatedEffortToReview:
-                  pr.github_llm_analysis[0].metadata.llm_summary
-                    ?.estimated_effort_to_review ?? 0,
-                keyIssuesToReview:
-                  pr.github_llm_analysis[0].metadata.llm_summary
-                    ?.key_issues_to_review ?? [],
-                score:
-                  pr.github_llm_analysis[0].metadata.llm_summary?.score ?? "0",
-                securityConcerns:
-                  pr.github_llm_analysis[0].metadata.llm_summary
-                    ?.security_concerns ?? "No",
-              },
-              overallSummary:
-                pr.github_llm_analysis[0].metadata.llm_summary || "",
+              llmSummary: pr.github_llm_analysis[0].metadata.llm_summary || "",
               llmDetailedFindings:
                 pr.github_llm_analysis[0].metadata.llm_detailed_findings ?? "",
             },

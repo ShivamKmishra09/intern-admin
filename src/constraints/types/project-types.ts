@@ -190,19 +190,7 @@ export interface LLMAnalysis {
       metric: string;
       value: string;
     }>;
-    llmSummary: {
-      estimatedEffortToReview: number;
-      keyIssuesToReview: Array<{
-        endLine: number;
-        issueContent: string;
-        issueHeader: string;
-        relevantFile: string;
-        startLine: number;
-      }>;
-      score: string;
-      securityConcerns: string;
-    };
-    overallSummary: string;
+    llmSummary: string;
     llmDetailedFindings: string;
   };
 }
