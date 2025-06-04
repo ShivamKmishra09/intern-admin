@@ -27,6 +27,7 @@ import {
 } from "@/static/constants/metrics-info-mapping";
 import { FeatherIcon, IconName } from "@/components/common/icons/FeatherIcon";
 import { isEmpty } from "lodash";
+import ExpandableText from "@/components/common/cards/ExpandableText";
 
 const PullRequestCard: React.FC<{ pullRequest: PullRequest }> = ({
   pullRequest,
@@ -202,6 +203,7 @@ const PullRequestCard: React.FC<{ pullRequest: PullRequest }> = ({
                             label={metricInfo.label}
                             value={metric.value}
                             good={metric.bestValue || false}
+                            description={metric.justification}
                           />
                         );
                       })}
@@ -232,10 +234,11 @@ const MetricCard: React.FC<{
   label: string;
   value: string;
   good: boolean;
-}> = ({ icon, label, value, good }) => {
+  description?: string;
+}> = ({ icon, label, value, good, description }) => {
   return (
     <div
-      className={`p-3 rounded-md border flex items-center gap-2 transition-colors hover:border-gray-300 ${
+      className={`${description ? "px-4 py-6" : "p-3"} rounded-md border flex items-center gap-2 transition-colors hover:border-gray-300 ${
         good ? "bg-green-50 border-green-200" : "bg-gray-50 border-gray-200"
       }`}
     >
@@ -247,6 +250,15 @@ const MetricCard: React.FC<{
         >
           {value}
         </p>
+        {description && (
+          <ExpandableText
+            readMoreClassName="text-xs"
+            charLimit={90}
+            className="text-xs text-gray-500"
+          >
+            {description}
+          </ExpandableText>
+        )}
       </div>
     </div>
   );

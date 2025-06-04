@@ -189,6 +189,7 @@ export interface LLMAnalysis {
       bestValue?: boolean;
       metric: string;
       value: string;
+      justification?: string;
     }>;
     llmSummary: string;
     llmDetailedFindings: string;
