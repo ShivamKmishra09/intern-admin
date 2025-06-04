@@ -90,7 +90,7 @@ const PullRequestCard: React.FC<{ pullRequest: PullRequest }> = ({
             {llmAnalysis && (
               <span className="text-xs text-primary flex items-center">
                 <AlertCircle size={12} className="mr-1" />
-                LLM Analysis Available
+                Analysis Available
               </span>
             )}
           </div>
@@ -100,12 +100,12 @@ const PullRequestCard: React.FC<{ pullRequest: PullRequest }> = ({
       {llmAnalysis && (
         <CardContent>
           {/* Sonar Metrics Section */}
-          <div className="mb-6">
-            <h4 className="text-sm font-semibold mb-2 flex items-center gap-2 text-primary">
-              <FeatherIcon name="Shield" size={16} className="text-primary" />
-              Sonar Metrics
-            </h4>
-            {llmAnalysis.sonarMetrics && llmAnalysis.sonarMetrics.length > 0 ? (
+          {llmAnalysis.sonarMetrics && llmAnalysis.sonarMetrics.length > 0 && (
+            <div className="mb-6">
+              <h4 className="text-sm font-semibold mb-2 flex items-center gap-2 text-primary">
+                <FeatherIcon name="Shield" size={16} className="text-primary" />
+                Sonar Metrics
+              </h4>
               <div className="flex flex-wrap gap-3">
                 {llmAnalysis.sonarMetrics.map((metric) => {
                   const metricInfo =
@@ -144,76 +144,80 @@ const PullRequestCard: React.FC<{ pullRequest: PullRequest }> = ({
                   );
                 })}
               </div>
-            ) : (
-              <div className="text-xs text-gray-400 italic">
-                No Sonar metrics available.
-              </div>
-            )}
-          </div>
+            </div>
+          )}
 
-          {/* LLM Analysis Button */}
-          <Button
-            variant="ghost"
-            className={`w-full justify-between mb-2 hover:bg-gray-100 cursor-pointer ${expanded ? "text-primary bg-primary-light/40" : "text-gray-500"}`}
-            onClick={() => setExpanded(!expanded)}
-          >
-            <span className="flex items-center gap-2">
-              <AlertCircle size={16} />
-              LLM Analysis
-            </span>
-            <span>
-              {expanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-            </span>
-          </Button>
+          {(llmAnalysis.llmMetrics || llmAnalysis.llmSummary) && (
+            <>
+              {/* LLM Analysis Button */}
+              <Button
+                variant="ghost"
+                className={`w-full justify-between mb-2 hover:bg-gray-100 cursor-pointer ${expanded ? "text-primary bg-primary-light/40" : "text-gray-500"}`}
+                onClick={() => setExpanded(!expanded)}
+              >
+                <span className="flex items-center gap-2">
+                  <AlertCircle size={16} />
+                  LLM Analysis
+                </span>
+                <span>
+                  {expanded ? (
+                    <ChevronUp size={16} />
+                  ) : (
+                    <ChevronDown size={16} />
+                  )}
+                </span>
+              </Button>
 
-          {/* LLM Metrics Section */}
-          {expanded && (
-            <div className="space-y-4 mt-2 p-4 bg-primary-light/40 rounded-md animate-in fade-in-50 duration-300 border border-primary-light">
-              <div>
-                <h4 className="text-sm font-semibold mb-2 flex items-center gap-2 text-primary">
-                  <FeatherIcon
-                    name="Award"
-                    size={16}
-                    className="text-primary"
-                  />
-                  Code Quality Metrics (LLM)
-                </h4>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                  {llmAnalysis.llmMetrics.map((metric) => {
-                    const metricInfo =
-                      LLM_METRICS_MAPPING[
-                        metric.metric as keyof typeof LLM_METRICS_MAPPING
-                      ];
-                    if (!metricInfo) return null;
-                    // Use MetricCard for LLM metrics for more detail
-                    return (
-                      <MetricCard
-                        key={metric.metric}
-                        icon={
-                          <FeatherIcon
-                            size={16}
-                            name={metricInfo.icon as IconName}
-                          />
-                        }
-                        label={metricInfo.label}
-                        value={metric.value}
-                        good={metric.bestValue || false}
+              {/* LLM Metrics Section */}
+              {expanded && (
+                <div className="space-y-4 mt-2 p-4 bg-primary-light/40 rounded-md animate-in fade-in-50 duration-300 border border-primary-light">
+                  <div>
+                    <h4 className="text-sm font-semibold mb-2 flex items-center gap-2 text-primary">
+                      <FeatherIcon
+                        name="Award"
+                        size={16}
+                        className="text-primary"
                       />
-                    );
-                  })}
-                </div>
-              </div>
-
-              {llmAnalysis.llmSummary && (
-                <div className="pt-4">
-                  <div className="p-4 rounded-md markdown-body bg-white border border-gray-100">
-                    <Markdown remarkPlugins={[remarkGfm]}>
-                      {llmAnalysis.llmSummary}
-                    </Markdown>
+                      Code Quality Metrics (LLM)
+                    </h4>
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                      {llmAnalysis.llmMetrics.map((metric) => {
+                        const metricInfo =
+                          LLM_METRICS_MAPPING[
+                            metric.metric as keyof typeof LLM_METRICS_MAPPING
+                          ];
+                        if (!metricInfo) return null;
+                        // Use MetricCard for LLM metrics for more detail
+                        return (
+                          <MetricCard
+                            key={metric.metric}
+                            icon={
+                              <FeatherIcon
+                                size={16}
+                                name={metricInfo.icon as IconName}
+                              />
+                            }
+                            label={metricInfo.label}
+                            value={metric.value}
+                            good={metric.bestValue || false}
+                          />
+                        );
+                      })}
+                    </div>
                   </div>
+
+                  {llmAnalysis.llmSummary && (
+                    <div className="pt-4">
+                      <div className="p-4 rounded-md markdown-body bg-white border border-gray-100">
+                        <Markdown remarkPlugins={[remarkGfm]}>
+                          {llmAnalysis.llmSummary}
+                        </Markdown>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
-            </div>
+            </>
           )}
         </CardContent>
       )}
