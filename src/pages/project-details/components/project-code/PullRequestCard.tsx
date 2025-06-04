@@ -244,10 +244,10 @@ const PullRequestCard: React.FC<{ pullRequest: PullRequest }> = ({
               {llmAnalysis.llmDetailedFindings && (
                 <div>
                   <h4 className="text-sm font-medium mb-2">
-                    Detailed Findings
+                    LLM Detailed Findings
                   </h4>
                   <p className="text-sm bg-white p-3 rounded-md">
-                    <Markdown>{llmAnalysis.llmDetailedFindings}</Markdown>
+                    {llmAnalysis.llmDetailedFindings}
                   </p>
                 </div>
               )}
