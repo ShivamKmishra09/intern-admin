@@ -76,7 +76,7 @@ export enum AccordionType {
 }
 
 export enum ProjectTodoStatus {
-  ALL = "All",
+  ALL = "",
   PENDING = "Pending",
   COMPLETED = "Completed",
 }
