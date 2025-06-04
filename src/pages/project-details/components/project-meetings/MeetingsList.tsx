@@ -58,7 +58,6 @@ const MeetingsList: React.FC<ProjectMeetingsProps> = ({ project }) => {
 
       const { data, metadata } = await getProjectMeetingService(metaData);
       setMeetingCount(metadata.totalRecords);
-      console.log("data", data);
       return {
         data,
         metadata,
