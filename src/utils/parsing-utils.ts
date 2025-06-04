@@ -633,6 +633,14 @@ export const parsePullRequests = (prListData: any): PullRequest[] => {
               llmSummary: pr.github_llm_analysis[0].metadata.llm_summary || "",
               llmDetailedFindings:
                 pr.github_llm_analysis[0].metadata.llm_detailed_findings ?? "",
+              sonarMetrics:
+                pr.github_llm_analysis[0].metadata?.sonar_metrics.map(
+                  (metric: any) => ({
+                    metric: metric.metric,
+                    value: metric.value,
+                    bestValue: metric.bestValue,
+                  })
+                ) || [],
             },
           }
         : undefined,

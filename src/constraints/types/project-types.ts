@@ -192,6 +192,11 @@ export interface LLMAnalysis {
     }>;
     llmSummary: string;
     llmDetailedFindings: string;
+    sonarMetrics?: Array<{
+      metric: string;
+      value: string;
+      bestValue?: boolean;
+    }>;
   };
 }
 

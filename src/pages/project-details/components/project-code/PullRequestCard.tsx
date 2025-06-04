@@ -21,7 +21,10 @@ import { PullRequestStatus } from "@/constraints/enums/core-enums";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import "github-markdown-css/github-markdown-light.css"; // Use the light theme CSS
-import { METRIC_INFO_MAPPING } from "@/static/constants/metrics-info-mapping";
+import {
+  LLM_METRICS_MAPPING,
+  SONAR_METRICS_MAPPING,
+} from "@/static/constants/metrics-info-mapping";
 import { FeatherIcon, IconName } from "@/components/common/icons/FeatherIcon";
 
 const PullRequestCard: React.FC<{ pullRequest: PullRequest }> = ({
@@ -85,7 +88,7 @@ const PullRequestCard: React.FC<{ pullRequest: PullRequest }> = ({
               }
             />
             {llmAnalysis && (
-              <span className="text-xs text-blue-500 flex items-center">
+              <span className="text-xs text-primary flex items-center">
                 <AlertCircle size={12} className="mr-1" />
                 LLM Analysis Available
               </span>
@@ -96,16 +99,66 @@ const PullRequestCard: React.FC<{ pullRequest: PullRequest }> = ({
 
       {llmAnalysis && (
         <CardContent>
+          {/* Sonar Metrics Section */}
+          <div className="mb-6">
+            <h4 className="text-sm font-semibold mb-2 flex items-center gap-2 text-primary">
+              <FeatherIcon name="Shield" size={16} className="text-primary" />
+              Sonar Metrics
+            </h4>
+            {llmAnalysis.sonarMetrics && llmAnalysis.sonarMetrics.length > 0 ? (
+              <div className="flex flex-wrap gap-3">
+                {llmAnalysis.sonarMetrics.map((metric) => {
+                  const metricInfo =
+                    SONAR_METRICS_MAPPING[
+                      metric.metric as keyof typeof SONAR_METRICS_MAPPING
+                    ];
+                  if (!metricInfo) return null;
+                  // Use a pill style for sonar metrics for quick scanning
+                  return (
+                    <div
+                      key={metric.metric}
+                      className={`flex items-center gap-2 px-3 py-1 rounded-full border text-xs font-medium
+                        ${
+                          metric.bestValue
+                            ? "bg-green-50 border-green-200 text-green-700"
+                            : metric.bestValue === undefined
+                              ? "bg-gray-50 border-gray-200 text-gray-700"
+                              : "bg-red-50 border-red-200 text-red-700"
+                        }
+                      `}
+                    >
+                      <FeatherIcon
+                        size={14}
+                        name={metricInfo.icon as IconName}
+                        className={
+                          metric.bestValue
+                            ? "text-green-500"
+                            : metric.bestValue === undefined
+                              ? "text-gray-500"
+                              : "text-red-500"
+                        }
+                      />
+                      <span>{metricInfo.label}:</span>
+                      <span className="font-semibold">{metric.value}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="text-xs text-gray-400 italic">
+                No Sonar metrics available.
+              </div>
+            )}
+          </div>
+
+          {/* LLM Analysis Button */}
           <Button
             variant="ghost"
-            className="w-full justify-between mb-2 hover:bg-gray-100 cursor-pointer"
+            className={`w-full justify-between mb-2 hover:bg-gray-100 cursor-pointer ${expanded ? "text-primary bg-primary-light/40" : "text-gray-500"}`}
             onClick={() => setExpanded(!expanded)}
           >
             <span className="flex items-center gap-2">
-              <AlertCircle
-                size={16}
-                className={expanded ? "text-blue-500" : "text-gray-500"}
-              />
+              <AlertCircle size={16} />
               LLM Analysis
             </span>
             <span>
@@ -113,20 +166,29 @@ const PullRequestCard: React.FC<{ pullRequest: PullRequest }> = ({
             </span>
           </Button>
 
+          {/* LLM Metrics Section */}
           {expanded && (
-            <div className="space-y-4 mt-2 p-4 bg-gray-50 rounded-md animate-in fade-in-50 duration-300">
+            <div className="space-y-4 mt-2 p-4 bg-primary-light/40 rounded-md animate-in fade-in-50 duration-300 border border-primary-light">
               <div>
-                <h4 className="text-sm font-medium mb-2">
-                  Code Quality Metrics
+                <h4 className="text-sm font-semibold mb-2 flex items-center gap-2 text-primary">
+                  <FeatherIcon
+                    name="Award"
+                    size={16}
+                    className="text-primary"
+                  />
+                  Code Quality Metrics (LLM)
                 </h4>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                   {llmAnalysis.llmMetrics.map((metric) => {
                     const metricInfo =
-                      METRIC_INFO_MAPPING[
-                        metric.metric as keyof typeof METRIC_INFO_MAPPING
+                      LLM_METRICS_MAPPING[
+                        metric.metric as keyof typeof LLM_METRICS_MAPPING
                       ];
+                    if (!metricInfo) return null;
+                    // Use MetricCard for LLM metrics for more detail
                     return (
                       <MetricCard
+                        key={metric.metric}
                         icon={
                           <FeatherIcon
                             size={16}
@@ -144,7 +206,7 @@ const PullRequestCard: React.FC<{ pullRequest: PullRequest }> = ({
 
               {llmAnalysis.llmSummary && (
                 <div className="pt-4">
-                  <div className="p-4 rounded-md markdown-body bg-white">
+                  <div className="p-4 rounded-md markdown-body bg-white border border-gray-100">
                     <Markdown remarkPlugins={[remarkGfm]}>
                       {llmAnalysis.llmSummary}
                     </Markdown>
