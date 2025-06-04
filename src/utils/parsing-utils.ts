@@ -643,8 +643,10 @@ export const parsePullRequests = (prListData: any): PullRequest[] => {
                   pr.github_llm_analysis[0].metadata.llm_summary
                     ?.security_concerns ?? "No",
               },
-              overall_summary:
-                pr.github_llm_analysis[0].metadata.overall_summary || "",
+              overallSummary:
+                pr.github_llm_analysis[0].metadata.llm_summary || "",
+              llmDetailedFindings:
+                pr.github_llm_analysis[0].metadata.llm_detailed_findings ?? "",
             },
           }
         : undefined,

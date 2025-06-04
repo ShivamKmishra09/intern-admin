@@ -202,7 +202,8 @@ export interface LLMAnalysis {
       score: string;
       securityConcerns: string;
     };
-    overall_summary: string;
+    overallSummary: string;
+    llmDetailedFindings: string;
   };
 }
 

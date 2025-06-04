@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/tooltip";
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
 import { PullRequestStatus } from "@/constraints/enums/core-enums";
+import Markdown from "react-markdown";
 
 const PullRequestCard: React.FC<{ pullRequest: PullRequest }> = ({
   pullRequest,
@@ -232,11 +233,21 @@ const PullRequestCard: React.FC<{ pullRequest: PullRequest }> = ({
                   </div>
                 </div>
               )}
-              {llmAnalysis.overall_summary && (
+              {llmAnalysis.overallSummary && (
                 <div>
                   <h4 className="text-sm font-medium mb-2">Overall Summary</h4>
                   <p className="text-sm bg-white p-3 rounded-md">
-                    {llmAnalysis.overall_summary}
+                    <Markdown>{llmAnalysis.overallSummary}</Markdown>
+                  </p>
+                </div>
+              )}
+              {llmAnalysis.llmDetailedFindings && (
+                <div>
+                  <h4 className="text-sm font-medium mb-2">
+                    LLM Detailed Findings
+                  </h4>
+                  <p className="text-sm bg-white p-3 rounded-md">
+                    {llmAnalysis.llmDetailedFindings}
                   </p>
                 </div>
               )}
