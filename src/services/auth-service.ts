@@ -56,14 +56,19 @@ export const verifyOtpService = async (
   invitationToken: string
 ) => {
   try {
-    const response = await axios.post(routes.flexAdmin.auth.verifySignUpOtp, {
-      otp: otp,
-      name: name,
-      password: password,
-      phone: phone,
-      country_code: countryCode,
-      invitation_token: invitationToken,
-    });
+    const config = { withCredentials: true };
+    const response = await axios.post(
+      routes.flexAdmin.auth.verifySignUpOtp,
+      {
+        otp: otp,
+        name: name,
+        password: password,
+        phone: phone,
+        country_code: countryCode,
+        invitation_token: invitationToken,
+      },
+      config
+    );
     return response;
   } catch (error) {
     handleError(
