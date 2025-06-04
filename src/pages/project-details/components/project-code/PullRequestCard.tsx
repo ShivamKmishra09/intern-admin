@@ -26,6 +26,7 @@ import {
   SONAR_METRICS_MAPPING,
 } from "@/static/constants/metrics-info-mapping";
 import { FeatherIcon, IconName } from "@/components/common/icons/FeatherIcon";
+import { isEmpty } from "lodash";
 
 const PullRequestCard: React.FC<{ pullRequest: PullRequest }> = ({
   pullRequest,
@@ -100,14 +101,14 @@ const PullRequestCard: React.FC<{ pullRequest: PullRequest }> = ({
       {llmAnalysis && (
         <CardContent>
           {/* Sonar Metrics Section */}
-          {llmAnalysis.sonarMetrics && llmAnalysis.sonarMetrics.length > 0 && (
+          {!isEmpty(llmAnalysis.sonarMetrics) && (
             <div className="mb-6">
               <h4 className="text-sm font-semibold mb-2 flex items-center gap-2 text-primary">
                 <FeatherIcon name="Shield" size={16} className="text-primary" />
                 Sonar Metrics
               </h4>
               <div className="flex flex-wrap gap-3">
-                {llmAnalysis.sonarMetrics.map((metric) => {
+                {llmAnalysis.sonarMetrics?.map((metric) => {
                   const metricInfo =
                     SONAR_METRICS_MAPPING[
                       metric.metric as keyof typeof SONAR_METRICS_MAPPING
@@ -147,7 +148,8 @@ const PullRequestCard: React.FC<{ pullRequest: PullRequest }> = ({
             </div>
           )}
 
-          {(llmAnalysis.llmMetrics || llmAnalysis.llmSummary) && (
+          {(!isEmpty(llmAnalysis.llmMetrics) ||
+            !isEmpty(llmAnalysis.llmSummary)) && (
             <>
               {/* LLM Analysis Button */}
               <Button
