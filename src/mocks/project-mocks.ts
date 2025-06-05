@@ -1128,7 +1128,7 @@ export const mockFeedback = [
     },
     type: "PEER_TO_PEER",
     org_slug_id: "5bd0fe4f5311236168a109ca",
-    milestone_id: "67d87234e0e441cdd0033bce",
+    milestone_id: "682326e02e58501ebe6efc0e",
     project_id: "67d87234e0e441cdd0033bcd",
     giver: {
       user_id: "672b4378583e86b84cbd51c3",
@@ -1145,7 +1145,7 @@ export const mockFeedback = [
       image_uri:
         "https://trudevsa.blob.core.windows.net/tru-public/profile/670619f375eb631031262a69/bb3861ab-a7b5-4345-9a5f-04f6968af330.jpg",
     },
-    overall_score: 0,
+    overall_score: 4,
     is_kudos: true,
     is_wow: false,
   },
@@ -1180,7 +1180,7 @@ export const mockFeedback = [
     },
     type: "PEER_TO_PEER",
     org_slug_id: "5bd0fe4f5311236168a109ca",
-    milestone_id: "67d87234e0e441cdd0033bce",
+    milestone_id: "682326e02e58501ebe6efc0d",
     project_id: "67d87234e0e441cdd0033bcd",
     giver: {
       user_id: "672b40c3583e86b84cbd50c3",
@@ -1225,7 +1225,7 @@ export const mockFeedback = [
     },
     type: "MANAGER_TO_PEER",
     org_slug_id: "5bd0fe4f5311236168a109ca",
-    milestone_id: "67d87234e0e441cdd0033bce",
+    milestone_id: "682326e02e58501ebe6efc0d",
     project_id: "67d87234e0e441cdd0033bcd",
     giver: {
       user_id: "6710beb143ecdeaeffde0616",
@@ -1288,7 +1288,7 @@ export const mockFeedback = [
     },
     type: "MANAGER_TO_PEER",
     org_slug_id: "5bd0fe4f5311236168a109ca",
-    milestone_id: "67d87234e0e441cdd0033bce",
+    milestone_id: "682326e02e58501ebe6efc0d",
     project_id: "67d87234e0e441cdd0033bcd",
     giver: {
       user_id: "6710beb143ecdeaeffde0616",
@@ -1348,7 +1348,7 @@ export const mockFeedback = [
     },
     type: "MANAGER_TO_TEAM",
     org_slug_id: "5bd0fe4f5311236168a109ca",
-    milestone_id: "67d87234e0e441cdd0033bce",
+    milestone_id: "682326e02e58501ebe6efc0d",
     project_id: "67d87234e0e441cdd0033bcd",
     giver: {
       user_id: "6710beb143ecdeaeffde0616",
@@ -1417,7 +1417,7 @@ export const mockFeedback = [
     },
     type: "MANAGER_TO_TEAM",
     org_slug_id: "5bd0fe4f5311236168a109ca",
-    milestone_id: "67d87234e0e441cdd0033bce",
+    milestone_id: "682326e02e58501ebe6efc0d",
     project_id: "67d87234e0e441cdd0033bcd",
     giver: {
       user_id: "6710beb143ecdeaeffde0616",
@@ -1470,7 +1470,7 @@ export const mockFeedback = [
     },
     type: "SELF",
     org_slug_id: "5bd0fe4f5311236168a109ca",
-    milestone_id: "67d87234e0e441cdd0033bce",
+    milestone_id: "682326e02e58501ebe6efc0d",
     project_id: "67d87234e0e441cdd0033bcd",
     giver: {
       user_id: "67078a36ab23e90ffd91a191",

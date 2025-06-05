@@ -10,15 +10,29 @@ import {
   ProjectFeedback,
 } from "@/constraints/types/project-details-types";
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
+import { ArrowRight } from "lucide-react";
 import { StatusBadge } from "@trumio/trumio-design-system";
-import { Badge } from "@/components/ui/badge";
+import ExpandableText from "@/components/common/cards/ExpandableText";
+import { FEEDBACK_TYPES } from "@/static/constants/core-constants";
 
 interface FeedbackCardProps {
   feedback: ProjectFeedback;
+  milestoneSequence: number;
 }
 
-const FeedbackCard: React.FC<FeedbackCardProps> = ({ feedback }) => {
-  const { giver, receiver, isKudos, isWow, feedbackResult } = feedback;
+const FeedbackCard: React.FC<FeedbackCardProps> = ({
+  feedback,
+  milestoneSequence,
+}) => {
+  const {
+    giver,
+    receiver,
+    isKudos,
+    isWow,
+    feedbackResult,
+    teamLeaders,
+    overallScore,
+  } = feedback;
   return (
     <Accordion type="single" collapsible className="w-full">
       <AccordionItem
@@ -33,23 +47,37 @@ const FeedbackCard: React.FC<FeedbackCardProps> = ({ feedback }) => {
                 size="xs"
                 name={giver.name || ""}
               />
-              {giver.name} →
-              <GenericAvatar
-                imageUri={receiver.imageUri}
-                size="xs"
-                name={receiver.name || ""}
+              {giver.name}
+              {feedback.type !== "SELF" && (
+                <>
+                  <ArrowRight className="w-4 h-4" />
+                  <GenericAvatar
+                    imageUri={receiver.imageUri}
+                    size="xs"
+                    name={receiver.name || ""}
+                  />
+                  {receiver.name}
+                </>
+              )}
+              <StatusBadge
+                type="invitation-sent"
+                label={`Overall Score: ${overallScore}`}
               />
-              {receiver.name}
             </span>
             <div className="flex items-center gap-2 ml-auto">
               {isKudos && <StatusBadge type="active" label="Kudos" />}
               {isWow && <StatusBadge type="invitation-sent" label="Wow" />}
-              <Badge
-                variant="outline"
-                className="text-xs bg-blue-50 text-blue-700 border-blue-200"
-              >
-                {feedback.type}
-              </Badge>
+              <StatusBadge
+                type="deactivated"
+                label={
+                  FEEDBACK_TYPES.find((t) => t.value === feedback.type)
+                    ?.label || ""
+                }
+              />
+              <StatusBadge
+                type="deactivated"
+                label={`Milestone ${milestoneSequence}`}
+              />
             </div>
           </div>
         </AccordionTrigger>
@@ -61,15 +89,56 @@ const FeedbackCard: React.FC<FeedbackCardProps> = ({ feedback }) => {
                   <span className="font-medium text-gray-800">
                     {item.displayName}:
                   </span>
-                  <span className="text-gray-700">{String(item.value)}</span>
+                  {item.key === "areasOfDevelopment" ? (
+                    <span className="text-gray-700">
+                      {item.value.map((area: string) => (
+                        <StatusBadge type="expired" label={area} />
+                      ))}
+                    </span>
+                  ) : item.key === "qualitativeFeedback" ? (
+                    <span className="text-gray-700">
+                      <ExpandableText charLimit={210}>
+                        {item.value}
+                      </ExpandableText>
+                    </span>
+                  ) : (
+                    <span className="text-gray-700">
+                      <StatusBadge
+                        type="invitation-sent"
+                        label={String(item.value)}
+                      />
+                    </span>
+                  )}
                 </div>
                 {item.comment && (
                   <div className="text-xs text-gray-500 mt-1 pl-2 border-l-2 border-gray-200">
-                    {item.comment}
+                    <ExpandableText charLimit={220}>
+                      {item.comment}
+                    </ExpandableText>
                   </div>
                 )}
               </div>
             ))}
+            {teamLeaders && (
+              <div className="pl-2 rounded bg-gray-50 flex items-center gap-2">
+                <span className="font-medium text-gray-800 pr-2">
+                  Top Leaders:
+                </span>
+                {teamLeaders.map((leader) => (
+                  <div
+                    key={leader.id}
+                    className=" bg-gray-50 flex items-center gap-2 p-2"
+                  >
+                    <GenericAvatar
+                      imageUri={leader.imageUri}
+                      size="xs"
+                      name={leader.firstName || ""}
+                    />
+                    {leader.firstName} {leader.lastName}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </AccordionContent>
       </AccordionItem>

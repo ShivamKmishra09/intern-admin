@@ -764,14 +764,14 @@ export const parseFeedbacks = (feedbackData: any[]): ProjectFeedback[] => {
 
     // Handle topLeaders if present
     let teamLeaders: TeamLeader[] | undefined = undefined;
-    if (feedback.feedback_result && feedback.feedback_result.qX_topLeaders) {
-      // Find the key dynamically (since question number can vary)
-      const topLeadersKey = Object.keys(feedback.feedback_result).find((k) =>
-        k.endsWith("_topLeaders")
-      );
-      if (topLeadersKey) {
-        teamLeaders = parseTeamLeaders(feedback.feedback_result[topLeadersKey]);
-      }
+    const topLeadersKey = Object.keys(feedback.feedback_result).find((k) =>
+      k.endsWith("_topLeaders")
+    );
+    if (
+      topLeadersKey &&
+      Array.isArray(feedback.feedback_result[topLeadersKey])
+    ) {
+      teamLeaders = parseTeamLeaders(feedback.feedback_result[topLeadersKey]);
     }
 
     return {
@@ -837,7 +837,9 @@ const parseFeedbackItems = (
     if (match) {
       const fieldName = match[1];
       const commentKey = `${key}-Comment`;
-
+      if (fieldName === "topLeaders") {
+        return;
+      }
       items.push({
         key: fieldName,
         displayName: formatDisplayName(fieldName),

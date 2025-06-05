@@ -11,35 +11,7 @@ import { ProjectDetailItem } from "@/constraints/types/project-types";
 import FeedbackCard from "./components/FeedbackCard";
 import { getProjectFeedbackService } from "@/services/project-service";
 import { ProjectFeedback as ProjectFeedbackType } from "@/constraints/types/project-details-types";
-import { mockFeedback } from "@/mocks/project-mocks";
-
-const FEEDBACK_TYPES = [
-  { value: "PEER_TO_PEER", label: "Peer to Peer" },
-  { value: "MANAGER_TO_PEER", label: "Manager to Peer" },
-  { value: "MANAGER_TO_TEAM", label: "Manager to Team" },
-  { value: "SELF", label: "Self" },
-];
-
-const getMilestones = (project: ProjectDetailItem) => {
-  if (project.milestones && Array.isArray(project.milestones)) {
-    return project.milestones.map((m: any) => ({
-      id: m.id || m.milestone_id,
-      name: m.name || m.description || m.id || m.milestone_id,
-      sequence: m.sequence,
-    }));
-  }
-  // fallback: get unique milestone_ids from feedback
-  const milestoneMap: Record<string, { id: string; name: string }> = {};
-  mockFeedback.forEach((fb) => {
-    if (fb.milestone_id) {
-      milestoneMap[fb.milestone_id] = {
-        id: fb.milestone_id,
-        name: fb.milestone_id,
-      };
-    }
-  });
-  return Object.values(milestoneMap);
-};
+import { FEEDBACK_TYPES } from "@/static/constants/core-constants";
 
 const ProjectFeedback: React.FC<{ project: ProjectDetailItem }> = ({
   project,
@@ -53,7 +25,8 @@ const ProjectFeedback: React.FC<{ project: ProjectDetailItem }> = ({
     };
     fetchFeedbacks();
   }, [project.id]);
-  const milestones = getMilestones(project);
+
+  const milestones = project.milestones || [];
 
   // Filter state
   const [selectedType, setSelectedType] = useState<string>("");
@@ -66,13 +39,19 @@ const ProjectFeedback: React.FC<{ project: ProjectDetailItem }> = ({
   }));
 
   // Filter feedbacks
-  const filteredFeedbacks = feedbacks.filter((fb: ProjectFeedbackType) => {
-    const typeMatch = selectedType ? fb.type === selectedType : true;
-    const milestoneMatch = selectedMilestone
-      ? fb.milestoneId === selectedMilestone
-      : true;
-    return typeMatch && milestoneMatch;
-  });
+  const filteredFeedbacks = feedbacks
+    .filter((fb: ProjectFeedbackType) => {
+      const typeMatch = selectedType ? fb.type === selectedType : true;
+      const milestoneMatch = selectedMilestone
+        ? fb.milestoneId === selectedMilestone
+        : true;
+      return typeMatch && milestoneMatch;
+    })
+    .map((feedback) => ({
+      ...feedback,
+      milestoneSequence:
+        milestones.find((m) => m.id === feedback.milestoneId)?.sequence || 0,
+    }));
 
   return (
     <Card className="bg-white border-none">
@@ -121,8 +100,12 @@ const ProjectFeedback: React.FC<{ project: ProjectDetailItem }> = ({
             No feedbacks found for the selected filters.
           </div>
         ) : (
-          filteredFeedbacks.map((feedback: ProjectFeedbackType) => (
-            <FeedbackCard key={feedback.feedbackId} feedback={feedback} />
+          filteredFeedbacks.map((feedback) => (
+            <FeedbackCard
+              key={feedback.feedbackId}
+              feedback={feedback}
+              milestoneSequence={feedback.milestoneSequence}
+            />
           ))
         )}
       </CardContent>
