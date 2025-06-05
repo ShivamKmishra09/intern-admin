@@ -111,3 +111,10 @@ export enum SortFields {
   LAST_ACTIVE = "last_active",
   EMAIL = "email",
 }
+
+export enum FeedbackType {
+  PEER_TO_PEER = "PEER_TO_PEER",
+  SELF = "SELF",
+  MANAGER_TO_TEAM = "MANAGER_TO_TEAM",
+  MANAGER_TO_PEER = "MANAGER_TO_PEER",
+}

@@ -1,3 +1,5 @@
+import { FeedbackType } from "../enums/core-enums";
+
 export interface EmptyPullRequestsProps {
   icon: React.ReactNode;
   message: string;
@@ -49,12 +51,6 @@ export interface BaseFeedback {
   isKudos?: boolean;
   isWow?: boolean;
 }
-
-export type FeedbackType =
-  | "PEER_TO_PEER"
-  | "SELF"
-  | "MANAGER_TO_TEAM"
-  | "MANAGER_TO_PEER";
 
 export interface FeedbackUser {
   userId: string;
