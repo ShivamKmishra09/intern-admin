@@ -45,6 +45,7 @@ export type CoreState = {
   tenants: TenantDetails[];
   isSelectingTenant: boolean;
 
+  isBlobSasTokenParamsLoading: boolean;
   blobSasTokenParams: Record<string, string> | undefined;
 };
 

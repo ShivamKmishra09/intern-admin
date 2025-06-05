@@ -58,7 +58,7 @@ const PermissionWrapper = ({
     );
   }
 
-  if (!userDetails) {
+  if (isEmpty(userDetails)) {
     return <Navigate to={routes.signin.generate()} />;
   }
 
@@ -96,7 +96,7 @@ const PermissionWrapper = ({
             You don't have permission to access this content. Please contact
             your administrator.
           </p>
-          <PrimaryButton onClick={() => navigate(routes.dashboard.path)}>
+          <PrimaryButton onClick={() => navigate(routes.dashboard.generate())}>
             Back to Home
           </PrimaryButton>
         </div>

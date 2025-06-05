@@ -134,6 +134,8 @@ export const populateBlobSasTokenParams = async (
   const blobSasTokenParams = get().blobSasTokenParams;
   if (!isEmpty(blobSasTokenParams) && !options?.force) return;
 
+  set({ isBlobSasTokenParamsLoading: true });
+
   try {
     const data = await getBlobSasTokenParamsService();
     set({ blobSasTokenParams: data });
@@ -144,5 +146,7 @@ export const populateBlobSasTokenParams = async (
         ? error.message
         : "Failed to fetch blob SAS token params"
     );
+  } finally {
+    set({ isBlobSasTokenParamsLoading: false });
   }
 };
