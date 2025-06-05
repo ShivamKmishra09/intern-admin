@@ -112,7 +112,7 @@ export const getRolesService = async () => {
   const config = { withCredentials: true };
   try {
     const response = await axios.get(routes.flexAdmin.role.getRoles, config);
-    const roles = parseRoles(response.data.data);
+    const roles = parseRoles(response.data.data.data);
     return roles;
   } catch (error) {
     handleError(
