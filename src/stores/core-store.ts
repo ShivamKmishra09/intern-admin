@@ -19,6 +19,7 @@ const defaultInitialState: CoreState = {
   isTenantsLoading: true,
   isSelectingTenant: false,
   blobSasTokenParams: undefined,
+  isBlobSasTokenParamsLoading: true,
 };
 
 export const useCoreStore = create<CoreStore>((set, get) => ({
