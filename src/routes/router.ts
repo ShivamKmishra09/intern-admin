@@ -23,6 +23,7 @@ import DefaultLayout from "@/layout/DefaultLayout";
 import RolesManagement from "@/pages/roles";
 import CreateTpmWorkflow from "@/pages/talent-project-matching/create";
 import forgotPassword from "@/pages/forgot-password";
+import ProjectTeamMember from "@/pages/project-details/project-team-member";
 
 // Define route configuration type
 interface RouteConfig {
@@ -72,6 +73,12 @@ const routesConfig: RouteConfig[] = [
     path: routes.projectDetails.path,
     element: ProjectDetails,
     allowedPermissions: ["pages.project_details"],
+    allowedContexts: [ApplicationContext.TENANT],
+  },
+  {
+    path: routes.projectTeamMember.path,
+    element: ProjectTeamMember,
+    // allowedPermissions: ["pages.project_team_member"],
     allowedContexts: [ApplicationContext.TENANT],
   },
   {
