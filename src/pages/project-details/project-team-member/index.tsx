@@ -963,227 +963,211 @@ const ProjectTeamMember = () => {
 
   return (
     <div className="bg-grey-50/10 min-h-[calc(100vh-70px)]">
-      <div className="py-8 flex flex-col gap-6 w-full max-w-screen-xl mx-auto px-4">
+      <div className="py-12 flex flex-col gap-12 w-full max-w-screen-xl mx-auto px-4">
         <div className="flex justify-between items-center">
           <div>
-            <h1 className="text-2xl font-bold">{mockTalentData.projectName}</h1>
+            <h1 className="text-3xl font-bold text-grey-heading">
+              {mockTalentData.projectName}
+            </h1>
             <p className="text-gray-600">
               Project ID: {mockTalentData.projectId}
             </p>
           </div>
-          <div className="flex flex-col gap-2 items-end min-w-[220px]">
-            <div className="flex items-center gap-2 text-sm text-gray-700">
-              <CheckCircle className="text-green-600" size={18} />
-              <span>
-                Tasks: <span className="font-semibold">{totalTasks}</span>
-              </span>
-              <span>
-                Completed:{" "}
-                <span className="font-semibold">{completedTasks}</span>
-              </span>
-              <span>
-                Avg: <span className="font-semibold">{avgTaskCompletion}%</span>
-              </span>
-            </div>
-            <div className="flex items-center gap-2 text-sm text-gray-700">
-              <Calendar className="text-orange-600" size={18} />
-              <span>
-                Meetings: <span className="font-semibold">{totalMeetings}</span>
-              </span>
-              <span>
-                Avg Duration:{" "}
-                <span className="font-semibold">
-                  {avgAttendanceDuration} min
-                </span>
-              </span>
-            </div>
+        </div>
+        <div className="flex flex-col gap-6">
+          <div>
+            <TextButton
+              text="Back to Team"
+              icon={<ChevronLeft size={16} />}
+              onClick={backToProjectTeam}
+            />
           </div>
-          <TextButton
-            text="Back to Team"
-            icon={<ChevronLeft size={16} />}
-            onClick={backToProjectTeam}
-          />
-        </div>
-
-        <div>
-          <TalentProfileHeader
-            name={mockTalentData.talentInfo.name}
-            email={mockTalentData.talentInfo.email}
-            imageUri={mockTalentData.talentInfo.avatar}
-            role={mockTalentData.talentInfo.role}
-            dateAdded={mockTalentData.talentInfo.joinDate}
-          />
-        </div>
-
-        {/* Feedbacks Card (merged) */}
-        <Card className="overflow-hidden border-none bg-white">
-          <CardHeader>
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
-              <div>
-                <h2 className="text-lg text-grey-heading font-bold">
-                  Feedbacks
-                </h2>
-                <div className="flex gap-4 mt-1 text-sm text-gray-600">
-                  <span>
-                    Received:{" "}
-                    <span className="font-bold text-gray-900">
-                      {receivedCount}
-                    </span>{" "}
-                    (Avg: {avgReceived})
-                  </span>
-                  <span>
-                    Given:{" "}
-                    <span className="font-bold text-gray-900">
-                      {givenCount}
-                    </span>{" "}
-                    (Avg: {avgGiven})
-                  </span>
+          <div>
+            <TalentProfileHeader
+              name={mockTalentData.talentInfo.name}
+              email={mockTalentData.talentInfo.email}
+              imageUri={mockTalentData.talentInfo.avatar}
+              role={mockTalentData.talentInfo.role}
+              dateAdded={mockTalentData.talentInfo.joinDate}
+            />
+          </div>
+          <h1 className="text-2xl font-bold text-grey mt-2">
+            Talent Progress Card
+          </h1>
+          {/* Feedbacks Card (merged) */}
+          <Card className="overflow-hidden border-none bg-white">
+            <CardHeader>
+              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+                <div>
+                  <h2 className="text-lg text-grey-heading font-bold">
+                    Feedbacks
+                  </h2>
+                  <div className="flex gap-4 mt-1 text-sm text-gray-600">
+                    <span>
+                      Received:{" "}
+                      <span className="font-bold text-gray-900">
+                        {receivedCount}
+                      </span>{" "}
+                      (Avg: {avgReceived})
+                    </span>
+                    <span>
+                      Given:{" "}
+                      <span className="font-bold text-gray-900">
+                        {givenCount}
+                      </span>{" "}
+                      (Avg: {avgGiven})
+                    </span>
+                  </div>
+                </div>
+                <div className="flex gap-2 mt-2 md:mt-0">
+                  <TextButton
+                    text="Received"
+                    icon={<MessageSquare className="w-4 h-4" />}
+                    onClick={openReceived}
+                    iconPosition="left"
+                    className="text-blue-700 font-medium"
+                  />
+                  <TextButton
+                    text="Given"
+                    icon={<Send className="w-4 h-4" />}
+                    onClick={openGiven}
+                    iconPosition="left"
+                    className="text-green-700 font-medium"
+                  />
                 </div>
               </div>
-              <div className="flex gap-2 mt-2 md:mt-0">
-                <TextButton
-                  text="Received"
-                  icon={<MessageSquare className="w-4 h-4" />}
-                  onClick={openReceived}
-                  iconPosition="left"
-                  className="text-blue-700 font-medium"
-                />
-                <TextButton
-                  text="Given"
-                  icon={<Send className="w-4 h-4" />}
-                  onClick={openGiven}
-                  iconPosition="left"
-                  className="text-green-700 font-medium"
-                />
-              </div>
-            </div>
-          </CardHeader>
-        </Card>
+            </CardHeader>
+          </Card>
 
-        {/* Feedback Modal */}
-        <Dialog open={!!feedbackModalType} onOpenChange={closeModal}>
-          <DialogContent className="sm:max-w-2xl">
-            <DialogHeader>
-              <DialogTitle>
-                {feedbackModalType === "received"
-                  ? "Feedbacks Received"
-                  : "Feedbacks Given"}
-              </DialogTitle>
-            </DialogHeader>
-            <div className="overflow-y-auto max-h-[60vh] mt-2">
-              {feedbackModalType === "received" &&
-                renderFeedbackCollapsible(mockTalentData.feedbacksReceived)}
-              {feedbackModalType === "given" &&
-                renderFeedbackCollapsible(mockTalentData.feedbacksGiven)}
-            </div>
-            <div className="flex justify-end gap-2 mt-6">
-              <SecondaryButton onClick={closeModal}>Close</SecondaryButton>
-            </div>
-          </DialogContent>
-        </Dialog>
-
-        {/* Task Planner and Attendance below feedbacks */}
-        <Accordion type="single" collapsible className="space-y-4 w-full">
-          <AccordionItem
-            value="task-planner"
-            className="border-0 bg-white rounded-lg shadow-sm w-full"
-          >
-            <AccordionTrigger className="px-4 hover:no-underline flex items-start gap-4 w-full min-h-[64px] text-lg font-bold">
-              <div className="flex flex-col w-full">
-                <div className="flex items-center gap-2 mb-1">
-                  <CheckCircle className="text-green-600" size={20} />
-                  <span className="text-lg text-grey-heading font-bold">
-                    Task Planner
-                  </span>
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Info className="w-4 h-4 text-gray-400 cursor-help" />
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        This section shows your attendance for project meetings,
-                        including join/leave times and total duration.
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                </div>
-                <span className="text-sm text-gray-500 flex gap-4 mt-1 font-normal">
-                  <span className="font-normal">
-                    Tasks: <span className="font-bold">{totalTasks}</span>
-                  </span>
-                  <span className="font-normal">
-                    Completed:{" "}
-                    <span className="font-bold">{completedTasks}</span>
-                  </span>
-                  <span className="font-normal">
-                    Avg: <span className="font-bold">{avgTaskCompletion}%</span>
-                  </span>
-                </span>
+          {/* Feedback Modal */}
+          <Dialog open={!!feedbackModalType} onOpenChange={closeModal}>
+            <DialogContent className="sm:max-w-2xl">
+              <DialogHeader>
+                <DialogTitle>
+                  {feedbackModalType === "received"
+                    ? "Feedbacks Received"
+                    : "Feedbacks Given"}
+                </DialogTitle>
+              </DialogHeader>
+              <div className="overflow-y-auto max-h-[60vh] mt-2">
+                {feedbackModalType === "received" &&
+                  renderFeedbackCollapsible(mockTalentData.feedbacksReceived)}
+                {feedbackModalType === "given" &&
+                  renderFeedbackCollapsible(mockTalentData.feedbacksGiven)}
               </div>
-            </AccordionTrigger>
-            <AccordionContent className="px-4 pb-4">
-              <div className="space-y-4">
-                {mockTalentData.tasks.map(renderTask)}
+              <div className="flex justify-end gap-2 mt-6">
+                <SecondaryButton onClick={closeModal}>Close</SecondaryButton>
               </div>
-            </AccordionContent>
-          </AccordionItem>
+            </DialogContent>
+          </Dialog>
 
-          <AccordionItem
-            value="meeting-attendance"
-            className="border-0 bg-white rounded-lg shadow-sm w-full"
-          >
-            <AccordionTrigger className="px-4 hover:no-underline flex items-start gap-4 w-full min-h-[64px] text-lg font-bold">
-              <div className="flex flex-col w-full">
-                <div className="flex items-center gap-2 mb-1">
-                  <Calendar className="text-orange-600" size={20} />
-                  <span className="text-lg text-grey-heading font-bold">
-                    Meeting Attendance
-                  </span>
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Info className="w-4 h-4 text-gray-400 cursor-help" />
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        This section shows your attendance for project meetings,
-                        including join/leave times and total duration.
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                </div>
-                <span className="text-sm text-gray-500 flex gap-4 mt-1 font-normal">
-                  <span className="font-normal">
-                    Meetings: <span className="font-bold">{totalMeetings}</span>
-                  </span>
-                  <span className="font-normal">
-                    Avg Duration:{" "}
-                    <span className="font-bold">
-                      {avgAttendanceDuration} min
+          {/* Task Planner and Attendance below feedbacks */}
+          <Accordion type="single" collapsible className="space-y-4 w-full">
+            <AccordionItem
+              value="task-planner"
+              className="border-0 bg-white rounded-lg shadow-sm w-full"
+            >
+              <AccordionTrigger className="px-4 hover:no-underline flex items-start gap-4 w-full min-h-[64px] text-lg font-bold">
+                <div className="flex flex-col w-full">
+                  <div className="flex items-center gap-2 mb-1">
+                    <CheckCircle className="text-green-600" size={20} />
+                    <span className="text-lg text-grey-heading font-bold">
+                      Task Planner
+                    </span>
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Info className="w-4 h-4 text-gray-400 cursor-help" />
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          This section shows your attendance for project
+                          meetings, including join/leave times and total
+                          duration.
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                  </div>
+                  <span className="text-sm text-gray-500 flex gap-4 mt-1 font-normal">
+                    <span className="font-normal">
+                      Tasks: <span className="font-bold">{totalTasks}</span>
+                    </span>
+                    <span className="font-normal">
+                      Completed:{" "}
+                      <span className="font-bold">{completedTasks}</span>
+                    </span>
+                    <span className="font-normal">
+                      Avg:{" "}
+                      <span className="font-bold">{avgTaskCompletion}%</span>
                     </span>
                   </span>
-                </span>
-              </div>
-            </AccordionTrigger>
-            <AccordionContent className="px-4 pb-4">
-              <div className="mb-4">
-                <div className="text-sm text-gray-500">
-                  Detailed breakdown of your participation in each meeting.
                 </div>
-              </div>
-              {mockTalentData.meetingAttendance.length === 0 ? (
-                <div className="text-center text-gray-400 py-8">
-                  No meeting attendance data available.
-                </div>
-              ) : (
+              </AccordionTrigger>
+              <AccordionContent className="px-4 pb-4">
                 <div className="space-y-4">
-                  {mockTalentData.meetingAttendance.map(
-                    renderMeetingAttendance
-                  )}
+                  {mockTalentData.tasks.map(renderTask)}
                 </div>
-              )}
-            </AccordionContent>
-          </AccordionItem>
-        </Accordion>
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem
+              value="meeting-attendance"
+              className="border-0 bg-white rounded-lg shadow-sm w-full"
+            >
+              <AccordionTrigger className="px-4 hover:no-underline flex items-start gap-4 w-full min-h-[64px] text-lg font-bold">
+                <div className="flex flex-col w-full">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Calendar className="text-orange-600" size={20} />
+                    <span className="text-lg text-grey-heading font-bold">
+                      Meeting Attendance
+                    </span>
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Info className="w-4 h-4 text-gray-400 cursor-help" />
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          This section shows your attendance for project
+                          meetings, including join/leave times and total
+                          duration.
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                  </div>
+                  <span className="text-sm text-gray-500 flex gap-4 mt-1 font-normal">
+                    <span className="font-normal">
+                      Meetings:{" "}
+                      <span className="font-bold">{totalMeetings}</span>
+                    </span>
+                    <span className="font-normal">
+                      Avg Duration:{" "}
+                      <span className="font-bold">
+                        {avgAttendanceDuration} min
+                      </span>
+                    </span>
+                  </span>
+                </div>
+              </AccordionTrigger>
+              <AccordionContent className="px-4 pb-4">
+                <div className="mb-4">
+                  <div className="text-sm text-gray-500">
+                    Detailed breakdown of your participation in each meeting.
+                  </div>
+                </div>
+                {mockTalentData.meetingAttendance.length === 0 ? (
+                  <div className="text-center text-gray-400 py-8">
+                    No meeting attendance data available.
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {mockTalentData.meetingAttendance.map(
+                      renderMeetingAttendance
+                    )}
+                  </div>
+                )}
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        </div>
       </div>
     </div>
   );
