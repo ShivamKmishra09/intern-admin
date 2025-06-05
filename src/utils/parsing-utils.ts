@@ -26,7 +26,13 @@ import {
   ProjectListItem,
 } from "@/constraints/types/project-types";
 import { TalentEvaluationStatus } from "@/constraints/enums/tpm-enums";
-import { ProjectPullRequestCounts } from "@/constraints/types/project-details-types";
+import {
+  ProjectPullRequestCounts,
+  ProjectFeedback,
+  ParsedFeedbackItem,
+  FeedbackUser,
+  TeamLeader,
+} from "@/constraints/types/project-details-types";
 // Removed unused import of 'last' from lodash
 
 /**
@@ -744,4 +750,126 @@ export const parseProjectPullRequestCounts = (
     open: response.open_count,
     closed: response.closed_count,
   };
+};
+
+export const parseFeedbacks = (feedbackData: any[]): ProjectFeedback[] => {
+  if (!feedbackData || !Array.isArray(feedbackData)) {
+    return [];
+  }
+
+  return feedbackData.map((feedback: any) => {
+    const parsedItems = parseFeedbackItems(feedback.feedback_result);
+    const giver = parseFeedbackUser(feedback.giver);
+    const receiver = parseFeedbackUser(feedback.receiver);
+
+    // Handle topLeaders if present
+    let teamLeaders: TeamLeader[] | undefined = undefined;
+    if (feedback.feedback_result && feedback.feedback_result.qX_topLeaders) {
+      // Find the key dynamically (since question number can vary)
+      const topLeadersKey = Object.keys(feedback.feedback_result).find((k) =>
+        k.endsWith("_topLeaders")
+      );
+      if (topLeadersKey) {
+        teamLeaders = parseTeamLeaders(feedback.feedback_result[topLeadersKey]);
+      }
+    }
+
+    return {
+      isDeleted: feedback.is_deleted,
+      feedbackId: feedback.feedback_id,
+      type: feedback.type,
+      milestoneId: feedback.milestone_id,
+      projectId: feedback.project_id,
+      giver,
+      receiver,
+      overallScore: feedback.overall_score,
+      isKudos: feedback.is_kudos,
+      isWow: feedback.is_wow,
+      feedbackResult: parsedItems,
+      teamLeaders,
+    };
+  });
+};
+
+const parseFeedbackUser = (user: any): FeedbackUser => {
+  return {
+    userId: user.user_id,
+    userType: user.user_type,
+    orgSlugId: user.org_slug_id,
+    teamId: user?.team_id ?? null,
+    name: user?.name ?? null,
+    imageUri: user?.image_uri,
+  };
+};
+
+const parseTeamLeader = (teamLeader: any): TeamLeader => {
+  return {
+    firstName: teamLeader.first_name,
+    lastName: teamLeader.last_name,
+    imageUri: teamLeader.image_uri,
+    roleName: teamLeader.role_name,
+    appreciationScore: teamLeader.appreciation_score,
+    averageRating: teamLeader.average_rating,
+    teamId: teamLeader.team_id,
+    id: teamLeader._id,
+  };
+};
+
+const parseTeamLeaders = (teamLeaders: any[]): TeamLeader[] => {
+  return teamLeaders.map(parseTeamLeader);
+};
+
+const parseFeedbackItems = (
+  feedbackResult: Record<string, any>
+): ParsedFeedbackItem[] => {
+  const items: ParsedFeedbackItem[] = [];
+  const processedKeys = new Set<string>();
+
+  // Process all keys in the feedback result
+  Object.keys(feedbackResult).forEach((key) => {
+    // Skip if already processed or if it's a comment key
+    if (processedKeys.has(key) || key.endsWith("-Comment")) {
+      return;
+    }
+
+    // Extract field name from q{number}_{fieldName} pattern
+    const match = key.match(/^q\d+_(.+)$/);
+    if (match) {
+      const fieldName = match[1];
+      const commentKey = `${key}-Comment`;
+
+      items.push({
+        key: fieldName,
+        displayName: formatDisplayName(fieldName),
+        value: feedbackResult[key],
+        comment: feedbackResult[commentKey],
+      });
+
+      processedKeys.add(key);
+      processedKeys.add(commentKey);
+    }
+  });
+
+  // Sort by question number for consistent ordering
+  return items.sort((a, b) => {
+    const aMatch = Object.keys(feedbackResult)
+      .find((k) => k.includes(`_${a.key}`))
+      ?.match(/^q(\d+)_/);
+    const bMatch = Object.keys(feedbackResult)
+      .find((k) => k.includes(`_${b.key}`))
+      ?.match(/^q(\d+)_/);
+
+    if (aMatch && bMatch) {
+      return parseInt(aMatch[1]) - parseInt(bMatch[1]);
+    }
+    return 0;
+  });
+};
+
+const formatDisplayName = (fieldName: string): string => {
+  // Convert camelCase to Title Case
+  return fieldName
+    .replace(/([A-Z])/g, " $1") // Add space before capital letters
+    .replace(/^./, (str) => str.toUpperCase()) // Capitalize first letter
+    .trim();
 };

@@ -96,3 +96,26 @@ export const projectStatusOptions = [
 export const maxSizeLimit = 5 * 1024 * 1024; // 5MB
 
 export const INITIAL_TRANSCRIPT_COUNT = 5;
+
+export const FEEDBACK_TYPES = [
+  { value: "PEER_TO_PEER", label: "Peer to Peer" },
+  { value: "MANAGER_TO_PEER", label: "Manager to Peer" },
+  { value: "MANAGER_TO_TEAM", label: "Manager to Team" },
+  { value: "SELF", label: "Self" },
+];
+
+export const FEEDBACK_KEYS_OPTIONS = [
+  { value: 1, label: "Collaboration" },
+  { value: 2, label: "Communication" },
+  { value: 3, label: "Leadership" },
+  { value: 4, label: "Ownership" },
+  { value: 5, label: "Analytical Thinking" },
+  { value: 6, label: "Innovative Thinking" },
+];
+
+export const FEEDBACK_KEYS_OPTIONS_MANAGER_TO_TEAM = [
+  { value: 1, label: "Completeness" },
+  { value: 2, label: "Quality of Deliverables" },
+  { value: 3, label: "Timeliness" },
+  { value: 4, label: "Innovation" },
+];

@@ -22,7 +22,9 @@ import {
   parseProjectTeam,
   parsePullRequests,
   parseProjectPullRequestCounts,
+  parseFeedbacks,
 } from "@/utils/parsing-utils";
+import { mockFeedback } from "@/mocks/project-mocks";
 
 /**
  * Fetch a paginated list of projects.
@@ -348,6 +350,21 @@ export const getProjectPullRequestCountsService = async (projectId: string) => {
     handleError(
       error as Error,
       "An unexpected error occurred while fetching PR counts"
+    );
+  }
+};
+
+export const getProjectFeedbackService = async (projectId: string) => {
+  // const config = { withCredentials: true };
+  try {
+    // const response = await axios.get(routes.flexAdmin.project.getProjectFeedback(projectId), config);
+    // return parseProjectFeedback(response.data.data);
+    console.log(projectId);
+    return parseFeedbacks(mockFeedback);
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while fetching project feedback"
     );
   }
 };
