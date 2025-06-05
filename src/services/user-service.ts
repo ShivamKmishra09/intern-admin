@@ -353,14 +353,26 @@ export const getBlobSasTokenParamsService = async () => {
   const config = { withCredentials: true };
   try {
     const response = await axios.get(routes.flexAdmin.user.getSasToken, config);
-    const sasUrlParams = new URLSearchParams(response.data.data);
+    const adminSasUrlParams = new URLSearchParams(response.data.data.admin_sas);
+    const tenantSasUrlParams = new URLSearchParams(
+      response.data.data.tenant_sas
+    );
 
-    const formattedSasParams: Record<string, string | null> = {};
+    const formattedAdminSasParams: Record<string, string | null> = {};
+    const formattedTenantSasParams: Record<string, string | null> = {};
 
-    sasUrlParams.forEach((value, key) => {
-      formattedSasParams[key] = value;
+    adminSasUrlParams.forEach((value, key) => {
+      formattedAdminSasParams[key] = value;
     });
-    return formattedSasParams;
+
+    tenantSasUrlParams.forEach((value, key) => {
+      formattedTenantSasParams[key] = value;
+    });
+
+    return {
+      adminSasParams: formattedAdminSasParams,
+      tenantSasParams: formattedTenantSasParams,
+    };
   } catch (error) {
     handleError(
       error as Error,

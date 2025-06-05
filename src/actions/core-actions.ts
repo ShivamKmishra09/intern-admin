@@ -138,7 +138,10 @@ export const populateBlobSasTokenParams = async (
 
   try {
     const data = await getBlobSasTokenParamsService();
-    set({ blobSasTokenParams: data });
+    set({
+      blobAdminSasTokenParams: data?.adminSasParams,
+      blobTenantSasTokenParams: data?.tenantSasParams,
+    });
   } catch (error) {
     showToastMessage(
       ToastType.ERROR,

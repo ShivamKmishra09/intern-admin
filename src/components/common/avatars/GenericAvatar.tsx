@@ -21,7 +21,9 @@ export default function GenericAvatar({
   useSasToken = true,
   size = "md",
 }: GenericAvatarProps) {
-  const blobSasTokenParams = useCoreStore((state) => state.blobSasTokenParams);
+  const blobSasTokenParams = useCoreStore(
+    (state) => state.blobAdminSasTokenParams
+  );
   const imageUriAdjustedForSasToken = useSasToken
     ? addQueryParams(imageUri, blobSasTokenParams)
     : imageUri;
