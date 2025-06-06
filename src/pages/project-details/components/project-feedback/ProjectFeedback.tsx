@@ -25,32 +25,47 @@ const ProjectFeedback: React.FC<{ project: ProjectDetailItem }> = ({
 }) => {
   const [feedbacks, setFeedbacks] = useState<ProjectFeedbackType[]>([]);
   const [milestones, setMilestones] = useState<MilestoneListItem[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isFeedbacksLoading, setIsFeedbacksLoading] = useState(false);
+  const [isMilestonesLoading, setIsMilestonesLoading] = useState(false);
+  // Filter state
+  const [selectedType, setSelectedType] = useState<string>("");
+  const [selectedMilestone, setSelectedMilestone] = useState<string>("");
 
   useEffect(() => {
     const fetchFeedbacks = async () => {
-      setIsLoading(true);
+      setIsFeedbacksLoading(true);
       try {
         const feedbackResult = await getProjectFeedbackService(project.id);
         setFeedbacks(feedbackResult || []);
-        const milestonesResult = await getProjectMilestonesService(project.id);
-        setMilestones(milestonesResult || []);
-      } catch (error: any) {
+      } catch (error: unknown) {
         showToastMessage(
           ToastType.ERROR,
           error instanceof Error ? error.message : "Failed to fetch feedbacks"
         );
       } finally {
-        setIsLoading(false);
+        setIsFeedbacksLoading(false);
       }
     };
     fetchFeedbacks();
   }, [project.id]);
 
-  // Filter state
-  const [selectedType, setSelectedType] = useState<string>("");
-  const [selectedMilestone, setSelectedMilestone] = useState<string>("");
-
+  useEffect(() => {
+    const fetchMilestones = async () => {
+      setIsMilestonesLoading(true);
+      try {
+        const milestonesResult = await getProjectMilestonesService(project.id);
+        setMilestones(milestonesResult || []);
+      } catch (error: unknown) {
+        showToastMessage(
+          ToastType.ERROR,
+          error instanceof Error ? error.message : "Failed to fetch milestones"
+        );
+      } finally {
+        setIsMilestonesLoading(false);
+      }
+    };
+    fetchMilestones();
+  }, [project.id]);
   // Dropdown options
   const milestoneOptions = milestones.map((milestone) => ({
     value: milestone.id,
@@ -107,9 +122,9 @@ const ProjectFeedback: React.FC<{ project: ProjectDetailItem }> = ({
             className="w-48"
           />
         </div>
-        {isLoading ? (
+        {isFeedbacksLoading || isMilestonesLoading ? (
           <Loader />
-        ) : filteredFeedbacks.length === 0 ? (
+        ) : isEmpty(filteredFeedbacks) ? (
           <EmptyFeedback />
         ) : (
           filteredFeedbacks.map((feedback) => (
