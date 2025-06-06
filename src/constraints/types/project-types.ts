@@ -179,26 +179,37 @@ export interface PullRequest {
   status: PullRequestStatus;
   author: string;
   llmAnalysis?: LLMAnalysis;
+  commits?: Commit;
+  commitsCount?: number;
 }
 
+export interface Commit {
+  id: string;
+  message: string;
+  author: string;
+  date: string;
+  sha: string;
+  url: string;
+  firstName: string;
+  lastName: string;
+  talentRole: string;
+  imageUri: string;
+}
 export interface LLMAnalysis {
-  timestamp: { $date: string };
-  metadata: {
-    analysedAt: string;
-    llmMetrics: Array<{
-      bestValue?: boolean;
-      metric: string;
-      value: string;
-      justification?: string;
-    }>;
-    llmSummary: string;
-    llmDetailedFindings: string;
-    sonarMetrics?: Array<{
-      metric: string;
-      value: string;
-      bestValue?: boolean;
-    }>;
-  };
+  analysedAt: string;
+  llmMetrics: Array<{
+    bestValue?: boolean;
+    metric: string;
+    value: string;
+    justification?: string;
+  }>;
+  llmSummary: string;
+  llmDetailedFindings: string;
+  sonarMetrics?: Array<{
+    metric: string;
+    value: string;
+    bestValue?: boolean;
+  }>;
 }
 
 export interface ScrumMeeting {
