@@ -34,7 +34,7 @@ const PullRequestCard: React.FC<{ pullRequest: PullRequest }> = ({
 }) => {
   const [expanded, setExpanded] = useState(false);
 
-  const llmAnalysis = pullRequest.llmAnalysis?.metadata;
+  const llmAnalysis = pullRequest.llmAnalysis;
   const statusColor =
     pullRequest.status === PullRequestStatus.OPEN
       ? "text-green-500"

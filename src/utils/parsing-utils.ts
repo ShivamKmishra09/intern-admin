@@ -631,26 +631,35 @@ export const parsePullRequests = (prListData: any): PullRequest[] => {
     llmAnalysis:
       pr.github_llm_analysis && pr.github_llm_analysis.length > 0
         ? {
-            timestamp: {
-              $date: pr.github_llm_analysis[0].timestamp,
-            },
-            metadata: {
-              analysedAt: pr.github_llm_analysis[0].metadata.analysed_at,
-              llmMetrics: pr.github_llm_analysis[0].metadata.llm_metrics || [],
-              llmSummary: pr.github_llm_analysis[0].metadata.llm_summary || "",
-              llmDetailedFindings:
-                pr.github_llm_analysis[0].metadata.llm_detailed_findings ?? "",
-              sonarMetrics:
-                pr.github_llm_analysis[0].metadata?.sonar_metrics.map(
-                  (metric: any) => ({
-                    metric: metric.metric,
-                    value: metric.value,
-                    bestValue: metric.bestValue,
-                  })
-                ) || [],
-            },
+            analysedAt: pr.github_llm_analysis[0].analysed_at,
+            llmMetrics: pr.github_llm_analysis[0].llm_metrics || [],
+            llmSummary: pr.github_llm_analysis[0].llm_summary || "",
+            llmDetailedFindings:
+              pr.github_llm_analysis[0].llm_detailed_findings ?? "",
+            sonarMetrics: Array.isArray(pr.github_llm_analysis[0].sonar_metrics)
+              ? pr.github_llm_analysis[0].sonar_metrics.map((metric: any) => ({
+                  metric: metric.metric,
+                  value: metric.value,
+                  bestValue: metric.bestValue,
+                }))
+              : [],
           }
         : undefined,
+    commits: Array.isArray(pr.commits)
+      ? pr.commits.map((commit: any) => ({
+          id: commit._id,
+          sha: commit.sha,
+          message: commit.message,
+          author: commit.github_user,
+          url: commit.url,
+          fullDate: commit.full_date,
+          firstName: commit.first_name,
+          lastName: commit.last_name,
+          talentRole: commit.talent_role,
+          imageUri: commit.image_uri,
+        }))
+      : [],
+    commitsCount: pr.commits_count,
   }));
 };
 
