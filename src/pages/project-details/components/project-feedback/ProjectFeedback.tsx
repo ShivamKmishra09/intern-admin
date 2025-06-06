@@ -13,21 +13,39 @@ import FeedbackCard from "./components/FeedbackCard";
 import { getProjectFeedbackService } from "@/services/project-service";
 import { ProjectFeedback as ProjectFeedbackType } from "@/constraints/types/project-details-types";
 import { FEEDBACK_TYPES } from "@/static/constants/core-constants";
+import { MilestoneListItem } from "@/constraints/types/project-details-types";
+import { getProjectMilestonesService } from "@/services/project-service";
+import { showToastMessage } from "@/utils/core-utils";
+import { ToastType } from "@/constraints/enums/core-enums";
+import Loader from "./components/Loader";
+import EmptyFeedback from "./components/EmptyFeedback";
 
 const ProjectFeedback: React.FC<{ project: ProjectDetailItem }> = ({
   project,
 }) => {
   const [feedbacks, setFeedbacks] = useState<ProjectFeedbackType[]>([]);
+  const [milestones, setMilestones] = useState<MilestoneListItem[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     const fetchFeedbacks = async () => {
-      const feedbackResult = await getProjectFeedbackService(project.id);
-      setFeedbacks(feedbackResult || []);
+      setIsLoading(true);
+      try {
+        const feedbackResult = await getProjectFeedbackService(project.id);
+        setFeedbacks(feedbackResult || []);
+        const milestonesResult = await getProjectMilestonesService(project.id);
+        setMilestones(milestonesResult || []);
+      } catch (error: any) {
+        showToastMessage(
+          ToastType.ERROR,
+          error instanceof Error ? error.message : "Failed to fetch feedbacks"
+        );
+      } finally {
+        setIsLoading(false);
+      }
     };
     fetchFeedbacks();
   }, [project.id]);
-
-  const milestones = project.milestones || [];
 
   // Filter state
   const [selectedType, setSelectedType] = useState<string>("");
@@ -40,20 +58,12 @@ const ProjectFeedback: React.FC<{ project: ProjectDetailItem }> = ({
   }));
 
   // Filter feedbacks
-  const filteredFeedbacks = feedbacks
-    .filter((feedback: ProjectFeedbackType) => {
-      const typeMatch = isEmpty(selectedType) || feedback.type === selectedType;
-      const milestoneMatch =
-        isEmpty(selectedMilestone) ||
-        feedback.milestoneId === selectedMilestone;
-      return typeMatch && milestoneMatch;
-    })
-    .map((feedback) => ({
-      ...feedback,
-      milestoneSequence:
-        milestones.find((milestone) => milestone.id === feedback.milestoneId)
-          ?.sequence || 0,
-    }));
+  const filteredFeedbacks = feedbacks.filter((feedback) => {
+    const typeMatch = isEmpty(selectedType) || feedback.type === selectedType;
+    const milestoneMatch =
+      isEmpty(selectedMilestone) || feedback.milestone.id === selectedMilestone;
+    return typeMatch && milestoneMatch;
+  });
 
   return (
     <Card className="bg-white border-none">
@@ -97,17 +107,13 @@ const ProjectFeedback: React.FC<{ project: ProjectDetailItem }> = ({
             className="w-48"
           />
         </div>
-        {filteredFeedbacks.length === 0 ? (
-          <div className="text-gray-500">
-            No feedbacks found for the selected filters.
-          </div>
+        {isLoading ? (
+          <Loader />
+        ) : filteredFeedbacks.length === 0 ? (
+          <EmptyFeedback />
         ) : (
           filteredFeedbacks.map((feedback) => (
-            <FeedbackCard
-              key={feedback.feedbackId}
-              feedback={feedback}
-              milestoneSequence={feedback.milestoneSequence}
-            />
+            <FeedbackCard key={feedback.id} feedback={feedback} />
           ))
         )}
       </CardContent>

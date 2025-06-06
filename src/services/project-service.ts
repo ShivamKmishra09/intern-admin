@@ -23,8 +23,8 @@ import {
   parsePullRequests,
   parseProjectPullRequestCounts,
   parseFeedbacks,
+  parseMilestones,
 } from "@/utils/parsing-utils";
-import { mockFeedback } from "@/mocks/project-mocks";
 
 /**
  * Fetch a paginated list of projects.
@@ -354,17 +354,44 @@ export const getProjectPullRequestCountsService = async (projectId: string) => {
   }
 };
 
+/**
+ * Fetches a list of feedbacks for a project.
+ * @param projectId - The ID of the project.
+ * @returns Promise resolving to feedback data
+ */
 export const getProjectFeedbackService = async (projectId: string) => {
-  // const config = { withCredentials: true };
+  const config = { withCredentials: true };
   try {
-    // const response = await axios.get(routes.flexAdmin.project.getProjectFeedback(projectId), config);
-    // return parseProjectFeedback(response.data.data);
-    console.log(projectId);
-    return parseFeedbacks(mockFeedback);
+    const response = await axios.get(
+      routes.flexAdmin.project.getProjectFeedbacks(projectId),
+      config
+    );
+    return parseFeedbacks(response.data.data);
   } catch (error) {
     handleError(
       error as Error,
       "An unexpected error occurred while fetching project feedback"
+    );
+  }
+};
+
+/**
+ * Fetches a list of milestones for a project.
+ * @param projectId - The ID of the project.
+ * @returns Promise resolving to milestone data
+ */
+export const getProjectMilestonesService = async (projectId: string) => {
+  const config = { withCredentials: true };
+  try {
+    const response = await axios.get(
+      routes.flexAdmin.project.getProjectMilestones(projectId),
+      config
+    );
+    return parseMilestones(response.data.data);
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while fetching project milestones"
     );
   }
 };

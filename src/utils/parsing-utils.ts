@@ -32,6 +32,7 @@ import {
   ParsedFeedbackItem,
   FeedbackUser,
   TeamLeader,
+  MilestoneListItem,
 } from "@/constraints/types/project-details-types";
 // Removed unused import of 'last' from lodash
 
@@ -774,11 +775,18 @@ export const parseFeedbacks = (feedbackData: any[]): ProjectFeedback[] => {
       teamLeaders = parseTeamLeaders(feedback.feedback_result[topLeadersKey]);
     }
 
+    const milestone = {
+      id: feedback.milestone_info?.milestone_id,
+      name: feedback.milestone_info?.name,
+      sequence: feedback.milestone_info?.seq,
+    };
     return {
+      createdAt: feedback.created_at,
+      id: feedback._id,
       isDeleted: feedback.is_deleted,
       feedbackId: feedback.feedback_id,
       type: feedback.type,
-      milestoneId: feedback.milestone_id,
+      milestone,
       projectId: feedback.project_id,
       giver,
       receiver,
@@ -795,9 +803,8 @@ const parseFeedbackUser = (user: any): FeedbackUser => {
   return {
     userId: user.user_id,
     userType: user.user_type,
-    orgSlugId: user.org_slug_id,
     teamId: user?.team_id ?? null,
-    name: user?.name ?? null,
+    name: user?.first_name + " " + user?.last_name,
     imageUri: user?.image_uri,
   };
 };
@@ -809,9 +816,12 @@ const parseTeamLeader = (teamLeader: any): TeamLeader => {
     imageUri: teamLeader.image_uri,
     roleName: teamLeader.role_name,
     appreciationScore: teamLeader.appreciation_score,
-    averageRating: teamLeader.average_rating,
+    averageRating: teamLeader.averageRating,
     teamId: teamLeader.team_id,
     id: teamLeader._id,
+    isDocumentSigned: teamLeader.is_document_signed,
+    email: teamLeader.user_email,
+    invitedOn: teamLeader.invited_on,
   };
 };
 
@@ -874,4 +884,12 @@ const formatDisplayName = (fieldName: string): string => {
     .replace(/([A-Z])/g, " $1") // Add space before capital letters
     .replace(/^./, (str) => str.toUpperCase()) // Capitalize first letter
     .trim();
+};
+
+export const parseMilestones = (milestoneData: any[]): MilestoneListItem[] => {
+  return milestoneData.map((milestone: any) => ({
+    id: milestone._id,
+    name: milestone.name,
+    sequence: milestone.sequence,
+  }));
 };

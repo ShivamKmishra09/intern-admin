@@ -21,13 +21,9 @@ import {
 
 interface FeedbackCardProps {
   feedback: ProjectFeedback;
-  milestoneSequence: number;
 }
 
-const FeedbackCard: React.FC<FeedbackCardProps> = ({
-  feedback,
-  milestoneSequence,
-}) => {
+const FeedbackCard: React.FC<FeedbackCardProps> = ({ feedback }) => {
   const {
     giver,
     receiver,
@@ -40,7 +36,7 @@ const FeedbackCard: React.FC<FeedbackCardProps> = ({
   return (
     <Accordion type="single" collapsible className="w-full">
       <AccordionItem
-        value={feedback.giver.userId + feedback.receiver.userId}
+        value={feedback.id}
         className="border-none bg-white rounded-lg shadow-card px-4"
       >
         <AccordionTrigger className="hover:no-underline py-4">
@@ -52,17 +48,18 @@ const FeedbackCard: React.FC<FeedbackCardProps> = ({
                 name={giver.name || ""}
               />
               {giver.name}
-              {feedback.type !== FeedbackType.SELF && (
-                <>
-                  <ArrowRight className="w-4 h-4" />
-                  <GenericAvatar
-                    imageUri={receiver.imageUri}
-                    size="xs"
-                    name={receiver.name || ""}
-                  />
-                  {receiver.name}
-                </>
-              )}
+              {feedback.type !== FeedbackType.SELF &&
+                feedback.type !== FeedbackType.MANAGER_TO_TEAM && (
+                  <>
+                    <ArrowRight className="w-4 h-4" />
+                    <GenericAvatar
+                      imageUri={receiver.imageUri}
+                      size="xs"
+                      name={receiver.name || ""}
+                    />
+                    {receiver.name}
+                  </>
+                )}
               <StatusBadge
                 type="invitation-sent"
                 label={`Overall Score: ${overallScore}`}
@@ -80,7 +77,7 @@ const FeedbackCard: React.FC<FeedbackCardProps> = ({
               />
               <StatusBadge
                 type="deactivated"
-                label={`Milestone ${milestoneSequence}`}
+                label={`Milestone ${feedback.milestone.sequence}`}
               />
             </div>
           </div>
