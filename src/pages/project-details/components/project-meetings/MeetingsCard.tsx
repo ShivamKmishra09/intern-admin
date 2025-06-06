@@ -66,8 +66,15 @@ const MeetingCard: React.FC<MeetingCardProps> = ({
               <span>•</span>
               <span className="flex items-center">
                 <Clock size={14} className="mr-1" />
-                {formatEpochToHumanReadable(startTime)} -{" "}
-                {formatEpochToHumanReadable(endTime)}
+                {formatEpochToHumanReadable(startTime, {
+                  includeDate: false,
+                  includeTime: true,
+                })}{" "}
+                -{" "}
+                {formatEpochToHumanReadable(endTime, {
+                  includeDate: false,
+                  includeTime: true,
+                })}
               </span>
             </CardDescription>
           </div>
@@ -174,11 +181,11 @@ const MeetingCard: React.FC<MeetingCardProps> = ({
                                   {block.speaker.name}
                                 </span>
                                 <span className="text-xs text-gray-500 bg-gray-200 px-2 py-1 rounded-full font-medium">
-                                  {formatEpochToHumanReadable(
-                                    block.startTime,
-                                    false,
-                                    true
-                                  )}
+                                  {formatEpochToHumanReadable(block.startTime, {
+                                    truncateYear: false,
+                                    includeDate: false,
+                                    includeTime: true,
+                                  })}
                                 </span>
                               </div>
                               <div className="prose prose-sm max-w-none">
