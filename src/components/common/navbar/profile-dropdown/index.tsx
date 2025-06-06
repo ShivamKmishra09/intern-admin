@@ -131,6 +131,7 @@ export default function ProfileDropdown() {
                     name={`${userDetails.name}`}
                     imageUri={userDetails.imageUri}
                     size="sm"
+                    isAdmin
                   />
                   <div>
                     <div className="text-sm text-grey font-normal leading-5">{`${userDetails.name}`}</div>

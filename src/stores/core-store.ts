@@ -18,7 +18,8 @@ const defaultInitialState: CoreState = {
   isUserDetailsLoading: true,
   isTenantsLoading: true,
   isSelectingTenant: false,
-  blobSasTokenParams: undefined,
+  blobAdminSasTokenParams: undefined,
+  blobTenantSasTokenParams: undefined,
   isBlobSasTokenParamsLoading: true,
 };
 

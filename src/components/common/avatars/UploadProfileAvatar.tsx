@@ -91,7 +91,12 @@ const UploadProfileAvatar: React.FC<UploadProfileAvatarProps> = ({
             />
           </div>
         ) : (
-          <GenericAvatar name={name || ""} imageUri={displayImage} size="xl" />
+          <GenericAvatar
+            name={name || ""}
+            imageUri={displayImage}
+            size="xl"
+            isAdmin
+          />
         )}
         <div
           className="absolute inset-0 flex items-center justify-center bg-grey rounded-full opacity-0 group-hover:opacity-80 cursor-pointer transition-opacity"
