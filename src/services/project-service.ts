@@ -75,6 +75,11 @@ export const getProjectListService = async (
   }
 };
 
+/**
+ * Fetches detailed information about a specific project.
+ * @param {string} projectId - The ID of the project to fetch details for.
+ * @returns {Promise<any>} The parsed project details.
+ */
 export const getprojectDetailService = async (projectId: string) => {
   const config = { withCredentials: true };
   try {
@@ -91,6 +96,11 @@ export const getprojectDetailService = async (projectId: string) => {
   }
 };
 
+/**
+ * Fetches the team members associated with a project.
+ * @param {string} projectId - The ID of the project to fetch team for.
+ * @returns {Promise<any>} The parsed project team data.
+ */
 export const getProjectTeamService = async (projectId: string) => {
   const config = { withCredentials: true };
   try {
@@ -336,6 +346,11 @@ export const getProjectPullRequestsService = async (
   }
 };
 
+/**
+ * Fetches pull request counts for a project.
+ * @param {string} projectId - The ID of the project to fetch PR counts for.
+ * @returns {Promise<any>} The parsed pull request counts data.
+ */
 export const getProjectPullRequestCountsService = async (projectId: string) => {
   const config = { withCredentials: true };
   try {
@@ -348,6 +363,34 @@ export const getProjectPullRequestCountsService = async (projectId: string) => {
     handleError(
       error as Error,
       "An unexpected error occurred while fetching PR counts"
+    );
+  }
+};
+
+/**
+ * Fetches the download URL for a project document.
+ * @param {string} projectId - The ID of the project containing the document.
+ * @param {string} fileKey - The unique key identifying the document.
+ * @returns {Promise<any>} The document download URL data.
+ */
+export const getProjectDocumentDownloadUrlService = async (fileKey: string) => {
+  const params = {
+    file_key: fileKey,
+  };
+  const config = {
+    withCredentials: true,
+    params,
+  };
+  try {
+    const response = await axios.get(
+      routes.flexAdmin.project.getDocumentDownloadUrl,
+      config
+    );
+    return response.data.download_url;
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while fetching document download URL"
     );
   }
 };

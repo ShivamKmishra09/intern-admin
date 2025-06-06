@@ -417,6 +417,7 @@ export const parseProject = (project: any): ProjectDetailItem => {
                 submittedAt: s.uploaded_at,
                 submittedByName: `${s.uploaded_by.first_name} ${s.uploaded_by.last_name}`,
                 externalUrl: s.metadata?.url ?? "",
+                documentFileKey: s.metadata?.file_key ?? "",
               }))
             : [];
 
@@ -752,5 +753,22 @@ export const parseProjectPullRequestCounts = (
   return {
     open: response.open_count,
     closed: response.closed_count,
+  };
+};
+
+const parseBlobSasTokenParams = (sas: string) => {
+  const sasUrlParams = new URLSearchParams(sas);
+  const formattedSasParams: Record<string, string | null> = {};
+
+  sasUrlParams.forEach((value, key) => {
+    formattedSasParams[key] = value;
+  });
+  return formattedSasParams;
+};
+
+export const parseBlobSasTokenParamsList = (response: any) => {
+  return {
+    adminSasParams: parseBlobSasTokenParams(response.admin_sas),
+    tenantSasParams: parseBlobSasTokenParams(response.tenant_sas),
   };
 };

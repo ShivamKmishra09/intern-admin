@@ -20,8 +20,11 @@ export default function GenericAvatar({
   className,
   useSasToken = true,
   size = "md",
+  isAdmin = false,
 }: GenericAvatarProps) {
-  const blobSasTokenParams = useCoreStore((state) => state.blobSasTokenParams);
+  const blobSasTokenParams = useCoreStore((state) =>
+    isAdmin ? state.blobAdminSasTokenParams : state.blobTenantSasTokenParams
+  );
   const imageUriAdjustedForSasToken = useSasToken
     ? addQueryParams(imageUri, blobSasTokenParams)
     : imageUri;
@@ -83,4 +86,5 @@ type GenericAvatarProps = {
   className?: string;
   useSasToken?: boolean;
   size?: "xs" | "sm" | "md" | "lg" | "xl";
+  isAdmin?: boolean;
 };

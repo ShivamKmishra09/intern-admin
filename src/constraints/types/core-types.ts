@@ -46,7 +46,8 @@ export type CoreState = {
   isSelectingTenant: boolean;
 
   isBlobSasTokenParamsLoading: boolean;
-  blobSasTokenParams: Record<string, string> | undefined;
+  blobAdminSasTokenParams: Record<string, string> | undefined;
+  blobTenantSasTokenParams: Record<string, string> | undefined;
 };
 
 export type CoreActions = {

@@ -8,6 +8,7 @@ import {
   convertToUserUpdateRequest,
   convertToTenantCreateRequest,
   parseAvatarPresignedUrl,
+  parseBlobSasTokenParamsList,
 } from "@/utils/parsing-utils";
 import { ParsedPaginatedData } from "@/constraints/types/core-types";
 import axios from "axios";
@@ -353,14 +354,7 @@ export const getBlobSasTokenParamsService = async () => {
   const config = { withCredentials: true };
   try {
     const response = await axios.get(routes.flexAdmin.user.getSasToken, config);
-    const sasUrlParams = new URLSearchParams(response.data.data);
-
-    const formattedSasParams: Record<string, string | null> = {};
-
-    sasUrlParams.forEach((value, key) => {
-      formattedSasParams[key] = value;
-    });
-    return formattedSasParams;
+    return parseBlobSasTokenParamsList(response.data.data);
   } catch (error) {
     handleError(
       error as Error,
