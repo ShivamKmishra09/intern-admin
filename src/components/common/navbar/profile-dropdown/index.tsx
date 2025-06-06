@@ -61,6 +61,7 @@ function TenantProfile() {
           name={selectedTenant.name}
           imageUri={selectedTenant.logo}
           size="sm"
+          isAdmin={true}
         />
       ) : (
         <div className="size-10 rounded-full bg-gray-800 flex items-center justify-center">
@@ -131,6 +132,7 @@ export default function ProfileDropdown() {
                     name={`${userDetails.name}`}
                     imageUri={userDetails.imageUri}
                     size="sm"
+                    isAdmin={true}
                   />
                   <div>
                     <div className="text-sm text-grey font-normal leading-5">{`${userDetails.name}`}</div>
