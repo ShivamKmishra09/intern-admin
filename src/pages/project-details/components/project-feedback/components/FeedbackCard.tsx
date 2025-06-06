@@ -94,7 +94,7 @@ const FeedbackCard: React.FC<FeedbackCardProps> = ({ feedback }) => {
                   FeedbackResultKey.AREAS_OF_DEVELOPMENT ? (
                     <span className="text-gray-700">
                       {item.value.map((area: string) => (
-                        <StatusBadge type="expired" label={area} />
+                        <StatusBadge key={area} type="expired" label={area} />
                       ))}
                     </span>
                   ) : item.info?.name ===
