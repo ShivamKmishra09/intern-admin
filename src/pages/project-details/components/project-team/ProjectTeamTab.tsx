@@ -22,6 +22,10 @@ import { useEffect } from "react";
 import { StatusBadge } from "@trumio/trumio-design-system";
 import { ChevronRight } from "react-feather";
 import routes from "@/routes";
+import { isEmpty } from "lodash";
+import classNames from "classnames";
+import { getFullNameOrEmail } from "@/utils/text-utils";
+import { Badge } from "@/components/ui/badge";
 
 const ProjectTeamTab: React.FC<{ project: ProjectDetailItem }> = ({
   project,
@@ -101,38 +105,54 @@ const ProjectTeamTab: React.FC<{ project: ProjectDetailItem }> = ({
             {filteredTeam?.map((member) => (
               <Card
                 key={member.id}
-                className="overflow-hidden border-gray-200 hover:shadow-md transition-all bg-white cursor-pointer"
-                onClick={() => viewTeamMember(member.id)}
+                className={classNames(
+                  "overflow-hidden border-gray-200 hover:shadow-md transition-all bg-white",
+                  {
+                    "cursor-pointer": !isEmpty(member.id),
+                  }
+                )}
+                onClick={() => !isEmpty(member.id) && viewTeamMember(member.id)}
               >
-                <CardContent className="p-4">
+                <CardContent className="relative p-4">
+                  <div className="absolute top-0 right-4">
+                    <Badge className="bg-orange-light text-orange">
+                      Pending
+                    </Badge>
+                  </div>
                   <div className="flex items-center gap-4">
                     <TooltipProvider>
                       <Tooltip>
                         <TooltipTrigger>
                           <GenericAvatar
                             imageUri={member.avatarUrl || ""}
-                            name={`${member.firstName} ${member.lastName}`}
+                            name={getFullNameOrEmail({
+                              firstName: member.firstName,
+                              lastName: member.lastName,
+                              email: member.email,
+                            })}
                             className="h-12 w-12 flex-shrink-0"
                             size="sm"
                           />
                         </TooltipTrigger>
                         <TooltipContent>
                           <p>
-                            {member.firstName} {member.lastName}
+                            {getFullNameOrEmail({
+                              firstName: member.firstName,
+                              lastName: member.lastName,
+                              email: member.email,
+                            })}
                           </p>
                         </TooltipContent>
                       </Tooltip>
                     </TooltipProvider>
                     <div className="min-w-0 flex-1">
-                      {member.firstName && member.lastName ? (
-                        <h3 className="font-medium truncate text-base mb-1">
-                          {member.firstName} {member.lastName}
-                        </h3>
-                      ) : (
-                        <h3 className="font-medium truncate text-base mb-1">
-                          {member.email}
-                        </h3>
-                      )}
+                      <h3 className="font-medium truncate text-base mb-1">
+                        {getFullNameOrEmail({
+                          firstName: member.firstName,
+                          lastName: member.lastName,
+                          email: member.email,
+                        })}
+                      </h3>
                       {member.role && (
                         <div className="mb-2">
                           <span className="text-xs text-gray-500 mr-2">
@@ -144,34 +164,39 @@ const ProjectTeamTab: React.FC<{ project: ProjectDetailItem }> = ({
                           />
                         </div>
                       )}
-                      {member.email && (
-                        <div className="flex flex-col gap-1 items-start mt-2">
-                          <TooltipProvider>
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <div className="flex items-center text-xs text-gray-600 gap-2 hover:text-primary-dark transition-colors cursor-pointer">
-                                  <Mail size={14} />
-                                  <span className="truncate">
-                                    {member.email}
-                                  </span>
-                                </div>
-                              </TooltipTrigger>
-                              <TooltipContent>
-                                <p>
-                                  Send email to {member.firstName}{" "}
-                                  {member.lastName}
-                                </p>
-                              </TooltipContent>
-                            </Tooltip>
-                          </TooltipProvider>
-                        </div>
-                      )}
+                      {!(
+                        isEmpty(member.firstName) && isEmpty(member.lastName)
+                      ) &&
+                        !isEmpty(member.email) && (
+                          <div className="flex flex-col gap-1 items-start mt-2">
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <div className="flex items-center text-xs text-gray-600 gap-2 hover:text-primary-dark transition-colors cursor-pointer">
+                                    <Mail size={14} />
+                                    <span className="truncate">
+                                      {member.email}
+                                    </span>
+                                  </div>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  <p>
+                                    Send email to {member.firstName}{" "}
+                                    {member.lastName}
+                                  </p>
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                          </div>
+                        )}
                     </div>
-                    <div className="flex justify-end p-2">
-                      <span className="bg-primary-light text-primary rounded-full p-3">
-                        <ChevronRight size={16} />
-                      </span>
-                    </div>
+                    {!isEmpty(member.id) && (
+                      <div className="flex justify-end p-2">
+                        <span className="bg-primary-light text-primary rounded-full p-3">
+                          <ChevronRight size={16} />
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </CardContent>
               </Card>
