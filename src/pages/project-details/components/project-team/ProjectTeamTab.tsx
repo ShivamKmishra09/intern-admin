@@ -16,10 +16,12 @@ import {
 } from "@/components/ui/tooltip";
 import { ProjectDetailItem } from "@/constraints/types/project-types";
 import { useProjectStore } from "@/stores/project-store";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import TeamCardLoader from "./ProjectTeamLoader";
 import { useEffect } from "react";
 import { StatusBadge } from "@trumio/trumio-design-system";
+import { ChevronRight } from "react-feather";
+import routes from "@/routes";
 
 const ProjectTeamTab: React.FC<{ project: ProjectDetailItem }> = ({
   project,
@@ -31,6 +33,9 @@ const ProjectTeamTab: React.FC<{ project: ProjectDetailItem }> = ({
     (state) => state.fetchProjectTeamDetails
   );
   const loading = useProjectStore((store) => store.isTeamLoading);
+
+  const navigate = useNavigate();
+
   useEffect(() => {
     if (projectId) {
       fetchMembers(projectId);
@@ -45,6 +50,12 @@ const ProjectTeamTab: React.FC<{ project: ProjectDetailItem }> = ({
         .includes(searchTerm.toLowerCase()) ||
       member.role?.toLowerCase().includes(searchTerm.toLowerCase())
   );
+
+  const viewTeamMember = (memberUserId: string) => {
+    if (!projectId)
+      throw new Error("Project ID is required to view team member");
+    navigate(routes.projectTeamMember.generate(projectId, memberUserId));
+  };
 
   return (
     <Card className="bg-white border-none">
@@ -90,7 +101,8 @@ const ProjectTeamTab: React.FC<{ project: ProjectDetailItem }> = ({
             {filteredTeam?.map((member) => (
               <Card
                 key={member.id}
-                className="overflow-hidden border-gray-200 hover:shadow-md transition-all bg-white"
+                className="overflow-hidden border-gray-200 hover:shadow-md transition-all bg-white cursor-pointer"
+                onClick={() => viewTeamMember(member.id)}
               >
                 <CardContent className="p-4">
                   <div className="flex items-center gap-4">
@@ -154,6 +166,11 @@ const ProjectTeamTab: React.FC<{ project: ProjectDetailItem }> = ({
                           </TooltipProvider>
                         </div>
                       )}
+                    </div>
+                    <div className="flex justify-end p-2">
+                      <span className="bg-primary-light text-primary rounded-full p-3">
+                        <ChevronRight size={16} />
+                      </span>
                     </div>
                   </div>
                 </CardContent>
