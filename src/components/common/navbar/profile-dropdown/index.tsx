@@ -61,7 +61,6 @@ function TenantProfile() {
           name={selectedTenant.name}
           imageUri={selectedTenant.logo}
           size="sm"
-          isAdmin={true}
         />
       ) : (
         <div className="size-10 rounded-full bg-gray-800 flex items-center justify-center">
