@@ -1,5 +1,6 @@
 import {
   AvatarPresignedUrl,
+  FeedbackSkeleton,
   TenantDetails,
   UserDetails,
 } from "@/constraints/types/core-types";
@@ -12,9 +13,15 @@ import {
   TeamFormationResponse,
 } from "@/constraints/types/tpm-types";
 import { Roles } from "@/constraints/types/core-types";
-import { decimalToPercentage } from "@/utils/miscellaneous-utils";
+import {
+  decimalToPercentage,
+  getFeedbackQuestion,
+} from "@/utils/miscellaneous-utils";
 import { mockTenants } from "@/mocks/core-mocks";
-import { UserAccountStatus } from "@/constraints/enums/core-enums";
+import {
+  FeedbackType,
+  UserAccountStatus,
+} from "@/constraints/enums/core-enums";
 import {
   ProjectDetailItem,
   Milestone,
@@ -786,7 +793,10 @@ export const parseFeedbacks = (feedbackData: any[]): ProjectFeedback[] => {
   }
 
   return feedbackData.map((feedback: any) => {
-    const parsedItems = parseFeedbackItems(feedback.feedback_result);
+    const parsedItems = parseFeedbackItems(
+      feedback.feedback_result,
+      feedback.type
+    );
     const giver = parseFeedbackUser(feedback.giver);
     const receiver = parseFeedbackUser(feedback.receiver);
 
@@ -857,7 +867,8 @@ const parseTeamLeaders = (teamLeaders: any[]): TeamLeader[] => {
 };
 
 const parseFeedbackItems = (
-  feedbackResult: Record<string, any>
+  feedbackResult: Record<string, any>,
+  feedbackType: FeedbackType
 ): ParsedFeedbackItem[] => {
   const items: ParsedFeedbackItem[] = [];
   const processedKeys = new Set<string>();
@@ -869,33 +880,26 @@ const parseFeedbackItems = (
       return;
     }
 
-    // Extract field name from q{number}_{fieldName} pattern
-    const match = key.match(/^q\d+_(.+)$/);
-    if (match) {
-      const fieldName = match[1];
-      const commentKey = `${key}-Comment`;
-      if (fieldName === "topLeaders") {
-        return;
-      }
-      items.push({
-        key: fieldName,
-        displayName: formatDisplayName(fieldName),
-        value: feedbackResult[key],
-        comment: feedbackResult[commentKey],
-      });
+    const commentKey = `${key}-Comment`;
+    // const competencyKey = `${key}-competency`;
+    items.push({
+      id: key,
+      info: getFeedbackQuestion(feedbackType, key),
+      value: feedbackResult[key],
+      comment: feedbackResult[commentKey],
+    });
 
-      processedKeys.add(key);
-      processedKeys.add(commentKey);
-    }
+    processedKeys.add(key);
+    processedKeys.add(commentKey);
   });
 
   // Sort by question number for consistent ordering
   return items.sort((a, b) => {
     const aMatch = Object.keys(feedbackResult)
-      .find((k) => k.includes(`_${a.key}`))
+      .find((k) => k.includes(`_${a.id}`))
       ?.match(/^q(\d+)_/);
     const bMatch = Object.keys(feedbackResult)
-      .find((k) => k.includes(`_${b.key}`))
+      .find((k) => k.includes(`_${b.id}`))
       ?.match(/^q(\d+)_/);
 
     if (aMatch && bMatch) {
@@ -905,18 +909,20 @@ const parseFeedbackItems = (
   });
 };
 
-const formatDisplayName = (fieldName: string): string => {
-  // Convert camelCase to Title Case
-  return fieldName
-    .replace(/([A-Z])/g, " $1") // Add space before capital letters
-    .replace(/^./, (str) => str.toUpperCase()) // Capitalize first letter
-    .trim();
-};
-
 export const parseMilestones = (milestoneData: any[]): MilestoneListItem[] => {
   return milestoneData.map((milestone: any) => ({
     id: milestone._id,
     name: milestone.name,
     sequence: milestone.sequence,
+  }));
+};
+
+export const parseFeedbackSkeletons = (
+  responseData: any
+): FeedbackSkeleton[] => {
+  return responseData.map((skeleton: any) => ({
+    id: skeleton._id,
+    type: skeleton.type,
+    elements: skeleton.elements,
   }));
 };

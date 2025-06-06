@@ -1,4 +1,5 @@
 import { FeedbackType } from "../enums/core-enums";
+import { FeedbackElement } from "./core-types";
 
 export interface EmptyPullRequestsProps {
   icon: React.ReactNode;
@@ -77,8 +78,8 @@ export interface TeamLeader {
 }
 
 export interface ParsedFeedbackItem {
-  key: string;
-  displayName: string;
+  id: string;
+  info?: FeedbackElement;
   value: any;
   comment?: string;
 }

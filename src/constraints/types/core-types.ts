@@ -1,3 +1,5 @@
+import { FeedbackType } from "../enums/core-enums";
+
 export type UserDetails = {
   id: string;
   name: string;
@@ -48,6 +50,9 @@ export type CoreState = {
   isBlobSasTokenParamsLoading: boolean;
   blobAdminSasTokenParams?: Record<string, string>;
   blobTenantSasTokenParams?: Record<string, string>;
+
+  isFeedbackSkeletonsLoading: boolean;
+  feedbackSkeletons: FeedbackSkeleton[];
 };
 
 export type CoreActions = {
@@ -56,6 +61,8 @@ export type CoreActions = {
   selectTenant: (tenantId: string | null) => void;
   resetStore: () => void;
   populateBlobSasTokenParams: (options?: { force?: boolean }) => void;
+
+  populateFeedbackSkeletons: (options?: { force?: boolean }) => void;
 };
 
 export type CoreStore = CoreState & CoreActions;
@@ -125,4 +132,34 @@ export type TenantUser = {
 export type AvatarPresignedUrl = {
   uploadUrl: string;
   fileKey: string;
+};
+
+export type FeedbackElement = {
+  type: string;
+  name: string;
+  rateType?: string;
+  title: string;
+  tag: {
+    text: string;
+    color: string;
+    backgroundColor: string;
+  };
+  rateValues?: {
+    value: number;
+    text: string;
+  }[];
+  hasComment?: boolean;
+  commentText?: string;
+  commentPlaceHolder?: string;
+  minRateDescription?: string;
+  maxRateDescription?: string;
+  isRequired: boolean;
+  commentRequired?: boolean;
+  placeholder?: string;
+};
+
+export type FeedbackSkeleton = {
+  id: string;
+  type: FeedbackType;
+  elements: FeedbackElement[];
 };

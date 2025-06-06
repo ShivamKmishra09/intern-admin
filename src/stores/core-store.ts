@@ -2,6 +2,7 @@ import { create } from "zustand";
 import {
   CoreState,
   CoreStore,
+  FeedbackSkeleton,
   TenantDetails,
   UserDetails,
 } from "@/constraints/types/core-types";
@@ -10,6 +11,7 @@ import {
   populateTenantsAction,
   selectTenantAction,
   populateBlobSasTokenParams,
+  populateFeedbackSkeletonsAction,
 } from "@/actions/core-actions";
 
 const defaultInitialState: CoreState = {
@@ -21,6 +23,9 @@ const defaultInitialState: CoreState = {
   blobAdminSasTokenParams: undefined,
   blobTenantSasTokenParams: undefined,
   isBlobSasTokenParamsLoading: true,
+
+  isFeedbackSkeletonsLoading: false,
+  feedbackSkeletons: [] as FeedbackSkeleton[],
 };
 
 export const useCoreStore = create<CoreStore>((set, get) => ({
@@ -37,4 +42,7 @@ export const useCoreStore = create<CoreStore>((set, get) => ({
   resetStore: () => set({ ...defaultInitialState }),
   populateBlobSasTokenParams: (options?: { force?: boolean }) =>
     populateBlobSasTokenParams(set, get, options),
+  populateFeedbackSkeletons: (options?: { force?: boolean }) => {
+    populateFeedbackSkeletonsAction(set, get, options);
+  },
 }));

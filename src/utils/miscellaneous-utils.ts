@@ -1,3 +1,7 @@
+import { FeedbackType } from "@/constraints/enums/core-enums";
+import { FeedbackElement } from "@/constraints/types/core-types";
+import { useCoreStore } from "@/stores/core-store";
+
 /**
  * Simulates a network request with a configurable delay
  * @param data Any input data to be returned after the simulated request
@@ -115,4 +119,18 @@ export const convertToClickableUrl = (text: string): string => {
     }
     return href;
   });
+};
+
+export const getFeedbackQuestion = (
+  feedbackType: FeedbackType,
+  questionName: string
+): FeedbackElement | undefined => {
+  const feedbackSkeletons = useCoreStore.getState().feedbackSkeletons;
+  const feedbackSkeleton = feedbackSkeletons.find(
+    (skeleton) => skeleton.type === feedbackType
+  );
+  const question = feedbackSkeleton?.elements.find(
+    (element) => element.name === questionName
+  );
+  return question;
 };

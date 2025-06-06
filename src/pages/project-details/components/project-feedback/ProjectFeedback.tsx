@@ -19,6 +19,7 @@ import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
 import Loader from "./components/Loader";
 import EmptyFeedback from "./components/EmptyFeedback";
+import { useCoreStore } from "@/stores/core-store";
 
 const ProjectFeedback: React.FC<{ project: ProjectDetailItem }> = ({
   project,
@@ -31,8 +32,16 @@ const ProjectFeedback: React.FC<{ project: ProjectDetailItem }> = ({
   const [selectedType, setSelectedType] = useState<string>("");
   const [selectedMilestone, setSelectedMilestone] = useState<string>("");
 
+  const isFeedbackSkeletonsLoading = useCoreStore(
+    (state) => state.isFeedbackSkeletonsLoading
+  );
+  const populateFeedbackSkeletons = useCoreStore(
+    (state) => state.populateFeedbackSkeletons
+  );
+
   useEffect(() => {
     const fetchFeedbacks = async () => {
+      if (isFeedbackSkeletonsLoading) return;
       setIsFeedbacksLoading(true);
       try {
         const feedbackResult = await getProjectFeedbackService(project.id);
@@ -47,7 +56,7 @@ const ProjectFeedback: React.FC<{ project: ProjectDetailItem }> = ({
       }
     };
     fetchFeedbacks();
-  }, [project.id]);
+  }, [project.id, isFeedbackSkeletonsLoading]);
 
   useEffect(() => {
     const fetchMilestones = async () => {
@@ -66,6 +75,11 @@ const ProjectFeedback: React.FC<{ project: ProjectDetailItem }> = ({
     };
     fetchMilestones();
   }, [project.id]);
+
+  useEffect(() => {
+    populateFeedbackSkeletons();
+  }, [populateFeedbackSkeletons]);
+
   // Dropdown options
   const milestoneOptions = milestones.map((milestone) => ({
     value: milestone.id,
@@ -79,6 +93,9 @@ const ProjectFeedback: React.FC<{ project: ProjectDetailItem }> = ({
       isEmpty(selectedMilestone) || feedback.milestone.id === selectedMilestone;
     return typeMatch && milestoneMatch;
   });
+
+  const isLoading =
+    isFeedbacksLoading || isMilestonesLoading || isFeedbackSkeletonsLoading;
 
   return (
     <Card className="bg-white border-none">
@@ -122,7 +139,7 @@ const ProjectFeedback: React.FC<{ project: ProjectDetailItem }> = ({
             className="w-48"
           />
         </div>
-        {isFeedbacksLoading || isMilestonesLoading ? (
+        {isLoading ? (
           <Loader />
         ) : isEmpty(filteredFeedbacks) ? (
           <EmptyFeedback />

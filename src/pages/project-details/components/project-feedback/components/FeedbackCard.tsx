@@ -85,18 +85,20 @@ const FeedbackCard: React.FC<FeedbackCardProps> = ({ feedback }) => {
         <AccordionContent>
           <div className="space-y-3 pb-4">
             {feedbackResult.map((item: ParsedFeedbackItem) => (
-              <div key={item.key} className="p-2 rounded bg-gray-50 mb-2">
+              <div key={item.id} className="p-2 rounded bg-gray-50 mb-2">
                 <div className="flex items-center gap-2">
                   <span className="font-medium text-gray-800">
-                    {item.displayName}:
+                    {item.info?.title}:
                   </span>
-                  {item.key === FeedbackResultKey.AREAS_OF_DEVELOPMENT ? (
+                  {item.info?.name ===
+                  FeedbackResultKey.AREAS_OF_DEVELOPMENT ? (
                     <span className="text-gray-700">
                       {item.value.map((area: string) => (
                         <StatusBadge type="expired" label={area} />
                       ))}
                     </span>
-                  ) : item.key === FeedbackResultKey.QUALITATIVE_FEEDBACK ? (
+                  ) : item.info?.name ===
+                    FeedbackResultKey.QUALITATIVE_FEEDBACK ? (
                     <span className="text-gray-700">
                       <ExpandableText charLimit={210}>
                         {item.value}

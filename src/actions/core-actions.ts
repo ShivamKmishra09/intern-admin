@@ -14,6 +14,7 @@ import {
 import { getRolesService } from "@/services/auth-service";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
+import { getFeedbackSkeletonsService } from "@/services/core-service";
 
 /**
  * Fetches user details from the mock data
@@ -151,5 +152,28 @@ export const populateBlobSasTokenParams = async (
     );
   } finally {
     set({ isBlobSasTokenParamsLoading: false });
+  }
+};
+
+export const populateFeedbackSkeletonsAction = async (
+  set: (state: Partial<CoreState>) => void,
+  get: () => CoreStore,
+  options?: { force?: boolean }
+): Promise<void> => {
+  const currentFeedbackSkeletons = get().feedbackSkeletons;
+  if (!isEmpty(currentFeedbackSkeletons) && !options?.force) return;
+
+  set({ isFeedbackSkeletonsLoading: true });
+  try {
+    const feedbackSkeletons = await getFeedbackSkeletonsService();
+    set({ isFeedbackSkeletonsLoading: false, feedbackSkeletons });
+  } catch (error: unknown) {
+    set({ isFeedbackSkeletonsLoading: false });
+    showToastMessage(
+      ToastType.ERROR,
+      error instanceof Error
+        ? error.message
+        : "Failed to fetch feedback skeletons"
+    );
   }
 };
