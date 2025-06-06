@@ -1092,3 +1092,400 @@ export const mockProjectPullRequests = {
   },
   status: "SUCCESS",
 };
+
+export const mockFeedback = [
+  {
+    _id: "674c134607d187d9941efb89",
+    created_at: 1733038918537,
+    updated_at: 1733038918537,
+    is_deleted: false,
+    feedback_id: "673c823cdeed7cfe6cb48e9q",
+    feedback_result: {
+      q1_collaboration: 5,
+      "q1_collaboration-Comment":
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eleifend neque vitae sem cursus iaculis. In congue lacus consequat, efficitur diam in, aliquet nisl. Praesent non ante ornare ipsum placerat bibendum ac vel augue. Quisque lacinia erat mi, quis laoreet lacus imperdiet et. Vestibulum pharetra nec nisl et viverra. Fusce varius nunc sed augue rhoncus, et pulvinar tellus tincidunt. Donec viverra justo sagittis sapien commodo condimentum. In venenatis tincidunt sodales. Donec volutpat dapibus nibh quis porttitor.",
+      q2_communication: 4,
+      "q2_communication-Comment":
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eleifend neque vitae sem cursus iaculis. In congue lacus consequat, efficitur diam in, aliquet nisl. Praesent non ante ornare ipsum placerat bibendum ac vel augue. Quisque lacinia erat mi, quis laoreet lacus imperdiet et. Vestibulum pharetra nec nisl et viverra. Fusce varius nunc sed augue rhoncus, et pulvinar tellus tincidunt. Donec viverra justo sagittis sapien commodo condimentum. In venenatis tincidunt sodales. Donec volutpat dapibus nibh quis porttitor.",
+      q3_leadership: 4,
+      "q3_leadership-Comment":
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eleifend neque vitae sem cursus iaculis. In congue lacus consequat, efficitur diam in, aliquet nisl. Praesent non ante ornare ipsum placerat bibendum ac vel augue. Quisque lacinia erat mi, quis laoreet lacus imperdiet et. Vestibulum pharetra nec nisl et viverra. Fusce varius nunc sed augue rhoncus, et pulvinar tellus tincidunt. Donec viverra justo sagittis sapien commodo condimentum. In venenatis tincidunt sodales. Donec volutpat dapibus nibh quis porttitor.",
+      q4_ownership: 3,
+      "q4_ownership-Comment":
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eleifend neque vitae sem cursus iaculis. In congue lacus consequat, efficitur diam in, aliquet nisl. Praesent non ante ornare ipsum placerat bibendum ac vel augue. Quisque lacinia erat mi, quis laoreet lacus imperdiet et. Vestibulum pharetra nec nisl et viverra. Fusce varius nunc sed augue rhoncus, et pulvinar tellus tincidunt. Donec viverra justo sagittis sapien commodo condimentum. In venenatis tincidunt sodales. Donec volutpat dapibus nibh quis porttitor.",
+      q5_analyticalThinking: 4,
+      "q5_analyticalThinking-Comment":
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eleifend neque vitae sem cursus iaculis. In congue lacus consequat, efficitur diam in, aliquet nisl. Praesent non ante ornare ipsum placerat bibendum ac vel augue. Quisque lacinia erat mi, quis laoreet lacus imperdiet et. Vestibulum pharetra nec nisl et viverra. Fusce varius nunc sed augue rhoncus, et pulvinar tellus tincidunt. Donec viverra justo sagittis sapien commodo condimentum. In venenatis tincidunt sodales. Donec volutpat dapibus nibh quis porttitor.",
+      q6_innovativeThinking: 5,
+      "q6_innovativeThinking-Comment":
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eleifend neque vitae sem cursus iaculis. In congue lacus consequat, efficitur diam in, aliquet nisl. Praesent non ante ornare ipsum placerat bibendum ac vel augue. Quisque lacinia erat mi, quis laoreet lacus imperdiet et. Vestibulum pharetra nec nisl et viverra. Fusce varius nunc sed augue rhoncus, et pulvinar tellus tincidunt. Donec viverra justo sagittis sapien commodo condimentum. In venenatis tincidunt sodales. Donec volutpat dapibus nibh quis porttitor.",
+      q7_recognition: "kudos",
+      "q7_recognition-Comment":
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eleifend neque vitae sem cursus iaculis. In congue lacus consequat, efficitur diam in, aliquet nisl. Praesent non ante ornare ipsum placerat bibendum ac vel augue. Quisque lacinia erat mi, quis laoreet lacus imperdiet et. Vestibulum pharetra nec nisl et viverra. Fusce varius nunc sed augue rhoncus, et pulvinar tellus tincidunt. Donec viverra justo sagittis sapien commodo condimentum. In venenatis tincidunt sodales. Donec volutpat dapibus nibh quis porttitor.",
+    },
+    type: "PEER_TO_PEER",
+    org_slug_id: "5bd0fe4f5311236168a109ca",
+    milestone_id: "682326e02e58501ebe6efc0e",
+    project_id: "67d87234e0e441cdd0033bcd",
+    giver: {
+      user_id: "672b4378583e86b84cbd51c3",
+      user_type: "TALENT",
+      name: "Ava Patel",
+      image_uri:
+        "https://trudevsa.blob.core.windows.net/tru-public/profile/670619f375eb631031262a69/bb3861ab-a7b5-4345-9a5f-04f6968af330.jpg",
+    },
+    receiver: {
+      user_id: "672b40c3583e86b84cbd50c3",
+      user_type: "TALENT",
+      team_id: "",
+      name: "Liam Chen",
+      image_uri:
+        "https://trudevsa.blob.core.windows.net/tru-public/profile/670619f375eb631031262a69/bb3861ab-a7b5-4345-9a5f-04f6968af330.jpg",
+    },
+    overall_score: 4,
+    is_kudos: true,
+    is_wow: false,
+  },
+  {
+    _id: "674c498107d187d9941efb8e",
+    created_at: 1733052801883,
+    updated_at: 1733052801883,
+    is_deleted: false,
+    feedback_id: "673c823cdeed7cfe6bb48e9j",
+    feedback_result: {
+      q1_collaboration: 5,
+      "q1_collaboration-Comment":
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eleifend neque vitae sem cursus iaculis. In congue lacus consequat, efficitur diam in, aliquet nisl. Praesent non ante ornare ipsum placerat bibendum ac vel augue. Quisque lacinia erat mi, quis laoreet lacus imperdiet et. Vestibulum pharetra nec nisl et viverra. Fusce varius nunc sed augue rhoncus, et pulvinar tellus tincidunt. Donec viverra justo sagittis sapien commodo condimentum. In venenatis tincidunt sodales. Donec volutpat dapibus nibh quis porttitor.",
+      q2_communication: 4,
+      "q2_communication-Comment":
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eleifend neque vitae sem cursus iaculis. In congue lacus consequat, efficitur diam in, aliquet nisl. Praesent non ante ornare ipsum placerat bibendum ac vel augue. Quisque lacinia erat mi, quis laoreet lacus imperdiet et. Vestibulum pharetra nec nisl et viverra. Fusce varius nunc sed augue rhoncus, et pulvinar tellus tincidunt. Donec viverra justo sagittis sapien commodo condimentum. In venenatis tincidunt sodales. Donec volutpat dapibus nibh quis porttitor.",
+      q3_leadership: 4,
+      "q3_leadership-Comment":
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eleifend neque vitae sem cursus iaculis. In congue lacus consequat, efficitur diam in, aliquet nisl. Praesent non ante ornare ipsum placerat bibendum ac vel augue. Quisque lacinia erat mi, quis laoreet lacus imperdiet et. Vestibulum pharetra nec nisl et viverra. Fusce varius nunc sed augue rhoncus, et pulvinar tellus tincidunt. Donec viverra justo sagittis sapien commodo condimentum. In venenatis tincidunt sodales. Donec volutpat dapibus nibh quis porttitor.",
+      q4_ownership: 3,
+      "q4_ownership-Comment":
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eleifend neque vitae sem cursus iaculis. In congue lacus consequat, efficitur diam in, aliquet nisl. Praesent non ante ornare ipsum placerat bibendum ac vel augue. Quisque lacinia erat mi, quis laoreet lacus imperdiet et. Vestibulum pharetra nec nisl et viverra. Fusce varius nunc sed augue rhoncus, et pulvinar tellus tincidunt. Donec viverra justo sagittis sapien commodo condimentum. In venenatis tincidunt sodales. Donec volutpat dapibus nibh quis porttitor.",
+      q5_analyticalThinking: 4,
+      "q5_analyticalThinking-Comment":
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eleifend neque vitae sem cursus iaculis. In congue lacus consequat, efficitur diam in, aliquet nisl. Praesent non ante ornare ipsum placerat bibendum ac vel augue. Quisque lacinia erat mi, quis laoreet lacus imperdiet et. Vestibulum pharetra nec nisl et viverra. Fusce varius nunc sed augue rhoncus, et pulvinar tellus tincidunt. Donec viverra justo sagittis sapien commodo condimentum. In venenatis tincidunt sodales. Donec volutpat dapibus nibh quis porttitor.",
+      q6_innovativeThinking: 5,
+      "q6_innovativeThinking-Comment":
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eleifend neque vitae sem cursus iaculis. In congue lacus consequat, efficitur diam in, aliquet nisl. Praesent non ante ornare ipsum placerat bibendum ac vel augue. Quisque lacinia erat mi, quis laoreet lacus imperdiet et. Vestibulum pharetra nec nisl et viverra. Fusce varius nunc sed augue rhoncus, et pulvinar tellus tincidunt. Donec viverra justo sagittis sapien commodo condimentum. In venenatis tincidunt sodales. Donec volutpat dapibus nibh quis porttitor.",
+      q7_recognition: "kudos",
+      "q7_recognition-Comment":
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eleifend neque vitae sem cursus iaculis. In congue lacus consequat, efficitur diam in, aliquet nisl. Praesent non ante ornare ipsum placerat bibendum ac vel augue. Quisque lacinia erat mi, quis laoreet lacus imperdiet et. Vestibulum pharetra nec nisl et viverra. Fusce varius nunc sed augue rhoncus, et pulvinar tellus tincidunt. Donec viverra justo sagittis sapien commodo condimentum. In venenatis tincidunt sodales. Donec volutpat dapibus nibh quis porttitor.",
+    },
+    type: "PEER_TO_PEER",
+    org_slug_id: "5bd0fe4f5311236168a109ca",
+    milestone_id: "682326e02e58501ebe6efc0d",
+    project_id: "67d87234e0e441cdd0033bcd",
+    giver: {
+      user_id: "672b40c3583e86b84cbd50c3",
+      user_type: "TALENT",
+      name: "Liam Chen",
+      image_uri:
+        "https://trudevsa.blob.core.windows.net/tru-public/profile/670619f375eb631031262a69/bb3861ab-a7b5-4345-9a5f-04f6968af330.jpg",
+    },
+    receiver: {
+      user_id: "672b4378583e86b84cbd51c3",
+      user_type: "TALENT",
+      team_id: "",
+      name: "Ava Patel",
+      image_uri:
+        "https://trudevsa.blob.core.windows.net/tru-public/profile/670619f375eb631031262a69/bb3861ab-a7b5-4345-9a5f-04f6968af330.jpg",
+    },
+    overall_score: 0,
+    is_kudos: false,
+    is_wow: false,
+  },
+  {
+    _id: "674c49c407d187d9941efb93",
+    created_at: 1733052868594,
+    updated_at: 1733052868594,
+    is_deleted: false,
+    feedback_id: "673c81e2deed7cfe6bb48e9a",
+    feedback_result: {
+      q1_collaboration: 4,
+      q2_communication: 5,
+      q3_leadership: 3,
+      q4_ownership: 4,
+      q5_analyticalThinking: 5,
+      q6_innovativeThinking: 4,
+      q7_areasOfDevelopment: [
+        "Communication",
+        "Collaboration & Teamwork",
+        "Project Delivery Skills",
+      ],
+      q8_recognition: "wow",
+      q9_qualitativeFeedback:
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin risus nulla, sagittis ultricies blandit sit amet, venenatis nec arcu. Ut sit amet pulvinar dolor. Vivamus a tincidunt ante, eu posuere orci. Nam eu tincidunt magna. Quisque nulla velit, viverra id porttitor sed, ultrices nec ipsum. Nulla facilisi. Sed eget felis nulla. Ut pharetra ut arcu a rutrum. Aliquam hendrerit ornare mauris, at feugiat enim scelerisque ac. Suspendisse auctor dui eu quam sagittis auctor. Proin vel dolor libero.",
+    },
+    type: "MANAGER_TO_PEER",
+    org_slug_id: "5bd0fe4f5311236168a109ca",
+    milestone_id: "682326e02e58501ebe6efc0d",
+    project_id: "67d87234e0e441cdd0033bcd",
+    giver: {
+      user_id: "6710beb143ecdeaeffde0616",
+      user_type: "CLIENT",
+      org_slug_id: "5bd0fe4f5311236168a109ca",
+      name: "Sophia Williams",
+      image_uri:
+        "https://trudevsa.blob.core.windows.net/tru-public/profile/670619f375eb631031262a69/bb3861ab-a7b5-4345-9a5f-04f6968af330.jpg",
+    },
+    receiver: {
+      user_id: "672b40c3583e86b84cbd50c3",
+      user_type: "TALENT",
+      team_id: "",
+      name: "Liam Chen",
+      image_uri:
+        "https://trudevsa.blob.core.windows.net/tru-public/profile/670619f375eb631031262a69/bb3861ab-a7b5-4345-9a5f-04f6968af330.jpg",
+    },
+    overall_score: 0,
+    is_kudos: false,
+    is_wow: false,
+  },
+  {
+    _id: "674c49e307d187d9941efb96",
+    created_at: 1733052899882,
+    updated_at: 1733052899882,
+    is_deleted: false,
+    feedback_id: "673c81e2deed7cfe6bs48e9d",
+    feedback_result: {
+      q1_collaboration: 4,
+      "q1_collaboration-Comment":
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin risus nulla, sagittis ultricies blandit sit amet, venenatis nec arcu. Ut sit amet pulvinar dolor. Vivamus a tincidunt ante, eu posuere orci. Nam eu tincidunt magna. Quisque nulla velit, viverra id porttitor sed, ultrices nec ipsum. Nulla facilisi. Sed eget felis nulla. Ut pharetra ut arcu a rutrum. Aliquam hendrerit ornare mauris, at feugiat enim scelerisque ac. Suspendisse auctor dui eu quam sagittis auctor. Proin vel dolor libero.",
+      q2_communication: 3,
+      "q2_communication-Comment":
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin risus nulla, sagittis ultricies blandit sit amet, venenatis nec arcu. Ut sit amet pulvinar dolor. Vivamus a tincidunt ante, eu posuere orci. Nam eu tincidunt magna. Quisque nulla velit, viverra id porttitor sed, ultrices nec ipsum. Nulla facilisi. Sed eget felis nulla. Ut pharetra ut arcu a rutrum. Aliquam hendrerit ornare mauris, at feugiat enim scelerisque ac. Suspendisse auctor dui eu quam sagittis auctor. Proin vel dolor libero.",
+      q3_leadership: 4,
+      "q3_leadership-Comment":
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin risus nulla, sagittis ultricies blandit sit amet, venenatis nec arcu. Ut sit amet pulvinar dolor. Vivamus a tincidunt ante, eu posuere orci. Nam eu tincidunt magna. Quisque nulla velit, viverra id porttitor sed, ultrices nec ipsum. Nulla facilisi. Sed eget felis nulla. Ut pharetra ut arcu a rutrum. Aliquam hendrerit ornare mauris, at feugiat enim scelerisque ac. Suspendisse auctor dui eu quam sagittis auctor. Proin vel dolor libero.",
+      q4_ownership: 4,
+      "q4_ownership-Comment":
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin risus nulla, sagittis ultricies blandit sit amet, venenatis nec arcu. Ut sit amet pulvinar dolor. Vivamus a tincidunt ante, eu posuere orci. Nam eu tincidunt magna. Quisque nulla velit, viverra id porttitor sed, ultrices nec ipsum. Nulla facilisi. Sed eget felis nulla. Ut pharetra ut arcu a rutrum. Aliquam hendrerit ornare mauris, at feugiat enim scelerisque ac. Suspendisse auctor dui eu quam sagittis auctor. Proin vel dolor libero.",
+      q5_analyticalThinking: 3,
+      "q5_analyticalThinking-Comment":
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin risus nulla, sagittis ultricies blandit sit amet, venenatis nec arcu. Ut sit amet pulvinar dolor. Vivamus a tincidunt ante, eu posuere orci. Nam eu tincidunt magna. Quisque nulla velit, viverra id porttitor sed, ultrices nec ipsum. Nulla facilisi. Sed eget felis nulla. Ut pharetra ut arcu a rutrum. Aliquam hendrerit ornare mauris, at feugiat enim scelerisque ac. Suspendisse auctor dui eu quam sagittis auctor. Proin vel dolor libero.",
+      q6_innovativeThinking: 4,
+      "q6_innovativeThinking-Comment":
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin risus nulla, sagittis ultricies blandit sit amet, venenatis nec arcu. Ut sit amet pulvinar dolor. Vivamus a tincidunt ante, eu posuere orci. Nam eu tincidunt magna. Quisque nulla velit, viverra id porttitor sed, ultrices nec ipsum. Nulla facilisi. Sed eget felis nulla. Ut pharetra ut arcu a rutrum. Aliquam hendrerit ornare mauris, at feugiat enim scelerisque ac. Suspendisse auctor dui eu quam sagittis auctor. Proin vel dolor libero.",
+      q7_areasOfDevelopment: [
+        "Communication",
+        "Collaboration & Teamwork",
+        "Time Management",
+        "Goal setting Skills",
+      ],
+      "q7_areasOfDevelopment-Comment":
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin risus nulla, sagittis ultricies blandit sit amet, venenatis nec arcu. Ut sit amet pulvinar dolor. Vivamus a tincidunt ante, eu posuere orci. Nam eu tincidunt magna. Quisque nulla velit, viverra id porttitor sed, ultrices nec ipsum. Nulla facilisi. Sed eget felis nulla. Ut pharetra ut arcu a rutrum. Aliquam hendrerit ornare mauris, at feugiat enim scelerisque ac. Suspendisse auctor dui eu quam sagittis auctor. Proin vel dolor libero.",
+      q8_recognition: "wow",
+      "q8_recognition-Comment":
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin risus nulla, sagittis ultricies blandit sit amet, venenatis nec arcu. Ut sit amet pulvinar dolor. Vivamus a tincidunt ante, eu posuere orci. Nam eu tincidunt magna. Quisque nulla velit, viverra id porttitor sed, ultrices nec ipsum. Nulla facilisi. Sed eget felis nulla. Ut pharetra ut arcu a rutrum. Aliquam hendrerit ornare mauris, at feugiat enim scelerisque ac. Suspendisse auctor dui eu quam sagittis auctor. Proin vel dolor libero.",
+      q9_qualitativeFeedback:
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin risus nulla, sagittis ultricies blandit sit amet, venenatis nec arcu. Ut sit amet pulvinar dolor. Vivamus a tincidunt ante, eu posuere orci. Nam eu tincidunt magna. Quisque nulla velit, viverra id porttitor sed, ultrices nec ipsum. Nulla facilisi. Sed eget felis nulla. Ut pharetra ut arcu a rutrum. Aliquam hendrerit ornare mauris, at feugiat enim scelerisque ac. Suspendisse auctor dui eu quam sagittis auctor. Proin vel dolor libero.",
+    },
+    type: "MANAGER_TO_PEER",
+    org_slug_id: "5bd0fe4f5311236168a109ca",
+    milestone_id: "682326e02e58501ebe6efc0d",
+    project_id: "67d87234e0e441cdd0033bcd",
+    giver: {
+      user_id: "6710beb143ecdeaeffde0616",
+      user_type: "CLIENT",
+      org_slug_id: "5bd0fe4f5311236168a109ca",
+      name: "Sophia Williams",
+      image_uri:
+        "https://trudevsa.blob.core.windows.net/tru-public/profile/670619f375eb631031262a69/bb3861ab-a7b5-4345-9a5f-04f6968af330.jpg",
+    },
+    receiver: {
+      user_id: "672b4378583e86b84cbd51c3",
+      user_type: "TALENT",
+      team_id: "",
+      name: "Ava Patel",
+      image_uri:
+        "https://trudevsa.blob.core.windows.net/tru-public/profile/670619f375eb631031262a69/bb3861ab-a7b5-4345-9a5f-04f6968af330.jpg",
+    },
+    overall_score: 0,
+    is_kudos: false,
+    is_wow: false,
+  },
+  {
+    _id: "674c4a4807d187d9941efb9a",
+    created_at: 1733053000426,
+    updated_at: 1733053000426,
+    is_deleted: false,
+    feedback_id: "673c8288deed7cfe6bb48e9f",
+    feedback_result: {
+      q1_completeness: 3,
+      q2_qualityOfDeliverables: 3,
+      q3_timeliness: 4,
+      q4_innovation: 3,
+      q5_topLeaders: [
+        {
+          first_name: "FlexFlex",
+          last_name: "Anan",
+          image_uri: "",
+          role_name: "AI Ethics Specialist",
+          appreciation_score: null,
+          averageRating: null,
+          team_id: "673f3c4ffc73710771bfe045",
+          _id: "672b4378583e86b84cbd51c3",
+        },
+        {
+          first_name: "Praneeth",
+          last_name: "Reddy",
+          image_uri:
+            "https://trudevsa.blob.core.windows.net/tru-public/profile/670619f375eb631031262a69/bb3861ab-a7b5-4345-9a5f-04f6968af330.jpg",
+          role_name: "Algorithm Engineer",
+          appreciation_score: null,
+          averageRating: null,
+          team_id: "673f3c4ffc73710771bfe045",
+          _id: "670619f375eb631031262a69",
+        },
+      ],
+      q6_qualitativeFeedback: "jjhjh",
+    },
+    type: "MANAGER_TO_TEAM",
+    org_slug_id: "5bd0fe4f5311236168a109ca",
+    milestone_id: "682326e02e58501ebe6efc0d",
+    project_id: "67d87234e0e441cdd0033bcd",
+    giver: {
+      user_id: "6710beb143ecdeaeffde0616",
+      user_type: "CLIENT",
+      org_slug_id: "5bd0fe4f5311236168a109ca",
+      name: "Sophia Williams",
+      image_uri:
+        "https://trudevsa.blob.core.windows.net/tru-public/profile/670619f375eb631031262a69/bb3861ab-a7b5-4345-9a5f-04f6968af330.jpg",
+    },
+    receiver: {
+      user_id: "",
+      user_type: "TALENT",
+      team_id: "672b40c3583e86b84cbd50c3",
+      name: "Team",
+      image_uri:
+        "https://trudevsa.blob.core.windows.net/tru-public/profile/670619f375eb631031262a69/bb3861ab-a7b5-4345-9a5f-04f6968af330.jpg",
+    },
+    overall_score: 0,
+    is_kudos: false,
+    is_wow: false,
+  },
+  {
+    _id: "674c4a4807d187d9941dfb9a",
+    created_at: 1733053000426,
+    updated_at: 1733053000426,
+    is_deleted: false,
+    feedback_id: "673c8288deed7cfe6bb48d9g",
+    feedback_result: {
+      q1_completeness: 3,
+      "q1_completeness-Comment":
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras vulputate ornare libero et faucibus. Nullam fermentum turpis purus, non vehicula nibh vestibulum imperdiet. Quisque lacus sem, dignissim non tincidunt nec, malesuada volutpat ex. Nulla iaculis, nibh in semper posuere, elit ipsum lobortis odio, a posuere ante ante vel mauris. Aliquam sit amet massa tristique sapien scelerisque scelerisque. Aenean feugiat bibendum ligula, at cursus odio aliquet sit amet. Donec tincidunt arcu pellentesque urna volutpat pulvinar.",
+      q2_qualityOfDeliverables: 4,
+      "q2_qualityOfDeliverables-Comment":
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras vulputate ornare libero et faucibus. Nullam fermentum turpis purus, non vehicula nibh vestibulum imperdiet. Quisque lacus sem, dignissim non tincidunt nec, malesuada volutpat ex. Nulla iaculis, nibh in semper posuere, elit ipsum lobortis odio, a posuere ante ante vel mauris. Aliquam sit amet massa tristique sapien scelerisque scelerisque. Aenean feugiat bibendum ligula, at cursus odio aliquet sit amet. Donec tincidunt arcu pellentesque urna volutpat pulvinar.",
+      q3_timeliness: 5,
+      "q3_timeliness-Comment":
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras vulputate ornare libero et faucibus. Nullam fermentum turpis purus, non vehicula nibh vestibulum imperdiet. Quisque lacus sem, dignissim non tincidunt nec, malesuada volutpat ex. Nulla iaculis, nibh in semper posuere, elit ipsum lobortis odio, a posuere ante ante vel mauris. Aliquam sit amet massa tristique sapien scelerisque scelerisque. Aenean feugiat bibendum ligula, at cursus odio aliquet sit amet. Donec tincidunt arcu pellentesque urna volutpat pulvinar.",
+      q4_innovation: 4,
+      "q4_innovation-Comment":
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras vulputate ornare libero et faucibus. Nullam fermentum turpis purus, non vehicula nibh vestibulum imperdiet. Quisque lacus sem, dignissim non tincidunt nec, malesuada volutpat ex. Nulla iaculis, nibh in semper posuere, elit ipsum lobortis odio, a posuere ante ante vel mauris. Aliquam sit amet massa tristique sapien scelerisque scelerisque. Aenean feugiat bibendum ligula, at cursus odio aliquet sit amet. Donec tincidunt arcu pellentesque urna volutpat pulvinar.",
+      q5_topLeaders: [
+        {
+          first_name: "Praneeth",
+          last_name: "Reddy",
+          image_uri:
+            "https://trudevsa.blob.core.windows.net/tru-public/profile/670619f375eb631031262a69/bb3861ab-a7b5-4345-9a5f-04f6968af330.jpg",
+          role_name: "Algorithm Engineer",
+          appreciation_score: null,
+          averageRating: null,
+          team_id: "673f3c4ffc73710771bfe045",
+          _id: "670619f375eb631031262a69",
+        },
+        {
+          first_name: "FlexFlex",
+          last_name: "Anan",
+          image_uri: "",
+          role_name: "AI Ethics Specialist",
+          appreciation_score: null,
+          averageRating: null,
+          team_id: "673f3c4ffc73710771bfe045",
+          _id: "672b4378583e86b84cbd51c3",
+        },
+      ],
+      q6_qualitativeFeedback:
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras vulputate ornare libero et faucibus. Nullam fermentum turpis purus, non vehicula nibh vestibulum imperdiet. Quisque lacus sem, dignissim non tincidunt nec, malesuada volutpat ex. Nulla iaculis, nibh in semper posuere, elit ipsum lobortis odio, a posuere ante ante vel mauris. Aliquam sit amet massa tristique sapien scelerisque scelerisque. Aenean feugiat bibendum ligula, at cursus odio aliquet sit amet. Donec tincidunt arcu pellentesque urna volutpat pulvinar.",
+    },
+    type: "MANAGER_TO_TEAM",
+    org_slug_id: "5bd0fe4f5311236168a109ca",
+    milestone_id: "682326e02e58501ebe6efc0d",
+    project_id: "67d87234e0e441cdd0033bcd",
+    giver: {
+      user_id: "6710beb143ecdeaeffde0616",
+      user_type: "CLIENT",
+      org_slug_id: "5bd0fe4f5311236168a109ca",
+      name: "Sophia Williams",
+      image_uri:
+        "https://trudevsa.blob.core.windows.net/tru-public/profile/670619f375eb631031262a69/bb3861ab-a7b5-4345-9a5f-04f6968af330.jpg",
+    },
+    receiver: {
+      user_id: "",
+      user_type: "TALENT",
+      team_id: "672b40c3583e86b84cbd50c3",
+      name: "Team",
+      image_uri:
+        "https://trudevsa.blob.core.windows.net/tru-public/profile/670619f375eb631031262a69/bb3861ab-a7b5-4345-9a5f-04f6968af330.jpg",
+    },
+    overall_score: 0,
+    is_kudos: true,
+    is_wow: true,
+  },
+
+  {
+    _id: "67114e4b2eb1fcb4cffcc75f",
+    created_at: 1733207641935,
+    updated_at: 1733207641935,
+    is_deleted: false,
+    feedback_id: "67114e4b2eb1fcb4cffcc75h",
+    feedback_result: {
+      q1_collaboration: 4,
+      "q1_collaboration-Comment":
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras vulputate ornare libero et faucibus. Nullam fermentum turpis purus, non vehicula nibh vestibulum imperdiet. Quisque lacus sem, dignissim non tincidunt nec, malesuada volutpat ex. Nulla iaculis, nibh in semper posuere, elit ipsum lobortis odio, a posuere ante ante vel mauris. Aliquam sit amet massa tristique sapien scelerisque scelerisque. Aenean feugiat bibendum ligula, at cursus odio aliquet sit amet. Donec tincidunt arcu pellentesque urna volutpat pulvinar.",
+      q2_communication: 5,
+      "q2_communication-Comment":
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras vulputate ornare libero et faucibus. Nullam fermentum turpis purus, non vehicula nibh vestibulum imperdiet. Quisque lacus sem, dignissim non tincidunt nec, malesuada volutpat ex. Nulla iaculis, nibh in semper posuere, elit ipsum lobortis odio, a posuere ante ante vel mauris. Aliquam sit amet massa tristique sapien scelerisque scelerisque. Aenean feugiat bibendum ligula, at cursus odio aliquet sit amet. Donec tincidunt arcu pellentesque urna volutpat pulvinar.",
+      q3_leadership: 4,
+      "q3_leadership-Comment":
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras vulputate ornare libero et faucibus. Nullam fermentum turpis purus, non vehicula nibh vestibulum imperdiet. Quisque lacus sem, dignissim non tincidunt nec, malesuada volutpat ex. Nulla iaculis, nibh in semper posuere, elit ipsum lobortis odio, a posuere ante ante vel mauris. Aliquam sit amet massa tristique sapien scelerisque scelerisque. Aenean feugiat bibendum ligula, at cursus odio aliquet sit amet. Donec tincidunt arcu pellentesque urna volutpat pulvinar.",
+      q4_ownership: 4,
+      "q4_ownership-Comment":
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras vulputate ornare libero et faucibus. Nullam fermentum turpis purus, non vehicula nibh vestibulum imperdiet. Quisque lacus sem, dignissim non tincidunt nec, malesuada volutpat ex. Nulla iaculis, nibh in semper posuere, elit ipsum lobortis odio, a posuere ante ante vel mauris. Aliquam sit amet massa tristique sapien scelerisque scelerisque. Aenean feugiat bibendum ligula, at cursus odio aliquet sit amet. Donec tincidunt arcu pellentesque urna volutpat pulvinar.",
+      q5_analyticalThinking: 5,
+      "q5_analyticalThinking-Comment":
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras vulputate ornare libero et faucibus. Nullam fermentum turpis purus, non vehicula nibh vestibulum imperdiet. Quisque lacus sem, dignissim non tincidunt nec, malesuada volutpat ex. Nulla iaculis, nibh in semper posuere, elit ipsum lobortis odio, a posuere ante ante vel mauris. Aliquam sit amet massa tristique sapien scelerisque scelerisque. Aenean feugiat bibendum ligula, at cursus odio aliquet sit amet. Donec tincidunt arcu pellentesque urna volutpat pulvinar.",
+      q6_innovativeThinking: 4,
+      "q6_innovativeThinking-Comment":
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras vulputate ornare libero et faucibus. Nullam fermentum turpis purus, non vehicula nibh vestibulum imperdiet. Quisque lacus sem, dignissim non tincidunt nec, malesuada volutpat ex. Nulla iaculis, nibh in semper posuere, elit ipsum lobortis odio, a posuere ante ante vel mauris. Aliquam sit amet massa tristique sapien scelerisque scelerisque. Aenean feugiat bibendum ligula, at cursus odio aliquet sit amet. Donec tincidunt arcu pellentesque urna volutpat pulvinar.",
+      q7_qualitativeFeedback:
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras vulputate ornare libero et faucibus. Nullam fermentum turpis purus, non vehicula nibh vestibulum imperdiet. Quisque lacus sem, dignissim non tincidunt nec, malesuada volutpat ex. Nulla iaculis, nibh in semper posuere, elit ipsum lobortis odio, a posuere ante ante vel mauris. Aliquam sit amet massa tristique sapien scelerisque scelerisque. Aenean feugiat bibendum ligula, at cursus odio aliquet sit amet. Donec tincidunt arcu pellentesque urna volutpat pulvinar.",
+    },
+    type: "SELF",
+    org_slug_id: "5bd0fe4f5311236168a109ca",
+    milestone_id: "682326e02e58501ebe6efc0d",
+    project_id: "67d87234e0e441cdd0033bcd",
+    giver: {
+      user_id: "67078a36ab23e90ffd91a191",
+      user_type: "TALENT",
+      name: "Noah Kim",
+      image_uri:
+        "https://trudevsa.blob.core.windows.net/tru-public/profile/670619f375eb631031262a69/bb3861ab-a7b5-4345-9a5f-04f6968af330.jpg",
+    },
+    receiver: {
+      user_id: "67078a36ab23e90ffd91a191",
+      user_type: "TALENT",
+      team_id: "",
+      name: "Noah Kim",
+      image_uri:
+        "https://trudevsa.blob.core.windows.net/tru-public/profile/670619f375eb631031262a69/bb3861ab-a7b5-4345-9a5f-04f6968af330.jpg",
+    },
+    overall_score: 0,
+    is_kudos: false,
+    is_wow: false,
+  },
+];

@@ -63,6 +63,10 @@ export const routes = {
       getPullRequestCounts: (projectId: string) =>
         `${serviceUrls.flexAdmin}/project/${projectId}/pull-requests-count`,
       getDocumentDownloadUrl: `${serviceUrls.flexAdmin}/project/download-url`,
+      getProjectFeedbacks: (projectId: string) =>
+        `${serviceUrls.flexAdmin}/project/${projectId}/feedbacks`,
+      getProjectMilestones: (projectId: string) =>
+        `${serviceUrls.flexAdmin}/project/${projectId}/milestones`,
     },
     todo: {
       createTodo: `${serviceUrls.flexAdmin}/todos/todo`,

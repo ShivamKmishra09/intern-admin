@@ -7,10 +7,9 @@ import {
   ExternalLink,
   BarChart,
   Users,
-  // Code,
   Video,
   Code,
-  // Video,
+  MessageCircle,
   CheckSquare,
 } from "lucide-react";
 import SecondaryButton from "@/components/common/buttons/SecondaryButton";
@@ -22,6 +21,8 @@ import MeetingsTab from "./components/project-meetings/ProjectMeetingsTab";
 import ProjectCode from "./components/project-code/ProjectCodeTab";
 import ProjectTodos from "./components/project-todos/ProjectTodosTab";
 import ProjectDetailsLoader from "./ProjectDetailsLoader";
+import ProjectFeedback from "./components/project-feedback/ProjectFeedback";
+
 import routes from "@/routes";
 // Tab configuration
 const tabItems = [
@@ -59,6 +60,13 @@ const tabItems = [
     description: "Pull requests and repositories",
     icon: Code,
     component: ProjectCode,
+  },
+  {
+    id: "feedback",
+    label: "Feedback",
+    description: "Feedback and reviews",
+    icon: MessageCircle,
+    component: ProjectFeedback,
   },
 ];
 

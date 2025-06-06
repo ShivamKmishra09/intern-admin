@@ -96,3 +96,10 @@ export const projectStatusOptions = [
 export const maxSizeLimit = 5 * 1024 * 1024; // 5MB
 
 export const INITIAL_TRANSCRIPT_COUNT = 5;
+
+export const FEEDBACK_TYPES = [
+  { value: "PEER_TO_PEER", label: "Peer to Peer" },
+  { value: "MANAGER_TO_PEER", label: "Manager to Peer" },
+  { value: "MANAGER_TO_TEAM", label: "Manager to Team" },
+  { value: "SELF", label: "Self" },
+];
