@@ -417,6 +417,7 @@ export const parseProject = (project: any): ProjectDetailItem => {
                 submittedAt: s.uploaded_at,
                 submittedByName: `${s.uploaded_by.first_name} ${s.uploaded_by.last_name}`,
                 externalUrl: s.metadata?.url ?? "",
+                documentFileKey: s.metadata?.file_key ?? "",
               }))
             : [];
 

@@ -148,7 +148,6 @@ export interface MilestoneSubmission {
   id: string;
   type?: string;
   title?: string;
-  pdfUrl?: string;
   status?: string;
   description?: string;
   milestoneId?: string;
@@ -158,6 +157,7 @@ export interface MilestoneSubmission {
   submittedAt: number;
   submittedByName: string;
   externalUrl?: string;
+  documentFileKey?: string;
 }
 
 export interface TeamMember {

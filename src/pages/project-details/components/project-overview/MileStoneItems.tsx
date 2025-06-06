@@ -30,6 +30,9 @@ import SecondaryButton from "@/components/common/buttons/SecondaryButton";
 import { ExternalLink } from "react-feather";
 import { StatusBadge } from "@trumio/trumio-design-system";
 import { Badge } from "@/components/ui/badge";
+import { getProjectDocumentDownloadUrlService } from "@/services/project-service";
+import { showToastMessage } from "@/utils/core-utils";
+import { ToastType } from "@/constraints/enums/core-enums";
 
 const statusMap: { [key in MilestoneStatus]: string } = {
   [MilestoneStatus.COMPLETED]: "Completed",
@@ -43,9 +46,22 @@ const MilestoneItem: React.FC<{
   milestone: Milestone;
   index: number;
   totalMilestones: number;
-}> = ({ milestone, index, totalMilestones }) => {
+  projectId: string;
+}> = ({ milestone, index, totalMilestones, projectId }) => {
   const [expanded, setExpanded] = useState(false);
   const [showSubmissions, setShowSubmissions] = useState(false);
+
+  const handleDocumentClick = async (fileKey: string) => {
+    try {
+      const url = await getProjectDocumentDownloadUrlService(
+        projectId,
+        fileKey
+      );
+      window.open(convertToClickableUrl(url), "_blank");
+    } catch (error) {
+      showToastMessage(ToastType.ERROR, "Failed to download document");
+    }
+  };
 
   // Mock data for team member completion status
   const completedMembers = milestone.completedMembers || [];
@@ -320,50 +336,22 @@ const MilestoneItem: React.FC<{
                   )}
 
                   <div className="flex gap-2 mt-4">
-                    {submission.pdfUrl && (
+                    {submission.documentFileKey && (
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="text-xs hover:bg-gray-50 transition-colors"
-                              asChild
+                            <SecondaryButton
+                              onClick={() =>
+                                submission.documentFileKey &&
+                                handleDocumentClick(submission.documentFileKey)
+                              }
                             >
-                              <a
-                                href={convertToClickableUrl(submission.pdfUrl)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                              >
-                                <FileText size={14} className="mr-1" />
-                                View PDF
-                              </a>
-                            </Button>
-                          </TooltipTrigger>
-                          <TooltipContent>
-                            <p>Open PDF in new tab</p>
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                    )}
-
-                    {submission.pdfUrl && (
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <SecondaryButton>
-                              <a
-                                href={convertToClickableUrl(submission.pdfUrl)}
-                                download
-                                className="text-xs flex gap-x-1 items-center"
-                              >
-                                Download
-                                <Download size={14} />
-                              </a>
+                              Download
+                              <Download size={14} className="ml-1" />
                             </SecondaryButton>
                           </TooltipTrigger>
                           <TooltipContent>
-                            <p>Download PDF file</p>
+                            <p>Download Document</p>
                           </TooltipContent>
                         </Tooltip>
                       </TooltipProvider>
