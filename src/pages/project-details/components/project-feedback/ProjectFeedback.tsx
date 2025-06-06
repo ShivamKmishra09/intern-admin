@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { isEmpty } from "lodash";
 import {
   Card,
   CardContent,
@@ -33,24 +34,25 @@ const ProjectFeedback: React.FC<{ project: ProjectDetailItem }> = ({
   const [selectedMilestone, setSelectedMilestone] = useState<string>("");
 
   // Dropdown options
-  const milestoneOptions = milestones.map((m) => ({
-    value: m.id,
-    label: m.name,
+  const milestoneOptions = milestones.map((milestone) => ({
+    value: milestone.id,
+    label: milestone.name,
   }));
 
   // Filter feedbacks
   const filteredFeedbacks = feedbacks
-    .filter((fb: ProjectFeedbackType) => {
-      const typeMatch = selectedType ? fb.type === selectedType : true;
-      const milestoneMatch = selectedMilestone
-        ? fb.milestoneId === selectedMilestone
-        : true;
+    .filter((feedback: ProjectFeedbackType) => {
+      const typeMatch = isEmpty(selectedType) || feedback.type === selectedType;
+      const milestoneMatch =
+        isEmpty(selectedMilestone) ||
+        feedback.milestoneId === selectedMilestone;
       return typeMatch && milestoneMatch;
     })
     .map((feedback) => ({
       ...feedback,
       milestoneSequence:
-        milestones.find((m) => m.id === feedback.milestoneId)?.sequence || 0,
+        milestones.find((milestone) => milestone.id === feedback.milestoneId)
+          ?.sequence || 0,
     }));
 
   return (

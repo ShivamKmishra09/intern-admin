@@ -118,3 +118,8 @@ export enum FeedbackType {
   MANAGER_TO_TEAM = "MANAGER_TO_TEAM",
   MANAGER_TO_PEER = "MANAGER_TO_PEER",
 }
+
+export enum FeedbackResultKey {
+  AREAS_OF_DEVELOPMENT = "areasOfDevelopment",
+  QUALITATIVE_FEEDBACK = "qualitativeFeedback",
+}

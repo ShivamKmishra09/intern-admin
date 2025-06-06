@@ -14,6 +14,10 @@ import { ArrowRight } from "lucide-react";
 import { StatusBadge } from "@trumio/trumio-design-system";
 import ExpandableText from "@/components/common/cards/ExpandableText";
 import { FEEDBACK_TYPES } from "@/static/constants/core-constants";
+import {
+  FeedbackType,
+  FeedbackResultKey,
+} from "@/constraints/enums/core-enums";
 
 interface FeedbackCardProps {
   feedback: ProjectFeedback;
@@ -48,7 +52,7 @@ const FeedbackCard: React.FC<FeedbackCardProps> = ({
                 name={giver.name || ""}
               />
               {giver.name}
-              {feedback.type !== "SELF" && (
+              {feedback.type !== FeedbackType.SELF && (
                 <>
                   <ArrowRight className="w-4 h-4" />
                   <GenericAvatar
@@ -89,13 +93,13 @@ const FeedbackCard: React.FC<FeedbackCardProps> = ({
                   <span className="font-medium text-gray-800">
                     {item.displayName}:
                   </span>
-                  {item.key === "areasOfDevelopment" ? (
+                  {item.key === FeedbackResultKey.AREAS_OF_DEVELOPMENT ? (
                     <span className="text-gray-700">
                       {item.value.map((area: string) => (
                         <StatusBadge type="expired" label={area} />
                       ))}
                     </span>
-                  ) : item.key === "qualitativeFeedback" ? (
+                  ) : item.key === FeedbackResultKey.QUALITATIVE_FEEDBACK ? (
                     <span className="text-gray-700">
                       <ExpandableText charLimit={210}>
                         {item.value}
