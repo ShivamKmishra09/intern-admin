@@ -13,40 +13,37 @@ import {
 
 // Static LLM Analysis data
 const mockLLMAnalysis: LLMAnalysis = {
-  timestamp: { $date: "2025-05-05T17:29:31" },
-  metadata: {
-    analysedAt: "2025-05-05T17:29:31+00:00",
-    llmMetrics: [
-      {
-        metric: "ai_overall_score",
-        value: "92",
-      },
-      {
-        metric: "ai_effort_to_review",
-        value: "1.0",
-      },
-      {
-        metric: "ai_maintainability_rating",
-        value: "2.0",
-      },
-      {
-        metric: "ai_reliability_rating",
-        value: "1.0",
-      },
-      {
-        metric: "ai_security_rating",
-        value: "1.0",
-      },
-      {
-        metric: "ai_tests_status",
-        value: "Missing",
-      },
-    ],
-    llmSummary:
-      "The code demonstrates exceptional quality with no detected bugs, vulnerabilities, or code smells. It achieves top ratings in security, reliability, and maintainability, showcasing robust design and adherence to best practices. Overall, the code is highly reliable, secure, and well-maintained, reflecting thorough development standards.",
-    llmDetailedFindings:
-      "The code demonstrates exceptional quality with no detected bugs, vulnerabilities, or code smells. It achieves top ratings in security, reliability, and maintainability, showcasing robust design and adherence to best practices. Overall, the code is highly reliable, secure, and well-maintained, reflecting thorough development standards.",
-  },
+  analysedAt: "2025-05-05T17:29:31+00:00",
+  llmMetrics: [
+    {
+      metric: "ai_overall_score",
+      value: "92",
+    },
+    {
+      metric: "ai_effort_to_review",
+      value: "1.0",
+    },
+    {
+      metric: "ai_maintainability_rating",
+      value: "2.0",
+    },
+    {
+      metric: "ai_reliability_rating",
+      value: "1.0",
+    },
+    {
+      metric: "ai_security_rating",
+      value: "1.0",
+    },
+    {
+      metric: "ai_tests_status",
+      value: "Missing",
+    },
+  ],
+  llmSummary:
+    "The code demonstrates exceptional quality with no detected bugs, vulnerabilities, or code smells. It achieves top ratings in security, reliability, and maintainability, showcasing robust design and adherence to best practices. Overall, the code is highly reliable, secure, and well-maintained, reflecting thorough development standards.",
+  llmDetailedFindings:
+    "The code demonstrates exceptional quality with no detected bugs, vulnerabilities, or code smells. It achieves top ratings in security, reliability, and maintainability, showcasing robust design and adherence to best practices. Overall, the code is highly reliable, secure, and well-maintained, reflecting thorough development standards.",
 };
 // Static milestone data for project-1
 const staticMilestones: Record<string, Milestone[]> = {
