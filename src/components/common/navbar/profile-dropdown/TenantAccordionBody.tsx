@@ -30,12 +30,7 @@ const TenantItem = ({
       onClick={onClick}
     >
       <div className="flex items-center gap-x-3">
-        <GenericAvatar
-          name={tenant.name}
-          imageUri={tenant.logo}
-          size="sm"
-          isAdmin={true}
-        />
+        <GenericAvatar name={tenant.name} imageUri={tenant.logo} size="sm" />
         <div className="flex flex-col">
           <span className="text-sm font-medium text-grey-800">
             {tenant.name}

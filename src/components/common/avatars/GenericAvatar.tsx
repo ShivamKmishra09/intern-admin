@@ -22,17 +22,11 @@ export default function GenericAvatar({
   size = "md",
   isAdmin = false,
 }: GenericAvatarProps) {
-  const blobAdminSasTokenParams = useCoreStore(
-    (state) => state.blobAdminSasTokenParams
-  );
-  const blobTenantSasTokenParams = useCoreStore(
-    (state) => state.blobTenantSasTokenParams
+  const blobSasTokenParams = useCoreStore((state) =>
+    isAdmin ? state.blobAdminSasTokenParams : state.blobTenantSasTokenParams
   );
   const imageUriAdjustedForSasToken = useSasToken
-    ? addQueryParams(
-        imageUri,
-        isAdmin ? blobAdminSasTokenParams : blobTenantSasTokenParams
-      )
+    ? addQueryParams(imageUri, blobSasTokenParams)
     : imageUri;
   // Handle empty name gracefully
   const displayName = name?.trim() || "User";

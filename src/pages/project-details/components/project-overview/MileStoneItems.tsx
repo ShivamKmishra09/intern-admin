@@ -59,7 +59,10 @@ const MilestoneItem: React.FC<{
       );
       window.open(convertToClickableUrl(url), "_blank");
     } catch (error) {
-      showToastMessage(ToastType.ERROR, "Failed to download document");
+      showToastMessage(
+        ToastType.ERROR,
+        error instanceof Error ? error.message : "Failed to download document"
+      );
     }
   };
 

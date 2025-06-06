@@ -95,7 +95,7 @@ const UploadProfileAvatar: React.FC<UploadProfileAvatarProps> = ({
             name={name || ""}
             imageUri={displayImage}
             size="xl"
-            isAdmin={true}
+            isAdmin
           />
         )}
         <div
