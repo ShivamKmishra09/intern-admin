@@ -285,7 +285,6 @@ const ProjectOverviewTab: React.FC<{ project: ProjectDetailItem }> = (
                 milestone={milestone}
                 index={index}
                 totalMilestones={project.milestones?.length || 0}
-                projectId={project.id}
               />
             ))}
           </div>

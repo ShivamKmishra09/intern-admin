@@ -46,17 +46,13 @@ const MilestoneItem: React.FC<{
   milestone: Milestone;
   index: number;
   totalMilestones: number;
-  projectId: string;
-}> = ({ milestone, index, totalMilestones, projectId }) => {
+}> = ({ milestone, index, totalMilestones }) => {
   const [expanded, setExpanded] = useState(false);
   const [showSubmissions, setShowSubmissions] = useState(false);
 
   const handleDocumentClick = async (fileKey: string) => {
     try {
-      const url = await getProjectDocumentDownloadUrlService(
-        projectId,
-        fileKey
-      );
+      const url = await getProjectDocumentDownloadUrlService(fileKey);
       window.open(convertToClickableUrl(url), "_blank");
     } catch (error) {
       showToastMessage(

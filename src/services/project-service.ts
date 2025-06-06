@@ -373,10 +373,7 @@ export const getProjectPullRequestCountsService = async (projectId: string) => {
  * @param {string} fileKey - The unique key identifying the document.
  * @returns {Promise<any>} The document download URL data.
  */
-export const getProjectDocumentDownloadUrlService = async (
-  projectId: string,
-  fileKey: string
-) => {
+export const getProjectDocumentDownloadUrlService = async (fileKey: string) => {
   const params = {
     file_key: fileKey,
   };
@@ -386,7 +383,7 @@ export const getProjectDocumentDownloadUrlService = async (
   };
   try {
     const response = await axios.get(
-      routes.flexAdmin.project.getDocumentDownloadUrl(projectId),
+      routes.flexAdmin.project.getDocumentDownloadUrl,
       config
     );
     return response.data.download_url;
