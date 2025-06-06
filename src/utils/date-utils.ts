@@ -60,21 +60,29 @@ export function addDaysToEpoch(epoch: number, days: number): number {
 
 export function formatEpochToHumanReadable(
   epoch: number,
-  truncateYear = false,
-  includeTime = false,
-  timezone: string = "Asia/Kolkata"
+  options: {
+    truncateYear?: boolean;
+    includeDate?: boolean;
+    includeTime?: boolean;
+    timezone?: string;
+  } = {
+    truncateYear: false,
+    includeDate: true,
+    includeTime: false,
+    timezone: "Asia/Kolkata",
+  }
 ): string {
   if (typeof epoch !== "number") {
     throw new TypeError("Expected a number for epoch");
   }
 
-  const dt = timezone
-    ? DateTime.fromMillis(epoch).setZone(timezone)
+  const dt = options.timezone
+    ? DateTime.fromMillis(epoch).setZone(options.timezone)
     : DateTime.fromMillis(epoch);
 
-  const format = includeTime
-    ? `MMM d, ${truncateYear ? "yy" : "yyyy"}, hh:mm a`
-    : `MMM d, ${truncateYear ? "yy" : "yyyy"}`;
+  const format = options.includeDate
+    ? `MMM d, ${options.truncateYear ? "yy" : "yyyy"} ${options.includeTime ? ", hh:mm a" : ""}`
+    : `${options.includeTime ? "hh:mm a" : ""}`;
 
   return dt.toFormat(format);
 }

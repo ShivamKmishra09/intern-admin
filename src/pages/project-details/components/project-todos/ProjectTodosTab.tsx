@@ -434,6 +434,7 @@ const ProjectTodosTab: React.FC<{ project: ProjectDetailItem }> = ({
         <CustomAccordion
           type={AccordionType.MULTIPLE}
           sections={accordionSections}
+          itemClassName="p-0 hover:no-underline hover:bg-primary-light/50 transition-colors duration-300 border-b-grey-border"
         />
 
         <EditTodoModal

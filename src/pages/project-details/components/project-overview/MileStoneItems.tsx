@@ -234,12 +234,11 @@ const MilestoneItem: React.FC<{
                         </TooltipTrigger>
                         <TooltipContent>
                           <p>
-                            Completed on{" "}
-                            {formatEpochToHumanReadable(
-                              member.completedAt,
-                              false,
-                              true
-                            )}
+                            Completed at{" "}
+                            {formatEpochToHumanReadable(member.completedAt, {
+                              truncateYear: false,
+                              includeTime: true,
+                            })}
                           </p>
                         </TooltipContent>
                       </Tooltip>
@@ -295,11 +294,11 @@ const MilestoneItem: React.FC<{
                   <div className="flex justify-between items-start">
                     <div className="flex items-center gap-1 text-xs text-grey-500 bg-gray-100 py-1 px-2 rounded-md">
                       <Calendar size={14} className="mr-1" />
-                      {formatEpochToHumanReadable(
-                        submission.submittedAt,
-                        true,
-                        true
-                      )}
+                      {formatEpochToHumanReadable(submission.submittedAt, {
+                        truncateYear: false,
+                        includeDate: true,
+                        includeTime: true,
+                      })}
                     </div>
                   </div>
 
