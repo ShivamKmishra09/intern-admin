@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Card,
@@ -7,17 +7,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Skeleton } from "@trumio/trumio-design-system";
+import { Skeleton, CustomInfo } from "@trumio/trumio-design-system";
 import { Input } from "@/components/ui/input";
-import {
-  Search,
-  Plus,
-  ArrowLeft,
-  Edit,
-  Trash2,
-  Shield,
-  Info,
-} from "react-feather";
+import { Search, Plus, ArrowLeft, Edit, Trash2, Shield } from "react-feather";
 import { Button } from "@/components/ui/button";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
 import TextButton from "@/components/common/buttons/TextButton";
@@ -42,25 +34,6 @@ import { getPermissionsService } from "@/services/core-service";
 import { ParsedPaginatedData } from "@/constraints/types/core-types";
 import { handleError } from "@/utils/error-utils";
 import { useDebounce } from "@/hooks/useDebounce";
-
-// CustomInfo Component
-interface CustomInfoProps {
-  color?: string;
-  height?: number;
-  width?: number;
-  className?: string;
-}
-
-const CustomInfo: React.FC<CustomInfoProps> = ({
-  color = "#6E6B7B",
-  height = 24,
-  width = 24,
-  className = "",
-}) => {
-  return (
-    <Info color={color} size={Math.min(height, width)} className={className} />
-  );
-};
 
 // Validation functions
 const validateRoleName = (name: string): boolean => {
@@ -736,6 +709,8 @@ const RolesManagement: React.FC = () => {
 
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
 
+  const initialLoad = useRef(true);
+
   useEffect(() => {
     const fetchPermissions = async () => {
       if (permissionsFetched) return;
@@ -756,6 +731,10 @@ const RolesManagement: React.FC = () => {
   }, [permissionsFetched]);
 
   useEffect(() => {
+    if (initialLoad.current) {
+      initialLoad.current = false;
+      return;
+    }
     setResetList(!resetList);
   }, [debouncedSearchTerm]);
 
