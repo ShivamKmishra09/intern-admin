@@ -124,6 +124,12 @@ jobs:
         with:
           creds: '{"clientId":"${{ env.azure_clientid }}","clientSecret":"${{ env.azure_clientsecret }}","subscriptionId":"${{ env.azure_subscriptionid }}","tenantId":"${{ env.azure_tenantid }}"}'
 
+      - name: Setup .npmrc for GitHub Package Registry
+        run: |
+          echo "@trumio:registry=https://npm.pkg.github.com" > .npmrc
+          echo "//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}" >> .npmrc
+          cat .npmrc
+          
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
