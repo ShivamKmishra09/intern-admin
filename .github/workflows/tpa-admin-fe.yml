@@ -127,7 +127,7 @@ jobs:
       - name: Setup .npmrc for GitHub Package Registry
         run: |
           echo "@trumio:registry=https://npm.pkg.github.com" > .npmrc
-          echo "//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}" >> .npmrc
+          echo "//npm.pkg.github.com/:_authToken=${{ secrets.TAG_TOKEN }}" >> .npmrc
           cat .npmrc
           
       - name: Set up Node.js
