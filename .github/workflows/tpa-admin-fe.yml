@@ -34,7 +34,7 @@ jobs:
           if [[ -z "${{ vars.TAG }}" ]]; then
             echo "Error: TAG is empty or undefined."
             exit 1
-          elif [[ "${{ vars.TAG }}" == v0* ]]; then
+          elif [[ "${{ vars.TAG }}" == v1* ]]; then
            echo "SUBFOLDER=prod" >> $GITHUB_ENV
           else
            echo "Error: Unrecognized environment tag format."
@@ -46,7 +46,7 @@ jobs:
           if [[ -z "${{ vars.TAG }}" ]]; then
             echo "Error: TAG is empty or undefined."
             exit 1
-          elif [[ "${{ vars.TAG }}" == v0* ]]; then
+          elif [[ "${{ vars.TAG }}" == v1* ]]; then
             echo "FILENAME=env-tpa-admin-fe.txt" >> $GITHUB_ENV
           else
             echo "Error: Unrecognized environment tag format."
