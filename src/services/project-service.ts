@@ -448,6 +448,11 @@ export const getProjectMilestonesService = async (projectId: string) => {
   }
 };
 
+/**
+ * Fetches meeting attendance for a project and user.
+ * @param {ProjectMeetingAttendanceMeta} metaData - Pagination and filter parameters for meeting attendance.
+ * @returns {Promise<ParsedPaginatedData<MeetingAttendance>>} Paginated meeting attendance data.
+ */
 export const getProjectMeetingAttendanceService = async (
   metaData: ProjectMeetingAttendanceMeta
 ): Promise<ParsedPaginatedData<MeetingAttendance>> => {
@@ -493,6 +498,12 @@ export const getProjectMeetingAttendanceService = async (
   }
 };
 
+/**
+ * Fetches meeting attendance statistics for a project and user.
+ * @param {string} projectId - The ID of the project.
+ * @param {string} userId - The ID of the user.
+ * @returns {Promise<any>} The meeting attendance statistics.
+ */
 export const getProjectMeetingAttendanceStatsService = async (
   projectId: string,
   userId: string
@@ -512,6 +523,11 @@ export const getProjectMeetingAttendanceStatsService = async (
   }
 };
 
+/**
+ * Fetches the task planner for a project and user.
+ * @param {ProjectTaskPlannerMeta} metaData - Pagination and filter parameters for the task planner.
+ * @returns {Promise<ParsedPaginatedData<ProjectTask>>} Paginated task planner data.
+ */
 export const getProjectTaskPlannerService = async (
   metaData: ProjectTaskPlannerMeta
 ): Promise<ParsedPaginatedData<ProjectTask>> => {
@@ -557,6 +573,12 @@ export const getProjectTaskPlannerService = async (
   }
 };
 
+/**
+ * Fetches task planner statistics for a project and user.
+ * @param {string} projectId - The ID of the project.
+ * @param {string} userId - The ID of the user.
+ * @returns {Promise<any>} The task planner statistics.
+ */
 export const getProjectTaskPlannerStatsService = async (
   projectId: string,
   userId: string
