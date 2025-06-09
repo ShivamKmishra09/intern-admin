@@ -3,45 +3,11 @@ import { ParsedPaginatedData } from "@/constraints/types/core-types";
 import axios from "axios";
 import { routes } from "@/utils/api";
 import { parseRoleDetails, parseRolesList } from "@/utils/parsing-utils";
-
-export interface RolePermission {
-  id: string;
-  name: string;
-  permission: string;
-  apis: Array<{
-    method: string;
-    endpoint: string;
-  }>;
-}
-
-export interface Role {
-  id: string;
-  name: string;
-  displayName: string;
-  description: string;
-  usersCount: number;
-  permissions: RolePermission[];
-  permissionsCount: number;
-  createdAt?: number;
-  updatedAt?: number;
-  isDeleted?: boolean;
-  createdBy?: string;
-  updatedBy?: string;
-}
-
-export interface CreateRolePayload {
-  name: string;
-  displayName: string;
-  description: string;
-  permissions: string[];
-}
-
-export interface UpdateRolePayload {
-  name: string;
-  displayName: string;
-  description: string;
-  permissions: string[];
-}
+import {
+  Role,
+  CreateRolePayload,
+  UpdateRolePayload,
+} from "@/constraints/types/role-types";
 
 /**
  * Fetches roles from the backend with pagination.
