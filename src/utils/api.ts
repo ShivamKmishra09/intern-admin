@@ -31,6 +31,7 @@ export const routes = {
       getSasToken: `${serviceUrls.flexAdmin}/users/sas-token`,
       editUserProfile: `${serviceUrls.flexAdmin}/users/me`,
       uploadAvatar: `${serviceUrls.flexAdmin}/users/avatar/upload-url`,
+      invitations: `${serviceUrls.flexAdmin}/invitations`,
     },
     passwordReset: {
       request: `${serviceUrls.flexAdmin}/forgot-password`,

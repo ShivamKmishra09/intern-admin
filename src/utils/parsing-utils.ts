@@ -41,6 +41,7 @@ import {
   TeamLeader,
   MilestoneListItem,
 } from "@/constraints/types/project-details-types";
+import { Invitation } from "@/constraints/types/invitation-types";
 // Removed unused import of 'last' from lodash
 
 /**
@@ -925,4 +926,112 @@ export const parseFeedbackSkeletons = (
     type: skeleton.type,
     elements: skeleton.elements,
   }));
+};
+
+/**
+ * Parses a raw role permission object from backend to camelCase format.
+ * @param permission - The raw permission object from backend.
+ * @returns The parsed permission object in camelCase.
+ */
+export const parseRolePermission = (permission: any) => {
+  return {
+    id: permission._id,
+    name: permission.name,
+    permission: permission.permission,
+    apis: Array.isArray(permission.apis)
+      ? permission.apis.map((api: any) => ({
+          method: api.method,
+          endpoint: api.endpoint,
+        }))
+      : [],
+  };
+};
+
+/**
+ * Parses a raw role object from backend to camelCase format.
+ * @param role - The raw role object from backend.
+ * @returns The parsed role object in camelCase.
+ */
+export const parseRoleDetails = (role: any) => {
+  return {
+    id: role._id,
+    name: role.name,
+    displayName: role.display_name,
+    description: role.description || "",
+    usersCount: role.users_count || 0,
+    permissions: Array.isArray(role.permissions)
+      ? role.permissions.map(parseRolePermission)
+      : [],
+    permissionsCount: role.permissions_count || 0,
+    createdAt: role.created_at || Date.now(),
+    updatedAt: role.updated_at || Date.now(),
+    isDeleted: role.is_deleted || false,
+    createdBy: role.created_by,
+    updatedBy: role.updated_by,
+  };
+};
+
+/**
+ * Parses an array of raw role objects from backend to camelCase format.
+ * @param roles - The array of raw role objects from backend.
+ * @returns The array of parsed role objects in camelCase.
+ */
+export const parseRolesList = (roles: any[]) => {
+  return roles.map(parseRoleDetails);
+};
+
+/**
+ * Parses a raw permission object from backend to camelCase format.
+ * @param permission - The raw permission object from backend.
+ * @returns The parsed permission object in camelCase.
+ */
+export const parsePermission = (permission: any) => {
+  return {
+    id: permission._id,
+    name: permission.name,
+    permission: permission.permission,
+    apis: Array.isArray(permission.apis)
+      ? permission.apis.map((api: any) => ({
+          method: api.method,
+          endpoint: api.endpoint,
+        }))
+      : [],
+    createdAt: permission.created_at || Date.now(),
+    updatedAt: permission.updated_at || Date.now(),
+    isDeleted: permission.is_deleted || false,
+    createdBy: permission.created_by,
+    updatedBy: permission.updated_by,
+  };
+};
+
+/**
+ * Parses an array of raw permission objects from backend to camelCase format.
+ * @param permissions - The array of raw permission objects from backend.
+ * @returns The array of parsed permission objects in camelCase.
+ */
+export const parsePermissionsList = (permissions: any[]) => {
+  return permissions.map(parsePermission);
+};
+
+export const parseInvitation = (invitation: any): Invitation => {
+  return {
+    id: invitation._id,
+    invitee: {
+      email: invitation.invitee.email,
+      appRoles: invitation.invitee.app_roles.map((role: any) => ({
+        id: role._id,
+        name: role.name,
+        displayName: role.display_name,
+      })),
+    },
+    invitationType: invitation.invitation_type,
+    invitedBy: {
+      id: invitation.invited_by._id,
+      email: invitation.invited_by.email,
+    },
+  };
+};
+
+export const parseInvitations = (invitations: any[]): Invitation[] => {
+  return invitations.map(parseInvitation);
 };

@@ -219,6 +219,13 @@ const AppUsersPage: React.FC = () => {
                     </SecondaryButton>
                   </PermissionWrapper>
                   <PermissionWrapper allowedPermissions={["users.create"]}>
+                    <SecondaryButton
+                      onClick={() => navigate(routes.invitations.path)}
+                    >
+                      <span className="hidden sm:inline">View Invitations</span>
+                    </SecondaryButton>
+                  </PermissionWrapper>
+                  <PermissionWrapper allowedPermissions={["users.create"]}>
                     <PrimaryButton onClick={() => setIsAddModalOpen(true)}>
                       <span className="hidden sm:inline">Add User</span>
                     </PrimaryButton>
