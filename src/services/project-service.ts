@@ -20,6 +20,8 @@ import {
   MeetingAttendance,
   ProjectMeetingAttendanceMeta,
   ProjectMeetingMeta,
+  ProjectTask,
+  ProjectTaskPlannerMeta,
 } from "@/constraints/types/project-details-types";
 import {
   parseProject,
@@ -29,6 +31,8 @@ import {
   parseFeedbacks,
   parseMilestones,
   parseMeetingAttendance,
+  parseTasks,
+  parseMeetingAttendanceStats,
 } from "@/utils/parsing-utils";
 
 /**
@@ -499,11 +503,75 @@ export const getProjectMeetingAttendanceStatsService = async (
       routes.flexAdmin.project.getMeetingAttendanceStats(projectId, userId),
       config
     );
-    return response.data.data;
+    return parseMeetingAttendanceStats(response.data.data);
   } catch (error) {
     handleError(
       error as Error,
       "An unexpected error occurred while fetching project meeting attendance stats"
+    );
+  }
+};
+
+export const getProjectTaskPlannerService = async (
+  metaData: ProjectTaskPlannerMeta
+): Promise<ParsedPaginatedData<ProjectTask>> => {
+  const params = {
+    page: metaData.page,
+    page_size: metaData.pageSize,
+    search_query: metaData.searchQuery,
+    project_id: metaData.projectId,
+    user_id: metaData.userId,
+  };
+  const config = { withCredentials: true, params };
+  try {
+    const response = await axios.get(
+      routes.flexAdmin.project.getTaskPlanner(
+        metaData.projectId,
+        metaData.userId
+      ),
+      config
+    );
+    return {
+      data: parseTasks(response.data.data.data),
+      metadata: {
+        currentPage: response.data.data.metadata.current_page,
+        pageSize: response.data.data.metadata.page_size,
+        totalRecords: response.data.data.metadata.total_records,
+        hasNextPage: response.data.data.metadata.has_next_page,
+      },
+    };
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while fetching project task planner"
+    );
+    return {
+      data: [],
+      metadata: {
+        currentPage: 0,
+        pageSize: 0,
+        totalRecords: 0,
+        hasNextPage: false,
+      },
+    };
+  }
+};
+
+export const getProjectTaskPlannerStatsService = async (
+  projectId: string,
+  userId: string
+) => {
+  const config = { withCredentials: true };
+  try {
+    const response = await axios.get(
+      routes.flexAdmin.project.getTaskPlannerStats(projectId, userId),
+      config
+    );
+    return response.data.data;
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while fetching project task planner stats"
     );
   }
 };

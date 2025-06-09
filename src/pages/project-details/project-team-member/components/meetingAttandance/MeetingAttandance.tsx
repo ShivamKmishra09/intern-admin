@@ -24,7 +24,8 @@ import {
 } from "@/constraints/types/project-details-types";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
-import EmptyMeeting from "@/pages/project-details/components/project-meetings/EmptyMeeting";
+import EmptyMeeting from "./EmptyMeeting";
+import MeetingAttandanceLoader from "./MeetingAttandanceLoader";
 
 interface MeetingAttandanceProps {
   projectId: string;
@@ -40,7 +41,7 @@ const MeetingAttandance: React.FC<MeetingAttandanceProps> = ({
 
   useEffect(() => {
     getMeetingAttendanceStats(projectId, userId);
-  }, []);
+  }, [projectId, userId]);
 
   const getMeetingAttendanceStats = async (
     projectId: string,
@@ -51,7 +52,8 @@ const MeetingAttandance: React.FC<MeetingAttandanceProps> = ({
         projectId,
         userId
       );
-      setAvgAttendanceDuration(response[0].avg_meeting_duration_in_seconds);
+      setAvgAttendanceDuration(response?.avgMeetingDurationInSeconds || 0);
+      setTotalMeetings(response?.totalMeetings || 0);
     } catch (error: unknown) {
       showToastMessage(
         ToastType.ERROR,
@@ -72,7 +74,6 @@ const MeetingAttandance: React.FC<MeetingAttandanceProps> = ({
       };
       const { data, metadata } =
         await getProjectMeetingAttendanceService(metaData);
-      setTotalMeetings(metadata.totalRecords);
       return {
         data,
         metadata,
@@ -96,6 +97,13 @@ const MeetingAttandance: React.FC<MeetingAttandanceProps> = ({
     }
   };
 
+  const loader = (
+    <div className="flex flex-col gap-2">
+      {[...Array(3)].map((_, idx) => (
+        <MeetingAttandanceLoader key={idx} />
+      ))}
+    </div>
+  );
   return (
     <AccordionItem
       value="meeting-attendance"
@@ -147,6 +155,7 @@ const MeetingAttandance: React.FC<MeetingAttandanceProps> = ({
           pageSize={5}
           className="p-2"
           emptyComponent={<EmptyMeeting />}
+          loader={loader}
         />
       </AccordionContent>
     </AccordionItem>

@@ -119,18 +119,26 @@ export type ProjectTask = {
   projectId: string;
   taskId: string;
   completedDateTime: string | null;
-  createdAt: { $numberLong: string };
+  createdAt: number;
   dueDateTime: string | null;
   isDeleted: boolean;
   startDateTime: string | null;
   taskCreatedDateTime: string;
   taskPercentComplete: number;
   taskTitle: string;
-  updatedAt: { $numberLong: string };
+  updatedAt: number;
   userId: string;
 };
 
 export type ProjectMeetingAttendanceMeta = {
+  projectId: string;
+  userId: string;
+  page?: number;
+  pageSize?: number;
+  searchQuery?: string;
+};
+
+export type ProjectTaskPlannerMeta = {
   projectId: string;
   userId: string;
   page?: number;

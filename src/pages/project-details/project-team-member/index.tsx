@@ -6,7 +6,7 @@ import { Accordion } from "@/components/ui/accordion";
 import { TalentProfileHeader } from "@trumio/trumio-design-system";
 import { mockTalentData } from "@/mocks/project-mocks";
 import FeedbackList from "./components/feedback/FeedbackList";
-import TaskPlanner from "./components/task/Task";
+import TaskPlanner from "./components/task/TaskPlanner";
 import MeetingAttandance from "./components/meetingAttandance/MeetingAttandance";
 
 const ProjectTeamMember = () => {
@@ -54,7 +54,7 @@ const ProjectTeamMember = () => {
           <FeedbackList />
           {/* Task Planner and Attendance below feedbacks */}
           <Accordion type="single" collapsible className="space-y-4 w-full">
-            <TaskPlanner />
+            <TaskPlanner projectId={projectId || ""} userId={memberId || ""} />
             <MeetingAttandance
               projectId={projectId || ""}
               userId={memberId || ""}
