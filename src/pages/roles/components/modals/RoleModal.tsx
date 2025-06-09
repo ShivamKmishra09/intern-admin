@@ -18,13 +18,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
-
-interface RoleFormData {
-  name: string;
-  displayName: string;
-  description: string;
-  permissions: string[];
-}
+import { RoleFormData } from "@/constraints/types/role-types";
 
 const roleSchema = yup
   .object({

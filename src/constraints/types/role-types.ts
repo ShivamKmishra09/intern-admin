@@ -81,3 +81,10 @@ export interface SearchBarProps {
   setSearchTerm: (term: string) => void;
   onAddClick: () => void;
 }
+
+export interface RoleFormData {
+  name: string;
+  displayName: string;
+  description: string;
+  permissions: string[];
+}
