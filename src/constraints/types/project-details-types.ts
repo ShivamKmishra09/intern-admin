@@ -94,3 +94,46 @@ export interface MilestoneListItem {
   name: string;
   sequence: number;
 }
+
+export type MeetingAttendance = {
+  id: string;
+  createdAt: { $numberLong: string };
+  isDeleted: boolean;
+  timestamp: { $date: string };
+  updatedAt: { $numberLong: string };
+  meetingId: string;
+  meetingDate: string;
+  meetingType: string;
+  msUserId: string;
+  attendanceIntervals: Array<{
+    joinDateTime: string;
+    leaveDateTime: string;
+    durationInSeconds: number;
+  }>;
+  totalMeetingDurationInSeconds: number;
+};
+
+export type ProjectTask = {
+  id: string;
+  plannerId: string;
+  projectId: string;
+  taskId: string;
+  completedDateTime: string | null;
+  createdAt: { $numberLong: string };
+  dueDateTime: string | null;
+  isDeleted: boolean;
+  startDateTime: string | null;
+  taskCreatedDateTime: string;
+  taskPercentComplete: number;
+  taskTitle: string;
+  updatedAt: { $numberLong: string };
+  userId: string;
+};
+
+export type ProjectMeetingAttendanceMeta = {
+  projectId: string;
+  userId: string;
+  page?: number;
+  pageSize?: number;
+  searchQuery?: string;
+};

@@ -16,7 +16,11 @@ import {
   PullRequestParams,
 } from "@/constraints/types/project-types";
 import { ParsedPaginatedData } from "@/constraints/types/core-types";
-import { ProjectMeetingMeta } from "@/constraints/types/project-details-types";
+import {
+  MeetingAttendance,
+  ProjectMeetingAttendanceMeta,
+  ProjectMeetingMeta,
+} from "@/constraints/types/project-details-types";
 import {
   parseProject,
   parseProjectTeam,
@@ -24,6 +28,7 @@ import {
   parseProjectPullRequestCounts,
   parseFeedbacks,
   parseMilestones,
+  parseMeetingAttendance,
 } from "@/utils/parsing-utils";
 
 /**
@@ -435,6 +440,70 @@ export const getProjectMilestonesService = async (projectId: string) => {
     handleError(
       error as Error,
       "An unexpected error occurred while fetching project milestones"
+    );
+  }
+};
+
+export const getProjectMeetingAttendanceService = async (
+  metaData: ProjectMeetingAttendanceMeta
+): Promise<ParsedPaginatedData<MeetingAttendance>> => {
+  const params = {
+    page: metaData.page,
+    page_size: metaData.pageSize,
+    search_query: metaData.searchQuery,
+    project_id: metaData.projectId,
+    user_id: metaData.userId,
+  };
+  const config = { withCredentials: true, params };
+  try {
+    const response = await axios.get(
+      routes.flexAdmin.project.getMeetingAttendance(
+        metaData.projectId,
+        metaData.userId
+      ),
+      config
+    );
+    return {
+      data: parseMeetingAttendance(response.data.data.data),
+      metadata: {
+        currentPage: response.data.data.metadata.current_page,
+        pageSize: response.data.data.metadata.page_size,
+        totalRecords: response.data.data.metadata.total_records,
+        hasNextPage: response.data.data.metadata.has_next_page,
+      },
+    };
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while fetching project meeting attendance"
+    );
+    return {
+      data: [],
+      metadata: {
+        currentPage: 0,
+        pageSize: 0,
+        totalRecords: 0,
+        hasNextPage: false,
+      },
+    };
+  }
+};
+
+export const getProjectMeetingAttendanceStatsService = async (
+  projectId: string,
+  userId: string
+) => {
+  const config = { withCredentials: true };
+  try {
+    const response = await axios.get(
+      routes.flexAdmin.project.getMeetingAttendanceStats(projectId, userId),
+      config
+    );
+    return response.data.data;
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while fetching project meeting attendance stats"
     );
   }
 };

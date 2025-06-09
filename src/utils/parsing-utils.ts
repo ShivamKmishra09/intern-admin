@@ -40,6 +40,7 @@ import {
   FeedbackUser,
   TeamLeader,
   MilestoneListItem,
+  MeetingAttendance,
 } from "@/constraints/types/project-details-types";
 // Removed unused import of 'last' from lodash
 
@@ -924,5 +925,21 @@ export const parseFeedbackSkeletons = (
     id: skeleton._id,
     type: skeleton.type,
     elements: skeleton.elements,
+  }));
+};
+
+export const parseMeetingAttendance = (response: any): MeetingAttendance[] => {
+  return response.map((attendance: any) => ({
+    id: attendance._id,
+    createdAt: attendance.created_at,
+    isDeleted: attendance.is_deleted,
+    timestamp: attendance.timestamp,
+    updatedAt: attendance.updated_at,
+    meetingId: attendance.meeting_id,
+    meetingDate: attendance.meeting_date,
+    meetingType: attendance.meeting_type,
+    msUserId: attendance.ms_user_id,
+    attendanceIntervals: attendance.attendance_intervals,
+    totalMeetingDurationInSeconds: attendance.total_meeting_duration_in_seconds,
   }));
 };
