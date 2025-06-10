@@ -20,11 +20,7 @@ jobs:
 
       - name: Set manifest folder names
         run: |
-          if [[ "${{ vars.ENVIRONMENT }}" == "uat" || "${{ vars.ENVIRONMENT }}" == "tru-uat" || "${{ vars.ENVIRONMENT }}" == "tru-uat-auto" ]]; then
-             echo "FOLDER=UAT" >> $GITHUB_ENV
-          else
              echo "FOLDER=Prod" >> $GITHUB_ENV
-          fi
       
       - name: Debug TAG variable
         run: echo "TAG is '${{ vars.TAG }}'"
