@@ -13,12 +13,14 @@ import { formatEpochToHumanReadable } from "@/utils/date-utils";
 import { addQueryParams } from "@/utils/miscellaneous-utils";
 import { useCoreStore } from "@/stores/core-store";
 import ProjectTeamMemberLoader from "./Loader";
+import { ProjectTeamMemberDetails } from "@/constraints/types/project-details-types";
 
 const ProjectTeamMember = () => {
   const navigate = useNavigate();
   const { projectId, memberId } = useParams();
   const [isLoading, setIsLoading] = useState(false);
-  const [teamMemberDetails, setTeamMemberDetails] = useState<any>(null);
+  const [teamMemberDetails, setTeamMemberDetails] =
+    useState<ProjectTeamMemberDetails | null>(null);
 
   const backToProjectTeam = () => {
     if (!projectId || !memberId)
@@ -41,7 +43,7 @@ const ProjectTeamMember = () => {
         projectId,
         memberId
       );
-      setTeamMemberDetails(response);
+      setTeamMemberDetails(response || null);
     } catch (error) {
       console.error(error);
     } finally {
@@ -80,10 +82,10 @@ const ProjectTeamMember = () => {
           </div>
           <div>
             <TalentProfileHeader
-              name={teamMemberDetails?.name}
-              email={teamMemberDetails?.email}
-              imageUri={imageUriAdjustedForSasToken}
-              role={teamMemberDetails?.roleName}
+              name={teamMemberDetails?.name || "Unknown Name"}
+              email={teamMemberDetails?.email || "Unknown Email"}
+              imageUri={imageUriAdjustedForSasToken || ""}
+              role={teamMemberDetails?.roleName || "No Role"}
               dateAdded={
                 teamMemberDetails?.createdAt
                   ? formatEpochToHumanReadable(teamMemberDetails?.createdAt)
