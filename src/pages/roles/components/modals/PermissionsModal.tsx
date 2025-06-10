@@ -6,6 +6,9 @@ import { PermissionCategory } from "../PermissionCategory";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
 import { updateRoleService } from "@/services/roles-service";
+import { useRoleStore } from "@/stores/roles-store";
+
+const { populateRoles } = useRoleStore();
 
 export const PermissionsModal: React.FC<PermissionsModalProps> = ({
   isOpen,
@@ -44,6 +47,7 @@ export const PermissionsModal: React.FC<PermissionsModalProps> = ({
           description: role.description,
           permissions: selectedPermissions,
         });
+        populateRoles({ force: true });
         onSave(updatedRole);
       } catch (error) {
         showToastMessage(ToastType.ERROR, "Failed to update role");

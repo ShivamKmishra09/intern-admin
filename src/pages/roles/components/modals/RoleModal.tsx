@@ -18,6 +18,9 @@ import * as yup from "yup";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
 import { RoleFormData } from "@/constraints/types/role-types";
+import { useRoleStore } from "@/stores/roles-store";
+
+const { populateRoles } = useRoleStore();
 
 const roleSchema = yup
   .object({
@@ -122,7 +125,7 @@ export const RoleModal: React.FC<RoleModalProps> = ({
           permissions: data.permissions,
         });
       }
-
+      populateRoles({ force: true });
       onSave(savedRole);
       onOpenChange(false);
     } catch (error) {
