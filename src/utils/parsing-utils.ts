@@ -987,5 +987,6 @@ export const parseProjectTeamMemberDetails = (response: any) => {
     imageUri: response.image_uri,
     roleName: response.role_name,
     createdAt: response.created_at,
+    projectName: response.project_name,
   };
 };

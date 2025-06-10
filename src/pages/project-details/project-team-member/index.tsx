@@ -4,16 +4,15 @@ import { ChevronLeft } from "react-feather";
 import { useNavigate, useParams } from "react-router-dom";
 import { Accordion } from "@/components/ui/accordion";
 import { TalentProfileHeader } from "@trumio/trumio-design-system";
-import { mockTalentData } from "@/mocks/project-mocks";
 import FeedbackList from "./components/feedback/FeedbackList";
 import TaskPlanner from "./components/task/TaskPlanner";
 import MeetingAttandance from "./components/meetingAttandance/MeetingAttandance";
 import { useEffect, useState } from "react";
 import { getProjectTeamMemberDetailsService } from "@/services/project-service";
 import { formatEpochToHumanReadable } from "@/utils/date-utils";
-import { Loader2 } from "lucide-react";
 import { addQueryParams } from "@/utils/miscellaneous-utils";
 import { useCoreStore } from "@/stores/core-store";
+import ProjectTeamMemberLoader from "./Loader";
 
 const ProjectTeamMember = () => {
   const navigate = useNavigate();
@@ -57,8 +56,8 @@ const ProjectTeamMember = () => {
     : "";
 
   return isLoading ? (
-    <div className="flex justify-center items-center h-screen">
-      <Loader2 className="w-10 h-10 animate-spin" />
+    <div className="pt-12">
+      <ProjectTeamMemberLoader />
     </div>
   ) : (
     <div className="bg-grey-50/10 min-h-[calc(100vh-70px)]">
@@ -66,7 +65,7 @@ const ProjectTeamMember = () => {
         <div className="flex justify-between items-center">
           <div>
             <h1 className="text-3xl font-bold text-grey-heading">
-              {mockTalentData.projectName}
+              {teamMemberDetails?.projectName}
             </h1>
             <p className="text-gray-600">Project ID: {projectId}</p>
           </div>
