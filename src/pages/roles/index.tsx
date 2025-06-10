@@ -76,15 +76,12 @@ const RolesManagement: React.FC = () => {
     setResetList(!resetList);
   }, [debouncedSearchTerm]);
 
-  const loadRoles = useCallback(
-    async (
-      page: number,
-      pageSize: number
-    ): Promise<ParsedPaginatedData<Role>> => {
-      return await getRolesService(page, pageSize);
-    },
-    []
-  );
+  const loadRoles = async (
+    page: number,
+    pageSize: number
+  ): Promise<ParsedPaginatedData<Role>> => {
+    return await getRolesService(page, pageSize);
+  };
 
   const filterRole = useCallback(
     (role: Role): boolean => {
