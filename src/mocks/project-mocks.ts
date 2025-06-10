@@ -1489,3 +1489,438 @@ export const mockFeedback = [
     is_wow: false,
   },
 ];
+
+export const mockTalentData = {
+  projectName: "Flex TPA Admin Dashboard",
+  projectId: "PRJ-2024-001",
+  talentInfo: {
+    name: "Sarah Chen",
+    role: "Senior Frontend Developer",
+    email: "sarah.chen@trucode.com",
+    avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Sarah",
+    joinDate: "2024-01-15",
+    stats: {
+      tasksCompleted: 28,
+      milestonesCompleted: 5,
+      feedbacksReceived: 12,
+      feedbacksGiven: 8,
+      meetingAttendance: "95%",
+    },
+  },
+  tasks: [
+    {
+      id: "6841354a5821ae1dfdf6e385",
+      plannerId: "p5JijmoPGUy1VpSpzwswBOEAACmi",
+      projectId: "680f8cd302ea0cf92e184c97",
+      taskId: "pQNGokMY5UC5-6gPT3smiOEABQ6E",
+      completedDateTime: "2025-06-05T06:10:16.4791866Z",
+      createdAt: { $numberLong: "1749103946757" },
+      dueDateTime: null,
+      isDeleted: false,
+      startDateTime: null,
+      taskCreatedDateTime: "2025-06-02T03:57:15.5754886Z",
+      taskPercentComplete: 100,
+      taskTitle: "Implement password encryption and security measures.",
+      updatedAt: { $numberLong: "1749117266035" },
+      userId: "682457e4f9b0f15dd9488456",
+    },
+    {
+      id: "6841354a5821ae1dfdf6e386",
+      plannerId: "p5JijmoPGUy1VpSpzwswBOEAACmi",
+      projectId: "680f8cd302ea0cf92e184c97",
+      taskId: "pQNGokMY5UC5-6gPT3smiOEABQ6F",
+      completedDateTime: null,
+      createdAt: { $numberLong: "1749103946758" },
+      dueDateTime: "2025-06-10T23:59:59.000Z",
+      isDeleted: false,
+      startDateTime: "2025-06-06T09:00:00.000Z",
+      taskCreatedDateTime: "2025-06-03T10:00:00.000Z",
+      taskPercentComplete: 60,
+      taskTitle: "Integrate OAuth2 login for external providers.",
+      updatedAt: { $numberLong: "1749117266036" },
+      userId: "682457e4f9b0f15dd9488456",
+    },
+    {
+      id: "6841354a5821ae1dfdf6e387",
+      plannerId: "p5JijmoPGUy1VpSpzwswBOEAACmi",
+      projectId: "680f8cd302ea0cf92e184c97",
+      taskId: "pQNGokMY5UC5-6gPT3smiOEABQ6G",
+      completedDateTime: null,
+      createdAt: { $numberLong: "1749103946759" },
+      dueDateTime: "2025-06-15T23:59:59.000Z",
+      isDeleted: false,
+      startDateTime: null,
+      taskCreatedDateTime: "2025-06-04T11:00:00.000Z",
+      taskPercentComplete: 20,
+      taskTitle: "Refactor user profile page for better performance.",
+      updatedAt: { $numberLong: "1749117266037" },
+      userId: "682457e4f9b0f15dd9488456",
+    },
+  ],
+  milestones: [
+    {
+      id: "673f3c26fc73710771bfe03e",
+      title: "Dashboard MVP Release",
+      dueDate: "2024-02-15",
+      submissions: [
+        {
+          id: 1,
+          description: "Initial dashboard implementation with core features",
+          link: "https://github.com/trucode/flex-tpa-admin-fe/pull/123",
+          epochTime: 1707955200,
+          status: "Approved",
+        },
+        {
+          id: 2,
+          description: "Performance optimization and bug fixes",
+          link: "https://github.com/trucode/flex-tpa-admin-fe/pull/145",
+          epochTime: 1708041600,
+          status: "Approved",
+        },
+      ],
+    },
+    {
+      id: "67468ef575c08e9d1a137ea2",
+      title: "Team Collaboration Features",
+      dueDate: "2024-03-15",
+      submissions: [
+        {
+          id: 3,
+          description: "Real-time updates and notifications system",
+          link: "https://github.com/trucode/flex-tpa-admin-fe/pull/167",
+          epochTime: 1710460800,
+          status: "In Review",
+        },
+      ],
+    },
+  ],
+  feedbacksReceived: [
+    {
+      id: "6749b22507d187d9941efb73",
+      createdAt: 1732882981885,
+      updatedAt: 1732882981885,
+      type: "MANAGER_TO_PEER",
+      milestoneId: "673f3c26fc73710771bfe03e",
+      projectId: "673f3c26fc73710771bfe03d",
+      giver: {
+        userId: "64e3774eddb6aade15392440",
+        userType: "CLIENT",
+        orgSlugId: "66e1248634f10fd6e0da27fe",
+      },
+      receiver: {
+        userId: "67078a36ab23e90ffd91a191",
+        userType: "TALENT",
+      },
+      overallScore: 4.2,
+      isKudos: true,
+      isWow: false,
+      competencies: [
+        {
+          id: "67497910ee257cea5ae0f464",
+          name: "Technical Excellence",
+          rating: 4.5,
+          comment:
+            "Sarah's implementation of the dashboard was technically sound and well-architected. She made excellent use of React hooks and maintained clean code structure.",
+        },
+        {
+          id: "67497910ee257cea5ae0f46a",
+          name: "Code Quality",
+          rating: 4,
+          comment:
+            "The code is well-documented and follows best practices. Good use of TypeScript types and interfaces.",
+        },
+        {
+          id: "67497910ee257cea5ae0f467",
+          name: "Problem Solving",
+          rating: 5,
+          comment:
+            "Excellent problem-solving skills demonstrated in handling complex state management and data flow challenges.",
+        },
+        {
+          id: "67497910ee257cea5ae0f46d",
+          name: "Communication",
+          rating: 4,
+          comment:
+            "Clear communication during code reviews and team meetings. Good documentation of technical decisions.",
+        },
+        {
+          id: "67497910ee257cea5ae0f473",
+          name: "Leadership",
+          rating: 4,
+          comment:
+            "Took initiative in mentoring junior developers and leading technical discussions.",
+        },
+        {
+          id: "67497910ee257cea5ae0f476",
+          name: "Innovation",
+          rating: 4,
+          comment:
+            "Brought innovative solutions to improve user experience and performance.",
+        },
+      ],
+      areasOfDevelopment: [
+        "Consider more edge case handling in error scenarios",
+        "Could improve test coverage for complex components",
+        "Opportunity to contribute more to architectural decisions",
+      ],
+      recognition:
+        "Outstanding work on the dashboard implementation. Your attention to detail and technical expertise have significantly improved our product quality.",
+      qualitativeFeedback:
+        "Sarah has been an exceptional team member throughout this project. Her technical expertise, combined with strong communication skills, has made her a valuable asset to the team. The dashboard implementation exceeded our expectations in terms of both functionality and performance. She has also been proactive in mentoring junior developers and contributing to team knowledge sharing.",
+    },
+    {
+      id: "674c134607d187d9941efb89",
+      createdAt: 1733038918537,
+      updatedAt: 1733038918537,
+      type: "PEER_TO_PEER",
+      milestoneId: "67468ef575c08e9d1a137ea2",
+      projectId: "67468ef575c08e9d1a137ea1",
+      giver: {
+        userId: "672b4378583e86b84cbd51c3",
+        userType: "TALENT",
+      },
+      receiver: {
+        userId: "672b40c3583e86b84cbd50c3",
+        userType: "TALENT",
+      },
+      overallScore: 4.0,
+      isKudos: false,
+      isWow: true,
+      competencies: [
+        {
+          id: "67497910ee257cea5ae0f466",
+          name: "Technical Excellence",
+          rating: 4,
+          comment:
+            "Strong technical implementation of real-time features. Good use of WebSocket integration.",
+        },
+        {
+          id: "67497910ee257cea5ae0f469",
+          name: "Code Quality",
+          rating: 4,
+          comment: "Clean and maintainable code. Good separation of concerns.",
+        },
+        {
+          id: "67497910ee257cea5ae0f46c",
+          name: "Problem Solving",
+          rating: 4,
+          comment:
+            "Effective in debugging complex real-time synchronization issues.",
+        },
+        {
+          id: "67497910ee257cea5ae0f46f",
+          name: "Communication",
+          rating: 4,
+          comment:
+            "Clear and concise in explaining technical concepts to the team.",
+        },
+        {
+          id: "67497910ee257cea5ae0f475",
+          name: "Leadership",
+          rating: 4,
+          comment: "Good collaboration with backend team on API design.",
+        },
+        {
+          id: "67497910ee257cea5ae0f478",
+          name: "Innovation",
+          rating: 4,
+          comment:
+            "Creative approach to handling real-time updates and state management.",
+        },
+      ],
+      recognition:
+        "Great work on the real-time collaboration features! The implementation is solid and user-friendly.",
+      qualitativeFeedback:
+        "Sarah has been a great collaborator on the real-time features implementation. Her technical expertise and attention to detail have been invaluable. She's always willing to help team members and shares knowledge effectively. The way she handled the WebSocket integration and state management was particularly impressive.",
+    },
+  ],
+  feedbacksGiven: [
+    {
+      id: "674ea659faf6e23de9eb397e",
+      createdAt: 1733207641935,
+      updatedAt: 1733207641935,
+      type: "SELF",
+      milestoneId: "674d540807d187d9941efbdd",
+      projectId: "674d540807d187d9941efbdc",
+      giver: {
+        userId: "67078a36ab23e90ffd91a191",
+        userType: "TALENT",
+      },
+      receiver: {
+        userId: "67078a36ab23e90ffd91a191",
+        userType: "TALENT",
+      },
+      overallScore: 4.0,
+      isKudos: false,
+      isWow: false,
+      competencies: [
+        {
+          id: "q1_collaboration",
+          name: "Collaboration",
+          rating: 4,
+          comment:
+            "I've been actively participating in code reviews and team discussions. I could improve by initiating more knowledge sharing sessions.",
+        },
+        {
+          id: "q2_communication",
+          name: "Communication",
+          rating: 4,
+          comment:
+            "Clear in technical discussions and documentation. Need to improve in providing more detailed status updates.",
+        },
+        {
+          id: "q3_leadership",
+          name: "Leadership",
+          rating: 3.5,
+          comment:
+            "Good at mentoring junior developers. Could take more initiative in driving technical decisions.",
+        },
+        {
+          id: "q4_ownership",
+          name: "Ownership",
+          rating: 4.5,
+          comment:
+            "Strong ownership of assigned tasks and features. Proactive in identifying and solving issues.",
+        },
+        {
+          id: "q5_analyticalThinking",
+          name: "Analytical Thinking",
+          rating: 4,
+          comment:
+            "Good at breaking down complex problems. Could improve in considering more edge cases upfront.",
+        },
+        {
+          id: "q6_innovativeThinking",
+          name: "Innovative Thinking",
+          rating: 4,
+          comment:
+            "Creative in solving technical challenges. Need to explore more modern approaches and tools.",
+        },
+      ],
+      qualitativeFeedback:
+        "I've made good progress in my role as a Senior Frontend Developer. My technical skills and problem-solving abilities have been strong points. I've been effective in mentoring junior developers and contributing to team discussions. Areas for improvement include taking more initiative in architectural decisions and improving test coverage. I plan to focus on these areas in the coming months while maintaining my current strengths in code quality and technical implementation.",
+    },
+  ],
+  meetingAttendance: [
+    {
+      id: "6840a400890577e1df755a77",
+      metadata: {
+        userId: "67078a36ab23e90ffd91a191",
+        meetingId:
+          "MSo5ZWU0YmU4Ni1iZTM4LTRjZTYtYjljOS0wZTUxNmI5NzkzYTcqMCoqMTk6bWVldGluZ19aVEU1WVdWaFlXSXRZV1ZrWmkwME9UYzVMV0V4WXpBdE9UYzNNemM1TURNME9UVXpAdGhyZWFkLnYy",
+        attendance: [
+          {
+            reportId: "376f479a-9a63-4de4-b342-e7df0ad788ac",
+            attendanceIntervals: [
+              {
+                joinDateTime: "2024-03-01T10:00:00.000Z",
+                leaveDateTime: "2024-03-01T11:30:00.000Z",
+                durationInSeconds: 5400,
+              },
+            ],
+          },
+        ],
+        projectId: "673f3c26fc73710771bfe03d",
+        meetingDate: "2024-03-01",
+        meetingType: "Sprint Planning",
+        msUserId: "611f1da7-78be-4484-8c60-b656e9068d67",
+        createdAt: { $numberLong: "1709280000000" },
+        updatedAt: { $numberLong: "1709280000000" },
+      },
+      createdAt: { $numberLong: "1709280000000" },
+      isDeleted: false,
+      timestamp: { $date: "2024-03-01T10:00:00.000Z" },
+      updatedAt: { $numberLong: "1709280000000" },
+    },
+    {
+      id: "6840a400890577e1df755a78",
+      metadata: {
+        userId: "67078a36ab23e90ffd91a191",
+        meetingId:
+          "MSo5ZWU0YmU4Ni1iZTM4LTRjZTYtYjljOS0wZTUxNmI5NzkzYTcqMCoqMTk6bWVldGluZ19aVEU1WVdWaFlXSXRZV1ZrWmkwME9UYzVMV0V4WXpBdE9UYzNNemM1TURNME9UVXpAdGhyZWFkLnYy",
+        attendance: [
+          {
+            reportId: "376f479a-9a63-4de4-b342-e7df0ad788ad",
+            attendanceIntervals: [
+              {
+                joinDateTime: "2024-03-08T14:00:00.000Z",
+                leaveDateTime: "2024-03-08T15:00:00.000Z",
+                durationInSeconds: 3600,
+              },
+            ],
+          },
+        ],
+        projectId: "673f3c26fc73710771bfe03d",
+        meetingDate: "2024-03-08",
+        meetingType: "Code Review",
+        msUserId: "611f1da7-78be-4484-8c60-b656e9068d67",
+        createdAt: { $numberLong: "1709884800000" },
+        updatedAt: { $numberLong: "1709884800000" },
+      },
+      createdAt: { $numberLong: "1709884800000" },
+      isDeleted: false,
+      timestamp: { $date: "2024-03-08T14:00:00.000Z" },
+      updatedAt: { $numberLong: "1709884800000" },
+    },
+    {
+      id: "6840a400890577e1df755a79",
+      metadata: {
+        userId: "67078a36ab23e90ffd91a191",
+        meetingId:
+          "MSo5ZWU0YmU4Ni1iZTM4LTRjZTYtYjljOS0wZTUxNmI5NzkzYTcqMCoqMTk6bWVldGluZ19aVEU1WVdWaFlXSXRZV1ZrWmkwME9UYzVMV0V4WXpBdE9UYzNNemM1TURNME9UVXpAdGhyZWFkLnYy",
+        attendance: [
+          {
+            reportId: "376f479a-9a63-4de4-b342-e7df0ad788ae",
+            attendanceIntervals: [
+              {
+                joinDateTime: "2024-03-15T11:00:00.000Z",
+                leaveDateTime: "2024-03-15T12:00:00.000Z",
+                durationInSeconds: 3600,
+              },
+            ],
+          },
+        ],
+        projectId: "673f3c26fc73710771bfe03d",
+        meetingDate: "2024-03-15",
+        meetingType: "Team Sync",
+        msUserId: "611f1da7-78be-4484-8c60-b656e9068d67",
+        createdAt: { $numberLong: "1710489600000" },
+        updatedAt: { $numberLong: "1710489600000" },
+      },
+      createdAt: { $numberLong: "1710489600000" },
+      isDeleted: false,
+      timestamp: { $date: "2024-03-15T11:00:00.000Z" },
+      updatedAt: { $numberLong: "1710489600000" },
+    },
+    {
+      id: "6840a400890577e1df755a80",
+      metadata: {
+        userId: "67078a36ab23e90ffd91a191",
+        meetingId:
+          "MSo5ZWU0YmU4Ni1iZTM4LTRjZTYtYjljOS0wZTUxNmI5NzkzYTcqMCoqMTk6bWVldGluZ19aVEU1WVdWaFlXSXRZV1ZrWmkwME9UYzVMV0V4WXpBdE9UYzNNemM1TURNME9UVXpAdGhyZWFkLnYy",
+        attendance: [
+          {
+            reportId: "376f479a-9a63-4de4-b342-e7df0ad788af",
+            attendanceIntervals: [
+              {
+                joinDateTime: "2024-03-22T15:00:00.000Z",
+                leaveDateTime: "2024-03-22T16:30:00.000Z",
+                durationInSeconds: 5400,
+              },
+            ],
+          },
+        ],
+        projectId: "673f3c26fc73710771bfe03d",
+        meetingDate: "2024-03-22",
+        meetingType: "Architecture Review",
+        msUserId: "611f1da7-78be-4484-8c60-b656e9068d67",
+        createdAt: { $numberLong: "1711094400000" },
+        updatedAt: { $numberLong: "1711094400000" },
+      },
+      createdAt: { $numberLong: "1711094400000" },
+      isDeleted: false,
+      timestamp: { $date: "2024-03-22T15:00:00.000Z" },
+      updatedAt: { $numberLong: "1711094400000" },
+    },
+  ],
+};

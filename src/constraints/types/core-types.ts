@@ -163,3 +163,12 @@ export type FeedbackSkeleton = {
   type: FeedbackType;
   elements: FeedbackElement[];
 };
+
+export type Competency = {
+  id: string;
+  name: string;
+  abbreviation: string;
+  colorCode: string; // hex code
+  createdAt: number;
+  updatedAt: number;
+};
