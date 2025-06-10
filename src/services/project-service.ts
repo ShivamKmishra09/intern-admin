@@ -515,7 +515,7 @@ export const getProjectMeetingAttendanceStatsService = async (
       routes.flexAdmin.project.getMeetingAttendanceStats(projectId, userId),
       config
     );
-    return parseMeetingAttendanceStats(response.data.data);
+    return parseMeetingAttendanceStats(response.data.data[0]);
   } catch (error) {
     handleError(
       error as Error,

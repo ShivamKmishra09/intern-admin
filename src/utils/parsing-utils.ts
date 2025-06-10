@@ -42,6 +42,7 @@ import {
   MilestoneListItem,
   MeetingAttendance,
   ProjectTask,
+  ProjectTeamMemberDetails,
 } from "@/constraints/types/project-details-types";
 // Removed unused import of 'last' from lodash
 
@@ -979,7 +980,9 @@ export const parseTaskPlannerStats = (response: any) => {
   };
 };
 
-export const parseProjectTeamMemberDetails = (response: any) => {
+export const parseProjectTeamMemberDetails = (
+  response: any
+): ProjectTeamMemberDetails => {
   return {
     id: response._id,
     name: response.first_name + " " + response.last_name,

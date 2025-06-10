@@ -145,3 +145,13 @@ export type ProjectTaskPlannerMeta = {
   pageSize?: number;
   searchQuery?: string;
 };
+
+export type ProjectTeamMemberDetails = {
+  id: string;
+  name: string;
+  email: string;
+  imageUri: string;
+  roleName: string;
+  createdAt: number;
+  projectName: string;
+};
