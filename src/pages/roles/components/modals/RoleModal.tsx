@@ -14,37 +14,11 @@ import { PermissionCategory } from "../PermissionCategory";
 import { createRoleService, updateRoleService } from "@/services/roles-service";
 import { useForm, Controller, SubmitHandler } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
-import { RoleFormData } from "@/constraints/types/role-types";
+import { RoleFormData, RolePermission } from "@/constraints/types/role-types";
 import { useRoleStore } from "@/stores/roles-store";
-
-const { populateRoles } = useRoleStore();
-
-const roleSchema = yup
-  .object({
-    name: yup
-      .string()
-      .required("Role name is required")
-      .matches(
-        /^[A-Z_]+$/,
-        "Role name can only contain uppercase letters and underscores"
-      ),
-    displayName: yup
-      .string()
-      .required("Display name is required")
-      .matches(
-        /^[A-Za-z\s]+$/,
-        "Display name can only contain letters and spaces"
-      ),
-    description: yup.string().default(""),
-    permissions: yup
-      .array()
-      .of(yup.string().required())
-      .required("At least one permission is required"),
-  })
-  .required();
+import { roleSchema } from "@/schemas/role-schema";
 
 export const RoleModal: React.FC<RoleModalProps> = ({
   isOpen,
@@ -54,6 +28,7 @@ export const RoleModal: React.FC<RoleModalProps> = ({
   availablePermissions,
   isLoadingPermissions,
 }) => {
+  const { populateRoles } = useRoleStore();
   const {
     handleSubmit,
     control,
@@ -73,8 +48,7 @@ export const RoleModal: React.FC<RoleModalProps> = ({
 
   useEffect(() => {
     if (role) {
-      const permissionsToUse = role.allPermissions || role.permissions;
-      const checkedPermissionIds = permissionsToUse
+      const checkedPermissionIds = role.permissions
         .filter((p) => p.isChecked)
         .map((p) => p.id);
 
@@ -136,7 +110,7 @@ export const RoleModal: React.FC<RoleModalProps> = ({
     }
   };
 
-  const allPermissionsByCategory: Record<string, any[]> = {};
+  const allPermissionsByCategory: Record<string, RolePermission[]> = {};
   availablePermissions.forEach((permission) => {
     const category = permission.permission.split(".")[0] || "general";
     if (!allPermissionsByCategory[category]) {

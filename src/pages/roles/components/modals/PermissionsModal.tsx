@@ -1,14 +1,15 @@
 import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
-import { PermissionsModalProps } from "@/constraints/types/role-types";
+import {
+  PermissionsModalProps,
+  RolePermission,
+} from "@/constraints/types/role-types";
 import { PermissionCategory } from "../PermissionCategory";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
 import { updateRoleService } from "@/services/roles-service";
 import { useRoleStore } from "@/stores/roles-store";
-
-const { populateRoles } = useRoleStore();
 
 export const PermissionsModal: React.FC<PermissionsModalProps> = ({
   isOpen,
@@ -18,7 +19,7 @@ export const PermissionsModal: React.FC<PermissionsModalProps> = ({
   readOnly = false,
 }) => {
   const [selectedPermissions, setSelectedPermissions] = useState<string[]>([]);
-
+  const { populateRoles } = useRoleStore();
   useEffect(() => {
     if (role) {
       // Use allPermissions when permission count > 0, otherwise fall back to permissions (no permissions are assigned)
@@ -56,7 +57,7 @@ export const PermissionsModal: React.FC<PermissionsModalProps> = ({
     onOpenChange(false);
   };
 
-  const permissionsByCategory: Record<string, any[]> = {};
+  const permissionsByCategory: Record<string, RolePermission[]> = {};
 
   if (role) {
     const permissionsToShow = role.allPermissions || role.permissions;
