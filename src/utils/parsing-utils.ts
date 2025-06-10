@@ -40,6 +40,8 @@ import {
   FeedbackUser,
   TeamLeader,
   MilestoneListItem,
+  MeetingAttendance,
+  ProjectTask,
 } from "@/constraints/types/project-details-types";
 // Removed unused import of 'last' from lodash
 
@@ -925,4 +927,66 @@ export const parseFeedbackSkeletons = (
     type: skeleton.type,
     elements: skeleton.elements,
   }));
+};
+
+export const parseMeetingAttendance = (response: any): MeetingAttendance[] => {
+  return response.map((attendance: any) => ({
+    id: attendance._id,
+    createdAt: attendance.created_at,
+    isDeleted: attendance.is_deleted,
+    timestamp: attendance.timestamp,
+    updatedAt: attendance.updated_at,
+    meetingId: attendance.meeting_id,
+    meetingDate: attendance.meeting_date,
+    meetingType: attendance.meeting_type,
+    msUserId: attendance.ms_user_id,
+    attendanceIntervals: attendance.attendance_intervals,
+    totalMeetingDurationInSeconds: attendance.total_meeting_duration_in_seconds,
+  }));
+};
+
+export const parseMeetingAttendanceStats = (response: any) => {
+  return {
+    avgMeetingDurationInSeconds: response.avg_meeting_duration_in_seconds,
+    totalMeetings: response.total_meetings,
+  };
+};
+
+export const parseTasks = (response: any): ProjectTask[] => {
+  return response.map((task: any) => ({
+    id: task._id,
+    plannerId: task.planner_id,
+    projectId: task.project_id,
+    taskId: task.task_id,
+    completedDateTime: task.completed_date_time,
+    createdAt: task.created_at,
+    dueDateTime: task.due_date_time,
+    isDeleted: task.is_deleted,
+    startDateTime: task.start_date_time,
+    taskCreatedDateTime: task.task_created_date_time,
+    taskPercentComplete: task.task_percent_complete,
+    taskTitle: task.task_title,
+    updatedAt: task.updated_at,
+    userId: task.user_id,
+  }));
+};
+
+export const parseTaskPlannerStats = (response: any) => {
+  return {
+    totalTasks: response.total_tasks,
+    completedTasks: response.completed_tasks,
+    avgPercentComplete: response.avg_percent_complete,
+  };
+};
+
+export const parseProjectTeamMemberDetails = (response: any) => {
+  return {
+    id: response._id,
+    name: response.first_name + " " + response.last_name,
+    email: response.email,
+    imageUri: response.image_uri,
+    roleName: response.role_name,
+    createdAt: response.created_at,
+    projectName: response.project_name,
+  };
 };
