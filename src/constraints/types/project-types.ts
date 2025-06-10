@@ -1,4 +1,5 @@
 import { ParsedPaginatedData } from "./core-types";
+import { FeedbackType } from "../enums/core-enums";
 // Types
 import {
   ProjectPrimaryStatus,
@@ -369,4 +370,36 @@ export type PullRequestParams = {
   currentPage: number;
   pageSize: number;
   searchQuery: string;
+};
+
+export type Competency = {
+  id: string;
+  name: string;
+  rating: number;
+  comment?: string;
+};
+export type Feedback = {
+  id: string;
+  createdAt: number;
+  updatedAt: number;
+  type: FeedbackType;
+  milestoneId: string;
+  projectId: string;
+  giver: {
+    userId: string;
+    userType: string;
+    orgSlugId?: string;
+  };
+  receiver: {
+    userId: string;
+    userType: string;
+    teamId?: string;
+  };
+  overallScore: number;
+  isKudos: boolean;
+  isWow: boolean;
+  competencies: Competency[];
+  areasOfDevelopment?: string[];
+  recognition?: string;
+  qualitativeFeedback?: string;
 };

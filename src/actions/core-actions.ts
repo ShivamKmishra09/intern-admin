@@ -37,13 +37,11 @@ export const populateUserDetailsAction = async (
 
   try {
     const userDetails = await getUserDetailsService();
-    set({ isUserDetailsLoading: false, userDetails });
+    set({ userDetails });
   } catch (error) {
+    console.error(error);
+  } finally {
     set({ isUserDetailsLoading: false });
-    showToastMessage(
-      ToastType.ERROR,
-      error instanceof Error ? error.message : "Failed to fetch user details"
-    );
   }
 };
 
@@ -128,12 +126,15 @@ export const populateRolesAction = async (
 };
 
 export const populateBlobSasTokenParams = async (
-  set: any,
-  get: any,
+  set: (state: Partial<CoreState>) => void,
+  get: () => CoreStore,
   options?: { force?: boolean }
 ) => {
-  const blobSasTokenParams = get().blobSasTokenParams;
-  if (!isEmpty(blobSasTokenParams) && !options?.force) return;
+  const blobAdminSasTokenParams = get().blobAdminSasTokenParams;
+  const blobTenantSasTokenParams = get().blobTenantSasTokenParams;
+  const isBlobSasTokenParamsEmpty =
+    isEmpty(blobAdminSasTokenParams) && isEmpty(blobTenantSasTokenParams);
+  if (!isBlobSasTokenParamsEmpty && !options?.force) return;
 
   set({ isBlobSasTokenParamsLoading: true });
 
@@ -144,12 +145,7 @@ export const populateBlobSasTokenParams = async (
       blobTenantSasTokenParams: data?.tenantSasParams,
     });
   } catch (error) {
-    showToastMessage(
-      ToastType.ERROR,
-      error instanceof Error
-        ? error.message
-        : "Failed to fetch blob SAS token params"
-    );
+    console.error(error);
   } finally {
     set({ isBlobSasTokenParamsLoading: false });
   }
