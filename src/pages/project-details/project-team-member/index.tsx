@@ -8,11 +8,18 @@ import { mockTalentData } from "@/mocks/project-mocks";
 import FeedbackList from "./components/feedback/FeedbackList";
 import TaskPlanner from "./components/task/TaskPlanner";
 import MeetingAttandance from "./components/meetingAttandance/MeetingAttandance";
+import { useEffect, useState } from "react";
+import { getProjectTeamMemberDetailsService } from "@/services/project-service";
+import { formatEpochToHumanReadable } from "@/utils/date-utils";
+import { Loader2 } from "lucide-react";
+import { addQueryParams } from "@/utils/miscellaneous-utils";
+import { useCoreStore } from "@/stores/core-store";
 
 const ProjectTeamMember = () => {
   const navigate = useNavigate();
-  const { projectId } = useParams();
-  const { memberId } = useParams();
+  const { projectId, memberId } = useParams();
+  const [isLoading, setIsLoading] = useState(false);
+  const [teamMemberDetails, setTeamMemberDetails] = useState<any>(null);
 
   const backToProjectTeam = () => {
     if (!projectId || !memberId)
@@ -20,7 +27,40 @@ const ProjectTeamMember = () => {
     navigate(routes.projectDetails.generate(projectId));
   };
 
-  return (
+  useEffect(() => {
+    fetchTeamMemberDetails();
+  }, [projectId, memberId]);
+
+  const fetchTeamMemberDetails = async () => {
+    if (!projectId)
+      throw new Error("Project ID is required to view project team");
+    if (!memberId)
+      throw new Error("Member ID is required to view project team");
+    setIsLoading(true);
+    try {
+      const response = await getProjectTeamMemberDetailsService(
+        projectId,
+        memberId
+      );
+      setTeamMemberDetails(response);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+  const blobSasTokenParams = useCoreStore(
+    (state) => state.blobTenantSasTokenParams
+  );
+  const imageUriAdjustedForSasToken = teamMemberDetails?.imageUri
+    ? addQueryParams(teamMemberDetails?.imageUri, blobSasTokenParams)
+    : "";
+
+  return isLoading ? (
+    <div className="flex justify-center items-center h-screen">
+      <Loader2 className="w-10 h-10 animate-spin" />
+    </div>
+  ) : (
     <div className="bg-grey-50/10 min-h-[calc(100vh-70px)]">
       <div className="py-12 flex flex-col gap-12 w-full max-w-screen-xl mx-auto px-4">
         <div className="flex justify-between items-center">
@@ -41,11 +81,15 @@ const ProjectTeamMember = () => {
           </div>
           <div>
             <TalentProfileHeader
-              name={mockTalentData.talentInfo.name}
-              email={mockTalentData.talentInfo.email}
-              imageUri={mockTalentData.talentInfo.avatar}
-              role={mockTalentData.talentInfo.role}
-              dateAdded={mockTalentData.talentInfo.joinDate}
+              name={teamMemberDetails?.name}
+              email={teamMemberDetails?.email}
+              imageUri={imageUriAdjustedForSasToken}
+              role={teamMemberDetails?.roleName}
+              dateAdded={
+                teamMemberDetails?.createdAt
+                  ? formatEpochToHumanReadable(teamMemberDetails?.createdAt)
+                  : ""
+              }
             />
           </div>
           <h1 className="text-2xl font-bold text-grey mt-2">

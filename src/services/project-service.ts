@@ -33,6 +33,7 @@ import {
   parseMeetingAttendance,
   parseTasks,
   parseMeetingAttendanceStats,
+  parseProjectTeamMemberDetails,
 } from "@/utils/parsing-utils";
 
 /**
@@ -594,6 +595,31 @@ export const getProjectTaskPlannerStatsService = async (
     handleError(
       error as Error,
       "An unexpected error occurred while fetching project task planner stats"
+    );
+  }
+};
+
+/**
+ * Fetches the details of a team member for a project.
+ * @param {string} projectId - The ID of the project.
+ * @param {string} userId - The ID of the user.
+ * @returns {Promise<any>} The team member details.
+ */
+export const getProjectTeamMemberDetailsService = async (
+  projectId: string,
+  userId: string
+) => {
+  const config = { withCredentials: true };
+  try {
+    const response = await axios.get(
+      routes.flexAdmin.project.getProjectTeamMemberDetails(projectId, userId),
+      config
+    );
+    return parseProjectTeamMemberDetails(response.data.data[0]);
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while fetching project team member details"
     );
   }
 };

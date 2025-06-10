@@ -978,3 +978,14 @@ export const parseTaskPlannerStats = (response: any) => {
     avgPercentComplete: response.avg_percent_complete,
   };
 };
+
+export const parseProjectTeamMemberDetails = (response: any) => {
+  return {
+    id: response._id,
+    name: response.first_name + " " + response.last_name,
+    email: response.email,
+    imageUri: response.image_uri,
+    roleName: response.role_name,
+    createdAt: response.created_at,
+  };
+};
