@@ -114,11 +114,13 @@ const ProjectTeamTab: React.FC<{ project: ProjectDetailItem }> = ({
                 onClick={() => !isEmpty(member.id) && viewTeamMember(member.id)}
               >
                 <CardContent className="relative p-4">
-                  <div className="absolute top-0 right-4">
-                    <Badge className="bg-orange-light text-orange">
-                      Pending
-                    </Badge>
-                  </div>
+                  {isEmpty(member.id) && (
+                    <div className="absolute top-0 right-4">
+                      <Badge className="bg-orange-light text-orange">
+                        Pending
+                      </Badge>
+                    </div>
+                  )}
                   <div className="flex items-center gap-4">
                     <TooltipProvider>
                       <Tooltip>

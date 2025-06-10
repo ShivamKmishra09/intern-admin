@@ -269,3 +269,22 @@ export function getReadableTimeDifference(
   }
   return `${Math.abs(Math.floor(seconds || 0))} second${Math.abs(Math.floor(seconds || 0)) !== 1 ? "s" : ""} ${suffix}`;
 }
+
+/**
+ * Utility to convert an ISO date string to epoch time (milliseconds since 1970-01-01)
+ * @param dateString - The ISO date string to be converted (e.g. "2025-02-21T11:06:39.3718194Z")
+ * @returns The epoch time as a number.
+ * @throws {TypeError} If dateString is not a string or is invalid
+ */
+export function epochFromDateString(dateString: string): number {
+  if (typeof dateString !== "string") {
+    throw new TypeError("Expected a string for dateString");
+  }
+
+  const dt = DateTime.fromISO(dateString);
+  if (!dt.isValid) {
+    throw new TypeError("Invalid date string format");
+  }
+
+  return dt.toMillis();
+}

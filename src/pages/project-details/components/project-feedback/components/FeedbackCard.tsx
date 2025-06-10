@@ -18,6 +18,7 @@ import {
   FeedbackType,
   FeedbackResultKey,
 } from "@/constraints/enums/core-enums";
+import CompetencyTag from "@/components/common/badges/CompetencyBadge";
 
 interface FeedbackCardProps {
   feedback: ProjectFeedback;
@@ -83,9 +84,12 @@ const FeedbackCard: React.FC<FeedbackCardProps> = ({ feedback }) => {
           </div>
         </AccordionTrigger>
         <AccordionContent>
-          <div className="space-y-3 pb-4">
+          <div className="space-y-3 py-2">
             {feedbackResult.map((item: ParsedFeedbackItem) => (
-              <div key={item.id} className="p-2 rounded bg-gray-50 mb-2">
+              <div
+                key={item.id}
+                className="px-4 py-2 rounded bg-gray-50 flex flex-col gap-y-4"
+              >
                 <div className="flex items-center gap-2">
                   <span className="font-medium text-gray-800">
                     {item.info?.title}:
@@ -114,10 +118,17 @@ const FeedbackCard: React.FC<FeedbackCardProps> = ({ feedback }) => {
                   )}
                 </div>
                 {item.comment && (
-                  <div className="text-xs text-gray-500 mt-1 pl-2 border-l-2 border-gray-200">
+                  <div className="text-xs text-gray-500 pl-2 border-l-2 border-gray-200">
                     <ExpandableText charLimit={220}>
                       {item.comment}
                     </ExpandableText>
+                  </div>
+                )}
+                {item.competencies && (
+                  <div className="flex items-center gap-2">
+                    {item.competencies.map((competency) => (
+                      <CompetencyTag competency={competency} />
+                    ))}
                   </div>
                 )}
               </div>
