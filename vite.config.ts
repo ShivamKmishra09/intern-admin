@@ -7,7 +7,12 @@ import { defineConfig } from "vite";
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
-    port: 5173,
+    port: parseInt(process.env.VITE_PORT || "5173"),
+  },
+  mode: process.env.VITE_ENV_MODE || "test",
+  define: {
+    "process.env": {},
+    global: "globalThis",
   },
   resolve: {
     alias: {
