@@ -775,7 +775,7 @@ export const parseProjectPullRequestCounts = (
 
 const parseBlobSasTokenParams = (sas: string) => {
   const sasUrlParams = new URLSearchParams(sas);
-  const formattedSasParams: Record<string, string | null> = {};
+  const formattedSasParams: Record<string, string> = {};
 
   sasUrlParams.forEach((value, key) => {
     formattedSasParams[key] = value;
