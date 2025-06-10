@@ -1,6 +1,4 @@
 import axios from "axios";
-import { parseFeedbackSkeletons } from "@/utils/parsing-utils";
-import { mockFeedbackSkeletons } from "@/mocks/core-mocks";
 
 /**
  * Uploads a file to a specified URL.
@@ -31,12 +29,4 @@ export const uploadFileToUrl = async (
     withCredentials: true,
   });
   return uploadResponse;
-};
-
-/**
- * Fetches the feedback skeletons from the mock data.
- * @returns A Promise that resolves to the feedback skeletons.
- */
-export const getFeedbackSkeletonsService = async () => {
-  return parseFeedbackSkeletons(mockFeedbackSkeletons);
 };

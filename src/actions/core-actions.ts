@@ -14,7 +14,7 @@ import {
 import { getRolesService } from "@/services/auth-service";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
-import { getFeedbackSkeletonsService } from "@/services/core-service";
+import { getFeedbackSkeletonsService } from "@/services/project-service";
 
 /**
  * Fetches user details from the mock data

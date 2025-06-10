@@ -24,6 +24,7 @@ import {
   parseProjectPullRequestCounts,
   parseFeedbacks,
   parseMilestones,
+  parseFeedbackSkeletons,
 } from "@/utils/parsing-utils";
 
 /**
@@ -435,6 +436,26 @@ export const getProjectMilestonesService = async (projectId: string) => {
     handleError(
       error as Error,
       "An unexpected error occurred while fetching project milestones"
+    );
+  }
+};
+
+/**
+ * Fetches the feedback skeletons from the API.
+ * @returns A Promise that resolves to the feedback skeletons.
+ */
+export const getFeedbackSkeletonsService = async () => {
+  const config = { withCredentials: true };
+  try {
+    const response = await axios.get(
+      routes.flexAdmin.project.getFeedbackData,
+      config
+    );
+    return parseFeedbackSkeletons(response.data.data);
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while fetching feedback skeletons"
     );
   }
 };

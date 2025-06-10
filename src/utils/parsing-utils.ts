@@ -803,7 +803,7 @@ export const parseFeedbacks = (feedbackData: any[]): ProjectFeedback[] => {
     // Handle topLeaders if present
     let teamLeaders: TeamLeader[] | undefined = undefined;
     const topLeadersKey = Object.keys(feedback.feedback_result).find((k) =>
-      k.endsWith("_topLeaders")
+      k.endsWith("topLeaders")
     );
     if (
       topLeadersKey &&
