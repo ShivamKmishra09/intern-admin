@@ -82,10 +82,10 @@ const ProjectTeamMember = () => {
           </div>
           <div>
             <TalentProfileHeader
-              name={teamMemberDetails?.name || ""}
-              email={teamMemberDetails?.email || ""}
+              name={teamMemberDetails?.name || "Unknown Name"}
+              email={teamMemberDetails?.email || "Unknown Email"}
               imageUri={imageUriAdjustedForSasToken || ""}
-              role={teamMemberDetails?.roleName || ""}
+              role={teamMemberDetails?.roleName || "No Role"}
               dateAdded={
                 teamMemberDetails?.createdAt
                   ? formatEpochToHumanReadable(teamMemberDetails?.createdAt)
