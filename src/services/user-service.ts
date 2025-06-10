@@ -14,6 +14,7 @@ import { ParsedPaginatedData } from "@/constraints/types/core-types";
 import axios from "axios";
 import { routes } from "@/utils/api";
 import { UpdateTenant } from "@/constraints/types/user-types";
+import appRoutes from "@/routes";
 
 /**
  * Fetches the details of the currently authenticated user.
@@ -25,10 +26,8 @@ export const getUserDetailsService = async () => {
     const response = await axios.get(routes.flexAdmin.user.me, config);
     return parseUserDetails(response.data.data);
   } catch (error) {
-    handleError(
-      error as Error,
-      "An unexpected error occurred while fetching user details"
-    );
+    console.error(error);
+    window.location.href = appRoutes.signin.generate();
   }
 };
 
@@ -356,10 +355,8 @@ export const getBlobSasTokenParamsService = async () => {
     const response = await axios.get(routes.flexAdmin.user.getSasToken, config);
     return parseBlobSasTokenParamsList(response.data.data);
   } catch (error) {
-    handleError(
-      error as Error,
-      "An unexpected error occurred while fetching blob SAS token parameters"
-    );
+    console.error(error);
+    window.location.href = appRoutes.signin.generate();
   }
 };
 
