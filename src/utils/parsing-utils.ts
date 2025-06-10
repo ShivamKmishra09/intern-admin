@@ -879,17 +879,22 @@ const parseFeedbackItems = (
   // Process all keys in the feedback result
   Object.keys(feedbackResult).forEach((key) => {
     // Skip if already processed or if it's a comment key
-    if (processedKeys.has(key) || key.endsWith("-Comment")) {
+    if (
+      processedKeys.has(key) ||
+      key.endsWith("-Comment") ||
+      key.endsWith("-competency")
+    ) {
       return;
     }
 
     const commentKey = `${key}-Comment`;
-    // const competencyKey = `${key}-competency`;
+    const competencyKey = `${key}-competency`;
     items.push({
       id: key,
       info: getFeedbackQuestion(feedbackType, key),
       value: feedbackResult[key],
       comment: feedbackResult[commentKey],
+      competencies: feedbackResult[competencyKey] || [],
     });
 
     processedKeys.add(key);

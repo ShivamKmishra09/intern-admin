@@ -98,7 +98,7 @@ const MeetingAttandance: React.FC<MeetingAttandanceProps> = ({
   };
 
   const loader = (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-4">
       {[...Array(3)].map((_, idx) => (
         <MeetingAttandanceLoader key={idx} />
       ))}
@@ -153,7 +153,7 @@ const MeetingAttandance: React.FC<MeetingAttandanceProps> = ({
           )}
           loadMore={loadMoreMeetings}
           pageSize={5}
-          className="p-2"
+          className="p-2 space-y-4"
           emptyComponent={<EmptyMeeting />}
           loader={loader}
         />

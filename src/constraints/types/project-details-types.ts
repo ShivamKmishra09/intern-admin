@@ -1,5 +1,5 @@
 import { FeedbackType } from "../enums/core-enums";
-import { FeedbackElement } from "./core-types";
+import { Competency, FeedbackElement } from "./core-types";
 
 export interface EmptyPullRequestsProps {
   icon: React.ReactNode;
@@ -82,6 +82,7 @@ export interface ParsedFeedbackItem {
   info?: FeedbackElement;
   value: any;
   comment?: string;
+  competencies?: Array<Partial<Competency>>;
 }
 
 export interface ProjectFeedback extends BaseFeedback {

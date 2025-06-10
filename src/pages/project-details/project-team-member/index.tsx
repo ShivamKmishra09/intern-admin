@@ -4,7 +4,7 @@ import { ChevronLeft } from "react-feather";
 import { useNavigate, useParams } from "react-router-dom";
 import { Accordion } from "@/components/ui/accordion";
 import { TalentProfileHeader } from "@trumio/trumio-design-system";
-import FeedbackList from "./components/feedback/FeedbackList";
+// import FeedbackList from "./components/feedback/FeedbackList";
 import TaskPlanner from "./components/task/TaskPlanner";
 import MeetingAttandance from "./components/meetingAttandance/MeetingAttandance";
 import { useEffect, useState } from "react";
@@ -96,7 +96,7 @@ const ProjectTeamMember = () => {
           <h1 className="text-2xl font-bold text-grey mt-2">
             Talent Progress Card
           </h1>
-          <FeedbackList />
+          {/* <FeedbackList /> */}
           {/* Task Planner and Attendance below feedbacks */}
           <Accordion type="single" collapsible className="space-y-4 w-full">
             <TaskPlanner projectId={projectId || ""} userId={memberId || ""} />
