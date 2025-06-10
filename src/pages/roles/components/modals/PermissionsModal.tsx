@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/button";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
 import { PermissionsModalProps } from "@/constraints/types/role-types";
 import { PermissionCategory } from "../PermissionCategory";
-import { useRoleStore } from "@/stores/roles-store";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
 import { updateRoleService } from "@/services/roles-service";
@@ -15,12 +14,16 @@ export const PermissionsModal: React.FC<PermissionsModalProps> = ({
   onSave,
   readOnly = false,
 }) => {
-  const { populateRoles } = useRoleStore();
   const [selectedPermissions, setSelectedPermissions] = useState<string[]>([]);
 
   useEffect(() => {
     if (role) {
-      setSelectedPermissions(role.permissions.map((p) => p.id));
+      // Use allPermissions when permission count > 0, otherwise fall back to permissions (no permissions are assigned)
+      const permissionsToUse = role.allPermissions || role.permissions;
+      const checkedPermissions = permissionsToUse
+        .filter((p) => p.isChecked)
+        .map((p) => p.id);
+      setSelectedPermissions(checkedPermissions);
     }
   }, [role]);
 
@@ -41,10 +44,9 @@ export const PermissionsModal: React.FC<PermissionsModalProps> = ({
           description: role.description,
           permissions: selectedPermissions,
         });
-        await populateRoles({ force: true });
         onSave(updatedRole);
       } catch (error) {
-        showToastMessage(ToastType.ERROR, "Failed to update user");
+        showToastMessage(ToastType.ERROR, "Failed to update role");
       }
     }
     onOpenChange(false);
@@ -53,7 +55,8 @@ export const PermissionsModal: React.FC<PermissionsModalProps> = ({
   const permissionsByCategory: Record<string, any[]> = {};
 
   if (role) {
-    role.permissions.forEach((permission) => {
+    const permissionsToShow = role.allPermissions || role.permissions;
+    permissionsToShow.forEach((permission) => {
       const category = permission.permission.split(".")[0] || "general";
       if (!permissionsByCategory[category]) {
         permissionsByCategory[category] = [];

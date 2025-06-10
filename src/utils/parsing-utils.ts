@@ -937,6 +937,7 @@ export const parseRolePermission = (permission: any) => {
     id: permission._id,
     name: permission.name,
     permission: permission.permission,
+    isChecked: permission.is_checked || false,
     apis: Array.isArray(permission.apis)
       ? permission.apis.map((api: any) => ({
           method: api.method,
@@ -952,16 +953,22 @@ export const parseRolePermission = (permission: any) => {
  * @returns The parsed role object in camelCase.
  */
 export const parseRoleDetails = (role: any) => {
+  const allPermissions = Array.isArray(role.permissions)
+    ? role.permissions.map(parseRolePermission)
+    : [];
+
+  // Filter only the permissions for which 'is_checked=true'
+  const assignedPermissions = allPermissions.filter((p: any) => p.isChecked);
+
   return {
     id: role._id,
     name: role.name,
     displayName: role.display_name,
     description: role.description || "",
     usersCount: role.users_count || 0,
-    permissions: Array.isArray(role.permissions)
-      ? role.permissions.map(parseRolePermission)
-      : [],
-    permissionsCount: role.permissions_count || 0,
+    permissions: assignedPermissions,
+    allPermissions: allPermissions,
+    permissionsCount: role.permissions_count || assignedPermissions.length,
     createdAt: role.created_at || Date.now(),
     updatedAt: role.updated_at || Date.now(),
     isDeleted: role.is_deleted || false,

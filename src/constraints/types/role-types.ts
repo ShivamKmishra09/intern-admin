@@ -2,6 +2,7 @@ export interface RolePermission {
   id: string;
   name: string;
   permission: string;
+  isChecked?: boolean;
   apis: Array<{
     method: string;
     endpoint: string;
@@ -15,6 +16,7 @@ export interface Role {
   description: string;
   usersCount: number;
   permissions: RolePermission[];
+  allPermissions?: RolePermission[];
   permissionsCount: number;
   createdAt?: number;
   updatedAt?: number;

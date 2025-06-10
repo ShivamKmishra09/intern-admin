@@ -11,7 +11,6 @@ import {
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
 import { RoleModalProps } from "@/constraints/types/role-types";
 import { PermissionCategory } from "../PermissionCategory";
-import { useRoleStore } from "@/stores/roles-store";
 import { createRoleService, updateRoleService } from "@/services/roles-service";
 import { useForm, Controller, SubmitHandler } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -52,7 +51,6 @@ export const RoleModal: React.FC<RoleModalProps> = ({
   availablePermissions,
   isLoadingPermissions,
 }) => {
-  const { populateRoles } = useRoleStore();
   const {
     handleSubmit,
     control,
@@ -72,11 +70,16 @@ export const RoleModal: React.FC<RoleModalProps> = ({
 
   useEffect(() => {
     if (role) {
+      const permissionsToUse = role.allPermissions || role.permissions;
+      const checkedPermissionIds = permissionsToUse
+        .filter((p) => p.isChecked)
+        .map((p) => p.id);
+
       reset({
         name: role.name,
         displayName: role.displayName,
         description: role.description,
-        permissions: role.permissions.map((p) => p.id),
+        permissions: checkedPermissionIds,
       });
     } else {
       reset({
@@ -120,7 +123,6 @@ export const RoleModal: React.FC<RoleModalProps> = ({
         });
       }
 
-      await populateRoles({ force: true });
       onSave(savedRole);
       onOpenChange(false);
     } catch (error) {
