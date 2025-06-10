@@ -1,22 +1,7 @@
 import { Badge } from "@/components/ui/badge";
-import { FeedbackType } from "@/constraints/enums/core-enums";
 import { Feedback } from "@/constraints/types/project-types";
 import { ThumbsUp, Award } from "lucide-react";
-
-const getFeedbackTypeColor = (type: FeedbackType) => {
-  switch (type) {
-    case FeedbackType.SELF:
-      return "bg-purple-100 text-purple-800";
-    case FeedbackType.PEER_TO_PEER:
-      return "bg-blue-100 text-blue-800";
-    case FeedbackType.MANAGER_TO_PEER:
-      return "bg-green-100 text-green-800";
-    case FeedbackType.MANAGER_TO_TEAM:
-      return "bg-orange-100 text-orange-800";
-    default:
-      return "bg-gray-100 text-gray-800";
-  }
-};
+import { getFeedbackTypeColor } from "@/static/content/feedback-content";
 
 const FeedbackSummary = (feedback: Feedback) => (
   <div className="flex flex-col md:flex-row md:items-center justify-between w-full">

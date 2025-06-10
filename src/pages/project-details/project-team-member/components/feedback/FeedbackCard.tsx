@@ -2,38 +2,27 @@ import { Feedback, Competency } from "@/constraints/types/project-types";
 import { Badge } from "@/components/ui/badge";
 import { ThumbsUp, Award, Star } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
-import { FeedbackType } from "@/constraints/enums/core-enums";
 import { mockTalentData } from "@/mocks/project-mocks";
-
-const getFeedbackTypeColor = (type: FeedbackType) => {
-  switch (type) {
-    case FeedbackType.SELF:
-      return "bg-purple-100 text-purple-800";
-    case FeedbackType.PEER_TO_PEER:
-      return "bg-blue-100 text-blue-800";
-    case FeedbackType.MANAGER_TO_PEER:
-      return "bg-green-100 text-green-800";
-    case FeedbackType.MANAGER_TO_TEAM:
-      return "bg-orange-100 text-orange-800";
-    default:
-      return "bg-gray-100 text-gray-800";
-  }
-};
+import { formatEpochToHumanReadable } from "@/utils/date-utils";
+import { UserType } from "@/constraints/enums/core-enums";
+import { getFeedbackTypeColor } from "@/static/content/feedback-content";
 
 const getMilestoneTitle = (milestoneId: string) => {
   const milestone = mockTalentData.milestones.find((m) => m.id === milestoneId);
   return milestone?.title || "Unknown Milestone";
 };
 
-const feedbackCard = (feedback: Feedback) => (
+const FeedbackCard = (feedback: Feedback) => (
   <div key={feedback.id} className="p-4 bg-gray-50 rounded-lg">
     <div className="flex justify-between items-start mb-3">
       <div>
         <p className="font-semibold">
-          {feedback.giver.userType === "CLIENT" ? "Client" : "Team Member"}
+          {feedback.giver.userType === UserType.CLIENT
+            ? "Client"
+            : "Team Member"}
         </p>
         <p className="text-sm text-gray-600">
-          {new Date(feedback.createdAt).toLocaleDateString()}
+          {formatEpochToHumanReadable(feedback.createdAt)}
         </p>
       </div>
       <div className="flex items-center gap-2">
@@ -97,4 +86,4 @@ const feedbackCard = (feedback: Feedback) => (
   </div>
 );
 
-export default feedbackCard;
+export default FeedbackCard;

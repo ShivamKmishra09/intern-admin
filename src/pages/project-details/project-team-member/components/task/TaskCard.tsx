@@ -2,7 +2,10 @@ import { ProjectTask } from "@/constraints/types/project-details-types";
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
-import { formatEpochToHumanReadable } from "@/utils/date-utils";
+import {
+  formatEpochToHumanReadable,
+  epochFromDateString,
+} from "@/utils/date-utils";
 
 interface TaskCardProps {
   task: ProjectTask;
@@ -10,10 +13,10 @@ interface TaskCardProps {
 
 const TaskCard: React.FC<TaskCardProps> = ({ task }) => {
   const completedDate = task.completedDateTime
-    ? new Date(task.completedDateTime).toLocaleDateString()
+    ? formatEpochToHumanReadable(epochFromDateString(task.completedDateTime))
     : null;
   const dueDate = task.dueDateTime
-    ? new Date(task.dueDateTime).toLocaleDateString()
+    ? formatEpochToHumanReadable(epochFromDateString(task.dueDateTime))
     : null;
 
   return (
