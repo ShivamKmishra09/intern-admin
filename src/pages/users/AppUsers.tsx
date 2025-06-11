@@ -173,6 +173,7 @@ const AppUsersPage: React.FC = () => {
       if (isSuccess) {
         setRefresh(!refresh);
       }
+      return response;
     } catch (error) {
       showToastMessage(
         ToastType.ERROR,
