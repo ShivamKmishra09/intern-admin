@@ -881,7 +881,7 @@ const parseFeedbackItems = (
     // Skip if already processed or if it's a comment key
     if (
       processedKeys.has(key) ||
-      key.endsWith("-Comment") ||
+      (key.endsWith("-Comment") && !key.startsWith("qualitative")) ||
       key.endsWith("-competency")
     ) {
       return;

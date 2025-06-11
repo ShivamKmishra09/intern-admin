@@ -5,35 +5,64 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import {
-  ParsedFeedbackItem,
-  ProjectFeedback,
-} from "@/constraints/types/project-details-types";
+import { ProjectFeedback } from "@/constraints/types/project-details-types";
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
 import { ArrowRight } from "lucide-react";
 import { StatusBadge } from "@trumio/trumio-design-system";
-import ExpandableText from "@/components/common/cards/ExpandableText";
 import { FEEDBACK_TYPES } from "@/static/constants/core-constants";
-import {
-  FeedbackType,
-  FeedbackResultKey,
-} from "@/constraints/enums/core-enums";
-import CompetencyTag from "@/components/common/badges/CompetencyBadge";
+import { FeedbackType } from "@/constraints/enums/core-enums";
+import FeedbackResultCard from "./feedbackResults/FeedbackResultCard";
+import RecognitionFeedbackCard from "./feedbackResults/RecognitionCard";
+import TeamLeadersSimpleGrid from "./feedbackResults/TeamLeaders";
+import AreasOfDevelopmentList from "./feedbackResults/AreasOfDevelopment";
+import { getFeedbackTypeColor } from "@/static/content/feedback-content";
 
 interface FeedbackCardProps {
   feedback: ProjectFeedback;
 }
 
 const FeedbackCard: React.FC<FeedbackCardProps> = ({ feedback }) => {
-  const {
-    giver,
-    receiver,
-    isKudos,
-    isWow,
-    feedbackResult,
-    teamLeaders,
-    overallScore,
-  } = feedback;
+  const { giver, receiver, isKudos, isWow, feedbackResult, overallScore } =
+    feedback;
+  // Helper to render the right result card
+  const renderFeedbackResult = (item: any) => {
+    if (item.info?.type === "numberRating") {
+      return <FeedbackResultCard result={item} />;
+    }
+    if (item.info?.type === "wowgroup" || item.info?.name === "recognition") {
+      return <RecognitionFeedbackCard feedback={item} />;
+    }
+    if (
+      item.info?.type === "gridcheckbox" ||
+      item.info?.name === "topLeaders"
+    ) {
+      return <TeamLeadersSimpleGrid feedback={item} />;
+    }
+    if (item.info?.name === "areasOfDevelopment") {
+      return <AreasOfDevelopmentList feedback={item} />;
+    }
+    // fallback: show as text
+    return (
+      <div className="w-full bg-white rounded-lg shadow p-6 space-y-4">
+        {/* Tag */}
+        <div
+          className="inline-block px-3 py-1 rounded-full text-xs font-semibold mb-2"
+          style={{
+            color: item.info?.tag.color,
+            backgroundColor: item.info?.tag.backgroundColor,
+            border: `1px solid ${item.info?.tag.color}`,
+          }}
+        >
+          {item.info?.tag.text}
+        </div>
+        <div className="font-medium text-gray-800 mb-2">{item.info?.title}</div>
+        <div className="p-2 border border-gray-200 rounded text-gray-700 w-full max-w-xl">
+          {item.value}
+        </div>
+      </div>
+    );
+  };
+
   return (
     <Accordion type="single" collapsible className="w-full">
       <AccordionItem
@@ -70,89 +99,26 @@ const FeedbackCard: React.FC<FeedbackCardProps> = ({ feedback }) => {
               {isKudos && <StatusBadge type="active" label="Kudos" />}
               {isWow && <StatusBadge type="invitation-sent" label="Wow" />}
               <StatusBadge
-                type="deactivated"
+                type="invitation-sent"
                 label={
                   FEEDBACK_TYPES.find((t) => t.value === feedback.type)
                     ?.label || ""
                 }
+                className={`${getFeedbackTypeColor(feedback.type)}`}
               />
               <StatusBadge
                 type="deactivated"
                 label={`Milestone ${feedback.milestone.sequence}`}
+                className="border border-orange-500 bg-orange-100 text-orange-500"
               />
             </div>
           </div>
         </AccordionTrigger>
         <AccordionContent>
           <div className="space-y-3 py-2">
-            {feedbackResult.map((item: ParsedFeedbackItem) => (
-              <div
-                key={item.id}
-                className="px-4 py-2 rounded bg-gray-50 flex flex-col gap-y-4"
-              >
-                <div className="flex items-center gap-2">
-                  <span className="font-medium text-gray-800">
-                    {item.info?.title}:
-                  </span>
-                  {item.info?.name ===
-                  FeedbackResultKey.AREAS_OF_DEVELOPMENT ? (
-                    <span className="text-gray-700">
-                      {item.value.map((area: string) => (
-                        <StatusBadge key={area} type="expired" label={area} />
-                      ))}
-                    </span>
-                  ) : item.info?.name ===
-                    FeedbackResultKey.QUALITATIVE_FEEDBACK ? (
-                    <span className="text-gray-700">
-                      <ExpandableText charLimit={210}>
-                        {item.value}
-                      </ExpandableText>
-                    </span>
-                  ) : (
-                    <span className="text-gray-700">
-                      <StatusBadge
-                        type="invitation-sent"
-                        label={String(item.value)}
-                      />
-                    </span>
-                  )}
-                </div>
-                {item.comment && (
-                  <div className="text-xs text-gray-500 pl-2 border-l-2 border-gray-200">
-                    <ExpandableText charLimit={220}>
-                      {item.comment}
-                    </ExpandableText>
-                  </div>
-                )}
-                {item.competencies && (
-                  <div className="flex items-center gap-2">
-                    {item.competencies.map((competency) => (
-                      <CompetencyTag competency={competency} />
-                    ))}
-                  </div>
-                )}
-              </div>
+            {feedbackResult.map((item: any) => (
+              <div key={item.id}>{renderFeedbackResult(item)}</div>
             ))}
-            {teamLeaders && (
-              <div className="pl-2 rounded bg-gray-50 flex items-center gap-2">
-                <span className="font-medium text-gray-800 pr-2">
-                  Top Leaders:
-                </span>
-                {teamLeaders.map((leader) => (
-                  <div
-                    key={leader.id}
-                    className=" bg-gray-50 flex items-center gap-2 p-2"
-                  >
-                    <GenericAvatar
-                      imageUri={leader.imageUri}
-                      size="xs"
-                      name={leader.firstName || ""}
-                    />
-                    {leader.firstName} {leader.lastName}
-                  </div>
-                ))}
-              </div>
-            )}
           </div>
         </AccordionContent>
       </AccordionItem>
