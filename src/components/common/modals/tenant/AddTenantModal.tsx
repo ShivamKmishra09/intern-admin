@@ -15,6 +15,8 @@ import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { TenantFormFields } from "@/constraints/types/core-types";
 import { AddTenantSchema } from "@/schemas/tenant-schemas";
+import { ToastType } from "@/constraints/enums/core-enums";
+import { showToastMessage } from "@/utils/core-utils";
 
 interface AddTenantModalProps {
   isOpen: boolean;
@@ -64,10 +66,14 @@ const AddTenantModal: React.FC<AddTenantModalProps> = ({
     onOpenChange(false);
   };
 
-  const onSubmitForm = (data: TenantFormFields) => {
-    onAdd(data);
-    reset();
-    onOpenChange(false);
+  const onSubmitForm = async (data: TenantFormFields) => {
+    try {
+      await onAdd(data);
+      reset();
+      onOpenChange(false);
+    } catch (error) {
+      showToastMessage(ToastType.ERROR, "Failed to Add Tenant");
+    }
   };
 
   return (
@@ -151,8 +157,12 @@ const AddTenantModal: React.FC<AddTenantModalProps> = ({
             </div>
           </div>
           <DialogFooter className="mt-6 gap-x-3">
-            <SecondaryButton onClick={handleClose}>Cancel</SecondaryButton>
-            <PrimaryButton disabled={isAdding}>Add Tenant</PrimaryButton>
+            <SecondaryButton onClick={handleClose} disabled={isAdding}>
+              Cancel
+            </SecondaryButton>
+            <PrimaryButton disabled={isAdding}>
+              {isAdding ? "Adding..." : "Add Tenant"}
+            </PrimaryButton>
           </DialogFooter>
         </form>
       </DialogContent>

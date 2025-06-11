@@ -269,6 +269,7 @@ const Signup = () => {
                       placeholder="Enter first name"
                       hasError={errors.firstName ? true : false}
                       errorMessage={errors.firstName?.message}
+                      required
                     />
                   </>
                 )}
@@ -288,6 +289,7 @@ const Signup = () => {
                       placeholder="Enter last name"
                       hasError={errors.lastName ? true : false}
                       errorMessage={errors.lastName?.message}
+                      required
                     />
                   </>
                 )}
@@ -295,7 +297,7 @@ const Signup = () => {
             </div>
           </div>
           <div className="flex flex-row gap-4">
-            <div className="w-21">
+            <div className="w-23">
               <Controller
                 name="countryCode"
                 control={control}
@@ -308,6 +310,7 @@ const Signup = () => {
                     onchange={field.onChange}
                     hasError={errors.countryCode ? true : false}
                     errorMessage={errors.countryCode?.message}
+                    required
                   />
                 )}
               />
@@ -325,6 +328,7 @@ const Signup = () => {
                     onchange={field.onChange}
                     hasError={errors.phone ? true : false}
                     errorMessage={errors.phone?.message}
+                    required
                   />
                 )}
               />
@@ -344,6 +348,7 @@ const Signup = () => {
                   onchange={field.onChange}
                   hasError={errors.password ? true : false}
                   errorMessage={errors.password?.message}
+                  required
                 />
               </>
             )}
@@ -362,6 +367,7 @@ const Signup = () => {
                   onchange={field.onChange}
                   hasError={errors.confirmPassword ? true : false}
                   errorMessage={errors.confirmPassword?.message}
+                  required
                 />
               </>
             )}
@@ -377,6 +383,7 @@ const Signup = () => {
                   placeholder="Enter your email"
                   value={field.value || ""}
                   disabled={true}
+                  className="border-primary bg-primary-light/50"
                 />
               </>
             )}

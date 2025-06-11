@@ -1010,3 +1010,95 @@ export const parseUserActivity = (response: any): UserActivity[] => {
     createdBy: activity.created_by_name,
   }));
 };
+
+/**
+ * Parses a raw role permission object from backend to camelCase format.
+ * @param permission - The raw permission object from backend.
+ * @returns The parsed permission object in camelCase.
+ */
+export const parseRolePermission = (permission: any) => {
+  return {
+    id: permission._id,
+    name: permission.name,
+    permission: permission.permission,
+    isChecked: permission.is_checked || false,
+    apis: Array.isArray(permission.apis)
+      ? permission.apis.map((api: any) => ({
+          method: api.method,
+          endpoint: api.endpoint,
+        }))
+      : [],
+  };
+};
+
+/**
+ * Parses a raw role object from backend to camelCase format.
+ * @param role - The raw role object from backend.
+ * @returns The parsed role object in camelCase.
+ */
+export const parseRoleDetails = (role: any) => {
+  const allPermissions = Array.isArray(role.permissions)
+    ? role.permissions.map(parseRolePermission)
+    : [];
+
+  // Filter only the permissions for which 'is_checked=true'
+  const assignedPermissions = allPermissions.filter((p: any) => p.isChecked);
+
+  return {
+    id: role._id,
+    name: role.name,
+    displayName: role.display_name,
+    description: role.description || "",
+    usersCount: role.users_count || 0,
+    permissions: assignedPermissions,
+    allPermissions: allPermissions,
+    permissionsCount: role.permissions_count || assignedPermissions.length,
+    createdAt: role.created_at || Date.now(),
+    updatedAt: role.updated_at || Date.now(),
+    isDeleted: role.is_deleted || false,
+    createdBy: role.created_by,
+    updatedBy: role.updated_by,
+  };
+};
+
+/**
+ * Parses an array of raw role objects from backend to camelCase format.
+ * @param roles - The array of raw role objects from backend.
+ * @returns The array of parsed role objects in camelCase.
+ */
+export const parseRolesList = (roles: any[]) => {
+  return roles.map(parseRoleDetails);
+};
+
+/**
+ * Parses a raw permission object from backend to camelCase format.
+ * @param permission - The raw permission object from backend.
+ * @returns The parsed permission object in camelCase.
+ */
+export const parsePermission = (permission: any) => {
+  return {
+    id: permission._id,
+    name: permission.name,
+    permission: permission.permission,
+    apis: Array.isArray(permission.apis)
+      ? permission.apis.map((api: any) => ({
+          method: api.method,
+          endpoint: api.endpoint,
+        }))
+      : [],
+    createdAt: permission.created_at || Date.now(),
+    updatedAt: permission.updated_at || Date.now(),
+    isDeleted: permission.is_deleted || false,
+    createdBy: permission.created_by,
+    updatedBy: permission.updated_by,
+  };
+};
+
+/**
+ * Parses an array of raw permission objects from backend to camelCase format.
+ * @param permissions - The array of raw permission objects from backend.
+ * @returns The array of parsed permission objects in camelCase.
+ */
+export const parsePermissionsList = (permissions: any[]) => {
+  return permissions.map(parsePermission);
+};
