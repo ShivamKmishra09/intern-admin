@@ -29,7 +29,8 @@ export const RoleCard: React.FC<RoleCardProps> = ({
       <CardContent className="p-4 pt-2">
         <div className="flex items-center justify-between mt-2">
           <div className="text-sm text-gray-500">
-            {role.permissionsCount} {role.permissionsCount === 1 ? "permission" : "permissions"}
+            {role.permissionsCount}{" "}
+            {role.permissionsCount === 1 ? "permission" : "permissions"}
           </div>
           <div className="flex gap-2">
             <Button
