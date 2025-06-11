@@ -170,7 +170,7 @@ const createRouter = (
         layout === LayoutType.BLANK ? BlankLayout : DefaultLayout;
 
       // Return route with role restrictions
-      if (allowedPermissions) {
+      if (allowedPermissions || allowedContexts) {
         return {
           path,
           element: createElement(LayoutComponent, {
