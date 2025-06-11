@@ -139,6 +139,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                     onchange={field.onChange}
                     hasError={!!errors.email}
                     errorMessage={errors.email?.message}
+                    disabled={isSubmitting}
                   />
                 )}
               />

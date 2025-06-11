@@ -179,7 +179,8 @@ const AppUsersPage: React.FC = () => {
         ToastType.ERROR,
         "An error occurred while inviting user"
       );
-      throw error;
+    } finally {
+      setIsAddModalOpen(false);
     }
   };
 
