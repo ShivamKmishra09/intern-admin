@@ -1,5 +1,9 @@
 import React from "react";
 import { ParsedFeedbackItem } from "@/constraints/types/project-details-types";
+import { getRecognitionLabel } from "@/static/content/feedback-content";
+import { StatusBadge } from "@trumio/trumio-design-system";
+import CompetencyTitleTag from "../CompetencyTitleTag";
+import CompetencyTag from "@/components/common/badges/CompetencyBadge";
 
 interface RecognitionFeedbackCardProps {
   feedback: ParsedFeedbackItem;
@@ -10,46 +14,22 @@ const RecognitionFeedbackCard: React.FC<RecognitionFeedbackCardProps> = ({
 }) => {
   const { info, competencies, comment, value } = feedback;
 
-  // For demo, show all competencies as selected (like in your screenshot)
-  const selectedCompetencies = info?.competency?.choices.filter((choice) =>
-    competencies?.some((comp) => comp.id === choice.id)
-  );
-
   return (
     <div className="w-full bg-white rounded-lg shadow p-6 space-y-4">
       {/* Tag */}
-      <div
-        className="inline-block px-3 py-1 rounded-full text-xs font-semibold mb-2"
-        style={{
-          color: info?.tag?.color,
-          backgroundColor: info?.tag?.backgroundColor,
-          border: `1px solid ${info?.tag?.color}`,
-        }}
-      >
-        {info?.tag?.text}
-      </div>
+      {info?.tag?.text && <CompetencyTitleTag competency={info?.tag} />}
       <div className="flex flex-row gap-5 items-center mb-4">
         {/* Title */}
         <div className="font-medium text-gray-800">{info?.title}</div>
         {/* Value */}
-        <span className="rounded border border-blue-500 bg-blue-200 p-1 text-blue-500">
-          {info?.choices?.find((choice) => choice.value === value)?.text}
-        </span>
+        <StatusBadge
+          type="invitation-sent"
+          label={getRecognitionLabel(value)}
+        />
       </div>
       {/* Competency Badges */}
       <div className="flex flex-wrap gap-3 mb-2">
-        {selectedCompetencies?.map((comp) => (
-          <span
-            key={comp.id}
-            className="px-3 py-1 rounded-full text-sm font-semibold"
-            style={{
-              backgroundColor: comp.colorCode,
-              color: comp.colorCode,
-            }}
-          >
-            {comp.name}
-          </span>
-        ))}
+        {competencies?.map((comp) => <CompetencyTag competency={comp} />)}
       </div>
       {/* Comment */}
       {comment && (

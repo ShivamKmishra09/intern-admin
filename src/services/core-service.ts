@@ -1,5 +1,8 @@
 import axios from "axios";
-import { parsePermissionsList } from "@/utils/parsing-utils";
+import {
+  parseFeedbackSkeletons,
+  parsePermissionsList,
+} from "@/utils/parsing-utils";
 import { routes } from "@/utils/api";
 import { handleError } from "@/utils/error-utils";
 
@@ -49,5 +52,25 @@ export const getPermissionsService = async () => {
   } catch (error) {
     handleError(error as Error, "Failed to fetch permissions");
     return [];
+  }
+};
+
+/**
+ * Fetches the feedback skeletons from the API.
+ * @returns A Promise that resolves to the feedback skeletons.
+ */
+export const getFeedbackSkeletonsService = async () => {
+  const config = { withCredentials: true };
+  try {
+    const response = await axios.get(
+      routes.flexAdmin.project.getFeedbackData,
+      config
+    );
+    return parseFeedbackSkeletons(response.data.data);
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while fetching feedback skeletons"
+    );
   }
 };

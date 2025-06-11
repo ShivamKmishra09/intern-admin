@@ -29,3 +29,16 @@ export const getFeedbackTypeLabel = (type: FeedbackType) => {
       return "Unknown";
   }
 };
+
+export const getRecognitionLabel = (value: string) => {
+  switch (value) {
+    case "wow":
+      return "WOW!";
+    case "kudos":
+      return "KUDOS!";
+    case "na":
+      return "Not Applicable";
+    default:
+      return value;
+  }
+};

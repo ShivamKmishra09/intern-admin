@@ -1,7 +1,7 @@
 import { Skeleton } from "@trumio/trumio-design-system";
 import { Card } from "@/components/ui/card";
 
-const MeetingAttandanceCardSkeleton: React.FC = () => (
+const MeetingAttendanceCardSkeleton: React.FC = () => (
   <Card className="p-0 bg-white border border-gray-100 shadow-sm">
     <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 px-4 pt-4 pb-2">
       <div className="flex items-center gap-2">
@@ -41,4 +41,4 @@ const MeetingAttandanceCardSkeleton: React.FC = () => (
   </Card>
 );
 
-export default MeetingAttandanceCardSkeleton;
+export default MeetingAttendanceCardSkeleton;

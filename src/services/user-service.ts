@@ -356,7 +356,10 @@ export const getBlobSasTokenParamsService = async () => {
     const response = await axios.get(routes.flexAdmin.user.getSasToken, config);
     return parseBlobSasTokenParamsList(response.data.data);
   } catch (error) {
-    console.error(error);
+    handleError(
+      error as Error,
+      "An unexpected error occurred while fetching blob SAS token parameters"
+    );
   }
 };
 

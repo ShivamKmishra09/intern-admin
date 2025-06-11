@@ -40,7 +40,7 @@ import {
   FeedbackUser,
   TeamLeader,
   MilestoneListItem,
-  MeetingAttendance,
+  MeetingAttendanceType,
   ProjectTask,
   ProjectTeamMemberDetails,
 } from "@/constraints/types/project-details-types";
@@ -935,7 +935,9 @@ export const parseFeedbackSkeletons = (
   }));
 };
 
-export const parseMeetingAttendance = (response: any): MeetingAttendance[] => {
+export const parseMeetingAttendance = (
+  response: any
+): MeetingAttendanceType[] => {
   return response.map((attendance: any) => ({
     id: attendance._id,
     createdAt: attendance.created_at,

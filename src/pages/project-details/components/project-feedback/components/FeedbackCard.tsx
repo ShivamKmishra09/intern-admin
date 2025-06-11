@@ -5,7 +5,10 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { ProjectFeedback } from "@/constraints/types/project-details-types";
+import {
+  ParsedFeedbackItem,
+  ProjectFeedback,
+} from "@/constraints/types/project-details-types";
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
 import { ArrowRight } from "lucide-react";
 import { StatusBadge } from "@trumio/trumio-design-system";
@@ -16,6 +19,7 @@ import RecognitionFeedbackCard from "./feedbackResults/RecognitionCard";
 import TeamLeadersSimpleGrid from "./feedbackResults/TeamLeaders";
 import AreasOfDevelopmentList from "./feedbackResults/AreasOfDevelopment";
 import { getFeedbackTypeColor } from "@/static/content/feedback-content";
+import CompetencyTitleTag from "./CompetencyTitleTag";
 
 interface FeedbackCardProps {
   feedback: ProjectFeedback;
@@ -25,7 +29,7 @@ const FeedbackCard: React.FC<FeedbackCardProps> = ({ feedback }) => {
   const { giver, receiver, isKudos, isWow, feedbackResult, overallScore } =
     feedback;
   // Helper to render the right result card
-  const renderFeedbackResult = (item: any) => {
+  const renderFeedbackResult = (item: ParsedFeedbackItem) => {
     switch (item.info?.type) {
       case "numberRating":
         return <FeedbackResultCard result={item} />;
@@ -47,16 +51,9 @@ const FeedbackCard: React.FC<FeedbackCardProps> = ({ feedback }) => {
         return (
           <div className="w-full bg-white rounded-lg shadow p-6 space-y-4">
             {/* Tag */}
-            <div
-              className="inline-block px-3 py-1 rounded-full text-xs font-semibold mb-2"
-              style={{
-                color: item.info?.tag.color,
-                backgroundColor: item.info?.tag.backgroundColor,
-                border: `1px solid ${item.info?.tag.color}`,
-              }}
-            >
-              {item.info?.tag.text}
-            </div>
+            {item.info?.tag?.text && (
+              <CompetencyTitleTag competency={item.info?.tag} />
+            )}
             <div className="font-medium text-gray-800 mb-2">
               {item.info?.title}
             </div>

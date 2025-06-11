@@ -17,7 +17,7 @@ import {
 } from "@/constraints/types/project-types";
 import { ParsedPaginatedData } from "@/constraints/types/core-types";
 import {
-  MeetingAttendance,
+  MeetingAttendanceType,
   ProjectMeetingAttendanceMeta,
   ProjectMeetingMeta,
   ProjectTask,
@@ -34,7 +34,6 @@ import {
   parseTasks,
   parseMeetingAttendanceStats,
   parseProjectTeamMemberDetails,
-  parseFeedbackSkeletons,
 } from "@/utils/parsing-utils";
 
 /**
@@ -457,7 +456,7 @@ export const getProjectMilestonesService = async (projectId: string) => {
  */
 export const getProjectMeetingAttendanceService = async (
   metaData: ProjectMeetingAttendanceMeta
-): Promise<ParsedPaginatedData<MeetingAttendance>> => {
+): Promise<ParsedPaginatedData<MeetingAttendanceType>> => {
   const params = {
     page: metaData.page,
     page_size: metaData.pageSize,
@@ -621,26 +620,6 @@ export const getProjectTeamMemberDetailsService = async (
     handleError(
       error as Error,
       "An unexpected error occurred while fetching project team member details"
-    );
-  }
-};
-
-/**
- * Fetches the feedback skeletons from the API.
- * @returns A Promise that resolves to the feedback skeletons.
- */
-export const getFeedbackSkeletonsService = async () => {
-  const config = { withCredentials: true };
-  try {
-    const response = await axios.get(
-      routes.flexAdmin.project.getFeedbackData,
-      config
-    );
-    return parseFeedbackSkeletons(response.data.data);
-  } catch (error) {
-    handleError(
-      error as Error,
-      "An unexpected error occurred while fetching feedback skeletons"
     );
   }
 };

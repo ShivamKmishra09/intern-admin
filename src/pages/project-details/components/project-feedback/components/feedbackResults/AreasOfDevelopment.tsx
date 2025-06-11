@@ -1,5 +1,6 @@
 import React from "react";
 import { ParsedFeedbackItem } from "@/constraints/types/project-details-types";
+import CompetencyTitleTag from "../CompetencyTitleTag";
 
 interface AreasOfDevelopmentListProps {
   feedback: ParsedFeedbackItem;
@@ -13,16 +14,7 @@ const AreasOfDevelopmentList: React.FC<AreasOfDevelopmentListProps> = ({
   return (
     <div className="w-full bg-white rounded-lg shadow p-6 space-y-4">
       {/* Tag */}
-      <div
-        className="inline-block px-3 py-1 rounded-full text-xs font-semibold mb-2"
-        style={{
-          color: info?.tag?.color,
-          backgroundColor: info?.tag?.backgroundColor,
-          border: `1px solid ${info?.tag?.color}`,
-        }}
-      >
-        {info?.tag?.text}
-      </div>
+      {info?.tag?.text && <CompetencyTitleTag competency={info?.tag} />}
       {/* Title */}
       <div className="font-medium text-gray-800 mb-2">{info?.title}</div>
       {/* Selected Areas */}
