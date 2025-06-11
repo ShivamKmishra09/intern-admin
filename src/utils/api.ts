@@ -88,7 +88,7 @@ export const routes = {
         `${serviceUrls.flexAdmin}/todos/${todoId}`,
     },
     roles: {
-      getRoles: `${serviceUrls.flexAdmin}/roles`,
+      getRoles: `${serviceUrls.flexAdmin}/roles/paginated`,
       createRole: `${serviceUrls.flexAdmin}/roles`,
     },
     permissions: {

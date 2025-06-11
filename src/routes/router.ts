@@ -24,6 +24,7 @@ import RolesManagement from "@/pages/roles";
 import CreateTpmWorkflow from "@/pages/talent-project-matching/create";
 import forgotPassword from "@/pages/forgot-password";
 import ProjectTeamMember from "@/pages/project-details/project-team-member";
+import ActivityTracker from "@/pages/activity-tracker";
 
 // Define route configuration type
 interface RouteConfig {
@@ -61,6 +62,11 @@ const routesConfig: RouteConfig[] = [
   {
     path: routes.dashboard.path,
     element: Dashboard,
+    allowedPermissions: ["pages.dashboard"],
+  },
+  {
+    path: "/activity-tracker",
+    element: ActivityTracker,
     allowedPermissions: ["pages.dashboard"],
   },
   {
