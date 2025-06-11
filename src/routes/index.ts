@@ -32,6 +32,11 @@ const routes = {
     generate: (projectId: string, memberId: string) =>
       `/projects/${projectId}/team/${memberId}`,
   },
+  projectMilestoneFeedback: {
+    path: "/projects/:projectId/milestones/:milestoneId/feedback",
+    generate: (projectId: string, milestoneId: string) =>
+      `/projects/${projectId}/milestones/${milestoneId}/feedback`,
+  },
   app_users: {
     path: "/app/users",
     generate: () => "/app/users",
