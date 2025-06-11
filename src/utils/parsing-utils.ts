@@ -40,7 +40,7 @@ import {
   FeedbackUser,
   TeamLeader,
   MilestoneListItem,
-  MeetingAttendance,
+  MeetingAttendanceType,
   ProjectTask,
   ProjectTeamMemberDetails,
 } from "@/constraints/types/project-details-types";
@@ -807,7 +807,7 @@ export const parseFeedbacks = (feedbackData: any[]): ProjectFeedback[] => {
     // Handle topLeaders if present
     let teamLeaders: TeamLeader[] | undefined = undefined;
     const topLeadersKey = Object.keys(feedback.feedback_result).find((k) =>
-      k.endsWith("_topLeaders")
+      k.endsWith("topLeaders")
     );
     if (
       topLeadersKey &&
@@ -882,7 +882,7 @@ const parseFeedbackItems = (
     // Skip if already processed or if it's a comment key
     if (
       processedKeys.has(key) ||
-      key.endsWith("-Comment") ||
+      (key.endsWith("-Comment") && !key.startsWith("qualitative")) ||
       key.endsWith("-competency")
     ) {
       return;
@@ -936,7 +936,9 @@ export const parseFeedbackSkeletons = (
   }));
 };
 
-export const parseMeetingAttendance = (response: any): MeetingAttendance[] => {
+export const parseMeetingAttendance = (
+  response: any
+): MeetingAttendanceType[] => {
   return response.map((attendance: any) => ({
     id: attendance._id,
     createdAt: attendance.created_at,

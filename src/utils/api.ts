@@ -78,6 +78,7 @@ export const routes = {
         `${serviceUrls.flexAdmin}/project/${projectId}/task-planner-stats/${userId}`,
       getProjectTeamMemberDetails: (projectId: string, userId: string) =>
         `${serviceUrls.flexAdmin}/project/${projectId}/team/${userId}`,
+      getFeedbackData: `${serviceUrls.flexAdmin}/project/feedback-data`,
     },
     todo: {
       createTodo: `${serviceUrls.flexAdmin}/todos/todo`,
