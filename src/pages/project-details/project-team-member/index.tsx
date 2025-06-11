@@ -4,9 +4,8 @@ import { ChevronLeft } from "react-feather";
 import { useNavigate, useParams } from "react-router-dom";
 import { Accordion } from "@/components/ui/accordion";
 import { TalentProfileHeader } from "@trumio/trumio-design-system";
-// import FeedbackList from "./components/feedback/FeedbackList";
 import TaskPlanner from "./components/task/TaskPlanner";
-import MeetingAttandance from "./components/meetingAttandance/MeetingAttandance";
+import MeetingAttendance from "./components/meeting-attendance/MeetingAttendance";
 import { useEffect, useState } from "react";
 import { getProjectTeamMemberDetailsService } from "@/services/project-service";
 import { formatEpochToHumanReadable } from "@/utils/date-utils";
@@ -100,7 +99,7 @@ const ProjectTeamMember = () => {
           {/* Task Planner and Attendance below feedbacks */}
           <Accordion type="single" collapsible className="space-y-4 w-full">
             <TaskPlanner projectId={projectId || ""} userId={memberId || ""} />
-            <MeetingAttandance
+            <MeetingAttendance
               projectId={projectId || ""}
               userId={memberId || ""}
             />

@@ -17,7 +17,7 @@ import {
 } from "@/constraints/types/project-types";
 import { ParsedPaginatedData } from "@/constraints/types/core-types";
 import {
-  MeetingAttendance,
+  MeetingAttendanceType,
   ProjectMeetingAttendanceMeta,
   ProjectMeetingMeta,
   ProjectTask,
@@ -456,7 +456,7 @@ export const getProjectMilestonesService = async (projectId: string) => {
  */
 export const getProjectMeetingAttendanceService = async (
   metaData: ProjectMeetingAttendanceMeta
-): Promise<ParsedPaginatedData<MeetingAttendance>> => {
+): Promise<ParsedPaginatedData<MeetingAttendanceType>> => {
   const params = {
     page: metaData.page,
     page_size: metaData.pageSize,

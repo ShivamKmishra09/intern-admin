@@ -96,7 +96,7 @@ export interface MilestoneListItem {
   sequence: number;
 }
 
-export type MeetingAttendance = {
+export type MeetingAttendanceType = {
   id: string;
   createdAt: { $numberLong: string };
   isDeleted: boolean;
