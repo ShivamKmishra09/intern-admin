@@ -1,4 +1,5 @@
 import { SelectedTenantDetails, TenantDetails } from "./core-types";
+import { UserActivityFilter } from "../enums/core-enums";
 
 // Stats types
 export interface StatChange {
@@ -30,7 +31,8 @@ export interface TabItem {
 
 // Activity types
 export interface ActivityItemProps {
-  id: number;
+  data: UserActivity;
+  formatDate: (timestamp: number) => string;
 }
 
 // Tenant Row types
@@ -45,3 +47,17 @@ export interface StatCardProps {
   change?: StatChange;
   className?: string;
 }
+
+export type UserActivityMeta = {
+  page?: number;
+  pageSize?: number;
+  filter?: UserActivityFilter;
+};
+
+export type UserActivity = {
+  id: string;
+  createdAt: number;
+  updatedAt: number;
+  title: string;
+  createdBy: string;
+};
