@@ -23,7 +23,7 @@ export const PermissionsModal: React.FC<PermissionsModalProps> = ({
   useEffect(() => {
     if (role) {
       // Use allPermissions when permission count > 0, otherwise fall back to permissions (no permissions are assigned)
-      const permissionsToUse = role.allPermissions || role.permissions;
+      const permissionsToUse = role.permissions;
       const checkedPermissions = permissionsToUse
         .filter((p) => p.isChecked)
         .map((p) => p.id);
