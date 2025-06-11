@@ -123,3 +123,8 @@ export enum FeedbackResultKey {
   AREAS_OF_DEVELOPMENT = "areasOfDevelopment",
   QUALITATIVE_FEEDBACK = "qualitativeFeedback",
 }
+
+export enum UserActivityFilter {
+  ALL = "All",
+  SELF = "Self",
+}

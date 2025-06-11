@@ -26,7 +26,6 @@ import { deleteUserService } from "@/services/user-service";
 import RestoreUserModal from "@/components/common/modals/user/RestoreUserModal";
 import { User } from "@/constraints/types/user-types";
 import FilterSortBar from "./components/FilterSortBar";
-import { formatEpochToHumanReadable } from "@/utils/date-utils";
 import { useDebounce } from "@/hooks/useDebounce";
 
 // Context Banner Component
@@ -108,10 +107,6 @@ const AppUsersPage: React.FC = () => {
   const userDetails = useCoreStore((state) => state.userDetails);
   const selectedTenant = userDetails.selectedTenant;
   const isUserContext = userDetails.selectedTenant === null;
-
-  const formatDate = (timestamp: number): string => {
-    return formatEpochToHumanReadable(timestamp);
-  };
 
   const handleOpenPermissionsModal = (user: User) => {
     setSelectedUserPermissions(user.permissions[0] || []);
@@ -252,7 +247,6 @@ const AppUsersPage: React.FC = () => {
                   onViewPermissions={handleOpenPermissionsModal}
                   onEditUser={handleEditUser}
                   onDeleteUser={handleDeleteUser}
-                  formatDate={formatDate}
                 />
               </div>
             </CardContent>

@@ -44,6 +44,7 @@ import {
   ProjectTask,
   ProjectTeamMemberDetails,
 } from "@/constraints/types/project-details-types";
+import { UserActivity } from "@/constraints/types/dashboard-types";
 // Removed unused import of 'last' from lodash
 
 /**
@@ -999,6 +1000,17 @@ export const parseProjectTeamMemberDetails = (
     createdAt: response.created_at,
     projectName: response.project_name,
   };
+};
+
+export const parseUserActivity = (response: any): UserActivity[] => {
+  return response.map((activity: any) => ({
+    id: activity._id,
+    createdAt: activity.created_at,
+    updatedAt: activity.updated_at,
+    isDeleted: activity.is_deleted,
+    title: activity.title,
+    createdBy: activity.created_by_name,
+  }));
 };
 
 /**

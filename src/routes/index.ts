@@ -19,6 +19,10 @@ const routes = {
     path: "/dashboard",
     generate: () => "/dashboard",
   },
+  activityTracker: {
+    path: "/activity-tracker",
+    generate: () => "/activity-tracker",
+  },
   projects: {
     path: "/projects",
     generate: () => "/projects",

@@ -16,7 +16,6 @@ interface UserListProps {
   onViewPermissions: (user: User) => void;
   onEditUser: (user: User) => void;
   onDeleteUser: (user: User) => void;
-  formatDate: (timestamp: number) => string;
 }
 
 const UserList: React.FC<UserListProps> = ({
@@ -28,7 +27,6 @@ const UserList: React.FC<UserListProps> = ({
   onViewPermissions,
   onEditUser,
   onDeleteUser,
-  formatDate,
 }) => {
   const [reset, setReset] = useState(false);
   const initialLoad = useRef(true);
@@ -90,7 +88,6 @@ const UserList: React.FC<UserListProps> = ({
         <UserCard
           key={user.id}
           user={user}
-          formatDate={formatDate}
           onViewPermissions={onViewPermissions}
           onEditUser={onEditUser}
           onDeleteUser={onDeleteUser}

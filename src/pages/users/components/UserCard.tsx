@@ -13,7 +13,7 @@ import {
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
 import PermissionWrapper from "@/components/common/wrappers/PermissionWrapper";
 import RoleBadge from "@/components/common/badges/RoleBadge";
-
+import { formatEpochToHumanReadable } from "@/utils/date-utils";
 // User Status Badge Component
 interface StatusBadgeProps {
   status: string;
@@ -40,7 +40,6 @@ import { UserAccountStatus } from "@/constraints/enums/core-enums";
 // User Card Component for Mobile View
 interface UserCardProps {
   user: User;
-  formatDate: (timestamp: number) => string;
   onViewPermissions: (user: User) => void;
   onEditUser: (user: User) => void;
   onDeleteUser: (user: User) => void;
@@ -48,7 +47,6 @@ interface UserCardProps {
 
 const UserCard: React.FC<UserCardProps> = ({
   user,
-  formatDate,
   onViewPermissions,
   onEditUser,
   onDeleteUser,
@@ -123,7 +121,7 @@ const UserCard: React.FC<UserCardProps> = ({
       <div className="flex items-center justify-between border-t border-gray-300 pt-3 mt-2">
         <div className="text-xs text-gray-500 flex items-center">
           <Calendar size={12} className="mr-1" />
-          Last login: {formatDate(user.lastLogin)}
+          Last login: {formatEpochToHumanReadable(user.lastLogin)}
         </div>
         <PermissionWrapper allowedPermissions={["users.permissions.view"]}>
           <Button
