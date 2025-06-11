@@ -26,41 +26,46 @@ const FeedbackCard: React.FC<FeedbackCardProps> = ({ feedback }) => {
     feedback;
   // Helper to render the right result card
   const renderFeedbackResult = (item: any) => {
-    if (item.info?.type === "numberRating") {
-      return <FeedbackResultCard result={item} />;
+    switch (item.info?.type) {
+      case "numberRating":
+        return <FeedbackResultCard result={item} />;
+      case "wowgroup":
+        return <RecognitionFeedbackCard feedback={item} />;
+      case "kudosgroup":
+        return <RecognitionFeedbackCard feedback={item} />;
+      case "gridcheckbox":
+        return (
+          <TeamLeadersSimpleGrid
+            feedback={item}
+            teamLeaders={feedback.teamLeaders}
+          />
+        );
+      case "areacheckbox":
+        return <AreasOfDevelopmentList feedback={item} />;
+
+      default:
+        return (
+          <div className="w-full bg-white rounded-lg shadow p-6 space-y-4">
+            {/* Tag */}
+            <div
+              className="inline-block px-3 py-1 rounded-full text-xs font-semibold mb-2"
+              style={{
+                color: item.info?.tag.color,
+                backgroundColor: item.info?.tag.backgroundColor,
+                border: `1px solid ${item.info?.tag.color}`,
+              }}
+            >
+              {item.info?.tag.text}
+            </div>
+            <div className="font-medium text-gray-800 mb-2">
+              {item.info?.title}
+            </div>
+            <div className="p-2 border border-gray-200 rounded text-gray-700 w-full max-w-xl">
+              {item.value}
+            </div>
+          </div>
+        );
     }
-    if (item.info?.type === "wowgroup" || item.info?.name === "recognition") {
-      return <RecognitionFeedbackCard feedback={item} />;
-    }
-    if (
-      item.info?.type === "gridcheckbox" ||
-      item.info?.name === "topLeaders"
-    ) {
-      return <TeamLeadersSimpleGrid feedback={item} />;
-    }
-    if (item.info?.name === "areasOfDevelopment") {
-      return <AreasOfDevelopmentList feedback={item} />;
-    }
-    // fallback: show as text
-    return (
-      <div className="w-full bg-white rounded-lg shadow p-6 space-y-4">
-        {/* Tag */}
-        <div
-          className="inline-block px-3 py-1 rounded-full text-xs font-semibold mb-2"
-          style={{
-            color: item.info?.tag.color,
-            backgroundColor: item.info?.tag.backgroundColor,
-            border: `1px solid ${item.info?.tag.color}`,
-          }}
-        >
-          {item.info?.tag.text}
-        </div>
-        <div className="font-medium text-gray-800 mb-2">{item.info?.title}</div>
-        <div className="p-2 border border-gray-200 rounded text-gray-700 w-full max-w-xl">
-          {item.value}
-        </div>
-      </div>
-    );
   };
 
   return (
