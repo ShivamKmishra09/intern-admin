@@ -32,7 +32,6 @@ export interface TabItem {
 // Activity types
 export interface ActivityItemProps {
   data: UserActivity;
-  formatDate: (timestamp: number) => string;
 }
 
 // Tenant Row types

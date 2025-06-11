@@ -7,7 +7,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { UserPlus } from "lucide-react";
-import { formatEpochToHumanReadable } from "@/utils/date-utils";
 import { useCoreStore } from "@/stores/core-store";
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
 import TenantUserList from "./components/TenantUserList";
@@ -72,10 +71,6 @@ function TenantUsers() {
   const userDetails = useCoreStore((state) => state.userDetails);
   const selectedTenant = userDetails.selectedTenant;
 
-  const formatDate = (timestamp: number) => {
-    return formatEpochToHumanReadable(timestamp);
-  };
-
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="flex flex-col">
@@ -119,7 +114,6 @@ function TenantUsers() {
                   selectedRoles={selectedRoles}
                   selectedAccountStatus={selectedAccountStatus}
                   sortBy={sortBy}
-                  formatDate={formatDate}
                 />
               </div>
             </CardContent>

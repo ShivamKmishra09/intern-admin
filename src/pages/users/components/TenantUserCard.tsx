@@ -24,16 +24,12 @@ import {
 } from "@/components/ui/tooltip";
 // import PermissionWrapper from "@/components/common/wrappers/PermissionWrapper";
 import { TenantUser } from "@/constraints/types/user-types";
-
+import { formatEpochToHumanReadable } from "@/utils/date-utils";
 interface TenantUserCardProps {
   user: TenantUser;
-  formatDate: (timestamp: number) => string;
 }
 
-const TenantUserCard: React.FC<TenantUserCardProps> = ({
-  user,
-  formatDate,
-}) => {
+const TenantUserCard: React.FC<TenantUserCardProps> = ({ user }) => {
   const getStatusBadgeColor = (status: string) => {
     switch (status) {
       case "ACTIVE":
@@ -79,7 +75,7 @@ const TenantUserCard: React.FC<TenantUserCardProps> = ({
             <Calendar size={16} className="text-gray-400 mt-0.5" />
             <div>
               <p className="text-xs text-muted-foreground">Created</p>
-              <p>{formatDate(user.createdAt)}</p>
+              <p>{formatEpochToHumanReadable(user.createdAt)}</p>
             </div>
           </div>
           <div className="flex items-start gap-2">
@@ -154,7 +150,9 @@ const TenantUserCard: React.FC<TenantUserCardProps> = ({
         {user.lastActive && (
           <div className="mt-3 pt-3 border-t border-gray-100">
             <p className="text-xs text-muted-foreground mb-1">Last Active</p>
-            <p className="text-sm">{formatDate(user.lastActive)}</p>
+            <p className="text-sm">
+              {formatEpochToHumanReadable(user.lastActive)}
+            </p>
           </div>
         )}
       </CardContent>

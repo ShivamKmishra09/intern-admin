@@ -7,7 +7,6 @@ import {
   UserActivityMeta,
 } from "@/constraints/types/dashboard-types";
 import { ToastType, UserActivityFilter } from "@/constraints/enums/core-enums";
-import { formatEpochToHumanReadable } from "@/utils/date-utils";
 import ActivityItemSkeleton from "@/components/common/cards/ActivityItemSkeleton";
 import { ActivityEmptyState } from "@/components/common/cards/EmptyActivity";
 import {
@@ -21,10 +20,6 @@ import { showToastMessage } from "@/utils/core-utils";
 
 const ActivityTracker: React.FC = () => {
   const firstPageLoaded = useRef(false);
-
-  const formatDate = (timestamp: number): string => {
-    return formatEpochToHumanReadable(timestamp);
-  };
 
   const loadMoreActivity = useCallback(
     async (page: number, pageSize: number) => {
@@ -97,11 +92,7 @@ const ActivityTracker: React.FC = () => {
           <div className="w-full max-w-2xl">
             <PaginatedList
               renderItem={(item: UserActivity) => (
-                <ActivityItem
-                  key={item.id}
-                  data={item}
-                  formatDate={formatDate}
-                />
+                <ActivityItem key={item.id} data={item} />
               )}
               loadMore={loadMoreActivity}
               pageSize={5}

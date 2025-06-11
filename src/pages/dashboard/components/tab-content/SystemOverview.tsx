@@ -15,7 +15,6 @@ import {
 import { UserActivityFilter } from "@/constraints/enums/core-enums";
 import { ToastType } from "@/constraints/enums/core-enums";
 import { showToastMessage } from "@/utils/core-utils";
-import { formatEpochToHumanReadable } from "@/utils/date-utils";
 import { useCoreStore } from "@/stores/core-store";
 import { useNavigate } from "react-router-dom";
 import routes from "@/routes";
@@ -53,10 +52,6 @@ const SystemOverview: React.FC = () => {
     fetchActivities();
   }, []);
 
-  const formatDate = (timestamp: number): string => {
-    return formatEpochToHumanReadable(timestamp);
-  };
-
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <Card className="lg:col-span-2 border-none shadow-card border-grey-border bg-white">
@@ -90,11 +85,7 @@ const SystemOverview: React.FC = () => {
                 <ActivityEmptyState />
               ) : (
                 activities.map((item) => (
-                  <ActivityItem
-                    key={item.id}
-                    data={item}
-                    formatDate={formatDate}
-                  />
+                  <ActivityItem key={item.id} data={item} />
                 ))
               )}
               <button
