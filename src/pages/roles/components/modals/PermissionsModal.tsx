@@ -60,7 +60,7 @@ export const PermissionsModal: React.FC<PermissionsModalProps> = ({
   const permissionsByCategory: Record<string, RolePermission[]> = {};
 
   if (role) {
-    const permissionsToShow = role.allPermissions || role.permissions;
+    const permissionsToShow = role.permissions;
     permissionsToShow.forEach((permission) => {
       const category = permission.permission.split(".")[0] || "general";
       if (!permissionsByCategory[category]) {
