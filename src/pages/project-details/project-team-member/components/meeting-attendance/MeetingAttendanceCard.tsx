@@ -1,4 +1,4 @@
-import { MeetingAttendance } from "@/constraints/types/project-details-types";
+import { MeetingAttendanceType } from "@/constraints/types/project-details-types";
 import { Card } from "@/components/ui/card";
 import { ArrowLeft, ArrowRight, Calendar, Clock } from "lucide-react";
 
@@ -20,11 +20,11 @@ import { ArrowLeft, ArrowRight, Calendar, Clock } from "lucide-react";
 //     }
 // };
 
-interface MeetingAttandanceCardProps {
-  meeting: MeetingAttendance;
+interface MeetingAttendanceCardProps {
+  meeting: MeetingAttendanceType;
 }
 
-const MeetingAttandanceCard: React.FC<MeetingAttandanceCardProps> = ({
+const MeetingAttendanceCard: React.FC<MeetingAttendanceCardProps> = ({
   meeting,
 }) => {
   // const statusColor = getStatusColor(meeting.attendanceIntervals.length > 0 ? "Present" : "Absent");
@@ -104,4 +104,4 @@ const MeetingAttandanceCard: React.FC<MeetingAttandanceCardProps> = ({
   );
 };
 
-export default MeetingAttandanceCard;
+export default MeetingAttendanceCard;

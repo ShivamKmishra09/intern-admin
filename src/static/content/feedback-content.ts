@@ -14,3 +14,31 @@ export const getFeedbackTypeColor = (type: FeedbackType) => {
       return "bg-gray-100 text-gray-800";
   }
 };
+
+export const getFeedbackTypeLabel = (type: FeedbackType) => {
+  switch (type) {
+    case FeedbackType.SELF:
+      return "Self";
+    case FeedbackType.PEER_TO_PEER:
+      return "Peer Feedback";
+    case FeedbackType.MANAGER_TO_PEER:
+      return "Individual Feedback";
+    case FeedbackType.MANAGER_TO_TEAM:
+      return "Team Feedback";
+    default:
+      return "Unknown";
+  }
+};
+
+export const getRecognitionLabel = (value: string) => {
+  switch (value) {
+    case "wow":
+      return "WOW!";
+    case "kudos":
+      return "KUDOS!";
+    case "na":
+      return "Not Applicable";
+    default:
+      return value;
+  }
+};

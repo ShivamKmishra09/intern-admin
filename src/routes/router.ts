@@ -25,6 +25,8 @@ import RolesManagement from "@/pages/roles";
 import CreateTpmWorkflow from "@/pages/talent-project-matching/create";
 import forgotPassword from "@/pages/forgot-password";
 import ProjectTeamMember from "@/pages/project-details/project-team-member";
+import GiveMilestoneFeedback from "@/pages/project-details/give-milestone-feedback";
+import ActivityTracker from "@/pages/activity-tracker";
 
 // Define route configuration type
 interface RouteConfig {
@@ -65,6 +67,11 @@ const routesConfig: RouteConfig[] = [
     allowedPermissions: ["pages.dashboard"],
   },
   {
+    path: routes.activityTracker.path,
+    element: ActivityTracker,
+    allowedPermissions: ["pages.dashboard"],
+  },
+  {
     path: routes.projects.path,
     element: Projects,
     allowedPermissions: ["pages.projects"],
@@ -80,6 +87,12 @@ const routesConfig: RouteConfig[] = [
     path: routes.projectTeamMember.path,
     element: ProjectTeamMember,
     // allowedPermissions: ["pages.project_team_member"],
+    allowedContexts: [ApplicationContext.TENANT],
+  },
+  {
+    path: routes.projectMilestoneFeedback.path,
+    element: GiveMilestoneFeedback,
+    // allowedPermissions: ["pages.project_milestone_feedback"],
     allowedContexts: [ApplicationContext.TENANT],
   },
   {
@@ -164,7 +177,7 @@ const createRouter = (
         layout === LayoutType.BLANK ? BlankLayout : DefaultLayout;
 
       // Return route with role restrictions
-      if (allowedPermissions) {
+      if (allowedPermissions || allowedContexts) {
         return {
           path,
           element: createElement(LayoutComponent, {

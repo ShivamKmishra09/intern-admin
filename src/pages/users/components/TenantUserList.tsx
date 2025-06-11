@@ -12,7 +12,6 @@ interface TenantUserListProps {
   selectedRoles: string[];
   selectedAccountStatus: string;
   sortBy: string;
-  formatDate: (timestamp: number) => string;
 }
 
 const TenantUserList: React.FC<TenantUserListProps> = ({
@@ -20,7 +19,6 @@ const TenantUserList: React.FC<TenantUserListProps> = ({
   selectedRoles,
   selectedAccountStatus,
   sortBy,
-  formatDate,
 }) => {
   const [reset, setReset] = useState(false);
   const loadData = useRef(true);
@@ -78,7 +76,7 @@ const TenantUserList: React.FC<TenantUserListProps> = ({
     <PaginatedList
       reset={reset}
       renderItem={(user: TenantUser) => (
-        <TenantUserCard key={user.id} user={user} formatDate={formatDate} />
+        <TenantUserCard key={user.id} user={user} />
       )}
       loadMore={loadMoreUsers}
       pageSize={10}

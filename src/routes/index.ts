@@ -19,6 +19,10 @@ const routes = {
     path: "/dashboard",
     generate: () => "/dashboard",
   },
+  activityTracker: {
+    path: "/activity-tracker",
+    generate: () => "/activity-tracker",
+  },
   projects: {
     path: "/projects",
     generate: () => "/projects",
@@ -31,6 +35,11 @@ const routes = {
     path: "/projects/:projectId/team/:memberId",
     generate: (projectId: string, memberId: string) =>
       `/projects/${projectId}/team/${memberId}`,
+  },
+  projectMilestoneFeedback: {
+    path: "/projects/:projectId/milestones/:milestoneId/feedback",
+    generate: (projectId: string, milestoneId: string) =>
+      `/projects/${projectId}/milestones/${milestoneId}/feedback`,
   },
   app_users: {
     path: "/app/users",

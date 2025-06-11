@@ -31,6 +31,7 @@ export const routes = {
       getSasToken: `${serviceUrls.flexAdmin}/users/sas-token`,
       editUserProfile: `${serviceUrls.flexAdmin}/users/me`,
       uploadAvatar: `${serviceUrls.flexAdmin}/users/avatar/upload-url`,
+      getUserActivity: `${serviceUrls.flexAdmin}/users/activities`,
       invitations: `${serviceUrls.flexAdmin}/invitations`,
       revokeUser: `${serviceUrls.flexAdmin}/invitations`,
       resendInvitation: `${serviceUrls.flexAdmin}/invitations`,
@@ -80,6 +81,7 @@ export const routes = {
         `${serviceUrls.flexAdmin}/project/${projectId}/task-planner-stats/${userId}`,
       getProjectTeamMemberDetails: (projectId: string, userId: string) =>
         `${serviceUrls.flexAdmin}/project/${projectId}/team/${userId}`,
+      getFeedbackData: `${serviceUrls.flexAdmin}/project/feedback-data`,
     },
     todo: {
       createTodo: `${serviceUrls.flexAdmin}/todos/todo`,
@@ -90,7 +92,7 @@ export const routes = {
         `${serviceUrls.flexAdmin}/todos/${todoId}`,
     },
     roles: {
-      getRoles: `${serviceUrls.flexAdmin}/roles`,
+      getRoles: `${serviceUrls.flexAdmin}/roles/paginated`,
       createRole: `${serviceUrls.flexAdmin}/roles`,
     },
     permissions: {

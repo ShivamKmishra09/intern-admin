@@ -10,7 +10,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import MeetingAttandanceCard from "./MeetingAttandanceCard";
+import MeetingAttendanceCard from "./MeetingAttendanceCard";
 import {
   getProjectMeetingAttendanceService,
   getProjectMeetingAttendanceStatsService,
@@ -19,20 +19,20 @@ import PaginatedList from "@/components/common/lists/PaginatedList";
 import React from "react";
 import { useState, useEffect } from "react";
 import {
-  MeetingAttendance,
+  MeetingAttendanceType,
   ProjectMeetingAttendanceMeta,
 } from "@/constraints/types/project-details-types";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
 import EmptyMeeting from "./EmptyMeeting";
-import MeetingAttandanceLoader from "./MeetingAttandanceLoader";
+import MeetingAttendanceLoader from "./MeetingAttendanceLoader";
 
-interface MeetingAttandanceProps {
+interface MeetingAttendanceProps {
   projectId: string;
   userId: string;
 }
 
-const MeetingAttandance: React.FC<MeetingAttandanceProps> = ({
+const MeetingAttendance: React.FC<MeetingAttendanceProps> = ({
   projectId,
   userId,
 }) => {
@@ -100,7 +100,7 @@ const MeetingAttandance: React.FC<MeetingAttandanceProps> = ({
   const loader = (
     <div className="flex flex-col gap-4">
       {[...Array(3)].map((_, idx) => (
-        <MeetingAttandanceLoader key={idx} />
+        <MeetingAttendanceLoader key={idx} />
       ))}
     </div>
   );
@@ -148,8 +148,8 @@ const MeetingAttandance: React.FC<MeetingAttandanceProps> = ({
           </div>
         </div>
         <PaginatedList
-          renderItem={(meeting: MeetingAttendance) => (
-            <MeetingAttandanceCard meeting={meeting} />
+          renderItem={(meeting: MeetingAttendanceType) => (
+            <MeetingAttendanceCard meeting={meeting} />
           )}
           loadMore={loadMoreMeetings}
           pageSize={5}
@@ -162,4 +162,4 @@ const MeetingAttandance: React.FC<MeetingAttandanceProps> = ({
   );
 };
 
-export default MeetingAttandance;
+export default MeetingAttendance;
