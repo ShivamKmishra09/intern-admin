@@ -1,4 +1,4 @@
-export default function CompetencyTitleTag(props: CompetencyTitleTagProps) {
+export default function FeedbackQuestionTag(props: FeedbackQuestionTagProps) {
   const { competency } = props;
   return (
     <div className="flex mb-4">
@@ -16,7 +16,7 @@ export default function CompetencyTitleTag(props: CompetencyTitleTagProps) {
   );
 }
 
-type CompetencyTitleTagProps = {
+type FeedbackQuestionTagProps = {
   competency: {
     text: string;
     color: string;

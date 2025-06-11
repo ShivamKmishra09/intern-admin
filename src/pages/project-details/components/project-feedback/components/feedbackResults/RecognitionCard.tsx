@@ -2,7 +2,7 @@ import React from "react";
 import { ParsedFeedbackItem } from "@/constraints/types/project-details-types";
 import { getRecognitionLabel } from "@/static/content/feedback-content";
 import { StatusBadge } from "@trumio/trumio-design-system";
-import CompetencyTitleTag from "../CompetencyTitleTag";
+import FeedbackQuestionTag from "../FeedbackQuestionTag";
 import CompetencyTag from "@/components/common/badges/CompetencyBadge";
 
 interface RecognitionFeedbackCardProps {
@@ -17,7 +17,7 @@ const RecognitionFeedbackCard: React.FC<RecognitionFeedbackCardProps> = ({
   return (
     <div className="w-full bg-white rounded-lg shadow p-6 space-y-4">
       {/* Tag */}
-      {info?.tag?.text && <CompetencyTitleTag competency={info?.tag} />}
+      {info?.tag?.text && <FeedbackQuestionTag competency={info?.tag} />}
       <div className="flex flex-row gap-5 items-center mb-4">
         {/* Title */}
         <div className="font-medium text-gray-800">{info?.title}</div>

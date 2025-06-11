@@ -19,7 +19,7 @@ import RecognitionFeedbackCard from "./feedbackResults/RecognitionCard";
 import TeamLeadersSimpleGrid from "./feedbackResults/TeamLeaders";
 import AreasOfDevelopmentList from "./feedbackResults/AreasOfDevelopment";
 import { getFeedbackTypeColor } from "@/static/content/feedback-content";
-import CompetencyTitleTag from "./CompetencyTitleTag";
+import FeedbackQuestionTag from "./FeedbackQuestionTag";
 
 interface FeedbackCardProps {
   feedback: ProjectFeedback;
@@ -52,7 +52,7 @@ const FeedbackCard: React.FC<FeedbackCardProps> = ({ feedback }) => {
           <div className="w-full bg-white rounded-lg shadow p-6 space-y-4">
             {/* Tag */}
             {item.info?.tag?.text && (
-              <CompetencyTitleTag competency={item.info?.tag} />
+              <FeedbackQuestionTag competency={item.info?.tag} />
             )}
             <div className="font-medium text-gray-800 mb-2">
               {item.info?.title}

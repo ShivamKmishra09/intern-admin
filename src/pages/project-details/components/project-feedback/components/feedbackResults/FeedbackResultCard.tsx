@@ -1,6 +1,6 @@
 import React from "react";
 import { ParsedFeedbackItem } from "@/constraints/types/project-details-types";
-import CompetencyTitleTag from "../CompetencyTitleTag";
+import FeedbackQuestionTag from "../FeedbackQuestionTag";
 import classNames from "classnames";
 
 interface FeedbackResultCardProps {
@@ -13,7 +13,7 @@ const FeedbackResultCard: React.FC<FeedbackResultCardProps> = ({ result }) => {
   return (
     <div className="w-full bg-white rounded-lg shadow p-6 space-y-4">
       {/* Tag */}
-      {info?.tag?.text && <CompetencyTitleTag competency={info?.tag} />}
+      {info?.tag?.text && <FeedbackQuestionTag competency={info?.tag} />}
       {/* Question */}
       <div className="font-medium text-gray-800 mb-2">{info?.title}</div>
       {/* Rating Row */}
