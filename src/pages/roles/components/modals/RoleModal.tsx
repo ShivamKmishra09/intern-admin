@@ -110,6 +110,8 @@ export const RoleModal: React.FC<RoleModalProps> = ({
     }
   };
 
+  if (!isOpen) return <></>;
+
   const allPermissionsByCategory: Record<string, RolePermission[]> = {};
   availablePermissions.forEach((permission) => {
     const category = permission.permission.split(".")[0] || "general";
@@ -118,8 +120,6 @@ export const RoleModal: React.FC<RoleModalProps> = ({
     }
     allPermissionsByCategory[category].push(permission);
   });
-
-  if (!isOpen) return <></>;
 
   return (
     <TooltipProvider>
