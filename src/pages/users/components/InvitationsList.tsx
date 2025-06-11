@@ -2,13 +2,26 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import PaginatedList from "@/components/common/lists/PaginatedList";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { UserPlus, Mail, User, Clock, Calendar } from "react-feather";
+import {
+  UserPlus,
+  Mail,
+  User,
+  Clock,
+  Calendar,
+  XCircle,
+  RefreshCw,
+} from "react-feather";
 import { ToastType } from "@/constraints/enums/core-enums";
 import { showToastMessage } from "@/utils/core-utils";
 import { getAllInvitationsService } from "@/services/invitation-service";
 import { Invitation } from "@/constraints/types/invitation-types";
 import InvitationCardSkeleton from "./InvitationCardSkeleton";
 import RoleBadge from "@/components/common/badges/RoleBadge";
+import { Button } from "@/components/ui/button";
+import {
+  revokeInvitationService,
+  resendInvitationService,
+} from "@/services/auth-service";
 
 interface InvitationsListProps {
   formatDate: (timestamp: number) => string;
@@ -19,12 +32,69 @@ interface InvitationsListProps {
 interface InvitationCardProps {
   invitation: Invitation;
   formatDate: (timestamp: number) => string;
+  onInvitationRevoked: () => void;
 }
 
 const InvitationCard: React.FC<InvitationCardProps> = ({
   invitation,
   formatDate,
+  onInvitationRevoked,
 }) => {
+  const [isRevoking, setIsRevoking] = useState(false);
+  const [isResending, setIsResending] = useState(false);
+
+  const handleRevokeInvitation = async () => {
+    try {
+      setIsRevoking(true);
+      const revokeResponse = await revokeInvitationService(invitation.id);
+
+      if (revokeResponse?.data?.status !== "SUCCESS") {
+        throw new Error(
+          revokeResponse?.data?.errorData?.message ||
+            "Failed to revoke invitation"
+        );
+      }
+
+      showToastMessage(ToastType.SUCCESS, "Invitation revoked successfully");
+      onInvitationRevoked();
+    } catch (error) {
+      showToastMessage(
+        ToastType.ERROR,
+        error instanceof Error
+          ? error.message
+          : "An unexpected error occurred while revoking invitation"
+      );
+    } finally {
+      setIsRevoking(false);
+    }
+  };
+
+  const handleResendInvitation = async () => {
+    try {
+      setIsResending(true);
+      const resendResponse = await resendInvitationService(invitation.id);
+
+      if (resendResponse?.data?.status !== "SUCCESS") {
+        throw new Error(
+          resendResponse?.data?.errorData?.message ||
+            "Failed to resend invitation"
+        );
+      }
+
+      showToastMessage(ToastType.SUCCESS, "Invitation resent successfully");
+      onInvitationRevoked();
+    } catch (error) {
+      showToastMessage(
+        ToastType.ERROR,
+        error instanceof Error
+          ? error.message
+          : "An unexpected error occurred while resending invitation"
+      );
+    } finally {
+      setIsResending(false);
+    }
+  };
+
   return (
     <Card className="h-full bg-white overflow-hidden shadow-sm hover:shadow-md transition-all duration-200">
       <CardHeader className="p-4 pb-2 border-b border-gray-100">
@@ -42,7 +112,34 @@ const InvitationCard: React.FC<InvitationCardProps> = ({
               </p>
             </div>
           </div>
-          <Badge className="bg-blue-500 text-white">Pending</Badge>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-8 w-8 p-0"
+              onClick={handleResendInvitation}
+              disabled={isResending}
+              title="Resend invitation"
+            >
+              <RefreshCw
+                size={16}
+                className={isResending ? "animate-spin" : ""}
+              />
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-8 w-8 p-0"
+              onClick={handleRevokeInvitation}
+              disabled={isRevoking}
+              title="Revoke invitation"
+            >
+              <XCircle size={16} className={isRevoking ? "animate-spin" : ""} />
+            </Button>
+            <Badge className="bg-blue-500 text-white">
+              {invitation.userStatus}
+            </Badge>
+          </div>
         </div>
       </CardHeader>
 
@@ -84,6 +181,28 @@ const InvitationCard: React.FC<InvitationCardProps> = ({
           </div>
         </div>
 
+        {/* Token Expiry */}
+        <div className="mt-3 pt-3 border-t border-gray-100">
+          <div className="flex items-start gap-2">
+            <Clock size={16} className="text-gray-400 mt-0.5" />
+            <div>
+              <p className="text-xs text-muted-foreground">Token Expiry</p>
+              <div className="flex items-center gap-2">
+                <p className="text-sm">{formatDate(invitation.tokenExpiry)}</p>
+                <Badge
+                  className={
+                    invitation.tokenExpiry > Date.now()
+                      ? "bg-green-500"
+                      : "bg-red-500"
+                  }
+                >
+                  {invitation.tokenExpiry > Date.now() ? "Active" : "Expired"}
+                </Badge>
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* Roles */}
         {invitation.invitee.appRoles &&
           invitation.invitee.appRoles.length > 0 && (
@@ -112,6 +231,10 @@ const InvitationsList: React.FC<InvitationsListProps> = ({
 }) => {
   const [reset, setReset] = useState(false);
   const initialLoad = useRef(true);
+
+  const handleInvitationRevoked = useCallback(() => {
+    setReset((prev) => !prev);
+  }, []);
 
   useEffect(() => {
     if (initialLoad.current) {
@@ -169,6 +292,7 @@ const InvitationsList: React.FC<InvitationsListProps> = ({
           key={invitation.id}
           invitation={invitation}
           formatDate={formatDate}
+          onInvitationRevoked={handleInvitationRevoked}
         />
       )}
       loadMore={loadMoreInvitations}

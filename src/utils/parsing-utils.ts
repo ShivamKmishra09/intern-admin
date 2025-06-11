@@ -44,7 +44,10 @@ import {
   ProjectTask,
   ProjectTeamMemberDetails,
 } from "@/constraints/types/project-details-types";
-import { Invitation } from "@/constraints/types/invitation-types";
+import {
+  Invitation,
+  RawInvitation,
+} from "@/constraints/types/invitation-types";
 // Removed unused import of 'last' from lodash
 
 /**
@@ -1092,14 +1095,14 @@ export const parsePermissionsList = (permissions: any[]) => {
   return permissions.map(parsePermission);
 };
 
-export const parseInvitation = (invitation: any): Invitation => {
+export const parseInvitation = (invitation: RawInvitation): Invitation => {
   return {
-    id: invitation._id,
+    id: invitation.id,
     createdAt: invitation.created_at,
     updatedAt: invitation.updated_at,
     invitee: {
       email: invitation.invitee.email,
-      appRoles: invitation.invitee.app_roles.map((role: any) => ({
+      appRoles: invitation.invitee.app_roles?.map((role: any) => ({
         id: role._id,
         name: role.name,
         displayName: role.display_name,
@@ -1107,9 +1110,11 @@ export const parseInvitation = (invitation: any): Invitation => {
     },
     invitationType: invitation.invitation_type,
     invitedBy: {
-      id: invitation.invited_by._id,
+      id: invitation.invited_by.id,
       email: invitation.invited_by.email,
     },
+    tokenExpiry: invitation.token_expiry,
+    userStatus: invitation.user_status,
   };
 };
 

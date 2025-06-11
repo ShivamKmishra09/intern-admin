@@ -32,6 +32,8 @@ export const routes = {
       editUserProfile: `${serviceUrls.flexAdmin}/users/me`,
       uploadAvatar: `${serviceUrls.flexAdmin}/users/avatar/upload-url`,
       invitations: `${serviceUrls.flexAdmin}/invitations`,
+      revokeUser: `${serviceUrls.flexAdmin}/invitations`,
+      resendInvitation: `${serviceUrls.flexAdmin}/invitations`,
     },
     passwordReset: {
       request: `${serviceUrls.flexAdmin}/forgot-password`,

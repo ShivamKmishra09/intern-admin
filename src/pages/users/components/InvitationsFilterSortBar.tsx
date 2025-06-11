@@ -9,8 +9,9 @@ import {
 } from "@/constraints/enums/core-enums";
 
 const INVITATION_SORT_OPTIONS = [
-  { field: "last_active", label: "Last Active" },
-  { field: "email", label: "Email" },
+  { field: SortFields.DEFAULT, label: "Default Sort" },
+  { field: SortFields.LAST_ACTIVE, label: "Last Active" },
+  { field: SortFields.EMAIL, label: "Email" },
 ];
 
 interface InvitationsFilterSortBarProps {
@@ -32,7 +33,7 @@ const InvitationsFilterSortBar: React.FC<InvitationsFilterSortBarProps> = ({
   });
 
   const handleSort = (field: SortField) => {
-    setSortBy(field === SortFields.DEFAULT ? "" : field);
+    setSortBy(field === SortFields.DEFAULT ? "created_at" : field);
   };
 
   return (

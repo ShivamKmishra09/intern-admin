@@ -38,6 +38,36 @@ const InvitationCardSkeleton: React.FC = () => (
       </div>
 
       <div className="mt-3 pt-3 border-t border-gray-100">
+        <div className="grid grid-cols-2 gap-4">
+          <div className="flex items-start gap-2">
+            <Skeleton.Box className="h-4 w-4 rounded mt-0.5" />
+            <div>
+              <Skeleton.Box className="h-3 w-12 mb-1 rounded" />
+              <Skeleton.Box className="h-4 w-32 rounded" />
+            </div>
+          </div>
+          <div className="flex items-start gap-2">
+            <Skeleton.Box className="h-4 w-4 rounded mt-0.5" />
+            <div>
+              <Skeleton.Box className="h-3 w-16 mb-1 rounded" />
+              <Skeleton.Box className="h-4 w-32 rounded" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Token Expiry Skeleton */}
+      <div className="mt-3 pt-3 border-t border-gray-100">
+        <div className="flex items-start gap-2">
+          <Skeleton.Box className="h-4 w-4 rounded mt-0.5" />
+          <div>
+            <Skeleton.Box className="h-3 w-16 mb-1 rounded" />
+            <Skeleton.Box className="h-4 w-32 rounded" />
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-3 pt-3 border-t border-gray-100">
         <Skeleton.Box className="h-3 w-8 mb-2 rounded" />
         <div className="flex flex-wrap gap-1">
           <Skeleton.Box className="h-6 w-32 rounded-full" />
