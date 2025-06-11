@@ -70,7 +70,7 @@ export const PermissionsModal: React.FC<PermissionsModalProps> = ({
     });
   }
 
-  if (!isOpen || !role) return null;
+  if (!isOpen || !role) return <></>;
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">

@@ -19,7 +19,7 @@ export const RoleCard: React.FC<RoleCardProps> = ({
             <div className="flex items-center gap-2">
               <h3 className="font-medium text-lg">{role.displayName}</h3>
               <Badge className="bg-blue-100 text-blue-700 hover:bg-blue-100">
-                {role.usersCount} users
+                {role.usersCount} {role.usersCount === 1 ? `user` : `users`}
               </Badge>
             </div>
             <p className="text-sm text-gray-500 mt-1">{role.description}</p>
@@ -29,7 +29,7 @@ export const RoleCard: React.FC<RoleCardProps> = ({
       <CardContent className="p-4 pt-2">
         <div className="flex items-center justify-between mt-2">
           <div className="text-sm text-gray-500">
-            {role.permissionsCount} permissions
+            {role.permissionsCount} {role.permissionsCount === 1 ? "permission" : "permissions"}
           </div>
           <div className="flex gap-2">
             <Button

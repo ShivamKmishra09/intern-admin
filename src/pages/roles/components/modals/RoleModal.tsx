@@ -119,7 +119,7 @@ export const RoleModal: React.FC<RoleModalProps> = ({
     allPermissionsByCategory[category].push(permission);
   });
 
-  if (!isOpen) return null;
+  if (!isOpen) return <></>;
 
   return (
     <TooltipProvider>

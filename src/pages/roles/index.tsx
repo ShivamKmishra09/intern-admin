@@ -45,7 +45,7 @@ const RolesManagement: React.FC = () => {
   const [isEditPermissionsModalOpen, setIsEditPermissionsModalOpen] =
     useState(false);
 
-  const [selectedRole, setSelectedRole] = useState<Role | null>(null);
+  const [selectedRole, setSelectedRole] = useState<Role | undefined>(undefined);
 
   const initialLoad = useRef(true);
 
@@ -98,7 +98,7 @@ const RolesManagement: React.FC = () => {
   );
 
   const handleAddRole = () => {
-    setSelectedRole(null);
+    setSelectedRole(undefined);
     setIsAddModalOpen(true);
   };
 
@@ -130,7 +130,7 @@ const RolesManagement: React.FC = () => {
   };
 
   const renderRoleCard = (role: Role) => {
-    if (!filterRole(role)) return null;
+    if (!filterRole(role)) return <></>;
 
     return (
       <RoleCard
@@ -201,7 +201,7 @@ const RolesManagement: React.FC = () => {
           if (isAddModalOpen) setIsAddModalOpen(open);
           if (isEditModalOpen) setIsEditModalOpen(open);
         }}
-        role={isEditModalOpen ? selectedRole : null}
+        role={selectedRole}
         onSave={isEditModalOpen ? handleSaveRole : handleAddNewRole}
         availablePermissions={availablePermissions}
         isLoadingPermissions={isLoadingPermissions}

@@ -42,7 +42,7 @@ export interface UpdateRolePayload {
 export interface RoleModalProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  role: Role | null;
+  role?: Role;
   onSave: (role: Role) => void;
   availablePermissions: RolePermission[];
   isLoadingPermissions: boolean;
@@ -51,14 +51,14 @@ export interface RoleModalProps {
 export interface DeleteRoleModalProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  role: Role | null;
+  role?: Role;
   onConfirm: (roleId: string) => void;
 }
 
 export interface PermissionsModalProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  role: Role | null;
+  role?: Role;
   onSave?: (role: Role) => void;
   readOnly?: boolean;
 }
