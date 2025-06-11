@@ -1,4 +1,7 @@
 import axios from "axios";
+import { parsePermissionsList } from "@/utils/parsing-utils";
+import { routes } from "@/utils/api";
+import { handleError } from "@/utils/error-utils";
 
 /**
  * Uploads a file to a specified URL.
@@ -29,4 +32,22 @@ export const uploadFileToUrl = async (
     withCredentials: true,
   });
   return uploadResponse;
+};
+
+/**
+ * Fetches all permissions from the backend.
+ * @returns A Promise that resolves to the permissions list.
+ */
+export const getPermissionsService = async () => {
+  const config = { withCredentials: true };
+  try {
+    const response = await axios.get(
+      routes.flexAdmin.permissions.getPermissions,
+      config
+    );
+    return parsePermissionsList(response.data.data);
+  } catch (error) {
+    handleError(error as Error, "Failed to fetch permissions");
+    return [];
+  }
 };

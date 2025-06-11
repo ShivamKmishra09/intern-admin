@@ -87,6 +87,13 @@ export const routes = {
       deleteTodo: (todoId: string) =>
         `${serviceUrls.flexAdmin}/todos/${todoId}`,
     },
+    roles: {
+      getRoles: `${serviceUrls.flexAdmin}/roles`,
+      createRole: `${serviceUrls.flexAdmin}/roles`,
+    },
+    permissions: {
+      getPermissions: `${serviceUrls.flexAdmin}/permissions`,
+    },
   },
   tpm: {
     workflows: {

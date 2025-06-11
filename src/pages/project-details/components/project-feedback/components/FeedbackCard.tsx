@@ -60,7 +60,7 @@ const FeedbackCard: React.FC<FeedbackCardProps> = ({ feedback }) => {
             <div className="font-medium text-gray-800 mb-2">
               {item.info?.title}
             </div>
-            <div className="p-2 border border-gray-200 rounded text-gray-700 w-full max-w-xl">
+            <div className="p-2 border border-gray-200 rounded text-gray-700 w-full max-w-3xl">
               {item.value}
             </div>
           </div>
