@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Card,
@@ -10,11 +10,16 @@ import {
 import { ArrowLeft } from "react-feather";
 import TextButton from "@/components/common/buttons/TextButton";
 import InvitationsList from "./InvitationsList";
+import InvitationsFilterSortBar from "./InvitationsFilterSortBar";
+import { useDebounce } from "@/hooks/useDebounce";
 import { formatEpochToHumanReadable } from "@/utils/date-utils";
 import routes from "@/routes";
 
 const Invitations: React.FC = () => {
   const navigate = useNavigate();
+  const [searchTerm, setSearchTerm] = useState("");
+  const [sortBy, setSortBy] = useState("");
+  const debouncedSearchTerm = useDebounce(searchTerm, 500);
 
   const formatDate = (timestamp: number): string => {
     return formatEpochToHumanReadable(timestamp);
@@ -47,7 +52,19 @@ const Invitations: React.FC = () => {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <InvitationsList formatDate={formatDate} />
+              <div className="mb-4">
+                <InvitationsFilterSortBar
+                  searchTerm={searchTerm}
+                  setSearchTerm={setSearchTerm}
+                  sortBy={sortBy}
+                  setSortBy={setSortBy}
+                />
+              </div>
+              <InvitationsList
+                searchTerm={debouncedSearchTerm}
+                sortBy={sortBy}
+                formatDate={formatDate}
+              />
             </CardContent>
           </Card>
         </main>

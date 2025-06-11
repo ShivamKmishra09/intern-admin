@@ -1,13 +1,15 @@
+import { routes } from "@/utils/api";
+import axios from "axios";
+import { handleError } from "@/utils/error-utils";
 import { ParsedPaginatedData } from "@/constraints/types/core-types";
 import { Invitation } from "@/constraints/types/invitation-types";
-import { routes } from "@/utils/api";
 import { parseInvitations } from "@/utils/parsing-utils";
-import { handleError } from "@/utils/error-utils";
-import axios from "axios";
 
-export const getInvitationsService = async (
+export const getAllInvitationsService = async (
   page: number,
-  pageSize: number
+  pageSize: number,
+  searchTerm?: string,
+  sortBy?: string
 ): Promise<ParsedPaginatedData<Invitation>> => {
   const config = { withCredentials: true };
   try {
@@ -16,6 +18,8 @@ export const getInvitationsService = async (
       params: {
         page,
         page_size: pageSize,
+        ...(searchTerm && { search: searchTerm }),
+        ...(sortBy && { sort_by: sortBy }),
       },
     });
 

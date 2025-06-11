@@ -1,21 +1,29 @@
-import React, { useEffect, useState, useCallback, useRef } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import PaginatedList from "@/components/common/lists/PaginatedList";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { UserPlus, Mail, User } from "react-feather";
+import { UserPlus, Mail, User, Clock, Calendar } from "react-feather";
 import { ToastType } from "@/constraints/enums/core-enums";
 import { showToastMessage } from "@/utils/core-utils";
-import { getInvitationsService } from "@/services/invitation-service";
+import { getAllInvitationsService } from "@/services/invitation-service";
 import { Invitation } from "@/constraints/types/invitation-types";
 import InvitationCardSkeleton from "./InvitationCardSkeleton";
 import RoleBadge from "@/components/common/badges/RoleBadge";
 
 interface InvitationsListProps {
   formatDate: (timestamp: number) => string;
+  searchTerm: string;
+  sortBy: string;
 }
 
-const InvitationCard: React.FC<{ invitation: Invitation }> = ({
+interface InvitationCardProps {
+  invitation: Invitation;
+  formatDate: (timestamp: number) => string;
+}
+
+const InvitationCard: React.FC<InvitationCardProps> = ({
   invitation,
+  formatDate,
 }) => {
   return (
     <Card className="h-full bg-white overflow-hidden shadow-sm hover:shadow-md transition-all duration-200">
@@ -56,6 +64,26 @@ const InvitationCard: React.FC<{ invitation: Invitation }> = ({
           </div>
         </div>
 
+        {/* Timestamps */}
+        <div className="mt-3 pt-3 border-t border-gray-100">
+          <div className="grid grid-cols-2 gap-4">
+            <div className="flex items-start gap-2">
+              <Calendar size={16} className="text-gray-400 mt-0.5" />
+              <div>
+                <p className="text-xs text-muted-foreground">Created</p>
+                <p className="text-sm">{formatDate(invitation.createdAt)}</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-2">
+              <Clock size={16} className="text-gray-400 mt-0.5" />
+              <div>
+                <p className="text-xs text-muted-foreground">Last Updated</p>
+                <p className="text-sm">{formatDate(invitation.updatedAt)}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* Roles */}
         {invitation.invitee.appRoles &&
           invitation.invitee.appRoles.length > 0 && (
@@ -77,22 +105,33 @@ const InvitationCard: React.FC<{ invitation: Invitation }> = ({
   );
 };
 
-const InvitationsList: React.FC<InvitationsListProps> = () => {
+const InvitationsList: React.FC<InvitationsListProps> = ({
+  formatDate,
+  searchTerm,
+  sortBy,
+}) => {
   const [reset, setReset] = useState(false);
-  const loadData = useRef(true);
+  const initialLoad = useRef(true);
 
   useEffect(() => {
-    if (loadData.current) {
-      loadData.current = false;
+    if (initialLoad.current) {
+      initialLoad.current = false;
       return;
     }
     setReset((prev) => !prev);
-  }, []);
+  }, [searchTerm, sortBy]);
 
   const loadMoreInvitations = useCallback(
     async (page: number, pageSize: number) => {
       try {
-        return await getInvitationsService(page, pageSize);
+        const result = await getAllInvitationsService(
+          page,
+          pageSize,
+          searchTerm || undefined,
+          sortBy || undefined
+        );
+
+        return result;
       } catch (error) {
         showToastMessage(
           ToastType.ERROR,
@@ -111,28 +150,31 @@ const InvitationsList: React.FC<InvitationsListProps> = () => {
         };
       }
     },
-    []
+    [searchTerm, sortBy]
   );
 
   const loader = (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-      {[...Array(3)].map((_, idx) => (
+    <div className="space-y-4">
+      {[...Array(2)].map((_, idx) => (
         <InvitationCardSkeleton key={idx} />
       ))}
     </div>
   );
 
   return (
-    <PaginatedList
+    <PaginatedList<Invitation>
       reset={reset}
       renderItem={(invitation: Invitation) => (
-        <InvitationCard key={invitation.id} invitation={invitation} />
+        <InvitationCard
+          key={invitation.id}
+          invitation={invitation}
+          formatDate={formatDate}
+        />
       )}
       loadMore={loadMoreInvitations}
       pageSize={10}
-      className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+      className="space-y-4"
       loader={loader}
-      loaderClassName="col-span-full w-full flex items-center justify-center py-8"
     />
   );
 };

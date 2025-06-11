@@ -1,12 +1,14 @@
 export interface Invitation {
   id: string;
+  createdAt: number;
+  updatedAt: number;
   invitee: {
     email: string;
-    appRoles: Array<{
+    appRoles?: {
       id: string;
       name: string;
       displayName: string;
-    }>;
+    }[];
   };
   invitationType: string;
   invitedBy: {

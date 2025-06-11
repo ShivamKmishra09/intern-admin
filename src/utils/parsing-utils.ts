@@ -1095,6 +1095,8 @@ export const parsePermissionsList = (permissions: any[]) => {
 export const parseInvitation = (invitation: any): Invitation => {
   return {
     id: invitation._id,
+    createdAt: invitation.created_at,
+    updatedAt: invitation.updated_at,
     invitee: {
       email: invitation.invitee.email,
       appRoles: invitation.invitee.app_roles.map((role: any) => ({
