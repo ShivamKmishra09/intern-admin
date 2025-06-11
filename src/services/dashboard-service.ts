@@ -25,6 +25,12 @@ export const getDashboardStatsService = async () => {
     );
   }
 };
+/**
+ * Fetches users activities from the API.
+ * @param metaData - The metadata for the user activity.
+ * @returns {Promise<ParsedPaginatedData<UserActivity>>} A promise that resolves to a parsed paginated data object containing user activity.
+ * @throws {Error} If the API request fails or an unexpected error occurs.
+ */
 
 export const getUserActivityService = async (
   metaData: UserActivityMeta
@@ -53,7 +59,7 @@ export const getUserActivityService = async (
   } catch (error) {
     handleError(
       error as Error,
-      "An unexpected error occurred while fetching user activity"
+      "An unexpected error occurred while fetching users activities"
     );
     return {
       data: [],
