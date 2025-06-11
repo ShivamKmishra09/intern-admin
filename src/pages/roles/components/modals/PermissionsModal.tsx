@@ -40,37 +40,37 @@ export const PermissionsModal: React.FC<PermissionsModalProps> = ({
   };
 
   const handleSave = async () => {
-    if (role && onSave) {
-      try {
-        const updatedRole = await updateRoleService(role.id, {
-          name: role.name,
-          displayName: role.displayName,
-          description: role.description,
-          permissions: selectedPermissions,
-        });
-        populateRoles({ force: true });
-        onSave(updatedRole);
-      } catch (error) {
-        showToastMessage(ToastType.ERROR, "Failed to update role");
-      }
+    if (!role || !onSave) {
+      onOpenChange(false);
+      return;
     }
-    onOpenChange(false);
+
+    try {
+      const updatedRole = await updateRoleService(role.id, {
+        name: role.name,
+        displayName: role.displayName,
+        description: role.description,
+        permissions: selectedPermissions,
+      });
+      populateRoles({ force: true });
+      onSave(updatedRole);
+      onOpenChange(false);
+    } catch (error) {
+      showToastMessage(ToastType.ERROR, "Failed to update role");
+    }
   };
 
   const permissionsByCategory: Record<string, RolePermission[]> = {};
-
-  if (role) {
-    const permissionsToShow = role.permissions;
-    permissionsToShow.forEach((permission) => {
-      const category = permission.permission.split(".")[0] || "general";
-      if (!permissionsByCategory[category]) {
-        permissionsByCategory[category] = [];
-      }
-      permissionsByCategory[category].push(permission);
-    });
-  }
-
   if (!isOpen || !role) return <></>;
+
+  const permissionsToShow = role.permissions;
+  permissionsToShow.forEach((permission) => {
+    const category = permission.permission.split(".")[0] || "general";
+    if (!permissionsByCategory[category]) {
+      permissionsByCategory[category] = [];
+    }
+    permissionsByCategory[category].push(permission);
+  });
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">

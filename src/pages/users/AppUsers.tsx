@@ -173,13 +173,13 @@ const AppUsersPage: React.FC = () => {
       if (isSuccess) {
         setRefresh(!refresh);
       }
+      return response;
     } catch (error) {
       showToastMessage(
         ToastType.ERROR,
         "An error occurred while inviting user"
       );
-    } finally {
-      setIsAddModalOpen(false);
+      throw error;
     }
   };
 

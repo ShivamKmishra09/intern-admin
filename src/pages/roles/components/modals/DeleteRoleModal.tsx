@@ -4,6 +4,7 @@ import { DeleteRoleModalProps } from "@/constraints/types/role-types";
 import { deleteRoleService } from "@/services/roles-service";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
+import { useRoleStore } from "@/stores/roles-store";
 
 export const DeleteRoleModal: React.FC<DeleteRoleModalProps> = ({
   isOpen,
@@ -12,19 +13,21 @@ export const DeleteRoleModal: React.FC<DeleteRoleModalProps> = ({
   onConfirm,
 }) => {
   const [isLoading, setIsLoading] = useState(false);
+  const { populateRoles } = useRoleStore();
 
   const handleConfirm = async () => {
-    if (role) {
-      setIsLoading(true);
-      try {
-        await deleteRoleService(role.id);
-        onConfirm(role.id);
-        onOpenChange(false);
-      } catch (error) {
-        showToastMessage(ToastType.ERROR, "Failed to delete role");
-      } finally {
-        setIsLoading(false);
-      }
+    if (!role) return;
+
+    setIsLoading(true);
+    try {
+      await deleteRoleService(role.id);
+      populateRoles({ force: true });
+      onConfirm(role.id);
+      onOpenChange(false);
+    } catch (error) {
+      showToastMessage(ToastType.ERROR, "Failed to delete role");
+    } finally {
+      setIsLoading(false);
     }
   };
 

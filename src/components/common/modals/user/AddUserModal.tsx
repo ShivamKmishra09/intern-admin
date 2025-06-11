@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -18,6 +18,8 @@ import { useForm, Controller } from "react-hook-form";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { SubmitHandler } from "react-hook-form";
+import { showToastMessage } from "@/utils/core-utils";
+import { ToastType } from "@/constraints/enums/core-enums";
 
 interface AddUserModalProps {
   isOpen: boolean;
@@ -47,6 +49,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
   onOpenChange,
   onAdd,
 }) => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const availableRoles = useRoleStore((state) => state.roles);
   const isRolesLoading = useRoleStore((state) => state.isRolesLoading);
   const populateRoles = useRoleStore((state) => state.populateRoles);
@@ -99,10 +102,17 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
     }
   };
 
-  const onSubmitForm: SubmitHandler<AddUserFormData> = (data) => {
-    onAdd(data.email, data.roles);
-    reset();
-    onOpenChange(false);
+  const onSubmitForm: SubmitHandler<AddUserFormData> = async (data) => {
+    setIsSubmitting(true);
+    try {
+      await onAdd(data.email, data.roles);
+      reset();
+      onOpenChange(false);
+    } catch {
+      showToastMessage(ToastType.ERROR, "Failed to Add User");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -164,8 +174,12 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
             </div>
           </div>
           <DialogFooter className="mt-6">
-            <SecondaryButton onClick={handleClose}>Cancel</SecondaryButton>
-            <PrimaryButton>Add User</PrimaryButton>
+            <SecondaryButton onClick={handleClose} disabled={isSubmitting}>
+              Cancel
+            </SecondaryButton>
+            <PrimaryButton disabled={isSubmitting}>
+              {isSubmitting ? "Adding..." : "Add User"}
+            </PrimaryButton>
           </DialogFooter>
         </form>
       </DialogContent>
