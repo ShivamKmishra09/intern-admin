@@ -122,7 +122,7 @@ const Signup = () => {
     setIsSubmitting(true);
 
     try {
-      await logout();
+      await logout(undefined, undefined, { showToast: false });
       if (!invitationToken || !invitationId) {
         showToastMessage(ToastType.ERROR, "Invalid invitation.");
         setIsSubmitting(false);
