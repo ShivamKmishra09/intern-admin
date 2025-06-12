@@ -13,6 +13,7 @@ export interface Invitation {
   invitationType: string;
   invitedBy: {
     id: string;
+    name: string;
     email: string;
   };
   tokenExpiry: number;
@@ -34,6 +35,7 @@ export interface RawInvitation {
   invitation_type: string;
   invited_by: {
     id: string;
+    name: string;
     email: string;
   };
   token_expiry: number;

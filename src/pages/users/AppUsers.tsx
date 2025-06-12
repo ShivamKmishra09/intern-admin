@@ -20,13 +20,13 @@ import PrimaryButton from "@/components/common/buttons/PrimaryButton";
 import SecondaryButton from "@/components/common/buttons/SecondaryButton";
 import { useNavigate } from "react-router-dom";
 import routes from "@/routes";
-import { inviteUserService } from "@/services/auth-service";
 import { showToastMessage } from "@/utils/core-utils";
 import { deleteUserService } from "@/services/user-service";
 import RestoreUserModal from "@/components/common/modals/user/RestoreUserModal";
 import { User } from "@/constraints/types/user-types";
 import FilterSortBar from "./components/FilterSortBar";
 import { useDebounce } from "@/hooks/useDebounce";
+import { handleUserInvitation } from "@/utils/user-utils";
 
 // Context Banner Component
 interface ContextBannerProps {
@@ -156,27 +156,10 @@ const AppUsersPage: React.FC = () => {
   };
 
   const handleAddUser = async (email: string, roles: string[]) => {
-    try {
-      const response = await inviteUserService(email, roles);
-      const isSuccess = response?.status === 200;
-      const message = isSuccess
-        ? response.data.message
-        : response?.data.message || "Failed to invite user";
-      const toastType = isSuccess ? ToastType.SUCCESS : ToastType.ERROR;
-
-      showToastMessage(toastType, message);
-      if (isSuccess) {
-        setRefresh(!refresh);
-      }
-      return response;
-    } catch (error) {
-      showToastMessage(
-        ToastType.ERROR,
-        "An error occurred while inviting user"
-      );
-    } finally {
-      setIsAddModalOpen(false);
-    }
+    await handleUserInvitation(email, roles, () => {
+      setRefresh(!refresh);
+    });
+    setIsAddModalOpen(false);
   };
 
   const handleRestoreUser = async () => {
@@ -215,15 +198,10 @@ const AppUsersPage: React.FC = () => {
                     </SecondaryButton>
                   </PermissionWrapper>
                   <PermissionWrapper allowedPermissions={["users.create"]}>
-                    <SecondaryButton
+                    <PrimaryButton
                       onClick={() => navigate(routes.invitations.path)}
                     >
                       <span className="hidden sm:inline">View Invitations</span>
-                    </SecondaryButton>
-                  </PermissionWrapper>
-                  <PermissionWrapper allowedPermissions={["users.create"]}>
-                    <PrimaryButton onClick={() => setIsAddModalOpen(true)}>
-                      <span className="hidden sm:inline">Add User</span>
                     </PrimaryButton>
                   </PermissionWrapper>
                 </div>

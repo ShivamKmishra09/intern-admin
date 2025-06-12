@@ -14,15 +14,27 @@ import InvitationsFilterSortBar from "./InvitationsFilterSortBar";
 import { useDebounce } from "@/hooks/useDebounce";
 import { formatEpochToHumanReadable } from "@/utils/date-utils";
 import routes from "@/routes";
+import PrimaryButton from "@/components/common/buttons/PrimaryButton";
+import PermissionWrapper from "@/components/common/wrappers/PermissionWrapper";
+import AddUserModal from "@/components/common/modals/user/AddUserModal";
+import { handleUserInvitation } from "@/utils/user-utils";
 
 const Invitations: React.FC = () => {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm, 500);
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
   const formatDate = (timestamp: number): string => {
     return formatEpochToHumanReadable(timestamp);
+  };
+
+  const handleAddUser = async (email: string, roles: string[]) => {
+    await handleUserInvitation(email, roles, () => {
+      window.location.reload();
+    });
+    setIsAddModalOpen(false);
   };
 
   return (
@@ -45,11 +57,16 @@ const Invitations: React.FC = () => {
                   <CardTitle className="flex items-center gap-2">
                     Invitations
                   </CardTitle>
+                  <CardDescription>
+                    View all pending user invitations
+                  </CardDescription>
                 </div>
+                <PermissionWrapper allowedPermissions={["users.create"]}>
+                  <PrimaryButton onClick={() => setIsAddModalOpen(true)}>
+                    <span className="hidden sm:inline">Add User</span>
+                  </PrimaryButton>
+                </PermissionWrapper>
               </div>
-              <CardDescription>
-                View all pending user invitations
-              </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="mb-4">
@@ -69,6 +86,13 @@ const Invitations: React.FC = () => {
           </Card>
         </main>
       </div>
+
+      {/* Add User Modal */}
+      <AddUserModal
+        isOpen={isAddModalOpen}
+        onOpenChange={setIsAddModalOpen}
+        onAdd={handleAddUser}
+      />
     </div>
   );
 };

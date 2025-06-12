@@ -1125,6 +1125,7 @@ export const parseInvitation = (invitation: RawInvitation): Invitation => {
     invitationType: invitation.invitation_type,
     invitedBy: {
       id: invitation.invited_by.id,
+      name: invitation.invited_by.name,
       email: invitation.invited_by.email,
     },
     tokenExpiry: invitation.token_expiry,

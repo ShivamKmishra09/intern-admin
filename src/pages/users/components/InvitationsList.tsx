@@ -5,7 +5,6 @@ import { Badge } from "@/components/ui/badge";
 import {
   UserPlus,
   Mail,
-  User,
   Clock,
   Calendar,
   XCircle,
@@ -17,11 +16,11 @@ import { getAllInvitationsService } from "@/services/invitation-service";
 import { Invitation } from "@/constraints/types/invitation-types";
 import InvitationCardSkeleton from "./InvitationCardSkeleton";
 import RoleBadge from "@/components/common/badges/RoleBadge";
-import { Button } from "@/components/ui/button";
 import {
   revokeInvitationService,
   resendInvitationService,
 } from "@/services/invitation-service";
+import SecondaryButton from "@/components/common/buttons/SecondaryButton";
 
 interface InvitationsListProps {
   formatDate: (timestamp: number) => string;
@@ -97,94 +96,61 @@ const InvitationCard: React.FC<InvitationCardProps> = ({
 
   return (
     <Card className="h-full bg-white overflow-hidden shadow-sm hover:shadow-md transition-all duration-200 border-0">
-      <CardHeader className="p-3 pb-2 border-b border-gray-100">
+      <CardHeader className="px-3 border-b border-gray-100">
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-2">
             <div className="bg-primary/10 rounded-full p-2">
               <UserPlus size={16} className="text-primary" />
             </div>
             <div>
-              <h3 className="font-medium text-sm truncate max-w-[180px]">
-                {invitation.invitee.email}
-              </h3>
+              <div className="flex items-center gap-2">
+                <h3 className="font-medium text-sm truncate max-w-[180px]">
+                  {invitation.invitee.email}
+                </h3>
+                <Badge className="bg-blue-500 text-white text-xs">
+                  {invitation.userStatus}
+                </Badge>
+              </div>
               <p className="text-xs text-muted-foreground">
                 {invitation.invitationType}
               </p>
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-7 px-2 text-xs flex items-center gap-1 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200"
+            <SecondaryButton
+              className="h-7 px-2 text-xs flex items-center gap-1"
               onClick={handleResendInvitation}
               disabled={isResending}
-              title="Resend invitation"
+              aria-label="Resend invitation"
             >
               <RefreshCw
                 size={14}
                 className={isResending ? "animate-spin" : ""}
               />
               <span>Resend</span>
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-7 px-2 text-xs flex items-center gap-1 hover:bg-red-50 hover:text-red-600 hover:border-red-200"
+            </SecondaryButton>
+            <SecondaryButton
+              className="h-7 px-2 text-xs flex items-center gap-1 text-red-600 hover:text-red-700 hover:bg-red-50"
               onClick={handleRevokeInvitation}
               disabled={isRevoking}
-              title="Revoke invitation"
+              aria-label="Revoke invitation"
             >
               <XCircle size={14} className={isRevoking ? "animate-spin" : ""} />
               <span>Revoke</span>
-            </Button>
-            <Badge className="bg-blue-500 text-white text-xs">
-              {invitation.userStatus}
-            </Badge>
+            </SecondaryButton>
           </div>
         </div>
       </CardHeader>
 
-      <CardContent className="p-3 pt-2">
+      <CardContent className="px-3">
         <div className="grid grid-cols-2 gap-2 text-sm">
           <div className="flex items-start gap-2">
-            <Mail size={14} className="text-gray-400 mt-0.5" />
+            <Calendar size={14} className="text-gray-400 mt-0.5" />
             <div>
-              <p className="text-xs text-muted-foreground">Invitee</p>
-              <p className="text-xs truncate">{invitation.invitee.email}</p>
+              <p className="text-xs text-muted-foreground">Created</p>
+              <p className="text-xs">{formatDate(invitation.createdAt)}</p>
             </div>
           </div>
-          <div className="flex items-start gap-2">
-            <User size={14} className="text-gray-400 mt-0.5" />
-            <div>
-              <p className="text-xs text-muted-foreground">Type</p>
-              <p className="text-xs">{invitation.invitationType}</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Timestamps */}
-        <div className="mt-2 pt-2 border-t border-gray-100">
-          <div className="grid grid-cols-2 gap-2">
-            <div className="flex items-start gap-2">
-              <Calendar size={14} className="text-gray-400 mt-0.5" />
-              <div>
-                <p className="text-xs text-muted-foreground">Created</p>
-                <p className="text-xs">{formatDate(invitation.createdAt)}</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-2">
-              <Clock size={14} className="text-gray-400 mt-0.5" />
-              <div>
-                <p className="text-xs text-muted-foreground">Last Updated</p>
-                <p className="text-xs">{formatDate(invitation.updatedAt)}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Token Expiry */}
-        <div className="mt-2 pt-2 border-t border-gray-100">
           <div className="flex items-start gap-2">
             <Clock size={14} className="text-gray-400 mt-0.5" />
             <div>
@@ -205,21 +171,31 @@ const InvitationCard: React.FC<InvitationCardProps> = ({
           </div>
         </div>
 
-        {/* Roles */}
-        {invitation.invitee.appRoles &&
-          invitation.invitee.appRoles.length > 0 && (
-            <div className="mt-2 pt-2 border-t border-gray-100">
-              <p className="text-xs text-muted-foreground mb-1">Role</p>
-              <div className="flex flex-wrap gap-1">
-                <RoleBadge role={invitation.invitee.appRoles[0].displayName} />
+        {/* Roles and Invited By */}
+        <div className="mt-2 pt-2 border-t border-gray-100">
+          <div className="grid grid-cols-2 gap-2 text-sm">
+            <div className="flex items-start gap-2">
+              <UserPlus size={14} className="text-gray-400 mt-0.5" />
+              <div>
+                <p className="text-xs text-muted-foreground">Roles</p>
+                <div className="flex flex-wrap gap-1">
+                  {invitation.invitee.appRoles &&
+                    invitation.invitee.appRoles.length > 0 && (
+                      <RoleBadge
+                        role={invitation.invitee.appRoles[0].displayName}
+                      />
+                    )}
+                </div>
               </div>
             </div>
-          )}
-
-        {/* Invited by */}
-        <div className="mt-2 pt-2 border-t border-gray-100">
-          <p className="text-xs text-muted-foreground mb-1">Invited by</p>
-          <p className="text-xs truncate">{invitation.invitedBy.email}</p>
+            <div className="flex items-start gap-2">
+              <Mail size={14} className="text-gray-400 mt-0.5" />
+              <div>
+                <p className="text-xs text-muted-foreground">Invited By</p>
+                <p className="text-xs truncate">{invitation.invitedBy.name}</p>
+              </div>
+            </div>
+          </div>
         </div>
       </CardContent>
     </Card>
