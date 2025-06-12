@@ -23,7 +23,7 @@ const FeedbackResultCard: React.FC<FeedbackResultCardProps> = ({ result }) => {
             <div
               key={rate.value}
               className={classNames(
-                "w-10 h-10 rounded border text-sm font-semibold transition items-center flex justify-center cursor-pointer",
+                "w-10 h-10 rounded border text-sm font-semibold transition items-center flex justify-center",
                 {
                   "bg-blue-500 text-white": value === rate.value,
                   "bg-white border-gray-200 text-gray-700":
