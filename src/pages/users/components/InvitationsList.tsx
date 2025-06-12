@@ -96,15 +96,15 @@ const InvitationCard: React.FC<InvitationCardProps> = ({
   };
 
   return (
-    <Card className="h-full bg-white overflow-hidden shadow-sm hover:shadow-md transition-all duration-200">
-      <CardHeader className="p-4 pb-2 border-b border-gray-100">
+    <Card className="h-full bg-white overflow-hidden shadow-sm hover:shadow-md transition-all duration-200 border-0">
+      <CardHeader className="p-3 pb-2 border-b border-gray-100">
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-2">
             <div className="bg-primary/10 rounded-full p-2">
-              <UserPlus size={18} className="text-primary" />
+              <UserPlus size={16} className="text-primary" />
             </div>
             <div>
-              <h3 className="font-medium text-base truncate max-w-[180px]">
+              <h3 className="font-medium text-sm truncate max-w-[180px]">
                 {invitation.invitee.email}
               </h3>
               <p className="text-xs text-muted-foreground">
@@ -114,86 +114,88 @@ const InvitationCard: React.FC<InvitationCardProps> = ({
           </div>
           <div className="flex items-center gap-2">
             <Button
-              variant="ghost"
+              variant="outline"
               size="sm"
-              className="h-8 w-8 p-0"
+              className="h-7 px-2 text-xs flex items-center gap-1 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200"
               onClick={handleResendInvitation}
               disabled={isResending}
               title="Resend invitation"
             >
               <RefreshCw
-                size={16}
+                size={14}
                 className={isResending ? "animate-spin" : ""}
               />
+              <span>Resend</span>
             </Button>
             <Button
-              variant="ghost"
+              variant="outline"
               size="sm"
-              className="h-8 w-8 p-0"
+              className="h-7 px-2 text-xs flex items-center gap-1 hover:bg-red-50 hover:text-red-600 hover:border-red-200"
               onClick={handleRevokeInvitation}
               disabled={isRevoking}
               title="Revoke invitation"
             >
-              <XCircle size={16} className={isRevoking ? "animate-spin" : ""} />
+              <XCircle size={14} className={isRevoking ? "animate-spin" : ""} />
+              <span>Revoke</span>
             </Button>
-            <Badge className="bg-blue-500 text-white">
+            <Badge className="bg-blue-500 text-white text-xs">
               {invitation.userStatus}
             </Badge>
           </div>
         </div>
       </CardHeader>
 
-      <CardContent className="p-4 pt-3">
-        <div className="flex justify-between gap-3 text-sm">
+      <CardContent className="p-3 pt-2">
+        <div className="grid grid-cols-2 gap-2 text-sm">
           <div className="flex items-start gap-2">
-            <Mail size={16} className="text-gray-400 mt-0.5" />
+            <Mail size={14} className="text-gray-400 mt-0.5" />
             <div>
               <p className="text-xs text-muted-foreground">Invitee</p>
-              <p className="truncate">{invitation.invitee.email}</p>
+              <p className="text-xs truncate">{invitation.invitee.email}</p>
             </div>
           </div>
           <div className="flex items-start gap-2">
-            <User size={16} className="text-gray-400 mt-0.5" />
+            <User size={14} className="text-gray-400 mt-0.5" />
             <div>
               <p className="text-xs text-muted-foreground">Type</p>
-              <p>{invitation.invitationType}</p>
+              <p className="text-xs">{invitation.invitationType}</p>
             </div>
           </div>
         </div>
 
         {/* Timestamps */}
-        <div className="mt-3 pt-3 border-t border-gray-100">
-          <div className="grid grid-cols-2 gap-4">
+        <div className="mt-2 pt-2 border-t border-gray-100">
+          <div className="grid grid-cols-2 gap-2">
             <div className="flex items-start gap-2">
-              <Calendar size={16} className="text-gray-400 mt-0.5" />
+              <Calendar size={14} className="text-gray-400 mt-0.5" />
               <div>
                 <p className="text-xs text-muted-foreground">Created</p>
-                <p className="text-sm">{formatDate(invitation.createdAt)}</p>
+                <p className="text-xs">{formatDate(invitation.createdAt)}</p>
               </div>
             </div>
             <div className="flex items-start gap-2">
-              <Clock size={16} className="text-gray-400 mt-0.5" />
+              <Clock size={14} className="text-gray-400 mt-0.5" />
               <div>
                 <p className="text-xs text-muted-foreground">Last Updated</p>
-                <p className="text-sm">{formatDate(invitation.updatedAt)}</p>
+                <p className="text-xs">{formatDate(invitation.updatedAt)}</p>
               </div>
             </div>
           </div>
         </div>
 
         {/* Token Expiry */}
-        <div className="mt-3 pt-3 border-t border-gray-100">
+        <div className="mt-2 pt-2 border-t border-gray-100">
           <div className="flex items-start gap-2">
-            <Clock size={16} className="text-gray-400 mt-0.5" />
+            <Clock size={14} className="text-gray-400 mt-0.5" />
             <div>
               <p className="text-xs text-muted-foreground">Token Expiry</p>
               <div className="flex items-center gap-2">
-                <p className="text-sm">{formatDate(invitation.tokenExpiry)}</p>
+                <p className="text-xs">{formatDate(invitation.tokenExpiry)}</p>
                 <Badge
                   className={
                     invitation.tokenExpiry > Date.now()
-                      ? "bg-green-500"
-                      : "bg-red-500"
+                      ? "bg-green-500 text-xs"
+                      : "bg-red-500 text-xs"
                   }
                 >
                   {invitation.tokenExpiry > Date.now() ? "Active" : "Expired"}
@@ -206,8 +208,8 @@ const InvitationCard: React.FC<InvitationCardProps> = ({
         {/* Roles */}
         {invitation.invitee.appRoles &&
           invitation.invitee.appRoles.length > 0 && (
-            <div className="mt-3 pt-3 border-t border-gray-100">
-              <p className="text-xs text-muted-foreground mb-2">Role</p>
+            <div className="mt-2 pt-2 border-t border-gray-100">
+              <p className="text-xs text-muted-foreground mb-1">Role</p>
               <div className="flex flex-wrap gap-1">
                 <RoleBadge role={invitation.invitee.appRoles[0].displayName} />
               </div>
@@ -215,9 +217,9 @@ const InvitationCard: React.FC<InvitationCardProps> = ({
           )}
 
         {/* Invited by */}
-        <div className="mt-3 pt-3 border-t border-gray-100">
+        <div className="mt-2 pt-2 border-t border-gray-100">
           <p className="text-xs text-muted-foreground mb-1">Invited by</p>
-          <p className="text-sm truncate">{invitation.invitedBy.email}</p>
+          <p className="text-xs truncate">{invitation.invitedBy.email}</p>
         </div>
       </CardContent>
     </Card>
