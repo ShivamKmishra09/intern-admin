@@ -9,7 +9,14 @@ import routes from "@/routes";
  * @param defaultErrorMessage - The default error message to use if a specific error message cannot be extracted.
  * @throws {Error} With either the specific error message from the API response or the default error message.
  */
-export const handleError = (error: Error, defaultErrorMessage: string) => {
+export const handleError = (
+  error: Error,
+  defaultErrorMessage: string,
+  options?: {
+    redirectToLogin?: boolean;
+  }
+) => {
+  const { redirectToLogin = true } = options || {};
   if (axios.isAxiosError(error) && error.response?.data) {
     const errorResponse = error.response.data as {
       status: string;
@@ -18,7 +25,7 @@ export const handleError = (error: Error, defaultErrorMessage: string) => {
         message: string;
       };
     };
-    if (errorResponse.errorData.errorCode === 401) {
+    if (errorResponse.errorData.errorCode === 401 && redirectToLogin) {
       window.location.href = routes.signin.generate();
       // clearStoresAndStorage();
     }
