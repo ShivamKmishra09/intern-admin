@@ -44,26 +44,25 @@ export const getUserRoleDisplayName = () => {
  */
 export const logout = async (
   success?: () => void,
-  setIsLoggingOut?: (val: boolean) => void
+  setIsLoggingOut?: (val: boolean) => void,
+  options?: {
+    showToast?: boolean;
+  }
 ) => {
+  const { showToast = true } = options || {};
   if (setIsLoggingOut) setIsLoggingOut(true);
   try {
     const response = await signOutService();
-    if (!response || response.status !== 200) {
+    if (showToast) {
       showToastMessage(
-        ToastType.ERROR,
-        response?.data?.message || "Logout failed"
+        ToastType.SUCCESS,
+        response?.data?.message || "Logged out successfully"
       );
-      if (setIsLoggingOut) setIsLoggingOut(false);
-      return;
     }
-    showToastMessage(
-      ToastType.SUCCESS,
-      response.data?.message || "Logged out successfully"
-    );
     clearStoresAndStorage();
     success?.();
   } catch (error: unknown) {
+    if (!showToast) return;
     showToastMessage(
       ToastType.ERROR,
       error instanceof Error
