@@ -101,7 +101,7 @@ export const updateRoleService = async (
 
   try {
     const response = await axios.put(
-      routes.flexAdmin.roles.getRoles,
+      routes.flexAdmin.roles.updateRole,
       payload,
       config
     );
@@ -124,7 +124,7 @@ export const deleteRoleService = async (roleId: string): Promise<Role> => {
   };
   try {
     const response = await axios.delete(
-      routes.flexAdmin.roles.getRoles,
+      routes.flexAdmin.roles.deleteRole,
       config
     );
     return parseRoleDetails(response.data.data);

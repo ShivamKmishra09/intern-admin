@@ -94,6 +94,8 @@ export const routes = {
     roles: {
       getRoles: `${serviceUrls.flexAdmin}/roles/paginated`,
       createRole: `${serviceUrls.flexAdmin}/roles`,
+      deleteRole: `${serviceUrls.flexAdmin}/roles`,
+      updateRole: `${serviceUrls.flexAdmin}/roles`,
     },
     permissions: {
       getPermissions: `${serviceUrls.flexAdmin}/permissions`,
