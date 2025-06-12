@@ -9,7 +9,6 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { StatusBadge } from "@trumio/trumio-design-system";
 import { GitMerge, GitBranch, Github } from "lucide-react";
-import { ProjectDetailItem } from "@/constraints/types/project-types";
 // import GitHubAnalytics from "./GitHubAnalytics";
 import GitHubRepoLink from "./GitHubRepoLink";
 import PullRequestFilter from "./PullRequestFilter";
@@ -21,10 +20,10 @@ import {
 import { PullRequestStatus, ToastType } from "@/constraints/enums/core-enums";
 import { showToastMessage } from "@/utils/core-utils";
 import PullRequestLoader from "./PullRequestLoader";
+import { useProjectStore } from "@/stores/project-store";
 
-const ProjectCodeTab: React.FC<{ project: ProjectDetailItem }> = ({
-  project,
-}) => {
+const ProjectCodeTab: React.FC = () => {
+  const project = useProjectStore((state) => state.project);
   const [activeTab, setActiveTab] = useState<PullRequestStatus>(
     PullRequestStatus.OPEN
   );

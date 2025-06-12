@@ -8,10 +8,7 @@ import {
 } from "@/components/ui/card";
 import { Video, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import {
-  ProjectMeetingsProps,
-  ScrumMeeting,
-} from "@/constraints/types/project-types";
+import { ScrumMeeting } from "@/constraints/types/project-types";
 import PaginatedList from "@/components/common/lists/PaginatedList";
 import MeetingsCardSkeleton from "./MeetingsLoader";
 import MeetingCard from "./MeetingsCard";
@@ -20,8 +17,10 @@ import { getProjectMeetingService } from "@/services/project-service";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
 import { StatusBadge } from "@trumio/trumio-design-system";
+import { useProjectStore } from "@/stores/project-store";
 
-const MeetingsList: React.FC<ProjectMeetingsProps> = ({ project }) => {
+const MeetingsList: React.FC = () => {
+  const project = useProjectStore((state) => state.project);
   const [expandedMeetings, setExpandedMeetings] = useState<
     Record<string, boolean>
   >({});

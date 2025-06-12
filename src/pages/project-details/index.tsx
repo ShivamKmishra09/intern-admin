@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import {
@@ -22,6 +22,7 @@ import ProjectCode from "./components/project-code/ProjectCodeTab";
 import ProjectTodos from "./components/project-todos/ProjectTodosTab";
 import ProjectDetailsLoader from "./ProjectDetailsLoader";
 import ProjectFeedback from "./components/project-feedback/ProjectFeedback";
+import classNames from "classnames";
 
 import routes from "@/routes";
 // Tab configuration
@@ -72,19 +73,30 @@ const tabItems = [
 
 // Main component
 const ProjectDetails: React.FC = () => {
-  const { projectId } = useParams<{ projectId: string }>();
+  const { projectId, tabId } = useParams<{
+    projectId: string;
+    tabId: string;
+  }>();
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState("overview");
+
+  const validTabIds = tabItems.map((tab) => tab.id);
+  let activeTab = tabId;
+  if (!tabId || !validTabIds.includes(tabId)) {
+    activeTab = tabItems[0].id;
+  }
+
+  const handleTabChange = (newTabId: string) => {
+    if (!projectId) return;
+    navigate(routes.projectDetailsTab.generate(projectId, newTabId));
+  };
 
   const project = useProjectStore((store) => store.project);
   const fetchProject = useProjectStore((store) => store.fetchProjectDetails);
   const loading = useProjectStore((store) => store.isLoading);
 
   useEffect(() => {
-    // Fetch project data
-    if (projectId) {
-      fetchProject(projectId);
-    }
+    if (!projectId) return;
+    fetchProject(projectId);
   }, [projectId]);
 
   if (loading) {
@@ -151,7 +163,7 @@ const ProjectDetails: React.FC = () => {
         <Tabs
           value={activeTab}
           className="space-y-6"
-          onValueChange={setActiveTab}
+          onValueChange={handleTabChange}
         >
           <div className="flex justify-start mb-2">
             <div className="bg-white rounded-lg shadow-sm p-3 border-none">
@@ -161,12 +173,16 @@ const ProjectDetails: React.FC = () => {
                   return (
                     <button
                       key={tab.id}
-                      onClick={() => setActiveTab(tab.id)}
-                      className={`flex flex-col items-start px-4 py-3 rounded-md transition-all cursor-pointer ${
-                        activeTab === tab.id
-                          ? "bg-primary-light text-primary font-medium"
-                          : "text-gray-600 hover:bg-gray-100"
-                      }`}
+                      onClick={() => handleTabChange(tab.id)}
+                      className={classNames(
+                        "flex flex-col items-start px-4 py-3 rounded-md transition-all cursor-pointer",
+                        {
+                          "bg-primary-light text-primary font-medium":
+                            activeTab === tab.id,
+                          "text-gray-600 hover:bg-gray-100":
+                            activeTab !== tab.id,
+                        }
+                      )}
                     >
                       <div className="flex items-center">
                         <Icon size={18} className="mr-2" />
@@ -188,7 +204,7 @@ const ProjectDetails: React.FC = () => {
               value={tab.id}
               className="mt-2 border-none"
             >
-              {React.createElement(tab.component, { project })}
+              <tab.component />
             </TabsContent>
           ))}
         </Tabs>

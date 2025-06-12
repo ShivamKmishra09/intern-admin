@@ -14,7 +14,6 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { ProjectDetailItem } from "@/constraints/types/project-types";
 import { useProjectStore } from "@/stores/project-store";
 import { useNavigate, useParams } from "react-router-dom";
 import TeamCardLoader from "./ProjectTeamLoader";
@@ -27,9 +26,8 @@ import classNames from "classnames";
 import { getFullNameOrEmail } from "@/utils/text-utils";
 import { Badge } from "@/components/ui/badge";
 
-const ProjectTeamTab: React.FC<{ project: ProjectDetailItem }> = ({
-  project,
-}) => {
+const ProjectTeamTab: React.FC = () => {
+  const project = useProjectStore((state) => state.project);
   const { projectId } = useParams<{ projectId: string }>();
   const [searchTerm, setSearchTerm] = useState("");
   const teamMembers = useProjectStore((state) => state.teamMembers);
