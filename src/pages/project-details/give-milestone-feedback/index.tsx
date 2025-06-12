@@ -205,16 +205,87 @@ const FeedbackAccordionItem = ({
   feedback: FeedbackProgress;
 }) => {
   const headers = [
-    { value: "Header 1", identifier: "h1", backgroundColor: "#f3f4f6" },
-    { value: "Header 2", identifier: "h2" },
-    { value: "Header 3", identifier: "h3" },
+    {
+      value: "Communication",
+      identifier: "h1",
+      backgroundColor: "#28C76F1F",
+      color: "#28C76F",
+    },
+    {
+      value: "Collaboration",
+      identifier: "h2",
+      backgroundColor: "#23DFEB1F",
+      color: "#23DFEB",
+    },
+    {
+      value: "Leadership",
+      identifier: "h3",
+      backgroundColor: "#0185E41F",
+      color: "#0185E4",
+    },
+    {
+      value: "Effectiveness",
+      identifier: "h4",
+      backgroundColor: "#FFD9661F",
+      color: "#FFD966",
+    },
+    {
+      value: "Problem Solving",
+      identifier: "h5",
+      backgroundColor: "#7367F01F",
+      color: "#7367F0",
+    },
+    {
+      value: "Innovation",
+      identifier: "h6",
+      backgroundColor: "#28C76F1F",
+      color: "#28C76F",
+    },
   ];
 
   const firstColumn = [
-    { value: "Row 1", identifier: "r1" },
-    { value: "Row 2", identifier: "r2", backgroundColor: "#f9fafb" },
-    { value: "Row 3", identifier: "r3" },
+    { value: "Aaryan", identifier: "r1" },
+    { value: "Abinaya", identifier: "r2" },
+    { value: "Alaikya", identifier: "r3" },
   ];
+
+  const getFeedbackComponent = (feedbackType: FeedbackType) => {
+    switch (feedbackType) {
+      case FeedbackType.MANAGER_TO_PEER:
+        return <IndividualFeedback />;
+      case FeedbackType.MANAGER_TO_TEAM:
+        return <TeamFeedback />;
+    }
+  };
+
+  const IndividualFeedback = () => {
+    return (
+      <div className="flex flex-col gap-8 py-4 px-6">
+        <div className="flex flex-col gap-2">
+          <div className="text-lg font-bold text-grey-heading">Ratings</div>
+          <ExcelGrid
+            headers={headers}
+            firstColumn={firstColumn}
+            onChange={(matrix) => {
+              console.log(matrix);
+            }}
+          />
+        </div>
+        <div className="flex flex-col gap-2">
+          <div className="text-lg font-bold text-grey-heading">Comments</div>
+          <ExcelGrid headers={headers} firstColumn={firstColumn} />
+        </div>
+      </div>
+    );
+  };
+
+  const TeamFeedback = () => {
+    return (
+      <div>
+        <h1>Team Feedback</h1>
+      </div>
+    );
+  };
   return (
     <AccordionItem
       value={feedback.type}
@@ -230,13 +301,7 @@ const FeedbackAccordionItem = ({
           </div>
         </div>
       </AccordionTrigger>
-      <AccordionContent>
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-2">
-            <ExcelGrid headers={headers} firstColumn={firstColumn} />
-          </div>
-        </div>
-      </AccordionContent>
+      <AccordionContent>{getFeedbackComponent(feedback.type)}</AccordionContent>
     </AccordionItem>
   );
 };

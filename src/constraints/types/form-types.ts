@@ -3,6 +3,7 @@ export interface CellProps {
   identifier: string;
   backgroundColor?: string;
   borderColor?: string;
+  color?: string;
 }
 
 export interface MatrixCell {

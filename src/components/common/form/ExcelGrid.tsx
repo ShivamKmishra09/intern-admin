@@ -54,6 +54,7 @@ const ExcelGrid: React.FC<ExcelGridProps> = ({
                 style={{
                   backgroundColor: header.backgroundColor || "#f9fafb",
                   borderColor: header.borderColor || "#e5e7eb",
+                  color: header.color || "#000",
                 }}
               >
                 {header.value}
