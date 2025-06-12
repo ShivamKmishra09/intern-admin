@@ -21,7 +21,7 @@ import { Button } from "@/components/ui/button";
 import {
   revokeInvitationService,
   resendInvitationService,
-} from "@/services/auth-service";
+} from "@/services/invitation-service";
 
 interface InvitationsListProps {
   formatDate: (timestamp: number) => string;
