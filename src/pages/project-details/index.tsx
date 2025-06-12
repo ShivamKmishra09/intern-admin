@@ -86,9 +86,8 @@ const ProjectDetails: React.FC = () => {
   }
 
   const handleTabChange = (newTabId: string) => {
-    if (projectId) {
-      navigate(routes.projectDetailsTab.generate(projectId, newTabId));
-    }
+    if (!projectId) return;
+    navigate(routes.projectDetailsTab.generate(projectId, newTabId));
   };
 
   const project = useProjectStore((store) => store.project);
@@ -205,7 +204,7 @@ const ProjectDetails: React.FC = () => {
               value={tab.id}
               className="mt-2 border-none"
             >
-              {React.createElement(tab.component)}
+              <tab.component />
             </TabsContent>
           ))}
         </Tabs>

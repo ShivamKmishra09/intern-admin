@@ -1,4 +1,3 @@
-import React from "react";
 import {
   Card,
   CardContent,
@@ -16,7 +15,6 @@ import {
   ExternalLink,
   GitPullRequest,
 } from "lucide-react";
-import { ProjectDetailItem } from "@/constraints/types/project-types";
 import {
   Tooltip,
   TooltipContent,
@@ -33,7 +31,7 @@ import {
 import ExpandableText from "@/components/common/cards/ExpandableText";
 import { StatusBadge } from "@trumio/trumio-design-system";
 
-const ProjectOverviewTab: React.FC<{ project: ProjectDetailItem }> = () => {
+const ProjectOverviewTab: React.FC = () => {
   // Calculate overall project completion percentage
   const project = useProjectStore((state) => state.project);
   const isLoading = useProjectStore((state) => state.isLoading);
