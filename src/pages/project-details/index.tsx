@@ -80,8 +80,10 @@ const ProjectDetails: React.FC = () => {
   const navigate = useNavigate();
 
   const validTabIds = tabItems.map((tab) => tab.id);
-  const activeTab =
-    tabId && validTabIds.includes(tabId) ? tabId : tabItems[0].id;
+  let activeTab = tabId;
+  if (!tabId || !validTabIds.includes(tabId)) {
+    activeTab = tabItems[0].id;
+  }
 
   const handleTabChange = (newTabId: string) => {
     if (projectId) {
@@ -205,7 +207,7 @@ const ProjectDetails: React.FC = () => {
               value={tab.id}
               className="mt-2 border-none"
             >
-              {React.createElement(tab.component, { project })}
+              {React.createElement(tab.component)}
             </TabsContent>
           ))}
         </Tabs>

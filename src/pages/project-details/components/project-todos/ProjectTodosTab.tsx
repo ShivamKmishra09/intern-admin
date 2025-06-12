@@ -7,7 +7,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { CheckSquare } from "lucide-react";
-import { ProjectDetailItem } from "@/constraints/types/project-types";
 import {
   DndContext,
   closestCenter,
@@ -43,10 +42,8 @@ import {
 } from "@/constraints/enums/core-enums";
 import { StatusBadge } from "@trumio/trumio-design-system";
 
-const ProjectTodosTab: React.FC<{ project: ProjectDetailItem }> = ({
-  project,
-}) => {
-  // Store selectors - only using active features
+const ProjectTodosTab: React.FC = () => {
+  const project = useProjectStore((state) => state.project);
   const {
     todos,
     fetchProjectTodos,

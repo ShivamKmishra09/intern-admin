@@ -33,11 +33,7 @@ import {
 import ExpandableText from "@/components/common/cards/ExpandableText";
 import { StatusBadge } from "@trumio/trumio-design-system";
 
-const ProjectOverviewTab: React.FC<{ project: ProjectDetailItem }> = (
-  {
-    // project,
-  }
-) => {
+const ProjectOverviewTab: React.FC<{ project: ProjectDetailItem }> = () => {
   // Calculate overall project completion percentage
   const project = useProjectStore((state) => state.project);
   const isLoading = useProjectStore((state) => state.isLoading);

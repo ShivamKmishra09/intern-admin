@@ -8,7 +8,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Dropdown } from "@trumio/trumio-design-system";
-import { ProjectDetailItem } from "@/constraints/types/project-types";
 import FeedbackCard from "./components/FeedbackCard";
 import { getProjectFeedbackService } from "@/services/project-service";
 import { ProjectFeedback as ProjectFeedbackType } from "@/constraints/types/project-details-types";
@@ -20,10 +19,10 @@ import { ToastType } from "@/constraints/enums/core-enums";
 import Loader from "./components/Loader";
 import EmptyFeedback from "./components/EmptyFeedback";
 import { useCoreStore } from "@/stores/core-store";
+import { useProjectStore } from "@/stores/project-store";
 
-const ProjectFeedback: React.FC<{ project: ProjectDetailItem }> = ({
-  project,
-}) => {
+const ProjectFeedback: React.FC = () => {
+  const project = useProjectStore((state) => state.project);
   const [feedbacks, setFeedbacks] = useState<ProjectFeedbackType[]>([]);
   const [milestones, setMilestones] = useState<MilestoneListItem[]>([]);
   const [isFeedbacksLoading, setIsFeedbacksLoading] = useState(false);

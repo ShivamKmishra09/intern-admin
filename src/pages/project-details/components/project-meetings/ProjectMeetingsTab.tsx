@@ -2,9 +2,8 @@ import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
 // import MeetingAnalytics from "./MeetingAnalytics";
 import MeetingsList from "./MeetingsList";
-import { ProjectMeetingsProps } from "@/constraints/types/project-types";
 
-const ProjectMeetingsTab: React.FC<ProjectMeetingsProps> = ({ project }) => {
+const ProjectMeetingsTab: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* <Card className="h-full border-none shadow-none bg-white">
@@ -14,7 +13,7 @@ const ProjectMeetingsTab: React.FC<ProjectMeetingsProps> = ({ project }) => {
       </Card> */}
       <Card className="h-full border-none shadow-none bg-white">
         <CardContent>
-          <MeetingsList project={project} />
+          <MeetingsList />
         </CardContent>
       </Card>
     </div>
