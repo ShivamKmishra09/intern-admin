@@ -24,7 +24,7 @@ const ProjectTeamMember = () => {
   const backToProjectTeam = () => {
     if (!projectId || !memberId)
       throw new Error("Project ID is required to view project team");
-    navigate(routes.projectDetails.generate(projectId));
+    navigate(routes.projectDetailsTab.generate(projectId, "team"));
   };
 
   useEffect(() => {

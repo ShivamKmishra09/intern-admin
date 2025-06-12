@@ -83,6 +83,12 @@ const routesConfig: RouteConfig[] = [
     allowedContexts: [ApplicationContext.TENANT],
   },
   {
+    path: routes.projectDetailsTab.path,
+    element: ProjectDetails,
+    allowedPermissions: ["pages.project_details"],
+    allowedContexts: [ApplicationContext.TENANT],
+  },
+  {
     path: routes.projectTeamMember.path,
     element: ProjectTeamMember,
     // allowedPermissions: ["pages.project_team_member"],
