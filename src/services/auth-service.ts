@@ -254,7 +254,8 @@ export const signOutService = async () => {
   } catch (error) {
     handleError(
       error as Error,
-      "An unexpected error occurred while signing out"
+      "An unexpected error occurred while signing out",
+      { redirectToLogin: false }
     );
   }
 };
