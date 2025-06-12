@@ -96,10 +96,8 @@ const ProjectDetails: React.FC = () => {
   const loading = useProjectStore((store) => store.isLoading);
 
   useEffect(() => {
-    // Fetch project data
-    if (projectId) {
-      fetchProject(projectId);
-    }
+    if (!projectId) return;
+    fetchProject(projectId);
   }, [projectId]);
 
   if (loading) {
