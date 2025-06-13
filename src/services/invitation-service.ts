@@ -2,24 +2,26 @@ import { routes } from "@/utils/api";
 import axios from "axios";
 import { handleError } from "@/utils/error-utils";
 import { ParsedPaginatedData } from "@/constraints/types/core-types";
-import { Invitation } from "@/constraints/types/invitation-types";
+import {
+  GetAllInvitationsParams,
+  Invitation,
+  RevokeInvitationParams,
+  ResendInvitationParams,
+} from "@/constraints/types/invitation-types";
 import { parseInvitations } from "@/utils/parsing-utils";
 
 /**
  * Fetches all invitations with pagination and optional filtering.
- * @param {number} page - The page number to fetch
- * @param {number} pageSize - Number of items per page
- * @param {string} [searchTerm] - Optional search term to filter invitations
- * @param {string} [sortBy] - Optional field to sort by
+ * @param {GetAllInvitationsParams} params - The parameters for fetching invitations
  * @returns {Promise<ParsedPaginatedData<Invitation>>} Paginated invitation data
  * @throws {Error} If the response format is invalid or an error occurs
  */
-export const getAllInvitationsService = async (
-  page: number,
-  pageSize: number,
-  searchTerm?: string,
-  sortBy?: string
-): Promise<ParsedPaginatedData<Invitation>> => {
+export const getAllInvitationsService = async ({
+  page,
+  pageSize,
+  searchTerm,
+  sortBy,
+}: GetAllInvitationsParams): Promise<ParsedPaginatedData<Invitation>> => {
   const config = { withCredentials: true };
   try {
     const response = await axios.get(routes.flexAdmin.user.invitations, {
@@ -57,15 +59,17 @@ export const getAllInvitationsService = async (
 
 /**
  * Revokes an invitation by setting its status to REVOKED.
- * @param {string} invitationId - The ID of the invitation to revoke
+ * @param {RevokeInvitationParams} params - The parameters for revoking invitation
  * @returns {Promise<AxiosResponse | undefined>} The Axios response if successful, undefined if an error occurs
  * @throws {Error} If an error occurs during the request
  */
-export const revokeInvitationService = async (invitationId: string) => {
+export const revokeInvitationService = async ({
+  userId,
+}: RevokeInvitationParams) => {
   const config = { withCredentials: true };
   try {
     const response = await axios.post(
-      `${routes.flexAdmin.user.revokeUser}/${invitationId}/revoke`,
+      `${routes.flexAdmin.user.revokeUser}/${userId}/revoke`,
       undefined,
       config
     );
@@ -80,11 +84,13 @@ export const revokeInvitationService = async (invitationId: string) => {
 
 /**
  * Resends an invitation by sending the invitation email again.
- * @param {string} userId - The ID of the user to resend the invitation to
+ * @param {ResendInvitationParams} params - The parameters for resending invitation
  * @returns {Promise<AxiosResponse | undefined>} The Axios response if successful, undefined if an error occurs
  * @throws {Error} If an error occurs during the request
  */
-export const resendInvitationService = async (userId: string) => {
+export const resendInvitationService = async ({
+  userId,
+}: ResendInvitationParams) => {
   const config = { withCredentials: true };
   try {
     const response = await axios.post(

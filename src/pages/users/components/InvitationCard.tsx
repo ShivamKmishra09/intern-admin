@@ -40,7 +40,7 @@ const InvitationCard: React.FC<InvitationCardProps> = ({
   const handleRevokeInvitation = async () => {
     try {
       setIsRevoking(true);
-      await revokeInvitationService(invitation.id);
+      await revokeInvitationService({ userId: invitation.id });
       showToastMessage(ToastType.SUCCESS, "Invitation revoked successfully");
       onInvitationRevoked();
     } catch (error) {
@@ -58,7 +58,7 @@ const InvitationCard: React.FC<InvitationCardProps> = ({
   const handleResendInvitation = async () => {
     try {
       setIsResending(true);
-      await resendInvitationService(invitation.id);
+      await resendInvitationService({ userId: invitation.id });
       showToastMessage(ToastType.SUCCESS, "Invitation resent successfully");
       onInvitationRevoked();
     } catch (error) {

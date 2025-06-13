@@ -41,3 +41,18 @@ export interface RawInvitation {
   token_expiry: number;
   user_status: string;
 }
+
+export interface GetAllInvitationsParams {
+  page: number;
+  pageSize: number;
+  searchTerm?: string;
+  sortBy?: string;
+}
+
+export interface RevokeInvitationParams {
+  userId: string;
+}
+
+export interface ResendInvitationParams {
+  userId: string;
+}

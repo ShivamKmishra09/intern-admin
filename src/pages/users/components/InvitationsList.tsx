@@ -36,12 +36,12 @@ const InvitationsList: React.FC<InvitationsListProps> = ({
   const loadMoreInvitations = useCallback(
     async (page: number, pageSize: number) => {
       try {
-        const result = await getAllInvitationsService(
+        const result = await getAllInvitationsService({
           page,
           pageSize,
-          searchTerm || undefined,
-          sortBy || undefined
-        );
+          searchTerm: searchTerm || undefined,
+          sortBy: sortBy || undefined,
+        });
 
         return result;
       } catch (error) {
