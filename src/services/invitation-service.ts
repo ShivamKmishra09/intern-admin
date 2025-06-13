@@ -5,6 +5,15 @@ import { ParsedPaginatedData } from "@/constraints/types/core-types";
 import { Invitation } from "@/constraints/types/invitation-types";
 import { parseInvitations } from "@/utils/parsing-utils";
 
+/**
+ * Fetches all invitations with pagination and optional filtering.
+ * @param {number} page - The page number to fetch
+ * @param {number} pageSize - Number of items per page
+ * @param {string} [searchTerm] - Optional search term to filter invitations
+ * @param {string} [sortBy] - Optional field to sort by
+ * @returns {Promise<ParsedPaginatedData<Invitation>>} Paginated invitation data
+ * @throws {Error} If the response format is invalid or an error occurs
+ */
 export const getAllInvitationsService = async (
   page: number,
   pageSize: number,
@@ -48,8 +57,9 @@ export const getAllInvitationsService = async (
 
 /**
  * Revokes an invitation by setting its status to REVOKED.
- * @param invitationId - The ID of the invitation to revoke.
- * @returns The Axios response or undefined if an error occurs.
+ * @param {string} invitationId - The ID of the invitation to revoke
+ * @returns {Promise<AxiosResponse | undefined>} The Axios response if successful, undefined if an error occurs
+ * @throws {Error} If an error occurs during the request
  */
 export const revokeInvitationService = async (invitationId: string) => {
   const config = { withCredentials: true };
@@ -70,8 +80,9 @@ export const revokeInvitationService = async (invitationId: string) => {
 
 /**
  * Resends an invitation by sending the invitation email again.
- * @param user - The ID of the user for invitation to resend.
- * @returns The Axios response or undefined if an error occurs.
+ * @param {string} userId - The ID of the user to resend the invitation to
+ * @returns {Promise<AxiosResponse | undefined>} The Axios response if successful, undefined if an error occurs
+ * @throws {Error} If an error occurs during the request
  */
 export const resendInvitationService = async (userId: string) => {
   const config = { withCredentials: true };

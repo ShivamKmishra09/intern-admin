@@ -157,7 +157,7 @@ const AppUsersPage: React.FC = () => {
 
   const handleAddUser = async (email: string, roles: string[]) => {
     await handleUserInvitation(email, roles, () => {
-      setRefresh(!refresh);
+      setRefresh((prev) => !prev);
     });
     setIsAddModalOpen(false);
   };
@@ -165,13 +165,6 @@ const AppUsersPage: React.FC = () => {
   const handleRestoreUser = async () => {
     setRefresh(!refresh);
   };
-
-  // const handleClearFilters = () => {
-  //   setSearchTerm("");
-  //   setSelectedRoles([]);
-  //   setSelectedStatus("");
-  //   setSortBy("");
-  // };
 
   return (
     <div className="min-h-screen bg-gray-50">

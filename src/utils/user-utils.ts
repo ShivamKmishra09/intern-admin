@@ -9,18 +9,18 @@ export const handleUserInvitation = async (
 ) => {
   try {
     const response = await inviteUserService(email, roles);
-    const isSuccess = response?.status === 200;
-    const message = isSuccess
-      ? response.data.message
-      : response?.data.message || "Failed to invite user";
-    const toastType = isSuccess ? ToastType.SUCCESS : ToastType.ERROR;
-
-    showToastMessage(toastType, message);
-    if (isSuccess && onSuccess) {
-      onSuccess();
-    }
+    showToastMessage(
+      ToastType.SUCCESS,
+      response?.data.message || "User Invited Successfully"
+    );
+    onSuccess?.();
     return response;
-  } catch (error) {
-    showToastMessage(ToastType.ERROR, "An error occurred while inviting user");
+  } catch (error: unknown) {
+    showToastMessage(
+      ToastType.ERROR,
+      error instanceof Error
+        ? error.message
+        : "An error occurred while fetching recognition stats"
+    );
   }
 };

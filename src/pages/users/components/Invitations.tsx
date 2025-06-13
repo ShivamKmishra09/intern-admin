@@ -12,7 +12,6 @@ import TextButton from "@/components/common/buttons/TextButton";
 import InvitationsList from "./InvitationsList";
 import InvitationsFilterSortBar from "./InvitationsFilterSortBar";
 import { useDebounce } from "@/hooks/useDebounce";
-import { formatEpochToHumanReadable } from "@/utils/date-utils";
 import routes from "@/routes";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
 import PermissionWrapper from "@/components/common/wrappers/PermissionWrapper";
@@ -25,14 +24,11 @@ const Invitations: React.FC = () => {
   const [sortBy, setSortBy] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm, 500);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-
-  const formatDate = (timestamp: number): string => {
-    return formatEpochToHumanReadable(timestamp);
-  };
+  const [refresh, setRefresh] = useState(false);
 
   const handleAddUser = async (email: string, roles: string[]) => {
     await handleUserInvitation(email, roles, () => {
-      window.location.reload();
+      setRefresh((prev) => !prev);
     });
     setIsAddModalOpen(false);
   };
@@ -78,9 +74,9 @@ const Invitations: React.FC = () => {
                 />
               </div>
               <InvitationsList
+                refresh={refresh}
                 searchTerm={debouncedSearchTerm}
                 sortBy={sortBy}
-                formatDate={formatDate}
               />
             </CardContent>
           </Card>

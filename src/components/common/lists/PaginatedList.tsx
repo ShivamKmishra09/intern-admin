@@ -146,6 +146,11 @@ function PaginatedList<T>({
     }
   }, [reset, pageSize, loadMore]);
 
+  // State Management Variables
+  const hasData = data.length > 0;
+  const showEmptyState = !isLoading && !hasData;
+  const showNoMoreItems = !isLoading && hasData && !metadata.hasNextPage;
+
   return (
     <div>
       <div ref={containerRef} className={cn("overflow-y-auto", className)}>
@@ -157,15 +162,14 @@ function PaginatedList<T>({
             {loader}
           </div>
         )}
-        {!isLoading &&
-          !data.length &&
+        {showEmptyState &&
           (emptyComponent ? (
             <>{emptyComponent}</>
           ) : (
             <div className="p-4 text-center text-gray-500">No items found.</div>
           ))}
       </div>
-      {!isLoading && data.length > 0 && !metadata.hasNextPage && (
+      {showNoMoreItems && (
         <div className="p-4 text-center text-gray-500">
           No more items to load.
         </div>
