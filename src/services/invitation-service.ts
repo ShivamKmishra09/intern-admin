@@ -19,19 +19,17 @@ import { parseInvitations } from "@/utils/parsing-utils";
 export const getAllInvitationsService = async (
   params: GetAllInvitationsParams
 ): Promise<ParsedPaginatedData<Invitation>> => {
-  const { page, pageSize, searchTerm, sortBy } = params;
-  const config = { withCredentials: true };
+  const config = {
+    withCredentials: true,
+    params: {
+      page: params.page,
+      page_size: params.pageSize,
+      search_term: params.searchTerm,
+      sort_by: params.sortBy,
+    },
+  };
   try {
-    const response = await axios.get(routes.flexAdmin.user.invitations, {
-      ...config,
-      params: {
-        page,
-        page_size: pageSize,
-        ...(searchTerm && { search: searchTerm }),
-        ...(sortBy && { sort_by: sortBy }),
-      },
-    });
-
+    const response = await axios.get(routes.flexAdmin.user.invitations, config);
     if (response?.data?.data) {
       const { metadata, data } = response.data.data;
       return {
