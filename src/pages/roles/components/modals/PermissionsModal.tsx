@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
+import SecondaryButton from "@/components/common/buttons/SecondaryButton";
 import {
   PermissionsModalProps,
   RolePermission,
@@ -107,9 +108,9 @@ export const PermissionsModal: React.FC<PermissionsModalProps> = ({
           </div>
 
           <div className="flex justify-end gap-2 mt-6">
-            <Button variant="outline" onClick={() => onOpenChange(false)}>
+            <SecondaryButton onClick={() => onOpenChange(false)} error>
               {readOnly ? "Close" : "Cancel"}
-            </Button>
+            </SecondaryButton>
             {!readOnly && (
               <PrimaryButton onClick={handleSave}>Save Changes</PrimaryButton>
             )}

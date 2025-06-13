@@ -12,6 +12,7 @@ import Projects from "@/pages/projects";
 import ProjectDetails from "@/pages/project-details";
 import AppUsers from "@/pages/users/AppUsers";
 import TenantUsers from "@/pages/users/TenantUsers";
+import Invitations from "@/pages/users/components/Invitations";
 import EditProfile from "@/pages/edit-profile";
 import Sandbox from "@/pages/sandbox";
 import { ApplicationContext, LayoutType } from "@/constraints/enums/core-enums";
@@ -119,6 +120,12 @@ const routesConfig: RouteConfig[] = [
   {
     path: routes.roles.path,
     element: RolesManagement,
+    allowedPermissions: ["pages.roles"],
+    allowedContexts: [ApplicationContext.USER],
+  },
+  {
+    path: routes.invitations.path,
+    element: Invitations,
     allowedPermissions: ["pages.roles"],
     allowedContexts: [ApplicationContext.USER],
   },
