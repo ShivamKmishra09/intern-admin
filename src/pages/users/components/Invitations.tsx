@@ -16,7 +16,9 @@ import routes from "@/routes";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
 import PermissionWrapper from "@/components/common/wrappers/PermissionWrapper";
 import AddUserModal from "@/components/common/modals/user/AddUserModal";
-import { handleUserInvitation } from "@/utils/user-utils";
+import { ToastType } from "@/constraints/enums/core-enums";
+import { inviteUserService } from "@/services/auth-service";
+import { showToastMessage } from "@/utils/core-utils";
 
 const Invitations: React.FC = () => {
   const navigate = useNavigate();
@@ -25,6 +27,29 @@ const Invitations: React.FC = () => {
   const debouncedSearchTerm = useDebounce(searchTerm, 500);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [refresh, setRefresh] = useState(false);
+
+  const handleUserInvitation = async (
+    email: string,
+    roles: string[],
+    onSuccess?: () => void
+  ) => {
+    try {
+      const response = await inviteUserService(email, roles);
+      showToastMessage(
+        ToastType.SUCCESS,
+        response?.data.message || "User Invited Successfully"
+      );
+      onSuccess?.();
+      return response;
+    } catch (error: unknown) {
+      showToastMessage(
+        ToastType.ERROR,
+        error instanceof Error
+          ? error.message
+          : "An error occurred while fetching recognition stats"
+      );
+    }
+  };
 
   const handleAddUser = async (email: string, roles: string[]) => {
     await handleUserInvitation(email, roles, () => {

@@ -16,12 +16,10 @@ import { parseInvitations } from "@/utils/parsing-utils";
  * @returns {Promise<ParsedPaginatedData<Invitation>>} Paginated invitation data
  * @throws {Error} If the response format is invalid or an error occurs
  */
-export const getAllInvitationsService = async ({
-  page,
-  pageSize,
-  searchTerm,
-  sortBy,
-}: GetAllInvitationsParams): Promise<ParsedPaginatedData<Invitation>> => {
+export const getAllInvitationsService = async (
+  params: GetAllInvitationsParams
+): Promise<ParsedPaginatedData<Invitation>> => {
+  const { page, pageSize, searchTerm, sortBy } = params;
   const config = { withCredentials: true };
   try {
     const response = await axios.get(routes.flexAdmin.user.invitations, {
