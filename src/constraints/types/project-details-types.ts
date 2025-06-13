@@ -1,4 +1,8 @@
-import { FeedbackType } from "../enums/core-enums";
+import {
+  FeedbackStatus,
+  FeedbackType,
+  MilestoneFeedbackStatus,
+} from "../enums/core-enums";
 import { Competency, FeedbackElement } from "./core-types";
 
 export interface EmptyPullRequestsProps {
@@ -155,4 +159,22 @@ export type ProjectTeamMemberDetails = {
   roleName: string;
   createdAt: number;
   projectName: string;
+};
+
+export type FeedbackProgress = {
+  type: FeedbackType;
+  status: FeedbackStatus;
+};
+
+export type MilestoneFeedbackProgress = {
+  project: {
+    id: string;
+    name: string;
+  };
+  milestone: {
+    id: string;
+    name: string;
+  };
+  overallStatus: MilestoneFeedbackStatus;
+  feedbacks: FeedbackProgress[];
 };

@@ -128,3 +128,19 @@ export enum UserActivityFilter {
   ALL = "All",
   SELF = "Self",
 }
+
+export enum ErrorType {
+  FEEDBACK_ALREADY_SUBMITTED = "FEEDBACK_ALREADY_SUBMITTED",
+  MILESTONE_NOT_FOUND = "MILESTONE_NOT_FOUND",
+  PROJECT_NOT_FOUND = "PROJECT_NOT_FOUND",
+}
+
+export enum FeedbackStatus {
+  PENDING = "PENDING",
+  COMPLETED = "COMPLETED",
+}
+
+export enum MilestoneFeedbackStatus {
+  PENDING = "PENDING",
+  COMPLETED = "COMPLETED",
+}

@@ -1,42 +1,26 @@
-import { ExcelGridProps, MatrixCell } from "@/constraints/types/form-types";
-import React, { useState, useEffect } from "react";
+import { ExcelGridProps } from "@/constraints/types/form-types";
+import React from "react";
+import { Dropdown } from "@trumio/trumio-design-system";
 
 const ExcelGrid: React.FC<ExcelGridProps> = ({
   headers,
   firstColumn,
   className = "",
   onChange,
-  initialMatrix = [],
+  matrix = [],
+  inputConfig = false,
 }) => {
-  const [matrix, setMatrix] = useState<MatrixCell[][]>(() => {
-    if (initialMatrix.length > 0) return initialMatrix;
-
-    return (
-      firstColumn?.map((row) =>
-        headers.map((col) => ({
-          value: "",
-          rowId: row.identifier,
-          colId: col.identifier,
-        }))
-      ) || []
-    );
-  });
-
-  useEffect(() => {
-    onChange?.(matrix);
-  }, [matrix, onChange]);
-
   const handleCellChange = (
     rowIndex: number,
     colIndex: number,
-    value: string
+    value: string | number | string[]
   ) => {
     const newMatrix = matrix.map((row, rIndex) =>
       row.map((cell, cIndex) =>
         rIndex === rowIndex && cIndex === colIndex ? { ...cell, value } : cell
       )
     );
-    setMatrix(newMatrix);
+    onChange?.(newMatrix);
   };
 
   return (
@@ -49,7 +33,7 @@ const ExcelGrid: React.FC<ExcelGridProps> = ({
             )}
             {headers.map((header) => (
               <th
-                key={header.identifier}
+                key={header?.identifier || ""}
                 className="border border-gray-300 p-2 font-semibold text-left bg-gray-50"
                 style={{
                   backgroundColor: header.backgroundColor || "#f9fafb",
@@ -76,17 +60,46 @@ const ExcelGrid: React.FC<ExcelGridProps> = ({
               </td>
               {headers.map((header, colIndex) => (
                 <td
-                  key={`${cell.identifier}-${header.identifier}`}
+                  key={`${cell?.identifier}-${header?.identifier}`}
                   className="border border-gray-300 p-2"
                 >
-                  <input
-                    type="text"
-                    value={matrix[rowIndex]?.[colIndex]?.value || ""}
-                    onChange={(e) =>
-                      handleCellChange(rowIndex, colIndex, e.target.value)
-                    }
-                    className="w-full h-full outline-none bg-transparent"
-                  />
+                  {inputConfig && header.inputConfig?.type === "number" ? (
+                    <input
+                      type="number"
+                      // value={header.inputConfig.min}
+                      min={header.inputConfig.min}
+                      max={header.inputConfig.max}
+                      placeholder={header.inputConfig?.placeholder}
+                      onChange={(e) =>
+                        handleCellChange(rowIndex, colIndex, e.target.value)
+                      }
+                      className="w-full outline-none bg-transparent"
+                    />
+                  ) : inputConfig && header.inputConfig?.type === "dropdown" ? (
+                    <Dropdown
+                      options={header.inputConfig?.options || []}
+                      // selected={value}
+                      multi={header.inputConfig?.isMultiSelect}
+                      placeholder={header.inputConfig?.placeholder}
+                      onChange={(selected) =>
+                        handleCellChange(
+                          rowIndex,
+                          colIndex,
+                          selected as unknown as string
+                        )
+                      }
+                    />
+                  ) : (
+                    <input
+                      type="text"
+                      value={matrix[rowIndex]?.[colIndex]?.value as string}
+                      onChange={(e) =>
+                        handleCellChange(rowIndex, colIndex, e.target.value)
+                      }
+                      className="w-full outline-none bg-transparent"
+                      // placeholder={header.inputConfig?.placeholder}
+                    />
+                  )}
                 </td>
               ))}
             </tr>
