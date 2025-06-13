@@ -53,7 +53,15 @@ export const getAllInvitationsService = async ({
       error as Error,
       "An unexpected error occurred while fetching invitations"
     );
-    throw error;
+    return {
+      metadata: {
+        currentPage: 0,
+        pageSize: 0,
+        totalRecords: 0,
+        hasNextPage: false,
+      },
+      data: [],
+    };
   }
 };
 
@@ -69,8 +77,7 @@ export const revokeInvitationService = async ({
   const config = { withCredentials: true };
   try {
     const response = await axios.post(
-      `${routes.flexAdmin.user.revokeUser}/${userId}/revoke`,
-      undefined,
+      routes.flexAdmin.user.revokeInvitation(userId),
       config
     );
     return response;
@@ -94,8 +101,7 @@ export const resendInvitationService = async ({
   const config = { withCredentials: true };
   try {
     const response = await axios.post(
-      `${routes.flexAdmin.user.resendInvitation}/${userId}/resend`,
-      undefined,
+      routes.flexAdmin.user.resendInvitation(userId),
       config
     );
     return response;
