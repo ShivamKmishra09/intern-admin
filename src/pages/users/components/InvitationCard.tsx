@@ -167,14 +167,11 @@ const InvitationCard: React.FC<InvitationCardProps> = ({
             <div className="flex items-start gap-2">
               <UserPlus size={14} className="text-gray-400 mt-0.5" />
               <div>
-                <p className="text-xs text-muted-foreground">Role</p>
+                <p className="text-xs text-muted-foreground">Roles</p>
                 <div className="flex flex-wrap gap-1">
-                  {invitation.invitee.appRoles &&
-                    invitation.invitee.appRoles.length > 0 && (
-                      <RoleBadge
-                        role={invitation.invitee.appRoles[0].displayName}
-                      />
-                    )}
+                  {invitation.invitee.appRoles?.map((role, index) => (
+                    <RoleBadge key={index} role={role.displayName} />
+                  ))}
                 </div>
               </div>
             </div>

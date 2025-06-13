@@ -11,7 +11,6 @@ import { useCoreStore } from "@/stores/core-store";
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
 import { ToastType, UserAccountStatus } from "@/constraints/enums/core-enums";
 import PermissionWrapper from "@/components/common/wrappers/PermissionWrapper";
-import AddUserModal from "@/components/common/modals/user/AddUserModal";
 import DeleteUserModal from "@/components/common/modals/user/DeleteUserModal";
 import UserList from "./components/UserList";
 import PermissionsModal from "@/components/common/modals/user/PermissionsModal";
@@ -26,7 +25,6 @@ import RestoreUserModal from "@/components/common/modals/user/RestoreUserModal";
 import { User } from "@/constraints/types/user-types";
 import FilterSortBar from "./components/FilterSortBar";
 import { useDebounce } from "@/hooks/useDebounce";
-import { handleUserInvitation } from "@/utils/user-utils";
 
 // Context Banner Component
 interface ContextBannerProps {
@@ -90,9 +88,6 @@ const AppUsersPage: React.FC = () => {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState<User | null>(null);
 
-  // Add user state
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-
   // Restore user state
   const [isRestoreModalOpen, setIsRestoreModalOpen] = useState(false);
   const [userToRestore, setUserToRestore] = useState<User | null>(null);
@@ -153,13 +148,6 @@ const AppUsersPage: React.FC = () => {
         "An error occurred while deleting user"
       );
     }
-  };
-
-  const handleAddUser = async (email: string, roles: string[]) => {
-    await handleUserInvitation(email, roles, () => {
-      setRefresh((prev) => !prev);
-    });
-    setIsAddModalOpen(false);
   };
 
   const handleRestoreUser = async () => {
@@ -246,13 +234,6 @@ const AppUsersPage: React.FC = () => {
         onOpenChange={setIsEditModalOpen}
         user={userToEdit}
         onSave={handleSaveUser}
-      />
-
-      {/* Add User Modal */}
-      <AddUserModal
-        isOpen={isAddModalOpen}
-        onOpenChange={setIsAddModalOpen}
-        onAdd={handleAddUser}
       />
 
       {/* Delete User Modal */}
