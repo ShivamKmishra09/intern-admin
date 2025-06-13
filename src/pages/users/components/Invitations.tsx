@@ -28,34 +28,25 @@ const Invitations: React.FC = () => {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [refresh, setRefresh] = useState(false);
 
-  const handleUserInvitation = async (
-    email: string,
-    roles: string[],
-    onSuccess?: () => void
-  ) => {
+  const handleAddUser = async (email: string, roles: string[]) => {
     try {
       const response = await inviteUserService(email, roles);
       showToastMessage(
         ToastType.SUCCESS,
         response?.data.message || "User Invited Successfully"
       );
-      onSuccess?.();
+      setRefresh((prev) => !prev);
       return response;
     } catch (error: unknown) {
       showToastMessage(
         ToastType.ERROR,
         error instanceof Error
           ? error.message
-          : "An error occurred while fetching recognition stats"
+          : "An error occurred while inviting user"
       );
+    } finally {
+      setIsAddModalOpen(false);
     }
-  };
-
-  const handleAddUser = async (email: string, roles: string[]) => {
-    await handleUserInvitation(email, roles, () => {
-      setRefresh((prev) => !prev);
-    });
-    setIsAddModalOpen(false);
   };
 
   return (
