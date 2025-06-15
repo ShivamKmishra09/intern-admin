@@ -20,7 +20,7 @@ import {
 import SecondaryButton from "@/components/common/buttons/SecondaryButton";
 import classNames from "classnames";
 import { formatEpochToHumanReadable } from "@/utils/date-utils";
-
+import { UserRegistrationStatus } from "@/constraints/enums/core-enums";
 interface InvitationCardProps {
   invitation: Invitation;
   onInvitationRevoked: () => void;
@@ -40,7 +40,7 @@ const InvitationCard: React.FC<InvitationCardProps> = ({
   const handleRevokeInvitation = async () => {
     try {
       setIsRevoking(true);
-      await revokeInvitationService({ userId: invitation.id });
+      await revokeInvitationService({ invitationId: invitation.id });
       showToastMessage(ToastType.SUCCESS, "Invitation revoked successfully");
       onInvitationRevoked();
     } catch (error) {
@@ -58,7 +58,7 @@ const InvitationCard: React.FC<InvitationCardProps> = ({
   const handleResendInvitation = async () => {
     try {
       setIsResending(true);
-      await resendInvitationService({ userId: invitation.id });
+      await resendInvitationService({ invitationId: invitation.id });
       showToastMessage(ToastType.SUCCESS, "Invitation resent successfully");
       onInvitationRevoked();
     } catch (error) {
@@ -73,7 +73,9 @@ const InvitationCard: React.FC<InvitationCardProps> = ({
     }
   };
 
-  const isTokenExpired = invitation.tokenExpiry <= Date.now();
+  const isTokenExpired =
+    invitation.userStatus === UserRegistrationStatus.REVOKED ||
+    invitation.tokenExpiry <= Date.now();
 
   return (
     <Card className="h-full bg-white overflow-hidden shadow-sm hover:shadow-md transition-all duration-200 border-0">
