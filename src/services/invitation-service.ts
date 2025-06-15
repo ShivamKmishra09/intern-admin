@@ -75,7 +75,7 @@ export const revokeInvitationService = async ({
     const response = await axios.post(
       routes.flexAdmin.user.revokeInvitation,
       {
-        invitation_id: userId,
+        user_id: userId,
       },
       config
     );
@@ -102,7 +102,7 @@ export const resendInvitationService = async ({
     const response = await axios.post(
       routes.flexAdmin.user.resendInvitation,
       {
-        invitation_id: userId,
+        user_id: userId,
       },
       config
     );
