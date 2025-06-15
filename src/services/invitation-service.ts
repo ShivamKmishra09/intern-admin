@@ -73,10 +73,8 @@ export const revokeInvitationService = async ({
   const config = { withCredentials: true };
   try {
     const response = await axios.post(
-      routes.flexAdmin.user.revokeInvitation,
-      {
-        user_id: userId,
-      },
+      routes.flexAdmin.user.revokeInvitation(userId),
+      {},
       config
     );
     return response;
@@ -100,10 +98,8 @@ export const resendInvitationService = async ({
   const config = { withCredentials: true };
   try {
     const response = await axios.post(
-      routes.flexAdmin.user.resendInvitation,
-      {
-        user_id: userId,
-      },
+      routes.flexAdmin.user.resendInvitation(userId),
+      {},
       config
     );
     return response;
