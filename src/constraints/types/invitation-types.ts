@@ -50,9 +50,9 @@ export interface GetAllInvitationsParams {
 }
 
 export interface RevokeInvitationParams {
-  userId: string;
+  invitationId: string;
 }
 
 export interface ResendInvitationParams {
-  userId: string;
+  invitationId: string;
 }

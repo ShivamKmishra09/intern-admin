@@ -33,10 +33,10 @@ export const routes = {
       uploadAvatar: `${serviceUrls.flexAdmin}/users/avatar/upload-url`,
       getUserActivity: `${serviceUrls.flexAdmin}/users/activities`,
       invitations: `${serviceUrls.flexAdmin}/invitations`,
-      revokeInvitation: (userId: string) =>
-        `${serviceUrls.flexAdmin}/invitations/${userId}/revoke`,
-      resendInvitation: (userId: string) =>
-        `${serviceUrls.flexAdmin}/invitations/${userId}/resend`,
+      revokeInvitation: (invitationId: string) =>
+        `${serviceUrls.flexAdmin}/invitations/${invitationId}/revoke`,
+      resendInvitation: (invitationId: string) =>
+        `${serviceUrls.flexAdmin}/invitations/${invitationId}/resend`,
     },
     passwordReset: {
       request: `${serviceUrls.flexAdmin}/forgot-password`,

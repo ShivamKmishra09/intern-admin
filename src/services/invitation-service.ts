@@ -68,12 +68,12 @@ export const getAllInvitationsService = async (
  * @throws {Error} If an error occurs during the request
  */
 export const revokeInvitationService = async ({
-  userId,
+  invitationId,
 }: RevokeInvitationParams) => {
   const config = { withCredentials: true };
   try {
     const response = await axios.post(
-      routes.flexAdmin.user.revokeInvitation(userId),
+      routes.flexAdmin.user.revokeInvitation(invitationId),
       {},
       config
     );
@@ -93,12 +93,12 @@ export const revokeInvitationService = async ({
  * @throws {Error} If an error occurs during the request
  */
 export const resendInvitationService = async ({
-  userId,
+  invitationId,
 }: ResendInvitationParams) => {
   const config = { withCredentials: true };
   try {
     const response = await axios.post(
-      routes.flexAdmin.user.resendInvitation(userId),
+      routes.flexAdmin.user.resendInvitation(invitationId),
       {},
       config
     );
