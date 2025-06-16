@@ -9,7 +9,10 @@ import {
   XCircle,
   RefreshCw,
 } from "react-feather";
-import { ToastType } from "@/constraints/enums/core-enums";
+import {
+  ToastType,
+  UserRegistrationStatus,
+} from "@/constraints/enums/core-enums";
 import { showToastMessage } from "@/utils/core-utils";
 import { Invitation } from "@/constraints/types/invitation-types";
 import RoleBadge from "@/components/common/badges/RoleBadge";
@@ -20,7 +23,8 @@ import {
 import SecondaryButton from "@/components/common/buttons/SecondaryButton";
 import classNames from "classnames";
 import { formatEpochToHumanReadable } from "@/utils/date-utils";
-import { UserRegistrationStatus } from "@/constraints/enums/core-enums";
+import { USER_REGISTRATION_STATUS_DISPLAY } from "@/static/constants/core-constants";
+
 interface InvitationCardProps {
   invitation: Invitation;
   onInvitationRevoked: () => void;
@@ -91,7 +95,7 @@ const InvitationCard: React.FC<InvitationCardProps> = ({
                   {invitation.invitee.email}
                 </h3>
                 <Badge className="bg-blue-500 text-white text-xs">
-                  {invitation.userStatus}
+                  {USER_REGISTRATION_STATUS_DISPLAY[invitation.userStatus]}
                 </Badge>
               </div>
               <p className="text-xs text-muted-foreground">
@@ -114,23 +118,25 @@ const InvitationCard: React.FC<InvitationCardProps> = ({
               />
               <span>Resend</span>
             </SecondaryButton>
-            <SecondaryButton
-              className={classNames(
-                "h-7 px-2 text-xs flex items-center gap-1",
-                "text-red-600 hover:text-red-700 hover:bg-red-50"
-              )}
-              onClick={handleRevokeInvitation}
-              disabled={isRevoking}
-              aria-label="Revoke invitation"
-            >
-              <XCircle
-                size={14}
-                className={classNames({
-                  "animate-spin": isRevoking,
-                })}
-              />
-              <span>Revoke</span>
-            </SecondaryButton>
+            {invitation.userStatus === UserRegistrationStatus.UNREGISTERED && (
+              <SecondaryButton
+                className={classNames(
+                  "h-7 px-2 text-xs flex items-center gap-1",
+                  "text-red-600 hover:text-red-700 hover:bg-red-50"
+                )}
+                onClick={handleRevokeInvitation}
+                disabled={isRevoking}
+                aria-label="Revoke invitation"
+              >
+                <XCircle
+                  size={14}
+                  className={classNames({
+                    "animate-spin": isRevoking,
+                  })}
+                />
+                <span>Revoke</span>
+              </SecondaryButton>
+            )}
           </div>
         </div>
       </CardHeader>
