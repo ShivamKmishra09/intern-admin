@@ -15,11 +15,12 @@ const ExcelGrid: React.FC<ExcelGridProps> = ({
     colIndex: number,
     value: string | number | string[]
   ) => {
-    const newMatrix = matrix.map((row, rIndex) =>
-      row.map((cell, cIndex) =>
-        rIndex === rowIndex && cIndex === colIndex ? { ...cell, value } : cell
-      )
-    );
+    const newMatrix = matrix.map((row, rIndex) => {
+      if (rIndex !== rowIndex) return row;
+      return row.map((cell, cIndex) =>
+        cIndex === colIndex ? { ...cell, value } : cell
+      );
+    });
     onChange?.(newMatrix);
   };
 
@@ -34,7 +35,7 @@ const ExcelGrid: React.FC<ExcelGridProps> = ({
             {headers.map((header) => (
               <th
                 key={header?.identifier || ""}
-                className="border border-gray-300 p-2 font-semibold text-left bg-gray-50"
+                className="border border-gray-300 p-2 font-semibold items-center bg-gray-50"
                 style={{
                   backgroundColor: header.backgroundColor || "#f9fafb",
                   borderColor: header.borderColor || "#e5e7eb",
@@ -53,7 +54,7 @@ const ExcelGrid: React.FC<ExcelGridProps> = ({
                 className="border border-gray-300 p-2 font-semibold bg-gray-50"
                 style={{
                   backgroundColor: cell.backgroundColor || "#f9fafb",
-                  borderColor: cell.borderColor || "#e5e7eb",
+                  color: cell.color || "#000",
                 }}
               >
                 {cell.value}
@@ -77,6 +78,7 @@ const ExcelGrid: React.FC<ExcelGridProps> = ({
                     />
                   ) : inputConfig && header.inputConfig?.type === "dropdown" ? (
                     <Dropdown
+                      label=""
                       options={header.inputConfig?.options || []}
                       // selected={value}
                       multi={header.inputConfig?.isMultiSelect}

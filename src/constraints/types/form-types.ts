@@ -33,7 +33,7 @@ export interface ExcelGridProps {
 export type RowData = Record<string, string | number | string[] | number[]>;
 
 // Example Option_2 type (if not already defined)
-interface Option_2 {
+export interface Option_2 {
   label: string;
   value: string;
 }
