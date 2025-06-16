@@ -49,7 +49,7 @@ const TeamFeedback = ({
           inputConfig
         />
       </div>
-      <div className="flex flex-col gap-4 mt-4">
+      <div className="flex flex-row gap-4 mt-4">
         <div>
           <div className="font-semibold mb-1">Top Leaders</div>
           <Dropdown
@@ -63,7 +63,7 @@ const TeamFeedback = ({
             selected={topLeaders}
           />
         </div>
-        <div>
+        <div className="w-full">
           <div className="font-semibold mb-1">Qualitative Feedback</div>
           <Textarea
             id="qualitative-feedback"
@@ -77,7 +77,7 @@ const TeamFeedback = ({
       </div>
       <div className="flex justify-end mt-4">
         <PrimaryButton onClick={handleTeamSubmit}>
-          Submit Team Feedback
+          Submit Feedback
         </PrimaryButton>
       </div>
     </div>
