@@ -58,6 +58,10 @@ const routes = {
     path: "/app/users/roles",
     generate: () => "/app/users/roles",
   },
+  invitations: {
+    path: "/app/users/invitations",
+    generate: () => "/app/users/invitations",
+  },
   editProfile: {
     path: "/edit-profile",
     generate: () => "/edit-profile",

@@ -129,6 +129,12 @@ export enum UserActivityFilter {
   SELF = "Self",
 }
 
+export enum UserRegistrationStatus {
+  REGISTERED = "REGISTERED",
+  UNREGISTERED = "UNREGISTERED",
+  REVOKED = "REVOKED",
+}
+
 export enum ErrorType {
   FEEDBACK_ALREADY_SUBMITTED = "FEEDBACK_ALREADY_SUBMITTED",
   MILESTONE_NOT_FOUND = "MILESTONE_NOT_FOUND",

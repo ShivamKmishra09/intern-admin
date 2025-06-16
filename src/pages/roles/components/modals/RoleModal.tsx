@@ -9,6 +9,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import PrimaryButton from "@/components/common/buttons/PrimaryButton";
+import SecondaryButton from "@/components/common/buttons/SecondaryButton";
 import { RoleModalProps } from "@/constraints/types/role-types";
 import { PermissionCategory } from "../PermissionCategory";
 import { createRoleService, updateRoleService } from "@/services/roles-service";
@@ -267,13 +268,13 @@ export const RoleModal: React.FC<RoleModalProps> = ({
               </div>
 
               <div className="flex justify-end gap-2 mt-6">
-                <Button
-                  variant="outline"
+                <SecondaryButton
                   onClick={() => onOpenChange(false)}
                   disabled={isSubmitting}
+                  error
                 >
                   Cancel
-                </Button>
+                </SecondaryButton>
                 <PrimaryButton
                   onClick={handleSubmit(onSubmit)}
                   disabled={isSubmitting || isLoadingPermissions}

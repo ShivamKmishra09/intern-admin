@@ -73,6 +73,12 @@ export const ACCOUNT_STATUS_DISPLAY: Record<string, string> = {
   SUSPENDED: "Suspended",
 };
 
+export const USER_REGISTRATION_STATUS_DISPLAY: Record<string, string> = {
+  REGISTERED: "Registered",
+  UNREGISTERED: "Unregistered",
+  REVOKED: "Revoked",
+};
+
 export const projectStatusOptions = [
   { label: "Active", value: ProjectPrimaryStatus.ACTIVE },
   { label: "Completed", value: ProjectPrimaryStatus.COMPLETED },
