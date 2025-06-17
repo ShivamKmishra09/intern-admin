@@ -72,6 +72,7 @@ const MatrixElements = ({ feedbackType }: { feedbackType: FeedbackType }) => {
           inputConfig,
         };
       }) || [];
+
   if (feedbackType === FeedbackType.MANAGER_TO_PEER) {
     headers.push({
       value: "Competency",
@@ -89,7 +90,7 @@ const MatrixElements = ({ feedbackType }: { feedbackType: FeedbackType }) => {
               label: choice.name,
               value: choice.name,
             })) || [],
-        placeholder: "Select an option",
+        placeholder: "Select competencies",
       },
     });
   }
