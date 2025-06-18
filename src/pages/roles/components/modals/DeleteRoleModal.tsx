@@ -5,6 +5,7 @@ import { deleteRoleService } from "@/services/roles-service";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
 import { useRoleStore } from "@/stores/roles-store";
+import SecondaryButton from "@/components/common/buttons/SecondaryButton";
 
 export const DeleteRoleModal: React.FC<DeleteRoleModalProps> = ({
   isOpen,
@@ -59,13 +60,13 @@ export const DeleteRoleModal: React.FC<DeleteRoleModalProps> = ({
           </div>
 
           <div className="flex justify-end gap-2">
-            <Button
-              variant="outline"
+            <SecondaryButton
+              error
               onClick={() => onOpenChange(false)}
               disabled={isLoading}
             >
               Cancel
-            </Button>
+            </SecondaryButton>
             <Button
               variant="destructive"
               onClick={handleConfirm}

@@ -32,6 +32,11 @@ export const routes = {
       editUserProfile: `${serviceUrls.flexAdmin}/users/me`,
       uploadAvatar: `${serviceUrls.flexAdmin}/users/avatar/upload-url`,
       getUserActivity: `${serviceUrls.flexAdmin}/users/activities`,
+      invitations: `${serviceUrls.flexAdmin}/invitations`,
+      revokeInvitation: (invitationId: string) =>
+        `${serviceUrls.flexAdmin}/invitations/${invitationId}/revoke`,
+      resendInvitation: (invitationId: string) =>
+        `${serviceUrls.flexAdmin}/invitations/${invitationId}/resend`,
     },
     passwordReset: {
       request: `${serviceUrls.flexAdmin}/forgot-password`,
@@ -91,6 +96,8 @@ export const routes = {
     roles: {
       getRoles: `${serviceUrls.flexAdmin}/roles/paginated`,
       createRole: `${serviceUrls.flexAdmin}/roles`,
+      deleteRole: `${serviceUrls.flexAdmin}/roles`,
+      updateRole: `${serviceUrls.flexAdmin}/roles`,
     },
     permissions: {
       getPermissions: `${serviceUrls.flexAdmin}/permissions`,

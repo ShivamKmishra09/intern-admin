@@ -11,7 +11,6 @@ import { useCoreStore } from "@/stores/core-store";
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
 import { ToastType, UserAccountStatus } from "@/constraints/enums/core-enums";
 import PermissionWrapper from "@/components/common/wrappers/PermissionWrapper";
-import AddUserModal from "@/components/common/modals/user/AddUserModal";
 import DeleteUserModal from "@/components/common/modals/user/DeleteUserModal";
 import UserList from "./components/UserList";
 import PermissionsModal from "@/components/common/modals/user/PermissionsModal";
@@ -20,7 +19,6 @@ import PrimaryButton from "@/components/common/buttons/PrimaryButton";
 import SecondaryButton from "@/components/common/buttons/SecondaryButton";
 import { useNavigate } from "react-router-dom";
 import routes from "@/routes";
-import { inviteUserService } from "@/services/auth-service";
 import { showToastMessage } from "@/utils/core-utils";
 import { deleteUserService } from "@/services/user-service";
 import RestoreUserModal from "@/components/common/modals/user/RestoreUserModal";
@@ -90,9 +88,6 @@ const AppUsersPage: React.FC = () => {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState<User | null>(null);
 
-  // Add user state
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-
   // Restore user state
   const [isRestoreModalOpen, setIsRestoreModalOpen] = useState(false);
   const [userToRestore, setUserToRestore] = useState<User | null>(null);
@@ -155,40 +150,9 @@ const AppUsersPage: React.FC = () => {
     }
   };
 
-  const handleAddUser = async (email: string, roles: string[]) => {
-    try {
-      const response = await inviteUserService(email, roles);
-      const isSuccess = response?.status === 200;
-      const message = isSuccess
-        ? response.data.message
-        : response?.data.message || "Failed to invite user";
-      const toastType = isSuccess ? ToastType.SUCCESS : ToastType.ERROR;
-
-      showToastMessage(toastType, message);
-      if (isSuccess) {
-        setRefresh(!refresh);
-      }
-      return response;
-    } catch (error) {
-      showToastMessage(
-        ToastType.ERROR,
-        "An error occurred while inviting user"
-      );
-    } finally {
-      setIsAddModalOpen(false);
-    }
-  };
-
   const handleRestoreUser = async () => {
     setRefresh(!refresh);
   };
-
-  // const handleClearFilters = () => {
-  //   setSearchTerm("");
-  //   setSelectedRoles([]);
-  //   setSelectedStatus("");
-  //   setSortBy("");
-  // };
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -215,8 +179,10 @@ const AppUsersPage: React.FC = () => {
                     </SecondaryButton>
                   </PermissionWrapper>
                   <PermissionWrapper allowedPermissions={["users.create"]}>
-                    <PrimaryButton onClick={() => setIsAddModalOpen(true)}>
-                      <span className="hidden sm:inline">Add User</span>
+                    <PrimaryButton
+                      onClick={() => navigate(routes.invitations.path)}
+                    >
+                      <span className="hidden sm:inline">View Invitations</span>
                     </PrimaryButton>
                   </PermissionWrapper>
                 </div>
@@ -268,13 +234,6 @@ const AppUsersPage: React.FC = () => {
         onOpenChange={setIsEditModalOpen}
         user={userToEdit}
         onSave={handleSaveUser}
-      />
-
-      {/* Add User Modal */}
-      <AddUserModal
-        isOpen={isAddModalOpen}
-        onOpenChange={setIsAddModalOpen}
-        onAdd={handleAddUser}
       />
 
       {/* Delete User Modal */}

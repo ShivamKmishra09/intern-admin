@@ -128,3 +128,9 @@ export enum UserActivityFilter {
   ALL = "All",
   SELF = "Self",
 }
+
+export enum UserRegistrationStatus {
+  REGISTERED = "REGISTERED",
+  UNREGISTERED = "UNREGISTERED",
+  REVOKED = "REVOKED",
+}
