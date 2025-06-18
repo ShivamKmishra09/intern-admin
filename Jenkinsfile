@@ -56,10 +56,10 @@ pipeline {
                     def filename
                     switch (params.ENVIRONMENT) {
                         case 'tru-dev':
-                            filename = '/Dev/tru-dev/env-tru-dev-tpa-admin-fe.txt'
+                            filename = '/Dev/cm-tru-dev/env-tru-dev-tpa-admin-fe.txt'
                             break
                         case 'tru-qa':
-                            filename = '/QA/tru-qa/env-tru-qa-tpa-admin-fe.txt'
+                            filename = '/QA/cm-tru-qa/env-tru-qa-tpa-admin-fe.txt'
                             break
                         default:
                             error("Unknown environment: ${params.ENVIRONMENT}")
