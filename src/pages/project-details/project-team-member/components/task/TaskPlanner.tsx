@@ -134,7 +134,10 @@ const TaskPlanner: React.FC<TaskPlannerProps> = ({ projectId, userId }) => {
               Completed: <span className="font-bold">{completedTasks}</span>
             </span>
             <span className="font-normal">
-              Avg: <span className="font-bold">{avgTaskCompletion}%</span>
+              Avg:{" "}
+              <span className="font-bold">
+                {Math.round(avgTaskCompletion)}%
+              </span>
             </span>
           </span>
         </div>
