@@ -8,22 +8,17 @@ import { FeedbackType } from "@/constraints/enums/core-enums";
 interface IndividualFeedbackProps {
   ratingMatrix: MatrixCell[][];
   setRatingMatrix: (matrix: MatrixCell[][]) => void;
-  commentMatrix: MatrixCell[][];
-  setCommentMatrix: (matrix: MatrixCell[][]) => void;
 }
 
 const IndividualFeedback = ({
   ratingMatrix,
   setRatingMatrix,
-  commentMatrix,
-  setCommentMatrix,
 }: IndividualFeedbackProps) => {
   const handleSubmit = () => {
     console.log("Rating Matrix:", ratingMatrix);
-    console.log("Comment Matrix:", commentMatrix);
   };
 
-  const { headers, commentsHeaders } = MatrixElements({
+  const { headers } = MatrixElements({
     feedbackType: FeedbackType.MANAGER_TO_PEER,
   });
 
@@ -37,15 +32,6 @@ const IndividualFeedback = ({
           matrix={ratingMatrix}
           onChange={setRatingMatrix}
           inputConfig
-        />
-      </div>
-      <div className="flex flex-col gap-2">
-        <div className="text-lg font-bold text-grey-heading">Comments</div>
-        <ExcelGrid
-          headers={commentsHeaders}
-          firstColumn={firstColumn}
-          matrix={commentMatrix}
-          onChange={setCommentMatrix}
         />
       </div>
       <div className="flex justify-end mt-4">

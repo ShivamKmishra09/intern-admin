@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import routes from "@/routes";
-import { Accordion } from "@/components/ui/accordion";
 import { ChevronLeft } from "react-feather";
 import TextButton from "@/components/common/buttons/TextButton";
 import FeedbackAlreadySubmitted from "./components/FeedbackSubmitted";
@@ -17,7 +16,10 @@ import {
   MilestoneFeedbackStatus,
 } from "@/constraints/enums/core-enums";
 import { MilestoneFeedbackProgress } from "@/constraints/types/project-details-types";
-import FeedbackAccordionItem from "./components/FeedbackAccordionItem";
+import FeedbackItem from "./components/FeedbackItem";
+import { PanelRightOpen } from "lucide-react";
+import MilestoneInsights from "./components/MilestoneInsights";
+import classNames from "classnames";
 
 const milestoneFeedbackProgress = {
   project: {
@@ -47,6 +49,7 @@ const GiveMilestoneFeedback = () => {
   const [feedbackProgress, setFeedbackProgress] = useState<
     MilestoneFeedbackProgress | undefined
   >();
+  const [showMilestoneInsights, setShowMilestoneInsights] = useState(false);
 
   useEffect(() => {
     setIsLoading(true);
@@ -81,10 +84,18 @@ const GiveMilestoneFeedback = () => {
 
   const { projectId } = useParams();
   const navigate = useNavigate();
+
+  // Calculate left content width based on sidebar state
+  const leftContentClass = classNames(
+    "flex flex-col transition-all duration-300",
+    showMilestoneInsights ? "w-[calc(100%-22rem)]" : "w-full"
+  );
+
   return (
-    <div className="bg-grey-50/10 min-h-[calc(100vh-70px)]">
-      <div className="py-12 flex flex-col gap-12 w-full max-w-screen-2xl overflow-x-auto mx-auto px-4">
-        <div className="flex justify-between items-center">
+    <div className="bg-grey-50/10 relative min-h-screen">
+      <div className="flex flex-col gap-12 w-full max-w-screen-2xl mx-auto px-4 pt-12">
+        {/* Header */}
+        <header className="flex justify-between items-center">
           <div>
             <h1 className="text-3xl font-bold text-grey-heading">
               {feedbackProgress?.project.name}
@@ -93,22 +104,42 @@ const GiveMilestoneFeedback = () => {
               Milestone: {feedbackProgress?.milestone.name}
             </p>
           </div>
+        </header>
+
+        {/* Back Button */}
+        <div>
+          <TextButton
+            text="Back to Project"
+            icon={<ChevronLeft size={16} />}
+            onClick={() => navigate(routes.projectDetails.generate(projectId!))}
+          />
         </div>
-        <div className="flex flex-col gap-6">
-          <div>
-            <TextButton
-              text="Back to Project"
-              icon={<ChevronLeft size={16} />}
-              onClick={() =>
-                navigate(routes.projectDetails.generate(projectId!))
-              }
-            />
-          </div>
-          <Accordion type="single" collapsible className="space-y-4 w-full">
+
+        {/* Main Content Row */}
+        <div className="flex flex-row gap-6 relative">
+          {/* Left Content Area */}
+          <section className={leftContentClass}>
             {feedbackProgress?.feedbacks.map((feedback) => (
-              <FeedbackAccordionItem key={feedback.type} feedback={feedback} />
+              <FeedbackItem key={feedback.type} feedback={feedback} />
             ))}
-          </Accordion>
+          </section>
+
+          {/* Open Insights Button */}
+          {!showMilestoneInsights && (
+            <button
+              className="absolute right-0 top-0 bg-white border border-gray-200 rounded-l px-2 py-1 shadow hover:bg-gray-50 transition"
+              onClick={() => setShowMilestoneInsights(true)}
+              aria-label="Open AI Insights"
+            >
+              <PanelRightOpen size={20} />
+            </button>
+          )}
+
+          {/* Milestone Insights Sidebar */}
+          <MilestoneInsights
+            show={showMilestoneInsights}
+            onClose={() => setShowMilestoneInsights(false)}
+          />
         </div>
       </div>
     </div>
