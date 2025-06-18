@@ -9,6 +9,12 @@ import {
 } from "@/components/ui/select";
 import { Smile, Meh, Frown } from "react-feather";
 import ReactMarkdown from "react-markdown";
+import {
+  Accordion,
+  AccordionItem,
+  AccordionTrigger,
+  AccordionContent,
+} from "@/components/ui/accordion";
 
 interface MilestoneInsightsProps {
   show: boolean;
@@ -110,72 +116,83 @@ const MilestoneInsights: React.FC<MilestoneInsightsProps> = ({
           </Select>
         </div>
 
-        {/* PRs with scores and SonarQube ratings */}
-        <div>
-          <h3 className="text-md font-semibold mb-2">Pull Requests</h3>
-          <ul className="space-y-2">
-            {prData.map((pr) => (
-              <li
-                key={pr.id}
-                className="flex items-center justify-between bg-gray-50 rounded px-3 py-2"
-              >
-                <div>
-                  <div className="font-medium text-gray-800">{pr.title}</div>
-                  <div className="text-xs text-gray-500">
-                    Score: <span className="font-semibold">{pr.score}/100</span>
-                  </div>
-                </div>
-                <span
-                  className={`ml-2 px-2 py-1 rounded text-xs font-bold ${sonarqubeColors[pr.sonarqube]}`}
-                >
-                  {pr.sonarqube}
+        {/* Accordion Sections */}
+        <Accordion
+          type="multiple"
+          className="w-full"
+          defaultValue={["pull-requests", "meeting-insights", "notes"]}
+        >
+          {/* Pull Requests */}
+          <AccordionItem value="pull-requests">
+            <AccordionTrigger>Pull Requests</AccordionTrigger>
+            <AccordionContent>
+              <ul className="space-y-2">
+                {prData.map((pr) => (
+                  <li key={pr.id} className="bg-gray-50 rounded px-3 py-2">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <div className="font-medium text-gray-800">
+                          {pr.title}
+                        </div>
+                        <div className="text-xs text-gray-500">
+                          Score:{" "}
+                          <span className="font-semibold">{pr.score}/100</span>
+                        </div>
+                      </div>
+                      <span
+                        className={`ml-2 px-2 py-1 rounded text-xs font-bold ${sonarqubeColors[pr.sonarqube]}`}
+                      >
+                        {pr.sonarqube}
+                      </span>
+                    </div>
+                    {/* PR Summary Toggle */}
+                    <details className="mt-2">
+                      <summary className="cursor-pointer text-sm text-blue-600 hover:underline select-none">
+                        Show Summary
+                      </summary>
+                      <div className="prose prose-sm text-gray-700 mt-2">
+                        <ReactMarkdown>{pr.summary}</ReactMarkdown>
+                      </div>
+                    </details>
+                  </li>
+                ))}
+              </ul>
+            </AccordionContent>
+          </AccordionItem>
+
+          {/* Meeting Insights */}
+          <AccordionItem value="meeting-insights">
+            <AccordionTrigger>Meetings Insights</AccordionTrigger>
+            <AccordionContent>
+              <div className="flex items-center gap-4 mb-2">
+                <span className="text-sm text-gray-600">
+                  Avg. Participation:
                 </span>
-              </li>
-            ))}
-          </ul>
-        </div>
+                <span className="font-bold text-gray-900">
+                  {meetingInsights.avgParticipation}%
+                </span>
+              </div>
+              <div className="flex items-center gap-2 mb-2">
+                <span className="text-sm text-gray-600">User Sentiment:</span>
+                <span className="flex items-center gap-1 font-bold">
+                  {sentimentIcon[meetingInsights.sentiment]}
+                  {meetingInsights.sentiment.charAt(0).toUpperCase() +
+                    meetingInsights.sentiment.slice(1)}
+                </span>
+              </div>
+            </AccordionContent>
+          </AccordionItem>
 
-        {/* PR Summaries in Markdown */}
-        <div>
-          <h3 className="text-md font-semibold mb-2 mt-4">PR Summaries</h3>
-          <ul className="space-y-3">
-            {prData.map((pr) => (
-              <li key={pr.id} className="bg-gray-50 rounded px-3 py-2">
-                <div className="font-medium text-gray-800 mb-1">{pr.title}</div>
-                <div className="prose prose-sm text-gray-700">
-                  <ReactMarkdown>{pr.summary}</ReactMarkdown>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Meeting Insights */}
-        <div>
-          <h3 className="text-md font-semibold mb-2 mt-4">Meetings Insights</h3>
-          <div className="flex items-center gap-4 mb-2">
-            <span className="text-sm text-gray-600">Avg. Participation:</span>
-            <span className="font-bold text-gray-900">
-              {meetingInsights.avgParticipation}%
-            </span>
-          </div>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="text-sm text-gray-600">User Sentiment:</span>
-            <span className="flex items-center gap-1 font-bold">
-              {sentimentIcon[meetingInsights.sentiment]}
-              {meetingInsights.sentiment.charAt(0).toUpperCase() +
-                meetingInsights.sentiment.slice(1)}
-            </span>
-          </div>
-        </div>
-
-        {/* Notes */}
-        <div>
-          <h3 className="text-md font-semibold mb-2 mt-4">Notes</h3>
-          <div className="bg-gray-50 rounded px-3 py-2 text-gray-700 text-sm">
-            {meetingInsights.notes}
-          </div>
-        </div>
+          {/* Notes */}
+          <AccordionItem value="notes">
+            <AccordionTrigger>Notes</AccordionTrigger>
+            <AccordionContent>
+              <div className="bg-gray-50 rounded px-3 py-2 text-gray-700 text-sm">
+                {meetingInsights.notes}
+              </div>
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
       </div>
     </div>
   );
