@@ -156,3 +156,16 @@ export type ProjectTeamMemberDetails = {
   createdAt: number;
   projectName: string;
 };
+
+export type ProjectDevelopmentQuality = {
+  id: string;
+  projectId: string;
+  userId: string;
+  weekStartDate: string;
+  weekEndDate: string;
+  analysisFlags: string[];
+  createdAt: string;
+  githubUsername: string;
+  overallGrade: string;
+  summaryText: string;
+};

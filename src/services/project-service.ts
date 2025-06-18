@@ -18,6 +18,7 @@ import {
 import { ParsedPaginatedData } from "@/constraints/types/core-types";
 import {
   MeetingAttendanceType,
+  ProjectDevelopmentQuality,
   ProjectMeetingAttendanceMeta,
   ProjectMeetingMeta,
   ProjectTask,
@@ -34,6 +35,7 @@ import {
   parseTasks,
   parseMeetingAttendanceStats,
   parseProjectTeamMemberDetails,
+  parseDevelopmentQuality,
 } from "@/utils/parsing-utils";
 
 /**
@@ -461,8 +463,8 @@ export const getProjectMeetingAttendanceService = async (
     page: metaData.page,
     page_size: metaData.pageSize,
     search_query: metaData.searchQuery,
-    project_id: metaData.projectId,
-    user_id: metaData.userId,
+    // project_id: metaData.projectId,
+    // user_id: metaData.userId,
   };
   const config = { withCredentials: true, params };
   try {
@@ -536,8 +538,8 @@ export const getProjectTaskPlannerService = async (
     page: metaData.page,
     page_size: metaData.pageSize,
     search_query: metaData.searchQuery,
-    project_id: metaData.projectId,
-    user_id: metaData.userId,
+    // project_id: metaData.projectId,
+    // user_id: metaData.userId,
   };
   const config = { withCredentials: true, params };
   try {
@@ -621,5 +623,35 @@ export const getProjectTeamMemberDetailsService = async (
       error as Error,
       "An unexpected error occurred while fetching project team member details"
     );
+  }
+};
+
+export const getProjectDevelopmentQualityService = async (
+  projectId: string,
+  userId: string,
+  durationType: string
+): Promise<ProjectDevelopmentQuality[] | null> => {
+  const params = {
+    // project_id: projectId,
+    // user_id: userId,
+    duration_type: durationType,
+  };
+  const config = { withCredentials: true, params };
+  try {
+    const response = await axios.get(
+      routes.flexAdmin.developmentQuality.getDevelopmentQuality(
+        projectId,
+        userId
+      ),
+      config
+    );
+    // const response = developmentQuality;
+    return parseDevelopmentQuality(response.data.data);
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while fetching project task planner"
+    );
+    return null;
   }
 };

@@ -43,6 +43,7 @@ import {
   MeetingAttendanceType,
   ProjectTask,
   ProjectTeamMemberDetails,
+  ProjectDevelopmentQuality,
 } from "@/constraints/types/project-details-types";
 import { UserActivity } from "@/constraints/types/dashboard-types";
 // Removed unused import of 'last' from lodash
@@ -1103,4 +1104,21 @@ export const parsePermission = (permission: any) => {
  */
 export const parsePermissionsList = (permissions: any[]) => {
   return permissions.map(parsePermission);
+};
+
+export const parseDevelopmentQuality = (
+  response: any
+): ProjectDevelopmentQuality[] => {
+  return response.map((quality: any) => ({
+    id: quality._id,
+    projectId: quality.project_id,
+    userId: quality.user_id,
+    weekStartDate: quality.week_start_date,
+    weekEndDate: quality.week_end_date,
+    analysisFlags: quality.analysis_flags,
+    createdAt: quality.created_at,
+    githubUsername: quality.github_username,
+    overallGrade: quality.overall_grade,
+    summaryText: quality.summary_text,
+  }));
 };
