@@ -463,8 +463,6 @@ export const getProjectMeetingAttendanceService = async (
     page: metaData.page,
     page_size: metaData.pageSize,
     search_query: metaData.searchQuery,
-    // project_id: metaData.projectId,
-    // user_id: metaData.userId,
   };
   const config = { withCredentials: true, params };
   try {
@@ -538,8 +536,6 @@ export const getProjectTaskPlannerService = async (
     page: metaData.page,
     page_size: metaData.pageSize,
     search_query: metaData.searchQuery,
-    // project_id: metaData.projectId,
-    // user_id: metaData.userId,
   };
   const config = { withCredentials: true, params };
   try {
@@ -632,8 +628,6 @@ export const getProjectDevelopmentQualityService = async (
   durationType: string
 ): Promise<ProjectDevelopmentQuality[] | null> => {
   const params = {
-    // project_id: projectId,
-    // user_id: userId,
     duration_type: durationType,
   };
   const config = { withCredentials: true, params };
