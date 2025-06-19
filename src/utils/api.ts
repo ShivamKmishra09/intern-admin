@@ -102,6 +102,10 @@ export const routes = {
     permissions: {
       getPermissions: `${serviceUrls.flexAdmin}/permissions`,
     },
+    developmentQuality: {
+      getDevelopmentQuality: (projectId: string, userId: string) =>
+        `${serviceUrls.flexAdmin}/project/${projectId}/pull-request-quality/${userId}`,
+    },
   },
   tpm: {
     workflows: {
