@@ -19,6 +19,7 @@ import DevelopmentQualityLoader from "./DevelopmentQualityLoader";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
 import { Dropdown } from "@trumio/trumio-design-system";
+import { getAverageGrade } from "./grade-content";
 
 interface DevelopmentQualityProps {
   projectId: string;
@@ -60,33 +61,7 @@ const DevelopmentQuality: React.FC<DevelopmentQualityProps> = ({
       if (data && data.length > 0) {
         setAssessments(data);
         setTotalAssessments(data.length);
-
-        // Calculate average grade
-        const gradeValues: number[] = data.map((item) => {
-          const grade = item.overallGrade;
-          switch (grade) {
-            case "A":
-              return 4;
-            case "B":
-              return 3;
-            case "C":
-              return 2;
-            case "D":
-              return 1;
-            case "F":
-              return 0;
-            default:
-              return 0;
-          }
-        });
-        const avgGradeValue =
-          gradeValues.reduce((sum, grade) => sum + grade, 0) /
-          gradeValues.length;
-        const avgGrade =
-          ["F", "D", "C", "B", "A"][Math.floor(avgGradeValue)] || "N/A";
-        setAverageGrade(avgGrade);
-
-        // Set latest grade (assuming data is sorted by date)
+        setAverageGrade(getAverageGrade(data));
         setLatestGrade(data[0]?.overallGrade || "N/A");
       } else {
         setAssessments([]);

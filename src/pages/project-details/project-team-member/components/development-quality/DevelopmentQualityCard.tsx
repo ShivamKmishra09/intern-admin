@@ -8,6 +8,7 @@ import {
 import { Code, Calendar } from "lucide-react";
 import { StatusBadge } from "@trumio/trumio-design-system";
 import MarkdownCard from "@/components/common/cards/MarkdownCard";
+import { getGradeColor } from "./grade-content";
 
 interface DevelopmentQualityCardProps {
   assessment: ProjectDevelopmentQuality;
@@ -16,23 +17,6 @@ interface DevelopmentQualityCardProps {
 const DevelopmentQualityCard: React.FC<DevelopmentQualityCardProps> = ({
   assessment,
 }) => {
-  const getGradeColor = (grade: string) => {
-    switch (grade) {
-      case "A":
-        return "bg-green-100 text-green-800";
-      case "B":
-        return "bg-blue-100 text-blue-800";
-      case "C":
-        return "bg-yellow-100 text-yellow-500";
-      case "D":
-        return "bg-orange-100 text-orange-500";
-      case "F":
-        return "bg-red-100 text-red-800";
-      default:
-        return "bg-gray-100 text-gray-800";
-    }
-  };
-
   const getDate = (date: string) => {
     return formatEpochToHumanReadable(epochFromDateString(date));
   };
