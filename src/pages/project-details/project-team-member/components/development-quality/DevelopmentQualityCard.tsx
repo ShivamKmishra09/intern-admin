@@ -8,7 +8,7 @@ import {
 import { Code, Calendar } from "lucide-react";
 import { StatusBadge } from "@trumio/trumio-design-system";
 import MarkdownCard from "@/components/common/cards/MarkdownCard";
-import { getGradeColor } from "./grade-content";
+import { getGradeColor } from "@/static/content/grade-content";
 
 interface DevelopmentQualityCardProps {
   assessment: ProjectDevelopmentQuality;

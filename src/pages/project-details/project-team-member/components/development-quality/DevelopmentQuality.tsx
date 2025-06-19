@@ -19,7 +19,7 @@ import DevelopmentQualityLoader from "./DevelopmentQualityLoader";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
 import { Dropdown } from "@trumio/trumio-design-system";
-import { getAverageGrade } from "./grade-content";
+import { getAverageGrade } from "@/static/content/grade-content";
 
 interface DevelopmentQualityProps {
   projectId: string;
