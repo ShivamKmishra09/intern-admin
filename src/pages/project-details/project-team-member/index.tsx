@@ -13,6 +13,7 @@ import { addQueryParams } from "@/utils/miscellaneous-utils";
 import { useCoreStore } from "@/stores/core-store";
 import ProjectTeamMemberLoader from "./Loader";
 import { ProjectTeamMemberDetails } from "@/constraints/types/project-details-types";
+import DevelopmentQuality from "./components/development-quality/DevelopmentQuality";
 
 const ProjectTeamMember = () => {
   const navigate = useNavigate();
@@ -98,6 +99,10 @@ const ProjectTeamMember = () => {
           {/* <FeedbackList /> */}
           {/* Task Planner and Attendance below feedbacks */}
           <Accordion type="single" collapsible className="space-y-4 w-full">
+            <DevelopmentQuality
+              projectId={projectId || ""}
+              userId={memberId || ""}
+            />
             <TaskPlanner projectId={projectId || ""} userId={memberId || ""} />
             <MeetingAttendance
               projectId={projectId || ""}
