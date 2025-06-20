@@ -1,3 +1,5 @@
+import { InputCellType } from "../enums/core-enums";
+
 export interface CellProps {
   value: string;
   identifier: string;
@@ -5,7 +7,7 @@ export interface CellProps {
   borderColor?: string;
   color?: string;
   inputConfig?: {
-    type: "string" | "number" | "dropdown";
+    type: InputCellType;
     min?: number;
     max?: number;
     placeholder?: string;

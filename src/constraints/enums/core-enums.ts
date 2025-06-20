@@ -159,3 +159,9 @@ export enum FeedbackSkeletonItemType {
   AREA_CHECKBOX = "areacheckbox",
   COMMENT = "comment",
 }
+
+export enum InputCellType {
+  STRING = "string",
+  NUMBER = "number",
+  DROPDOWN = "dropdown",
+}

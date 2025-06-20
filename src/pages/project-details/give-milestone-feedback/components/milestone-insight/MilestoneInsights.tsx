@@ -22,6 +22,9 @@ import MeetingInsightCard from "./MeetingInsightCard";
 import PullRequestInsightCard from "./PullRequestInsightCard";
 import { Dropdown } from "@trumio/trumio-design-system";
 import { TeamMember } from "@/constraints/types/project-types";
+import { Option_2 } from "@/constraints/types/form-types";
+import { ToastType } from "@/constraints/enums/core-enums";
+import { showToastMessage } from "@/utils/core-utils";
 
 interface MilestoneInsightsProps {
   show: boolean;
@@ -48,9 +51,7 @@ const MilestoneInsights: React.FC<MilestoneInsightsProps> = ({
   projectId,
   milestoneId,
 }) => {
-  const [teamMemberOptions, setTeamMemberOptions] = useState<
-    { value: string; label: string }[]
-  >([]);
+  const [teamMemberOptions, setTeamMemberOptions] = useState<Option_2[]>([]);
   const [selectedTalent, setSelectedTalent] = useState("");
   const [pullRequests, setPullRequests] = useState<PullRequestInsights[]>([]);
   const [meetingInsights, setMeetingInsights] = useState<MeetingInsights[]>([]);
@@ -79,7 +80,10 @@ const MilestoneInsights: React.FC<MilestoneInsightsProps> = ({
           setPullRequests(data);
         }
       } catch (error) {
-        console.error(error);
+        showToastMessage(
+          ToastType.ERROR,
+          "Error fetching pull request insights"
+        );
       }
     };
     fetchPullRequests();
@@ -100,7 +104,7 @@ const MilestoneInsights: React.FC<MilestoneInsightsProps> = ({
           setMeetingInsights(data);
         }
       } catch (error) {
-        console.error(error);
+        showToastMessage(ToastType.ERROR, "Error fetching meeting insights");
       }
     };
     fetchMeetingInsights();
@@ -109,14 +113,18 @@ const MilestoneInsights: React.FC<MilestoneInsightsProps> = ({
   useEffect(() => {
     const fetchTeamMemberDetails = async () => {
       if (!projectId) return;
-      const data = await getProjectTeamService(projectId);
-      if (data) {
-        setTeamMemberOptions(
-          data.map((member: TeamMember) => ({
-            value: member.id,
-            label: member.firstName + " " + member.lastName,
-          }))
-        );
+      try {
+        const data = await getProjectTeamService(projectId);
+        if (data) {
+          setTeamMemberOptions(
+            data.map((member: TeamMember) => ({
+              value: member.id,
+              label: member.firstName + " " + member.lastName,
+            }))
+          );
+        }
+      } catch (error) {
+        showToastMessage(ToastType.ERROR, "Error fetching team members");
       }
     };
     fetchTeamMemberDetails();
@@ -180,8 +188,11 @@ const MilestoneInsights: React.FC<MilestoneInsightsProps> = ({
             <AccordionTrigger>Pull Requests</AccordionTrigger>
             <AccordionContent>
               <ul className="space-y-2">
-                {pullRequests.map((pr) => (
-                  <PullRequestInsightCard key={pr.id} pr={pr} />
+                {pullRequests.map((pullRequestInsight) => (
+                  <PullRequestInsightCard
+                    key={pullRequestInsight.id}
+                    pullRequestInsight={pullRequestInsight}
+                  />
                 ))}
               </ul>
             </AccordionContent>

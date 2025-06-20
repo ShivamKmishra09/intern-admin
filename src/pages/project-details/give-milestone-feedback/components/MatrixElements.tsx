@@ -1,6 +1,7 @@
 import {
   FeedbackSkeletonItemType,
   FeedbackType,
+  InputCellType,
 } from "@/constraints/enums/core-enums";
 import { useCoreStore } from "@/stores/core-store";
 import { CellProps } from "@/constraints/types/form-types";
@@ -27,12 +28,12 @@ const MatrixElements = ({ feedbackType }: { feedbackType: FeedbackType }) => {
       )
       .map((element) => {
         let inputConfig: CellProps["inputConfig"] = {
-          type: "string" as const,
+          type: InputCellType.STRING,
         };
         switch (element.type) {
           case FeedbackSkeletonItemType.NUMBER_RATING:
             inputConfig = {
-              type: "number",
+              type: InputCellType.NUMBER,
               min: element.rateValues?.[0]?.value || 1,
               max:
                 element.rateValues?.[element.rateValues.length - 1]?.value || 5,
@@ -40,7 +41,7 @@ const MatrixElements = ({ feedbackType }: { feedbackType: FeedbackType }) => {
             break;
           case FeedbackSkeletonItemType.WOW_GROUP:
             inputConfig = {
-              type: "dropdown",
+              type: InputCellType.DROPDOWN,
               options:
                 element?.choices?.map((choice: any) => ({
                   label: choice.text || "",
@@ -52,7 +53,7 @@ const MatrixElements = ({ feedbackType }: { feedbackType: FeedbackType }) => {
             break;
           case FeedbackSkeletonItemType.AREA_CHECKBOX:
             inputConfig = {
-              type: "dropdown",
+              type: InputCellType.DROPDOWN,
               options:
                 element?.choices?.map((choice: any) => ({
                   label: choice || "",
@@ -80,7 +81,7 @@ const MatrixElements = ({ feedbackType }: { feedbackType: FeedbackType }) => {
       backgroundColor: "#FF9F431F",
       color: "#FF9F43",
       inputConfig: {
-        type: "dropdown",
+        type: InputCellType.DROPDOWN,
         options:
           feedbackSkeleton?.elements
             ?.find(

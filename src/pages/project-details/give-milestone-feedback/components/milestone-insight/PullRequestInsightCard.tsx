@@ -3,23 +3,30 @@ import { PullRequestInsights } from "@/constraints/types/project-details-types";
 import { getSonarqubeGradeColor } from "@/static/content/grade-content";
 
 interface PullRequestInsightCardProps {
-  pr: PullRequestInsights;
+  pullRequestInsight: PullRequestInsights;
 }
 
-const PullRequestInsightCard = ({ pr }: PullRequestInsightCardProps) => {
+const PullRequestInsightCard = ({
+  pullRequestInsight,
+}: PullRequestInsightCardProps) => {
   return (
     <li className="bg-gray-50 rounded px-3 py-2">
       <div className="flex items-center justify-between">
         <div>
-          <div className="font-medium text-gray-800">{pr.title}</div>
+          <div className="font-medium text-gray-800">
+            {pullRequestInsight.title}
+          </div>
           <div className="text-xs text-gray-500">
-            Score: <span className="font-semibold">{pr.overallScore}/100</span>
+            Score:{" "}
+            <span className="font-semibold">
+              {pullRequestInsight.overallScore}/100
+            </span>
           </div>
         </div>
         <span
-          className={`ml-2 px-2 py-1 rounded text-xs font-bold ${getSonarqubeGradeColor(pr.overallRatingGrade)}`}
+          className={`ml-2 px-2 py-1 rounded text-xs font-bold ${getSonarqubeGradeColor(pullRequestInsight.overallRatingGrade)}`}
         >
-          {pr.overallRatingGrade}
+          {pullRequestInsight.overallRatingGrade}
         </span>
       </div>
       {/* PR Summary Toggle */}
@@ -28,7 +35,10 @@ const PullRequestInsightCard = ({ pr }: PullRequestInsightCardProps) => {
           Show Summary
         </summary>
         <div className="prose prose-sm text-gray-700 mt-2">
-          <MarkdownCard markdown={pr.llmSummary} seeMore={true} />
+          <MarkdownCard
+            markdown={pullRequestInsight.llmSummary}
+            seeMore={true}
+          />
         </div>
       </details>
     </li>
