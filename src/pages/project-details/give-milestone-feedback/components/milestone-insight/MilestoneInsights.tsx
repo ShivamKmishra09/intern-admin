@@ -10,6 +10,7 @@ import {
 import {
   getPullRequestInsightsService,
   getProjectMeetingInsightsService,
+  getProjectTeamService,
 } from "@/services/project-service";
 import {
   MeetingInsights,
@@ -20,6 +21,7 @@ import { dateToEpoch } from "@/utils/date-utils";
 import MeetingInsightCard from "./MeetingInsightCard";
 import PullRequestInsightCard from "./PullRequestInsightCard";
 import { Dropdown } from "@trumio/trumio-design-system";
+import { TeamMember } from "@/constraints/types/project-types";
 
 interface MilestoneInsightsProps {
   show: boolean;
@@ -27,13 +29,6 @@ interface MilestoneInsightsProps {
   projectId: string;
   milestoneId: string;
 }
-
-// Mock data
-const talents = [
-  { label: "Alice Johnson", value: "1" },
-  { label: "Bob Smith", value: "2" },
-  { label: "Charlie Lee", value: "3" },
-];
 
 // const meetingInsights = {
 //   avgParticipation: 87,
@@ -53,7 +48,10 @@ const MilestoneInsights: React.FC<MilestoneInsightsProps> = ({
   projectId,
   milestoneId,
 }) => {
-  const [selectedTalent, setSelectedTalent] = useState(talents[0].value);
+  const [teamMemberOptions, setTeamMemberOptions] = useState<
+    { value: string; label: string }[]
+  >([]);
+  const [selectedTalent, setSelectedTalent] = useState("");
   const [pullRequests, setPullRequests] = useState<PullRequestInsights[]>([]);
   const [meetingInsights, setMeetingInsights] = useState<MeetingInsights[]>([]);
   const [startDate, setStartDate] = useState<Date | undefined>(undefined);
@@ -108,6 +106,22 @@ const MilestoneInsights: React.FC<MilestoneInsightsProps> = ({
     fetchMeetingInsights();
   }, [projectId, selectedTalent, startDate, endDate]);
 
+  useEffect(() => {
+    const fetchTeamMemberDetails = async () => {
+      if (!projectId) return;
+      const data = await getProjectTeamService(projectId);
+      if (data) {
+        setTeamMemberOptions(
+          data.map((member: TeamMember) => ({
+            value: member.id,
+            label: member.firstName + " " + member.lastName,
+          }))
+        );
+      }
+    };
+    fetchTeamMemberDetails();
+  }, [projectId]);
+
   return (
     <div
       className={`fixed right-0 w-96 bg-white shadow-lg overflow-y-auto z-30 transform transition-transform duration-300 ease-in-out ${show ? "translate-x-0" : "translate-x-full"}`}
@@ -126,12 +140,9 @@ const MilestoneInsights: React.FC<MilestoneInsightsProps> = ({
       <div className="p-4 flex flex-col gap-6">
         {/* Talent Dropdown */}
         <div>
-          {/* <label className="block text-sm font-medium text-gray-700 mb-1">
-              Select Talent
-            </label> */}
           <Dropdown
             label="Select Talent"
-            options={talents}
+            options={teamMemberOptions}
             onChange={(selected) => {
               if (Array.isArray(selected)) {
                 setSelectedTalent(selected[0]?.value || "");

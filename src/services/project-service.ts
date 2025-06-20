@@ -663,7 +663,6 @@ export const getPullRequestInsightsService = async (
     start_date: startDate,
     end_date: endDate,
   };
-  userId = "670619f375eb631031262a69";
   const config = { withCredentials: true, params };
   try {
     const response = await axios.get(
@@ -695,7 +694,6 @@ export const getProjectMeetingInsightsService = async (
     start_date: startDate,
     end_date: endDate,
   };
-  userId = "670619f375eb631031262a69";
   const config = { withCredentials: true, params };
   try {
     const response = await axios.get(
