@@ -35,7 +35,9 @@ import {
   parseTasks,
   parseMeetingAttendanceStats,
   parseProjectTeamMemberDetails,
+  parsePullRequestInsights,
   parseDevelopmentQuality,
+  parseMeetingInsights,
 } from "@/utils/parsing-utils";
 
 /**
@@ -647,5 +649,69 @@ export const getProjectDevelopmentQualityService = async (
       "An unexpected error occurred while fetching project task planner"
     );
     return null;
+  }
+};
+
+export const getPullRequestInsightsService = async (
+  projectId: string,
+  milestoneId: string,
+  userId: string,
+  startDate: number,
+  endDate: number
+) => {
+  const params = {
+    start_date: startDate,
+    end_date: endDate,
+  };
+  userId = "670619f375eb631031262a69";
+  const config = { withCredentials: true, params };
+  try {
+    const response = await axios.get(
+      routes.flexAdmin.project.getPullRequestInsights(
+        projectId,
+        milestoneId,
+        userId
+      ),
+      config
+    );
+    // const response = pullRequestMock;
+    return parsePullRequestInsights(response.data.data);
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while fetching milestone pull request"
+    );
+  }
+};
+
+export const getProjectMeetingInsightsService = async (
+  projectId: string,
+  milestoneId: string,
+  userId: string,
+  startDate: number,
+  endDate: number
+) => {
+  const params = {
+    start_date: startDate,
+    end_date: endDate,
+  };
+  userId = "670619f375eb631031262a69";
+  const config = { withCredentials: true, params };
+  try {
+    const response = await axios.get(
+      routes.flexAdmin.project.getMeetingInsights(
+        projectId,
+        milestoneId,
+        userId
+      ),
+      config
+    );
+    // const response = meetingInsightsMock;
+    return parseMeetingInsights(response.data.data);
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while fetching project meeting insights"
+    );
   }
 };

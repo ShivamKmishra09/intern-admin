@@ -1,0 +1,38 @@
+import MarkdownCard from "@/components/common/cards/MarkdownCard";
+import { PullRequestInsights } from "@/constraints/types/project-details-types";
+import { getSonarqubeGradeColor } from "@/static/content/grade-content";
+
+interface PullRequestInsightCardProps {
+  pr: PullRequestInsights;
+}
+
+const PullRequestInsightCard = ({ pr }: PullRequestInsightCardProps) => {
+  return (
+    <li className="bg-gray-50 rounded px-3 py-2">
+      <div className="flex items-center justify-between">
+        <div>
+          <div className="font-medium text-gray-800">{pr.title}</div>
+          <div className="text-xs text-gray-500">
+            Score: <span className="font-semibold">{pr.overallScore}/100</span>
+          </div>
+        </div>
+        <span
+          className={`ml-2 px-2 py-1 rounded text-xs font-bold ${getSonarqubeGradeColor(pr.overallRatingGrade)}`}
+        >
+          {pr.overallRatingGrade}
+        </span>
+      </div>
+      {/* PR Summary Toggle */}
+      <details className="mt-2">
+        <summary className="cursor-pointer text-sm text-blue-600 hover:underline select-none">
+          Show Summary
+        </summary>
+        <div className="prose prose-sm text-gray-700 mt-2">
+          <MarkdownCard markdown={pr.llmSummary} seeMore={true} />
+        </div>
+      </details>
+    </li>
+  );
+};
+
+export default PullRequestInsightCard;

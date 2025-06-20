@@ -1925,20 +1925,96 @@ export const mockTalentData = {
   ],
 };
 
-export const developmentQuality = {
+export const pullRequestMock = {
   data: [
     {
-      _id: "kp2qsyBm5Da5VgrvHefE",
-      project_id: "67fd047fe699730ca2a9fd5d",
-      user_id: "682457cdf9b0f15dd9488432",
-      week_start_date: "2020-01-01T00:00:00",
-      analysis_flags: ["CONSISTENT_PERFORMANCE"],
-      created_at: "2025-06-05T17:52:06.353000",
-      github_username: "rhemaangel25",
-      overall_grade: "B",
-      summary_text:
-        '# Weekly Technical Assessment Report  \n**Developer:** rhemaangel25  \n**User ID:** 682457cdf9b0f15dd9488432  \n**Reporting Period:** 2020-01-01 to 2025-12-31  \n\n---\n\n## 1. Overall Weekly Assessment & Key Accomplishments/Concerns\n\nThis week, rhemaangel25 demonstrated a **consistent and solid performance**, aligning well with the assigned overall grade **B** and flagged as **CONSISTENT_PERFORMANCE** by the automated analysis. The developer focused on a significant, complex feature enhancement involving the overhaul of the loan repayment UI and business logic in a React frontend, as evidenced by PR #14.\n\n**Key Accomplishments:**\n- Delivered a comprehensive loan repayment page (`loanrepayment.js`) featuring dynamic loan selection, EMI calculation by term, part-payment support, and remaining balance calculation.\n- Implemented user authentication gating before allowing repayments.\n- Addressed a non-functional bug by fixing the HomePage import case sensitivity issue (`App.js`).\n- Adjusted backend configuration by updating the database password for local development (`application.properties`).\n- Temporarily disabled the part-payment input in loan addition UI by commenting it out, likely as a tactical decision.\n\n**Critical Concerns:**\n- The loan repayment page contains a **critical bug** in the calculation of the `remainingAmount` which can lead to `NaN` values and UI breakage when inputs are empty or invalid.\n- Input validation for the part-payment field is insufficient, allowing blank or invalid inputs that propagate errors downstream.\n- Presence of commented-out legacy code blocks creates unnecessary maintenance noise.\n- Hardcoded API endpoints (localhost URLs) and minimal user-facing error feedback reduce code flexibility and degrade user experience.\n- No automated tests were added or updated for this complex logic, raising maintainability and reliability concerns.\n\nThe **SonarQube metrics** corroborate this assessment: with a single PR analyzed this week, there were **zero vulnerabilities or code smells detected**, and the security rating was an excellent **A**. However, this analysis might not fully capture the logical bugs and input validation issues found by the AI review.\n\n---\n\n## 2. Technical Deep Dive, Code Quality, and Work Breakdown\n\n### Work Breakdown and Execution Quality\n\n- **Loan Repayment UI & Logic (PR #14):**  \n  rhemaangel25 implemented a React-based loan repayment page that fetches active loans from the backend, calculates EMIs dynamically based on terms, handles part payments, and computes remaining balances. The UI integrates authentication gating to secure payment submission. The developer also fixed ancillary issues like the HomePage import case and backend DB password configuration.\n\n- **Code Quality:**\n  - The codebase shows good modularity and naming conventions (`Maintainability: 3.0/5`).\n  - Logic separation is adequate but cluttered by legacy commented code blocks, which should be cleaned.\n  - Error handling is present but inconsistent, and some calculation logic suffers from bugs.\n  - Security enforcement exists with bearer token checks, but SPA storage risks remain unmitigated (`Security: 2.0/5`).\n  - No tests accompany this complex feature, increasing review effort and risk (`Estimated Review Effort: 4.0/5`).\n\n### Detailed Technical Issues and Implications\n\n- **Critical Bug in Remaining Amount Calculation:**  \n  The calculation:  \n  ```js\n  const remaining = loanAmount - (parseFloat(partPayment) + parseFloat(emi));\n  setRemainingAmount(remaining.toFixed(2));\n  ```  \n  does not guard against `NaN` produced when inputs are empty strings, causing UI crashes due to `.toFixed()` on NaN. This is a high-severity bug impacting reliability and user experience. A robust fallback to zero defaults is necessary here.\n\n- **Input Validation Weakness:**  \n  The part-payment input field lacks validation and allows empty or invalid inputs:  \n  ```jsx\n  <input type="number" value={partPayment} onChange={(e) => setPartPayment(e.target.value)} />\n  ```  \n  This propagates invalid values into calculations, triggering the critical bug above. Input sanitization, min-value enforcement, and defaulting blank inputs to zero are recommended.\n\n- **Code Smells: Legacy Commented Code:**  \n  Commented-out `useEffect` hooks and UI blocks add noise and confusion, increasing maintenance cost and reducing clarity. Removing or properly documenting these blocks is advised.\n\n- **Hardcoded API URLs and User Feedback Gaps:**  \n  All backend URLs are hardcoded to `http://localhost:8080`, reducing flexibility for different environments. Error handling is minimal and mostly logged to the console, with no visible UI notifications for success or failure states. This limits user feedback and complicates debugging.\n\n- **Testing Deficiency:**  \n  No tests were added or modified for this new and complex UI logic, increasing the review effort and risk of regressions or undetected bugs.\n\n### PR Throughput and Lifecycle\n\n- Only **one PR (PR #14)** was submitted and remains **open**, indicating the feature is under active development but not yet merged.\n- No merged PRs this week, so impact on production codebase is pending.\n- The PR size and complexity justify the relatively high review effort score.\n\n---\n\n## 3. Progress Tracking & Forward Plan/Recommendations\n\n### Recommendations for Immediate Improvement\n\n1. **Fix Critical Calculation Bug:**  \n   Implement safe parsing with fallback defaults in all numeric calculations to prevent `NaN`. For example:  \n   ```js\n   const safeParse = (val) => isNaN(parseFloat(val)) ? 0 : parseFloat(val);\n   const remaining = loanAmount - (safeParse(partPayment) + safeParse(emi));\n   setRemainingAmount(remaining.toFixed(2));\n   ```\n\n2. **Enhance Input Validation:**  \n   Add validation logic to the part-payment input field to disallow empty, negative, or non-numeric entries. Consider adding HTML5 attributes like `min="0"` and programmatic checks on change.\n\n3. **Remove or Document Legacy Commented Code:**  \n   Clean the codebase by removing stale commented-out blocks or clearly document their purpose if they must remain temporarily.\n\n4. **Centralize API Endpoints:**  \n   Move hardcoded URLs to configuration files or environment variables to improve maintainability and environment flexibility.\n\n5. **Improve User Feedback:**  \n   Implement user-visible error and success notifications during API calls to enhance UX and debugging.\n\n6. **Introduce Automated Tests:**  \n   Add unit and integration tests covering the new loan repayment logic, form validation, and API interactions to reduce manual review effort and increase reliability.\n\n### Focus Areas for Upcoming Week\n\n- Complete the open PR by addressing the critical bugs and suggestions to reach a mergeable state.\n- Collaborate with QA or senior team members to design and implement test coverage.\n- Explore SPA security improvements regarding token storage and handling.\n- Continue monitoring SonarQube reports to maintain zero vulnerabilities and code smells.\n\n---\n\n**Summary:** rhemaangel25 has made clear progress on a pivotal frontend feature with well-structured code but needs to address critical bugs and testing gaps before merging. The overall technical quality is good but can be elevated by improving input validation, error handling, and removing legacy code clutter. Following the outlined recommendations will',
-      week_end_date: "2025-12-31T00:00:00",
+      _id: "683c562bc56d925424083efd",
+      number: 31,
+      pr_created_at: "2025-05-18T03:33:31Z",
+      pr_merged_at: null,
+      project_id: "67d87234e0e441cdd0033bcd",
+      title:
+        "Enhance error handling in FeedbackTransformer with specific error typ…",
+      user_id: "670619f375eb631031262a69",
+      llm_summary:
+        "### 🤖 AI Code Review Summary\n\n#### PR Impact Overview\nThis PR enhances exception handling and logging within the `transform_document` method, improving transparency for error conditions such as database connection issues and field validation errors. This contributes to better maintainability and operational debugging.\n\n### Key Metrics\n- **Effort to Review**: 2.0/5\n- **Overall Score**: 82/100\n- **Tests Status**: Partial\n- **Maintainability**: 3.0/5\n- **Reliability**: 2.0/5\n- **Security**: 1.0/5\n\n### Critical Findings\n- **Overly broad exception handling** (`feedback_transformer.py` lines 150-152):\n  The general `except Exception` block re-raises Python's `Exception` class, lacking specificity and clear traceability for unforeseen errors.\n  ```python\n  except Exception as e:\n      logger.error(f'Unexpected error in feedback_transformer: {e}')\n      raise Exception(f'Failed to transform feedback document: {e}') from e\n  ```\n  **Suggestion**: Define a custom exception or refine the handling to exclude specific known cases. For example:\n  ```python\n  except Exception as e:\n      raise TransformationError(f'An unexpected error occurred: {e}') from e\n  ```\n\n### Recommendations\n- Add tests validating edge cases for added error handling logic such as specific ConnectionError and KeyError conditions.\n- Refactor overly broad generic exception handling for enhanced reliability and visibility.\n\nThank you for contributing this improvement! Implementing the recommendations will make the codebase and approach more robust and maintainable.",
+      overall_score: "82",
+      bugs: "0",
+      code_smells: "1",
+      vulnerabilities: "0",
+      reliability_rating_grade: "A",
+      security_rating_grade: "A",
+      maintainability_rating_grade: "A",
+      overall_rating_grade: "A",
+      state: "open",
+    },
+  ],
+  status: "SUCCESS",
+};
+
+export const meetingInsightsMock = {
+  data: [
+    {
+      _id: "682dc53fa7625affed4d42c8",
+      user_id: "670619f375eb631031262a69",
+      transcript_id: "682d5a3306a2791d4fab9b56",
+      created_at: 1747830079274,
+      reasons: {
+        collaboration:
+          "The transcript does not provide any evidence of working with others or supporting team goals. The statements are minimal and do not indicate collaborative behavior.",
+        communication:
+          "The transcript lacks clarity, detailed expression, or evidence of active listening. The responses are brief and do not demonstrate effective communication skills.",
+        leadership:
+          "There is no evidence of inspiring others, taking initiative, or providing direction in the transcript. The speaker's contributions are limited to short responses.",
+        effectiveness:
+          "The transcript does not show any goal-oriented actions or productivity. The speaker's input is minimal and does not contribute to achieving any discernible objectives.",
+        problemSolving:
+          "There is no evidence of analyzing issues or developing solutions in the transcript. The speaker does not engage in problem-solving activities.",
+        innovation:
+          "The transcript does not demonstrate any generation of new ideas or approaches. The speaker's contributions are limited to brief acknowledgments and do not reflect innovative thinking.",
+      },
+      scores: {
+        collaboration: 1,
+        communication: 1,
+        leadership: 1,
+        effectiveness: 1,
+        problemSolving: 1,
+        innovation: 1,
+      },
+      summary:
+        "The team provided updates on their current tasks, with Mehul sharing progress on the ERD diagram and API research, aiming for completion by the end of the day. Khushi emphasized the importance of task assignments and requested the creation of wireframes for specific tasks, urging team members to communicate any obstacles they face. The session concluded with a reminder about the final submission deadline set for the following day.",
+      title: "LRT - Daily Standup",
+    },
+    {
+      _id: "682dc53ba7625affed4d42c7",
+      transcript_id: "682d5a3306a2791d4fab9b56",
+      user_id: "670619f375eb631031262a69",
+      created_at: 1747830075004,
+      reasons: {
+        collaboration:
+          "Khushi demonstrated collaboration by encouraging team members to take ownership of tasks and divide work among themselves. For example, she said, 'Could you try to segregate this task and divide among yourself because these are the weak one tasks and then we will be moving forward.' This shows an effort to involve the team in decision-making and task distribution.",
+        communication:
+          "Khushi communicated clearly and ensured that the team was aligned. For instance, she asked, 'Any blockers, any callout, anything that you want to make?' to check for issues and maintain open communication. However, there were minor lapses in clarity, such as the fragmented sentence, 'Any update from when she took. Just what I'm going to her.'",
+        leadership:
+          "Khushi displayed leadership by taking initiative to assign tasks and provide direction. For example, she said, 'So whoever is working in setting up the backend API structure can assign the task to them or one of you can take a lead of assigning the task as well to a dedicated person.' This demonstrates her ability to delegate and guide the team.",
+        effectiveness:
+          "Khushi was focused on achieving goals and ensuring productivity. For example, she reopened a task and emphasized the need for redefined documentation, saying, 'I've opened this task again because you need to give me the redefined documentation with the points we discussed yesterday.' This shows her commitment to results.",
+        problemSolving:
+          "Khushi addressed task-related issues, such as suggesting task segregation and assigning ownership. However, there was limited evidence of in-depth analysis or innovative solutions to complex problems. For example, she said, 'Could you try to segregate this task and divide among yourself,' which is a practical but basic approach.",
+        innovation:
+          "Khushi suggested creating wireframes or flowcharts as alternatives to actual development, which indicates some level of innovative thinking. For example, she said, 'It can be a sketch, it can be a draw.io diagram or a flowchart representing how the screen will look like.' However, there was no evidence of groundbreaking or highly creative ideas.",
+      },
+      scores: {
+        collaboration: 4,
+        communication: 4,
+        leadership: 4,
+        effectiveness: 4,
+        problemSolving: 3,
+        innovation: 3,
+      },
+      summary:
+        "The team provided updates on their current tasks, with Mehul sharing progress on the ERD diagram and API research, aiming for completion by the end of the day. Khushi emphasized the importance of task assignments and requested the creation of wireframes for specific tasks, urging team members to communicate any obstacles they face. The session concluded with a reminder about the final submission deadline set for the following day.",
+      title: "LRT - Daily Standup",
     },
   ],
   status: "SUCCESS",

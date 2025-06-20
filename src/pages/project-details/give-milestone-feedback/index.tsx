@@ -18,7 +18,7 @@ import {
 import { MilestoneFeedbackProgress } from "@/constraints/types/project-details-types";
 import FeedbackItem from "./components/FeedbackItem";
 import { PanelRightOpen } from "lucide-react";
-import MilestoneInsights from "./components/MilestoneInsights";
+import MilestoneInsights from "./components/milestone-insight/MilestoneInsights";
 import classNames from "classnames";
 
 const milestoneFeedbackProgress = {
@@ -82,7 +82,7 @@ const GiveMilestoneFeedback = () => {
   if (isLoading) return <MilestoneFeedbackStatusLoader />;
   if (errorType) return getErrorComponent();
 
-  const { projectId } = useParams();
+  const { projectId, milestoneId } = useParams();
   const navigate = useNavigate();
 
   // Calculate left content width based on sidebar state
@@ -139,6 +139,8 @@ const GiveMilestoneFeedback = () => {
           <MilestoneInsights
             show={showMilestoneInsights}
             onClose={() => setShowMilestoneInsights(false)}
+            projectId={projectId!}
+            milestoneId={milestoneId!}
           />
         </div>
       </div>
