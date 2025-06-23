@@ -22,6 +22,7 @@ const MatrixElements = ({ feedbackType }: { feedbackType: FeedbackType }) => {
       populateFeedbackSkeletons();
     }
   }, [feedbackSkeleton, populateFeedbackSkeletons]);
+  console.log(feedbackSkeleton);
 
   const headers: CellProps[] =
     feedbackSkeleton?.elements
@@ -71,7 +72,7 @@ const MatrixElements = ({ feedbackType }: { feedbackType: FeedbackType }) => {
             ?.find(
               (element) => element.type === FeedbackSkeletonItemType.WOW_GROUP
             )
-            ?.competency?.choices?.map((choice: any) => ({
+            ?.competency?.choices?.map((choice: { name: string }) => ({
               label: choice.name,
               value: choice.name,
             })) || [],

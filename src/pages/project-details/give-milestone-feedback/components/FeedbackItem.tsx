@@ -1,7 +1,11 @@
 import { FeedbackProgress } from "@/constraints/types/milestone-insights-types";
 import { FeedbackType } from "@/constraints/enums/core-enums";
 import { useState } from "react";
-import { MatrixCell, DropdownOption } from "@/constraints/types/form-types";
+import {
+  MatrixCell,
+  DropdownOption,
+  CellProps,
+} from "@/constraints/types/form-types";
 import IndividualFeedback from "./IndividualFeedback";
 import TeamFeedback from "./TeamFeedback";
 import { firstColumn, teamColumns } from "@/mocks/meeting-feedback";
@@ -9,8 +13,8 @@ import MatrixElements from "./MatrixElements";
 
 const FeedbackItem = ({ feedback }: { feedback: FeedbackProgress }) => {
   const initializeMatrix = (
-    firstColumn: any[],
-    headers: any[]
+    firstColumn: CellProps[],
+    headers: CellProps[]
   ): MatrixCell[][] => {
     return firstColumn.map((row) =>
       headers.map((col) => ({
@@ -28,7 +32,7 @@ const FeedbackItem = ({ feedback }: { feedback: FeedbackProgress }) => {
     initializeMatrix(firstColumn, headers)
   );
 
-  const initializeTeamMatrix = (rows: any[], cols: any[]) =>
+  const initializeTeamMatrix = (rows: CellProps[], cols: CellProps[]) =>
     rows.map((row) =>
       cols.map((col) => ({
         value: "",

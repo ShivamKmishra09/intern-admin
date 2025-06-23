@@ -163,7 +163,9 @@ export type FeedbackElement = {
         value: string;
       }[];
   competency?: {
-    choices?: string[];
+    choices?: {
+      name: string;
+    }[];
   };
 };
 
