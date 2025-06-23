@@ -1,7 +1,7 @@
-import { FeedbackProgress } from "@/constraints/types/project-details-types";
+import { FeedbackProgress } from "@/constraints/types/milestone-insights-types";
 import { FeedbackType } from "@/constraints/enums/core-enums";
 import { useState } from "react";
-import { MatrixCell, Option_2 } from "@/constraints/types/form-types";
+import { MatrixCell, DropdownOption } from "@/constraints/types/form-types";
 import IndividualFeedback from "./IndividualFeedback";
 import TeamFeedback from "./TeamFeedback";
 import { firstColumn, teamColumns } from "@/mocks/meeting-feedback";
@@ -42,7 +42,7 @@ const FeedbackItem = ({ feedback }: { feedback: FeedbackProgress }) => {
   const [teamMatrix, setTeamMatrix] = useState<MatrixCell[][]>(() =>
     initializeTeamMatrix(teamHeaders, teamColumns)
   );
-  const [topLeaders, setTopLeaders] = useState<Option_2[]>([]);
+  const [topLeaders, setTopLeaders] = useState<DropdownOption[]>([]);
   const [qualitativeFeedback, setQualitativeFeedback] = useState("");
 
   const getFeedbackComponent = (feedbackType: FeedbackType) => {

@@ -1,11 +1,16 @@
 import {
   FeedbackSkeletonItemType,
   FeedbackType,
-  InputCellType,
 } from "@/constraints/enums/core-enums";
+import { MilestoneFeedbackInputCellType } from "@/constraints/enums/feedback-enums";
 import { useCoreStore } from "@/stores/core-store";
 import { CellProps } from "@/constraints/types/form-types";
 import { useEffect } from "react";
+import {
+  getAreaCheckboxInputConfig,
+  getNumberRatingInputConfig,
+  getWowGroupInputConfig,
+} from "@/utils/miscellaneous-utils";
 
 const MatrixElements = ({ feedbackType }: { feedbackType: FeedbackType }) => {
   const { feedbackSkeletons, populateFeedbackSkeletons } = useCoreStore();
@@ -20,48 +25,27 @@ const MatrixElements = ({ feedbackType }: { feedbackType: FeedbackType }) => {
 
   const headers: CellProps[] =
     feedbackSkeleton?.elements
-      .filter(
-        (element) =>
-          element.type === FeedbackSkeletonItemType.NUMBER_RATING ||
-          element.type === FeedbackSkeletonItemType.AREA_CHECKBOX ||
-          element.type === FeedbackSkeletonItemType.WOW_GROUP
+      .filter((element) =>
+        [
+          FeedbackSkeletonItemType.NUMBER_RATING,
+          FeedbackSkeletonItemType.AREA_CHECKBOX,
+          FeedbackSkeletonItemType.WOW_GROUP,
+        ].includes(element.type as FeedbackSkeletonItemType)
       )
       .map((element) => {
         let inputConfig: CellProps["inputConfig"] = {
-          type: InputCellType.STRING,
+          type: MilestoneFeedbackInputCellType.STRING,
         };
         switch (element.type) {
           case FeedbackSkeletonItemType.NUMBER_RATING:
-            inputConfig = {
-              type: InputCellType.NUMBER,
-              min: element.rateValues?.[0]?.value || 1,
-              max:
-                element.rateValues?.[element.rateValues.length - 1]?.value || 5,
-            };
+            inputConfig = getNumberRatingInputConfig(element);
             break;
           case FeedbackSkeletonItemType.WOW_GROUP:
-            inputConfig = {
-              type: InputCellType.DROPDOWN,
-              options:
-                element?.choices?.map((choice: any) => ({
-                  label: choice.text || "",
-                  value: choice.value.toString(),
-                })) || [],
-              placeholder: "Select an option",
-            };
+            inputConfig = getWowGroupInputConfig(element);
 
             break;
           case FeedbackSkeletonItemType.AREA_CHECKBOX:
-            inputConfig = {
-              type: InputCellType.DROPDOWN,
-              options:
-                element?.choices?.map((choice: any) => ({
-                  label: choice || "",
-                  value: choice,
-                })) || [],
-              isMultiSelect: true,
-              placeholder: element?.title || "Select an option",
-            };
+            inputConfig = getAreaCheckboxInputConfig(element);
             break;
         }
 
@@ -81,7 +65,7 @@ const MatrixElements = ({ feedbackType }: { feedbackType: FeedbackType }) => {
       backgroundColor: "#FF9F431F",
       color: "#FF9F43",
       inputConfig: {
-        type: InputCellType.DROPDOWN,
+        type: MilestoneFeedbackInputCellType.DROPDOWN,
         options:
           feedbackSkeleton?.elements
             ?.find(

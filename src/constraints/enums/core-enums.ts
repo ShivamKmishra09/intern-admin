@@ -135,12 +135,6 @@ export enum UserRegistrationStatus {
   REVOKED = "REVOKED",
 }
 
-export enum ErrorType {
-  FEEDBACK_ALREADY_SUBMITTED = "FEEDBACK_ALREADY_SUBMITTED",
-  MILESTONE_NOT_FOUND = "MILESTONE_NOT_FOUND",
-  PROJECT_NOT_FOUND = "PROJECT_NOT_FOUND",
-}
-
 export enum FeedbackStatus {
   PENDING = "PENDING",
   COMPLETED = "COMPLETED",
@@ -158,10 +152,4 @@ export enum FeedbackSkeletonItemType {
   GRID_CHECKBOX = "gridcheckbox",
   AREA_CHECKBOX = "areacheckbox",
   COMMENT = "comment",
-}
-
-export enum InputCellType {
-  STRING = "string",
-  NUMBER = "number",
-  DROPDOWN = "dropdown",
 }

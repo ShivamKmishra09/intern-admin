@@ -43,10 +43,12 @@ import {
   MeetingAttendanceType,
   ProjectTask,
   ProjectTeamMemberDetails,
-  PullRequestInsights,
   ProjectDevelopmentQuality,
-  MeetingInsights,
 } from "@/constraints/types/project-details-types";
+import {
+  PullRequestInsights,
+  MeetingInsights,
+} from "@/constraints/types/milestone-insights-types";
 import { UserActivity } from "@/constraints/types/dashboard-types";
 import {
   Invitation,

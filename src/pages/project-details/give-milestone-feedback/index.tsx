@@ -11,11 +11,11 @@ import ProjectNotFound from "./components/ProjectNotFound";
 import SomethingWentWrong from "./components/SomethingWentWrong";
 import MilestoneFeedbackStatusLoader from "./components/Loader";
 import {
-  ErrorType,
   FeedbackStatus,
   MilestoneFeedbackStatus,
 } from "@/constraints/enums/core-enums";
-import { MilestoneFeedbackProgress } from "@/constraints/types/project-details-types";
+import { MilestoneFeedbackErrorType } from "@/constraints/enums/feedback-enums";
+import { MilestoneFeedbackProgress } from "@/constraints/types/milestone-insights-types";
 import FeedbackItem from "./components/FeedbackItem";
 import { PanelRightOpen } from "lucide-react";
 import MilestoneInsights from "./components/milestone-insight/MilestoneInsights";
@@ -45,7 +45,9 @@ const milestoneFeedbackProgress = {
 
 const GiveMilestoneFeedback = () => {
   const [isLoading, setIsLoading] = useState(false);
-  const [errorType, setErrorType] = useState<ErrorType | undefined>();
+  const [errorType, setErrorType] = useState<
+    MilestoneFeedbackErrorType | undefined
+  >();
   const [feedbackProgress, setFeedbackProgress] = useState<
     MilestoneFeedbackProgress | undefined
   >();
@@ -58,7 +60,7 @@ const GiveMilestoneFeedback = () => {
       milestoneFeedbackProgress.overallStatus ===
       MilestoneFeedbackStatus.COMPLETED
     ) {
-      setErrorType(ErrorType.FEEDBACK_ALREADY_SUBMITTED);
+      setErrorType(MilestoneFeedbackErrorType.FEEDBACK_ALREADY_SUBMITTED);
       setIsLoading(false);
       return;
     }
@@ -68,11 +70,11 @@ const GiveMilestoneFeedback = () => {
 
   const getErrorComponent = () => {
     switch (errorType) {
-      case ErrorType.FEEDBACK_ALREADY_SUBMITTED:
+      case MilestoneFeedbackErrorType.FEEDBACK_ALREADY_SUBMITTED:
         return <FeedbackAlreadySubmitted />;
-      case ErrorType.MILESTONE_NOT_FOUND:
+      case MilestoneFeedbackErrorType.MILESTONE_NOT_FOUND:
         return <MilestoneNotFound />;
-      case ErrorType.PROJECT_NOT_FOUND:
+      case MilestoneFeedbackErrorType.PROJECT_NOT_FOUND:
         return <ProjectNotFound />;
       default:
         return <SomethingWentWrong />;

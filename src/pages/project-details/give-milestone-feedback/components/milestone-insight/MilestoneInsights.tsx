@@ -15,14 +15,14 @@ import {
 import {
   MeetingInsights,
   PullRequestInsights,
-} from "@/constraints/types/project-details-types";
+} from "@/constraints/types/milestone-insights-types";
 import DatePicker from "@/components/common/inputs/DatePicker";
 import { dateToEpoch } from "@/utils/date-utils";
 import MeetingInsightCard from "./MeetingInsightCard";
 import PullRequestInsightCard from "./PullRequestInsightCard";
 import { Dropdown } from "@trumio/trumio-design-system";
 import { TeamMember } from "@/constraints/types/project-types";
-import { Option_2 } from "@/constraints/types/form-types";
+import { DropdownOption } from "@/constraints/types/form-types";
 import { ToastType } from "@/constraints/enums/core-enums";
 import { showToastMessage } from "@/utils/core-utils";
 
@@ -51,7 +51,9 @@ const MilestoneInsights: React.FC<MilestoneInsightsProps> = ({
   projectId,
   milestoneId,
 }) => {
-  const [teamMemberOptions, setTeamMemberOptions] = useState<Option_2[]>([]);
+  const [teamMemberOptions, setTeamMemberOptions] = useState<DropdownOption[]>(
+    []
+  );
   const [selectedTalent, setSelectedTalent] = useState("");
   const [pullRequests, setPullRequests] = useState<PullRequestInsights[]>([]);
   const [meetingInsights, setMeetingInsights] = useState<MeetingInsights[]>([]);

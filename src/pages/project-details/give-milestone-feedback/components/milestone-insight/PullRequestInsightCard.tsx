@@ -1,5 +1,5 @@
 import MarkdownCard from "@/components/common/cards/MarkdownCard";
-import { PullRequestInsights } from "@/constraints/types/project-details-types";
+import { PullRequestInsights } from "@/constraints/types/milestone-insights-types";
 import { getSonarqubeGradeColor } from "@/static/content/grade-content";
 
 interface PullRequestInsightCardProps {

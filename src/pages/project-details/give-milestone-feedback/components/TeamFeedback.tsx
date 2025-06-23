@@ -1,4 +1,4 @@
-import { Option_2 } from "@/constraints/types/form-types";
+import { DropdownOption } from "@/constraints/types/form-types";
 import { MatrixCell } from "@/constraints/types/form-types";
 import ExcelGrid from "@/components/common/form/ExcelGrid";
 import { Dropdown } from "@trumio/trumio-design-system";
@@ -11,8 +11,8 @@ import { FeedbackType } from "@/constraints/enums/core-enums";
 interface TeamFeedbackProps {
   teamMatrix: MatrixCell[][];
   setTeamMatrix: (matrix: MatrixCell[][]) => void;
-  topLeaders: Option_2[];
-  setTopLeaders: (leaders: Option_2[]) => void;
+  topLeaders: DropdownOption[];
+  setTopLeaders: (leaders: DropdownOption[]) => void;
   qualitativeFeedback: string;
   setQualitativeFeedback: (feedback: string) => void;
 }
@@ -58,7 +58,7 @@ const TeamFeedback = ({
             multi
             placeholder="Select top leaders"
             onChange={(selected) =>
-              setTopLeaders((selected as Option_2[]) || [])
+              setTopLeaders((selected as DropdownOption[]) || [])
             }
             selected={topLeaders}
           />

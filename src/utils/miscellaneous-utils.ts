@@ -1,4 +1,5 @@
 import { FeedbackType } from "@/constraints/enums/core-enums";
+import { MilestoneFeedbackInputCellType } from "@/constraints/enums/feedback-enums";
 import { FeedbackElement } from "@/constraints/types/core-types";
 import { useCoreStore } from "@/stores/core-store";
 
@@ -133,4 +134,50 @@ export const getFeedbackQuestion = (
     (element) => element.name === questionName
   );
   return question;
+};
+
+export const getNumberRatingInputConfig = (element: FeedbackElement) => {
+  return {
+    type: MilestoneFeedbackInputCellType.NUMBER,
+    min: element.rateValues?.[0]?.value || 1,
+    max: element.rateValues?.[element.rateValues.length - 1]?.value || 5,
+  };
+};
+
+export const getWowGroupInputConfig = (element: FeedbackElement) => {
+  return {
+    type: MilestoneFeedbackInputCellType.DROPDOWN,
+    options: element.choices?.map((choice) => {
+      if (typeof choice === "string") {
+        return {
+          label: choice,
+          value: choice,
+        };
+      } else {
+        return {
+          label: choice.text,
+          value: choice.value,
+        };
+      }
+    }),
+  };
+};
+
+export const getAreaCheckboxInputConfig = (element: FeedbackElement) => {
+  return {
+    type: MilestoneFeedbackInputCellType.DROPDOWN,
+    options: element.choices?.map((choice) => {
+      if (typeof choice === "string") {
+        return {
+          label: choice,
+          value: choice,
+        };
+      } else {
+        return {
+          label: choice.text,
+          value: choice.value,
+        };
+      }
+    }),
+  };
 };

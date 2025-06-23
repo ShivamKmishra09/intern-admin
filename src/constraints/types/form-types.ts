@@ -1,4 +1,4 @@
-import { InputCellType } from "../enums/core-enums";
+import { MilestoneFeedbackInputCellType } from "../enums/feedback-enums";
 
 export interface CellProps {
   value: string;
@@ -7,11 +7,11 @@ export interface CellProps {
   borderColor?: string;
   color?: string;
   inputConfig?: {
-    type: InputCellType;
+    type: MilestoneFeedbackInputCellType;
     min?: number;
     max?: number;
     placeholder?: string;
-    options?: Option_2[];
+    options?: DropdownOption[];
     isMultiSelect?: boolean;
   };
 }
@@ -34,8 +34,7 @@ export interface ExcelGridProps {
 // type InputType = 'string' | 'number' | 'dropdown';
 export type RowData = Record<string, string | number | string[] | number[]>;
 
-// Example Option_2 type (if not already defined)
-export interface Option_2 {
+export interface DropdownOption {
   label: string;
   value: string;
 }

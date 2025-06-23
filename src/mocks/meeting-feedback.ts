@@ -1,4 +1,4 @@
-import { InputCellType } from "@/constraints/enums/core-enums";
+import { MilestoneFeedbackInputCellType } from "@/constraints/enums/feedback-enums";
 
 export const headers = [
   {
@@ -7,7 +7,7 @@ export const headers = [
     backgroundColor: "#28C76F1F",
     color: "#28C76F",
     inputConfig: {
-      type: InputCellType.NUMBER,
+      type: MilestoneFeedbackInputCellType.NUMBER,
       min: 1,
       max: 5,
     },
@@ -18,7 +18,7 @@ export const headers = [
     backgroundColor: "#23DFEB1F",
     color: "#23DFEB",
     inputConfig: {
-      type: InputCellType.NUMBER,
+      type: MilestoneFeedbackInputCellType.NUMBER,
       min: 1,
       max: 5,
     },
@@ -29,7 +29,7 @@ export const headers = [
     backgroundColor: "#0185E41F",
     color: "#0185E4",
     inputConfig: {
-      type: InputCellType.NUMBER,
+      type: MilestoneFeedbackInputCellType.NUMBER,
       min: 1,
       max: 5,
     },
@@ -40,7 +40,7 @@ export const headers = [
     backgroundColor: "#FFD9661F",
     color: "#FFD966",
     inputConfig: {
-      type: InputCellType.NUMBER,
+      type: MilestoneFeedbackInputCellType.NUMBER,
       min: 1,
       max: 5,
     },
@@ -51,7 +51,7 @@ export const headers = [
     backgroundColor: "#7367F01F",
     color: "#7367F0",
     inputConfig: {
-      type: InputCellType.NUMBER,
+      type: MilestoneFeedbackInputCellType.NUMBER,
       min: 1,
       max: 5,
     },
@@ -62,7 +62,7 @@ export const headers = [
     backgroundColor: "#28C76F1F",
     color: "#28C76F",
     inputConfig: {
-      type: InputCellType.NUMBER,
+      type: MilestoneFeedbackInputCellType.NUMBER,
       min: 1,
       max: 5,
     },
@@ -73,7 +73,7 @@ export const headers = [
     backgroundColor: "#0DA8B21F",
     color: "#0DA8B2",
     inputConfig: {
-      type: InputCellType.DROPDOWN,
+      type: MilestoneFeedbackInputCellType.DROPDOWN,
       options: [
         { label: "Excellent", value: "excellent" },
         { label: "Good", value: "good" },
@@ -89,7 +89,7 @@ export const headers = [
     backgroundColor: "#584CDB1F",
     color: "#584CDB",
     inputConfig: {
-      type: InputCellType.DROPDOWN,
+      type: MilestoneFeedbackInputCellType.DROPDOWN,
       options: [
         { label: "Wow", value: "wow" },
         { label: "Not Applicable", value: "na" },
@@ -103,7 +103,7 @@ export const headers = [
     backgroundColor: "#FF57331F",
     color: "#FF5733",
     inputConfig: {
-      type: InputCellType.DROPDOWN,
+      type: MilestoneFeedbackInputCellType.DROPDOWN,
       options: [
         { label: "Communication", value: "communication" },
         { label: "Collaboration", value: "collaboration" },
@@ -137,7 +137,11 @@ export const teamColumns = [
   {
     value: "Ratings",
     identifier: "ratings",
-    inputConfig: { type: InputCellType.NUMBER, min: 1, max: 5 },
+    inputConfig: {
+      type: MilestoneFeedbackInputCellType.NUMBER,
+      min: 1,
+      max: 5,
+    },
   },
 ];
 

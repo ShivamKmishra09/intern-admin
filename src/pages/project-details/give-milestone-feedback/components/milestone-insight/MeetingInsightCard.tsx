@@ -5,7 +5,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { MeetingInsights } from "@/constraints/types/project-details-types";
+import { MeetingInsights } from "@/constraints/types/milestone-insights-types";
 import { ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 import { useState } from "react";
 
