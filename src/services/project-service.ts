@@ -35,7 +35,9 @@ import {
   parseTasks,
   parseMeetingAttendanceStats,
   parseProjectTeamMemberDetails,
+  parsePullRequestInsights,
   parseDevelopmentQuality,
+  parseMeetingInsights,
 } from "@/utils/parsing-utils";
 
 /**
@@ -622,6 +624,14 @@ export const getProjectTeamMemberDetailsService = async (
   }
 };
 
+/**
+ * Fetches development quality data for a specific project and user within a given duration
+ * @param projectId - The unique identifier of the project
+ * @param userId - The unique identifier of the user
+ * @param durationType - The duration type for filtering the data (e.g., 'weekly', 'monthly')
+ * @returns Promise that resolves to an array of ProjectDevelopmentQuality objects or null if an error occurs
+ * @throws Will throw an error if the API request fails
+ */
 export const getProjectDevelopmentQualityService = async (
   projectId: string,
   userId: string,
@@ -647,5 +657,87 @@ export const getProjectDevelopmentQualityService = async (
       "An unexpected error occurred while fetching project task planner"
     );
     return null;
+  }
+};
+
+/**
+ * Fetches pull request insights for a specific project, milestone, and user within a date range
+ * @param projectId - The unique identifier of the project
+ * @param milestoneId - The unique identifier of the milestone
+ * @param userId - The unique identifier of the user
+ * @param startDate - The start date timestamp for the date range filter
+ * @param endDate - The end date timestamp for the date range filter
+ * @returns Promise that resolves to parsed pull request insights data
+ * @throws Will throw an error if the API request fails
+ */
+export const getPullRequestInsightsService = async (
+  projectId: string,
+  milestoneId: string,
+  userId: string,
+  startDate: number,
+  endDate: number
+) => {
+  const params = {
+    start_date: startDate,
+    end_date: endDate,
+  };
+  const config = { withCredentials: true, params };
+  try {
+    const response = await axios.get(
+      routes.flexAdmin.project.getPullRequestInsights(
+        projectId,
+        milestoneId,
+        userId
+      ),
+      config
+    );
+    // const response = pullRequestMock;
+    return parsePullRequestInsights(response.data.data);
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while fetching milestone pull request"
+    );
+  }
+};
+
+/**
+ * Fetches meeting insights for a specific project, milestone, and user within a date range
+ * @param projectId - The unique identifier of the project
+ * @param milestoneId - The unique identifier of the milestone
+ * @param userId - The unique identifier of the user
+ * @param startDate - The start date timestamp for the date range filter
+ * @param endDate - The end date timestamp for the date range filter
+ * @returns Promise that resolves to parsed meeting insights data
+ * @throws Will throw an error if the API request fails
+ */
+export const getProjectMeetingInsightsService = async (
+  projectId: string,
+  milestoneId: string,
+  userId: string,
+  startDate: number,
+  endDate: number
+) => {
+  const params = {
+    start_date: startDate,
+    end_date: endDate,
+  };
+  const config = { withCredentials: true, params };
+  try {
+    const response = await axios.get(
+      routes.flexAdmin.project.getMeetingInsights(
+        projectId,
+        milestoneId,
+        userId
+      ),
+      config
+    );
+    // const response = meetingInsightsMock;
+    return parseMeetingInsights(response.data.data);
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while fetching project meeting insights"
+    );
   }
 };

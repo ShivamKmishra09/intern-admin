@@ -156,6 +156,17 @@ export type FeedbackElement = {
   isRequired: boolean;
   commentRequired?: boolean;
   placeholder?: string;
+  choices?:
+    | string[]
+    | {
+        text: string;
+        value: string;
+      }[];
+  competency?: {
+    choices?: {
+      name: string;
+    }[];
+  };
 };
 
 export type FeedbackSkeleton = {

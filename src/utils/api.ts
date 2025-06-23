@@ -84,6 +84,18 @@ export const routes = {
       getProjectTeamMemberDetails: (projectId: string, userId: string) =>
         `${serviceUrls.flexAdmin}/project/${projectId}/team/${userId}`,
       getFeedbackData: `${serviceUrls.flexAdmin}/project/feedback-data`,
+      getPullRequestInsights: (
+        projectId: string,
+        milestoneId: string,
+        userId: string
+      ) =>
+        `${serviceUrls.flexAdmin}/project/${projectId}/milestone/${milestoneId}/team/${userId}/github-analysis`,
+      getMeetingInsights: (
+        projectId: string,
+        milestoneId: string,
+        userId: string
+      ) =>
+        `${serviceUrls.flexAdmin}/project/${projectId}/milestone/${milestoneId}/team/${userId}/meetings-analysis`,
     },
     todo: {
       createTodo: `${serviceUrls.flexAdmin}/todos/todo`,

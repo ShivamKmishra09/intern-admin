@@ -45,12 +45,15 @@ import {
   ProjectTeamMemberDetails,
   ProjectDevelopmentQuality,
 } from "@/constraints/types/project-details-types";
+import {
+  PullRequestInsights,
+  MeetingInsights,
+} from "@/constraints/types/milestone-insights-types";
 import { UserActivity } from "@/constraints/types/dashboard-types";
 import {
   Invitation,
   RawInvitation,
 } from "@/constraints/types/invitation-types";
-// Removed unused import of 'last' from lodash
 
 /**
  * Parses raw user details into a UserDetails object.
@@ -1152,5 +1155,41 @@ export const parseDevelopmentQuality = (
     githubUsername: quality.github_username,
     overallGrade: quality.overall_grade,
     summaryText: quality.summary_text,
+  }));
+};
+
+export const parsePullRequestInsights = (
+  response: any
+): PullRequestInsights[] => {
+  return response.map((pr: any) => ({
+    id: pr._id,
+    number: pr.number,
+    prCreatedAt: pr.pr_created_at,
+    prMergedAt: pr.pr_merged_at,
+    projectId: pr.project_id,
+    title: pr.title,
+    userId: pr.user_id,
+    llmSummary: pr.llm_summary,
+    overallScore: pr.overall_score,
+    bugs: pr.bugs,
+    codeSmells: pr.code_smells,
+    vulnerabilities: pr.vulnerabilities,
+    reliabilityRatingGrade: pr.reliability_rating_grade,
+    securityRatingGrade: pr.security_rating_grade,
+    maintainabilityRatingGrade: pr.maintainability_rating_grade,
+    overallRatingGrade: pr.overall_rating_grade,
+    state: pr.state,
+  }));
+};
+
+export const parseMeetingInsights = (response: any): MeetingInsights[] => {
+  return response.map((insight: any) => ({
+    id: insight._id,
+    projectId: insight.project_id,
+    userId: insight.user_id,
+    transcriptId: insight.transcript_id,
+    createdAt: insight.created_at,
+    summary: insight.summary,
+    title: insight.title,
   }));
 };

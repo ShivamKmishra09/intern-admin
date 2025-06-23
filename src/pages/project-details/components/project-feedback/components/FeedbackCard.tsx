@@ -20,6 +20,7 @@ import TeamLeadersSimpleGrid from "./feedbackResults/TeamLeaders";
 import AreasOfDevelopmentList from "./feedbackResults/AreasOfDevelopment";
 import { getFeedbackTypeColor } from "@/static/content/feedback-content";
 import FeedbackQuestionTag from "./FeedbackQuestionTag";
+import { FeedbackSkeletonItemType } from "@/constraints/enums/core-enums";
 
 interface FeedbackCardProps {
   feedback: ProjectFeedback;
@@ -31,20 +32,20 @@ const FeedbackCard: React.FC<FeedbackCardProps> = ({ feedback }) => {
   // Helper to render the right result card
   const renderFeedbackResult = (item: ParsedFeedbackItem) => {
     switch (item.info?.type) {
-      case "numberRating":
+      case FeedbackSkeletonItemType.NUMBER_RATING:
         return <FeedbackResultCard result={item} />;
-      case "wowgroup":
+      case FeedbackSkeletonItemType.WOW_GROUP:
         return <RecognitionFeedbackCard feedback={item} />;
-      case "kudosgroup":
+      case FeedbackSkeletonItemType.KUDOS_GROUP:
         return <RecognitionFeedbackCard feedback={item} />;
-      case "gridcheckbox":
+      case FeedbackSkeletonItemType.GRID_CHECKBOX:
         return (
           <TeamLeadersSimpleGrid
             feedback={item}
             teamLeaders={feedback.teamLeaders}
           />
         );
-      case "areacheckbox":
+      case FeedbackSkeletonItemType.AREA_CHECKBOX:
         return <AreasOfDevelopmentList feedback={item} />;
 
       default:

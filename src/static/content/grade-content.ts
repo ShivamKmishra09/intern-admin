@@ -43,3 +43,18 @@ export const getAverageGrade = (data: ProjectDevelopmentQuality[]) => {
 
   return avgGrade;
 };
+
+export const getSonarqubeGradeColor = (grade: string) => {
+  switch (grade) {
+    case "A":
+      return "bg-green-500 text-white";
+    case "B":
+      return "bg-yellow-500 text-white";
+    case "C":
+      return "bg-orange-500 text-white";
+    case "D":
+      return "bg-red-500 text-white";
+    default:
+      return "bg-gray-500 text-white";
+  }
+};

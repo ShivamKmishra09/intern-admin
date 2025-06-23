@@ -134,3 +134,22 @@ export enum UserRegistrationStatus {
   UNREGISTERED = "UNREGISTERED",
   REVOKED = "REVOKED",
 }
+
+export enum FeedbackStatus {
+  PENDING = "PENDING",
+  COMPLETED = "COMPLETED",
+}
+
+export enum MilestoneFeedbackStatus {
+  PENDING = "PENDING",
+  COMPLETED = "COMPLETED",
+}
+
+export enum FeedbackSkeletonItemType {
+  NUMBER_RATING = "numberRating",
+  WOW_GROUP = "wowgroup",
+  KUDOS_GROUP = "kudosgroup",
+  GRID_CHECKBOX = "gridcheckbox",
+  AREA_CHECKBOX = "areacheckbox",
+  COMMENT = "comment",
+}
