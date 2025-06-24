@@ -20,6 +20,8 @@ import Loader from "./components/Loader";
 import EmptyFeedback from "./components/EmptyFeedback";
 import { useCoreStore } from "@/stores/core-store";
 import { useProjectStore } from "@/stores/project-store";
+import TextButton from "@/components/common/buttons/TextButton";
+import { Download } from "react-feather";
 
 const ProjectFeedback: React.FC = () => {
   const project = useProjectStore((state) => state.project);
@@ -96,6 +98,10 @@ const ProjectFeedback: React.FC = () => {
   const isLoading =
     isFeedbacksLoading || isMilestonesLoading || isFeedbackSkeletonsLoading;
 
+  const handleDownload = () => {
+    console.log("Download");
+  };
+
   return (
     <Card className="bg-white border-none">
       <CardHeader>
@@ -103,41 +109,50 @@ const ProjectFeedback: React.FC = () => {
         <CardDescription>View feedback for each milestone</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="flex flex-wrap gap-4 mb-4">
-          <Dropdown
-            label="Feedback Type"
-            options={FEEDBACK_TYPES}
-            selected={
-              FEEDBACK_TYPES.find((t) => t.value === selectedType) || null
-            }
-            onChange={(selected) => {
-              if (Array.isArray(selected)) {
-                setSelectedType(selected[0]?.value || "");
-              } else {
-                setSelectedType(selected?.value || "");
+        <div className="flex justify-between items-center">
+          <div className="flex flex-wrap gap-4 mb-4">
+            <Dropdown
+              label="Feedback Type"
+              options={FEEDBACK_TYPES}
+              selected={
+                FEEDBACK_TYPES.find((t) => t.value === selectedType) || null
               }
-            }}
-            placeholder="Filter by type"
-            className="w-48"
-          />
-          <Dropdown
-            label="Milestone"
-            options={milestoneOptions}
-            selected={
-              milestoneOptions.find((m) => m.value === selectedMilestone) ||
-              null
-            }
-            onChange={(selected) => {
-              if (Array.isArray(selected)) {
-                setSelectedMilestone(selected[0]?.value || "");
-              } else {
-                setSelectedMilestone(selected?.value || "");
+              onChange={(selected) => {
+                if (Array.isArray(selected)) {
+                  setSelectedType(selected[0]?.value || "");
+                } else {
+                  setSelectedType(selected?.value || "");
+                }
+              }}
+              placeholder="Filter by type"
+              className="w-48"
+            />
+            <Dropdown
+              label="Milestone"
+              options={milestoneOptions}
+              selected={
+                milestoneOptions.find((m) => m.value === selectedMilestone) ||
+                null
               }
-            }}
-            placeholder="Filter by milestone"
-            className="w-48"
+              onChange={(selected) => {
+                if (Array.isArray(selected)) {
+                  setSelectedMilestone(selected[0]?.value || "");
+                } else {
+                  setSelectedMilestone(selected?.value || "");
+                }
+              }}
+              placeholder="Filter by milestone"
+              className="w-48"
+            />
+          </div>
+          <TextButton
+            text="Download"
+            icon={<Download size={16} className="text-primary" />}
+            iconPosition="right"
+            onClick={handleDownload}
           />
         </div>
+
         {isLoading ? (
           <Loader />
         ) : isEmpty(filteredFeedbacks) ? (
