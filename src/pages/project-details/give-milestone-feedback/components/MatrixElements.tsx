@@ -5,7 +5,6 @@ import {
 import { MilestoneFeedbackInputCellType } from "@/constraints/enums/feedback-enums";
 import { useCoreStore } from "@/stores/core-store";
 import { CellProps } from "@/constraints/types/form-types";
-import { useEffect } from "react";
 import {
   getAreaCheckboxInputConfig,
   getNumberRatingInputConfig,
@@ -13,16 +12,10 @@ import {
 } from "@/utils/miscellaneous-utils";
 
 const MatrixElements = ({ feedbackType }: { feedbackType: FeedbackType }) => {
-  const { feedbackSkeletons, populateFeedbackSkeletons } = useCoreStore();
+  const { feedbackSkeletons } = useCoreStore();
   const feedbackSkeleton = feedbackSkeletons.find(
     (skeleton) => skeleton.type === feedbackType
   );
-  useEffect(() => {
-    if (!feedbackSkeleton) {
-      populateFeedbackSkeletons();
-    }
-  }, [feedbackSkeleton, populateFeedbackSkeletons]);
-  console.log(feedbackSkeleton);
 
   const headers: CellProps[] =
     feedbackSkeleton?.elements
@@ -83,10 +76,11 @@ const MatrixElements = ({ feedbackType }: { feedbackType: FeedbackType }) => {
 
   const commentsHeaders: CellProps[] =
     feedbackSkeleton?.elements
-      .filter(
-        (element) =>
-          element.type === FeedbackSkeletonItemType.NUMBER_RATING ||
-          element.type === FeedbackSkeletonItemType.COMMENT
+      .filter((element) =>
+        [
+          FeedbackSkeletonItemType.NUMBER_RATING,
+          FeedbackSkeletonItemType.COMMENT,
+        ].includes(element.type as FeedbackSkeletonItemType)
       )
       .map((element) => {
         return {
