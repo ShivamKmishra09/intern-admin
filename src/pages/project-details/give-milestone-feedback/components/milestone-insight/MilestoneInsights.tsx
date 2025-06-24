@@ -119,10 +119,12 @@ const MilestoneInsights: React.FC<MilestoneInsightsProps> = ({
         const data = await getProjectTeamService(projectId);
         if (data) {
           setTeamMemberOptions(
-            data.map((member: TeamMember) => ({
-              value: member.id,
-              label: member.firstName + " " + member.lastName,
-            }))
+            data
+              .filter((member: TeamMember) => member.isDocumentSigned === true)
+              .map((member: TeamMember) => ({
+                value: member.id,
+                label: member.firstName + " " + member.lastName,
+              }))
           );
         }
       } catch (error) {
@@ -147,6 +149,13 @@ const MilestoneInsights: React.FC<MilestoneInsightsProps> = ({
           <PanelRightClose size={20} />
         </button>
       </div>
+      {(!selectedTalent || !startDate || !endDate) && (
+        <div className="pt-4 px-4">
+          <p className="text-sm text-gray-500">
+            Please select a talent and date range
+          </p>
+        </div>
+      )}
       <div className="p-4 flex flex-col gap-6">
         {/* Talent Dropdown */}
         <div>
@@ -187,9 +196,16 @@ const MilestoneInsights: React.FC<MilestoneInsightsProps> = ({
         >
           {/* Pull Requests */}
           <AccordionItem value="pull-requests">
-            <AccordionTrigger>Pull Requests</AccordionTrigger>
+            <AccordionTrigger className="hover:no-underline">
+              Pull Requests
+            </AccordionTrigger>
             <AccordionContent>
               <ul className="space-y-2">
+                {pullRequests.length === 0 && (
+                  <p className="text-sm text-gray-500">
+                    No pull requests found
+                  </p>
+                )}
                 {pullRequests.map((pullRequestInsight) => (
                   <PullRequestInsightCard
                     key={pullRequestInsight.id}
@@ -202,7 +218,9 @@ const MilestoneInsights: React.FC<MilestoneInsightsProps> = ({
 
           {/* Meeting Insights */}
           <AccordionItem value="meeting-insights">
-            <AccordionTrigger>Meetings Insights</AccordionTrigger>
+            <AccordionTrigger className="hover:no-underline">
+              Meetings Insights
+            </AccordionTrigger>
             <AccordionContent>
               {/* <div className="flex items-center gap-4 mb-2">
                 <span className="text-sm text-gray-600">
@@ -221,6 +239,11 @@ const MilestoneInsights: React.FC<MilestoneInsightsProps> = ({
                 </span>
               </div> */}
               <ul className="space-y-2">
+                {meetingInsights.length === 0 && (
+                  <p className="text-sm text-gray-500">
+                    No meeting insights found
+                  </p>
+                )}
                 {meetingInsights.map((insight) => {
                   return (
                     <MeetingInsightCard key={insight.id} insight={insight} />

@@ -479,7 +479,7 @@ export const parseProjectTeam = (response: any): TeamMember[] => {
     role: data?.role_name,
     avatarUrl: data?.image_uri ?? "",
     email: data.user_email,
-    isDocumentSigned: data?.is_document_signed,
+    isDocumentSigned: data?.is_documents_signed,
     invitedOn: data?.invited_on,
   }));
 };

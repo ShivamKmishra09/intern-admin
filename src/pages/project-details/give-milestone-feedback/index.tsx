@@ -20,6 +20,7 @@ import FeedbackItem from "./components/FeedbackItem";
 import { PanelRightOpen } from "lucide-react";
 import MilestoneInsights from "./components/milestone-insight/MilestoneInsights";
 import classNames from "classnames";
+import { useCoreStore } from "@/stores/core-store";
 
 const milestoneFeedbackProgress = {
   project: {
@@ -44,6 +45,7 @@ const milestoneFeedbackProgress = {
 };
 
 const GiveMilestoneFeedback = () => {
+  const { populateFeedbackSkeletons } = useCoreStore();
   const [isLoading, setIsLoading] = useState(false);
   const [errorType, setErrorType] = useState<
     MilestoneFeedbackErrorType | undefined
@@ -52,6 +54,10 @@ const GiveMilestoneFeedback = () => {
     MilestoneFeedbackProgress | undefined
   >();
   const [showMilestoneInsights, setShowMilestoneInsights] = useState(false);
+
+  useEffect(() => {
+    populateFeedbackSkeletons();
+  }, [populateFeedbackSkeletons]);
 
   useEffect(() => {
     setIsLoading(true);
