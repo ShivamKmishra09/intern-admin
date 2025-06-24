@@ -119,10 +119,12 @@ const MilestoneInsights: React.FC<MilestoneInsightsProps> = ({
         const data = await getProjectTeamService(projectId);
         if (data) {
           setTeamMemberOptions(
-            data.map((member: TeamMember) => ({
-              value: member.id,
-              label: member.firstName + " " + member.lastName,
-            }))
+            data
+              .filter((member: TeamMember) => member.isDocumentSigned === true)
+              .map((member: TeamMember) => ({
+                value: member.id,
+                label: member.firstName + " " + member.lastName,
+              }))
           );
         }
       } catch (error) {
