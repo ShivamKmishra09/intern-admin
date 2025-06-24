@@ -27,6 +27,7 @@ const RecognitionFeedbackCard: React.FC<RecognitionFeedbackCardProps> = ({
           label={getRecognitionLabel(value)}
         />
       </div>
+
       {/* Competency Badges */}
       <div className="flex flex-wrap gap-3 mb-2">
         {competencies?.map((comp) => <CompetencyTag competency={comp} />)}
