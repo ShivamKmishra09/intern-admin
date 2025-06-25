@@ -1,10 +1,9 @@
 import React, { useRef, ReactNode } from "react";
 import Draggable, { DraggableData, DraggableEvent } from "react-draggable";
-import { Button } from "@/components/ui/button";
 import { Minus, Maximize2, Minimize2, X } from "lucide-react";
 import classNames from "classnames";
 
-enum WindowState {
+export enum DraggableWindowState {
   NORMAL = "normal",
   MINIMIZED = "minimized",
   MAXIMIZED = "maximized",
@@ -19,7 +18,7 @@ interface DraggableWindowProps {
 
   // State management props
   isOpen?: boolean;
-  state?: WindowState;
+  state?: DraggableWindowState;
   position?: { x: number; y: number };
 
   // Event handlers
@@ -52,7 +51,7 @@ export default function DraggableWindow({
 
   // State management props
   isOpen = true,
-  state = WindowState.NORMAL,
+  state = DraggableWindowState.NORMAL,
   position = defaultPosition,
 
   // Event handlers
@@ -81,7 +80,7 @@ export default function DraggableWindow({
   };
 
   const handleMinimize = () => {
-    if (state === WindowState.MINIMIZED) {
+    if (state === DraggableWindowState.MINIMIZED) {
       onRestore?.();
     } else {
       onMinimize?.();
@@ -89,7 +88,7 @@ export default function DraggableWindow({
   };
 
   const handleMaximize = () => {
-    if (state === WindowState.MAXIMIZED) {
+    if (state === DraggableWindowState.MAXIMIZED) {
       onRestore?.();
     } else {
       onMaximize?.();
@@ -100,10 +99,10 @@ export default function DraggableWindow({
     onDragStop?.({ x: data.x, y: data.y });
   };
 
-  if (!isOpen || state === WindowState.CLOSED) return null;
+  if (!isOpen || state === DraggableWindowState.CLOSED) return null;
 
-  const isMaximized = state === WindowState.MAXIMIZED;
-  const isMinimized = state === WindowState.MINIMIZED;
+  const isMaximized = state === DraggableWindowState.MAXIMIZED;
+  const isMinimized = state === DraggableWindowState.MINIMIZED;
 
   return (
     <Draggable
@@ -130,47 +129,66 @@ export default function DraggableWindow({
         {/* Header */}
         <div
           className={classNames(
-            "header bg-muted p-2 flex items-center justify-between cursor-default",
+            "header bg-gray-100 p-3 flex justify-between items-center cursor-default border-b border-grey-border",
             headerClassName
           )}
         >
-          <span className="text-sm font-semibold">{title}</span>
-          <div className="flex gap-1">
+          {/* Left side - Window controls */}
+          <div className="flex items-center gap-2">
+            {showCloseButton && (
+              <button
+                onClick={handleClose}
+                className="p-0.5 rounded-full bg-red-400 transition-colors flex items-center justify-center"
+                aria-label="Close window"
+              >
+                <X
+                  size={8}
+                  className="text-black opacity-0 hover:opacity-100 transition-opacity"
+                />
+              </button>
+            )}
             {showMinimizeButton && (
-              <Button
-                size="icon"
-                variant="ghost"
+              <button
                 onClick={handleMinimize}
+                className="p-0.5 rounded-full bg-yellow-400 transition-colors flex items-center justify-center"
                 aria-label="Minimize window"
               >
-                <Minus size={16} />
-              </Button>
+                <Minus
+                  size={8}
+                  className="text-black opacity-0 hover:opacity-100 transition-opacity"
+                />
+              </button>
             )}
             {showMaximizeButton && (
-              <Button
-                size="icon"
-                variant="ghost"
+              <button
                 onClick={handleMaximize}
+                className="p-0.5 rounded-full bg-green-500 transition-colors flex items-center justify-center"
                 aria-label={isMaximized ? "Restore window" : "Maximize window"}
               >
                 {isMaximized ? (
-                  <Minimize2 size={16} />
+                  <Minimize2
+                    size={8}
+                    className="text-black opacity-0 hover:opacity-100 transition-opacity"
+                  />
                 ) : (
-                  <Maximize2 size={16} />
+                  <Maximize2
+                    size={8}
+                    className="text-black opacity-0 hover:opacity-100 transition-opacity"
+                  />
                 )}
-              </Button>
-            )}
-            {showCloseButton && (
-              <Button
-                size="icon"
-                variant="ghost"
-                onClick={handleClose}
-                aria-label="Close window"
-              >
-                <X size={16} />
-              </Button>
+              </button>
             )}
           </div>
+
+          {/* Center - Window title */}
+          <div className="w-full text-center">
+            <span className="text-sm font-medium text-gray-700 truncate">
+              {title}
+            </span>
+          </div>
+
+          {/* Right side - Empty space for balance */}
+          <div className="w-16"></div>
         </div>
 
         {/* Content */}
