@@ -3,6 +3,7 @@ import DraggableWindow, {
   DraggableWindowState,
 } from "@/components/common/windows/DraggableWindow";
 import { ChevronDown, Loader2 } from "lucide-react";
+import classNames from "classnames";
 
 interface DraggableFeedbackWindowProps {
   isOpen: boolean;
@@ -197,7 +198,12 @@ const DraggableFeedbackWindow: React.FC<DraggableFeedbackWindowProps> = ({
         bounds="body"
         className="border-grey-border shadow-card"
       >
-        <div className="p-6 space-y-6 h-[300px] max-w-[600px] overflow-y-auto">
+        <div
+          className={classNames("p-6 space-y-6", {
+            "h-[300px] max-w-[500px] overflow-y-auto":
+              windowState === DraggableWindowState.NORMAL,
+          })}
+        >
           {/* Greeting */}
           <div className="text-center">
             <h1 className="text-2xl font-bold text-gray-800 mb-2">
@@ -233,7 +239,7 @@ const DraggableFeedbackWindow: React.FC<DraggableFeedbackWindowProps> = ({
             </button>
 
             {isDropdownOpen && (
-              <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-auto">
+              <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg">
                 {milestones.map((milestone) => (
                   <button
                     key={milestone.id}

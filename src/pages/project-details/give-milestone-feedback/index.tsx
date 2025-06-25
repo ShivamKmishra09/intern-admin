@@ -202,7 +202,14 @@ const GiveMilestoneFeedback = () => {
           onDragStop={handleWindowDragStop}
           windowPosition={windowPosition}
         />
-        <div className="fixed right-0 h-screen z-50 flex flex-col gap-2 bg-white border border-gray-200 rounded-lg shadow-lg p-2">
+        <div
+          className={classNames(
+            "fixed right-0 h-screen z-50 flex flex-col gap-2 bg-white border border-gray-200 rounded-lg shadow-lg p-2",
+            {
+              hidden: draggableWindowState === DraggableWindowState.MAXIMIZED,
+            }
+          )}
+        >
           <button
             className={classNames("p-3 rounded-md transition-colors group", {
               "hover:bg-gray-50": !showMilestoneInsights,
