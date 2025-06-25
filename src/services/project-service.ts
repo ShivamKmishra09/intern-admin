@@ -741,3 +741,34 @@ export const getProjectMeetingInsightsService = async (
     );
   }
 };
+
+/**
+ * Fetches the selected date range for milestone insights
+ * @param projectId - The unique identifier of the project
+ * @param milestoneId - The unique identifier of the milestone
+ * @param userId - The unique identifier of the user
+ * @returns Promise that resolves to the selected date range
+ */
+export const getMilestoneInsightsSelectedDateRangeService = async (
+  projectId: string,
+  milestoneId: string,
+  userId: string
+) => {
+  const config = { withCredentials: true };
+  try {
+    const response = await axios.get(
+      routes.flexAdmin.project.getMilestoneInsightsSelectedDateRange(
+        projectId,
+        milestoneId,
+        userId
+      ),
+      config
+    );
+    return response.data.data;
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while fetching milestone insights selected date range"
+    );
+  }
+};

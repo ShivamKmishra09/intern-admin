@@ -1,17 +1,8 @@
 import { PanelRightClose } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { Accordion } from "@/components/ui/accordion";
-import {
-  getPullRequestInsightsService,
-  getProjectMeetingInsightsService,
-  getProjectTeamService,
-} from "@/services/project-service";
-import {
-  MeetingInsights as MeetingInsightsType,
-  PullRequestInsights as PullRequestInsightsType,
-} from "@/constraints/types/milestone-insights-types";
+import { getProjectTeamService } from "@/services/project-service";
 import DatePicker from "@/components/common/inputs/DatePicker";
-import { dateToEpoch } from "@/utils/date-utils";
 import { Dropdown } from "@trumio/trumio-design-system";
 import { TeamMember } from "@/constraints/types/project-types";
 import { DropdownOption } from "@/constraints/types/form-types";
@@ -19,6 +10,8 @@ import { ToastType } from "@/constraints/enums/core-enums";
 import { showToastMessage } from "@/utils/core-utils";
 import PullRequestInsights from "./PullRequestInsights";
 import MeetingInsights from "./MeetingInsights";
+import { getMilestoneInsightsSelectedDateRangeService } from "@/services/project-service";
+import { epochToDate } from "@/utils/date-utils";
 
 interface MilestoneInsightsProps {
   show: boolean;
@@ -37,66 +30,25 @@ const MilestoneInsights: React.FC<MilestoneInsightsProps> = ({
     []
   );
   const [selectedTalent, setSelectedTalent] = useState("");
-  const [pullRequests, setPullRequests] = useState<PullRequestInsightsType[]>(
-    []
-  );
-  const [meetingInsights, setMeetingInsights] = useState<MeetingInsightsType[]>(
-    []
-  );
+
   const [startDate, setStartDate] = useState<Date | undefined>(undefined);
   const [endDate, setEndDate] = useState<Date | undefined>(undefined);
 
   useEffect(() => {
-    const fetchPullRequests = async () => {
-      if (
-        !projectId ||
-        !milestoneId ||
-        !selectedTalent ||
-        !startDate ||
-        !endDate
-      )
-        return;
-      try {
-        const data = await getPullRequestInsightsService(
-          projectId,
-          milestoneId,
-          selectedTalent,
-          dateToEpoch(startDate),
-          dateToEpoch(endDate)
-        );
-        if (data) {
-          setPullRequests(data);
-        }
-      } catch (error) {
-        showToastMessage(
-          ToastType.ERROR,
-          "Error fetching pull request insights"
-        );
+    const fetchSelectedDateRange = async () => {
+      if (!projectId || !milestoneId || !selectedTalent) return;
+      const data = await getMilestoneInsightsSelectedDateRangeService(
+        projectId,
+        milestoneId,
+        selectedTalent
+      );
+      if (data) {
+        setStartDate(epochToDate(data.start_date));
+        setEndDate(epochToDate(data.end_date));
       }
     };
-    fetchPullRequests();
-  }, [projectId, milestoneId, selectedTalent, startDate, endDate]);
-
-  useEffect(() => {
-    const fetchMeetingInsights = async () => {
-      if (!projectId || !selectedTalent || !startDate || !endDate) return;
-      try {
-        const data = await getProjectMeetingInsightsService(
-          projectId,
-          milestoneId,
-          selectedTalent,
-          dateToEpoch(startDate),
-          dateToEpoch(endDate)
-        );
-        if (data) {
-          setMeetingInsights(data);
-        }
-      } catch (error) {
-        showToastMessage(ToastType.ERROR, "Error fetching meeting insights");
-      }
-    };
-    fetchMeetingInsights();
-  }, [projectId, selectedTalent, startDate, endDate]);
+    fetchSelectedDateRange();
+  }, [projectId, milestoneId, selectedTalent]);
 
   useEffect(() => {
     const fetchTeamMemberDetails = async () => {
@@ -179,8 +131,20 @@ const MilestoneInsights: React.FC<MilestoneInsightsProps> = ({
             className="w-full"
             defaultValue={["pull-requests", "meeting-insights"]}
           >
-            <PullRequestInsights pullRequests={pullRequests} />
-            <MeetingInsights meetingInsights={meetingInsights} />
+            <PullRequestInsights
+              projectId={projectId}
+              milestoneId={milestoneId}
+              selectedTalent={selectedTalent}
+              startDate={startDate}
+              endDate={endDate}
+            />
+            <MeetingInsights
+              projectId={projectId}
+              milestoneId={milestoneId}
+              selectedTalent={selectedTalent}
+              startDate={startDate}
+              endDate={endDate}
+            />
           </Accordion>
         )}
       </div>
