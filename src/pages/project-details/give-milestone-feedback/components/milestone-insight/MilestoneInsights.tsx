@@ -1,30 +1,24 @@
 import { PanelRightClose } from "lucide-react";
 import React, { useEffect, useState } from "react";
-// import { Smile, Meh, Frown } from "react-feather";
-import {
-  Accordion,
-  AccordionItem,
-  AccordionTrigger,
-  AccordionContent,
-} from "@/components/ui/accordion";
+import { Accordion } from "@/components/ui/accordion";
 import {
   getPullRequestInsightsService,
   getProjectMeetingInsightsService,
   getProjectTeamService,
 } from "@/services/project-service";
 import {
-  MeetingInsights,
-  PullRequestInsights,
+  MeetingInsights as MeetingInsightsType,
+  PullRequestInsights as PullRequestInsightsType,
 } from "@/constraints/types/milestone-insights-types";
 import DatePicker from "@/components/common/inputs/DatePicker";
 import { dateToEpoch } from "@/utils/date-utils";
-import MeetingInsightCard from "./MeetingInsightCard";
-import PullRequestInsightCard from "./PullRequestInsightCard";
 import { Dropdown } from "@trumio/trumio-design-system";
 import { TeamMember } from "@/constraints/types/project-types";
 import { DropdownOption } from "@/constraints/types/form-types";
 import { ToastType } from "@/constraints/enums/core-enums";
 import { showToastMessage } from "@/utils/core-utils";
+import PullRequestInsights from "./PullRequestInsights";
+import MeetingInsights from "./MeetingInsights";
 
 interface MilestoneInsightsProps {
   show: boolean;
@@ -32,18 +26,6 @@ interface MilestoneInsightsProps {
   projectId: string;
   milestoneId: string;
 }
-
-// const meetingInsights = {
-//   avgParticipation: 87,
-//   sentiment: "positive" as "positive" | "neutral" | "negative",
-//   notes: "Great collaboration overall. Keep up the good work!",
-// };
-
-// const sentimentIcon = {
-//   positive: <Smile className="text-green-500" size={18} />,
-//   neutral: <Meh className="text-yellow-500" size={18} />,
-//   negative: <Frown className="text-red-500" size={18} />,
-// };
 
 const MilestoneInsights: React.FC<MilestoneInsightsProps> = ({
   show,
@@ -55,8 +37,12 @@ const MilestoneInsights: React.FC<MilestoneInsightsProps> = ({
     []
   );
   const [selectedTalent, setSelectedTalent] = useState("");
-  const [pullRequests, setPullRequests] = useState<PullRequestInsights[]>([]);
-  const [meetingInsights, setMeetingInsights] = useState<MeetingInsights[]>([]);
+  const [pullRequests, setPullRequests] = useState<PullRequestInsightsType[]>(
+    []
+  );
+  const [meetingInsights, setMeetingInsights] = useState<MeetingInsightsType[]>(
+    []
+  );
   const [startDate, setStartDate] = useState<Date | undefined>(undefined);
   const [endDate, setEndDate] = useState<Date | undefined>(undefined);
 
@@ -149,13 +135,6 @@ const MilestoneInsights: React.FC<MilestoneInsightsProps> = ({
           <PanelRightClose size={20} />
         </button>
       </div>
-      {(!selectedTalent || !startDate || !endDate) && (
-        <div className="pt-4 px-4">
-          <p className="text-sm text-gray-500">
-            Please select a talent and date range
-          </p>
-        </div>
-      )}
       <div className="p-4 flex flex-col gap-6">
         {/* Talent Dropdown */}
         <div>
@@ -188,81 +167,22 @@ const MilestoneInsights: React.FC<MilestoneInsightsProps> = ({
             />
           </div>
         </div>
-        {/* Accordion Sections */}
-        <Accordion
-          type="multiple"
-          className="w-full"
-          defaultValue={["pull-requests", "meeting-insights"]}
-        >
-          {/* Pull Requests */}
-          <AccordionItem value="pull-requests">
-            <AccordionTrigger className="hover:no-underline">
-              Pull Requests
-            </AccordionTrigger>
-            <AccordionContent>
-              <ul className="space-y-2">
-                {pullRequests.length === 0 && (
-                  <p className="text-sm text-gray-500">
-                    No pull requests found
-                  </p>
-                )}
-                {pullRequests.map((pullRequestInsight) => (
-                  <PullRequestInsightCard
-                    key={pullRequestInsight.id}
-                    pullRequestInsight={pullRequestInsight}
-                  />
-                ))}
-              </ul>
-            </AccordionContent>
-          </AccordionItem>
-
-          {/* Meeting Insights */}
-          <AccordionItem value="meeting-insights">
-            <AccordionTrigger className="hover:no-underline">
-              Meetings Insights
-            </AccordionTrigger>
-            <AccordionContent>
-              {/* <div className="flex items-center gap-4 mb-2">
-                <span className="text-sm text-gray-600">
-                  Avg. Participation:
-                </span>
-                <span className="font-bold text-gray-900">
-                  {meetingInsights.avgParticipation}%
-                </span>
-              </div> */}
-              {/* <div className="flex items-center gap-2 mb-2">
-                <span className="text-sm text-gray-600">User Sentiment:</span>
-                <span className="flex items-center gap-1 font-bold">
-                  {sentimentIcon[meetingInsights.sentiment]}
-                  {meetingInsights.sentiment.charAt(0).toUpperCase() +
-                    meetingInsights.sentiment.slice(1)}
-                </span>
-              </div> */}
-              <ul className="space-y-2">
-                {meetingInsights.length === 0 && (
-                  <p className="text-sm text-gray-500">
-                    No meeting insights found
-                  </p>
-                )}
-                {meetingInsights.map((insight) => {
-                  return (
-                    <MeetingInsightCard key={insight.id} insight={insight} />
-                  );
-                })}
-              </ul>
-            </AccordionContent>
-          </AccordionItem>
-
-          {/* Notes */}
-          {/* <AccordionItem value="notes">
-            <AccordionTrigger>Notes</AccordionTrigger>
-            <AccordionContent>
-              <div className="bg-gray-50 rounded px-3 py-2 text-gray-700 text-sm">
-                {meetingInsights.notes}
-              </div>
-            </AccordionContent>
-          </AccordionItem> */}
-        </Accordion>
+        {!selectedTalent || !startDate || !endDate ? (
+          <div className="pt-4 px-4">
+            <p className="text-sm text-gray-500">
+              Please select a talent and date range
+            </p>
+          </div>
+        ) : (
+          <Accordion
+            type="multiple"
+            className="w-full"
+            defaultValue={["pull-requests", "meeting-insights"]}
+          >
+            <PullRequestInsights pullRequests={pullRequests} />
+            <MeetingInsights meetingInsights={meetingInsights} />
+          </Accordion>
+        )}
       </div>
     </div>
   );
