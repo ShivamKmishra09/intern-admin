@@ -21,7 +21,19 @@ export type MilestoneFeedbackProgress = {
   overallStatus: MilestoneFeedbackStatus;
   feedbacks: FeedbackProgress[];
 };
-
+export type LlmAnalysis = {
+  llmSummary: string;
+  overallScore: number;
+};
+export type SonarAnalysis = {
+  bugs: number;
+  codeSmells: number;
+  vulnerabilities: number;
+  reliabilityRatingGrade: string;
+  securityRatingGrade: string;
+  maintainabilityRatingGrade: string;
+  overallRatingGrade: string;
+};
 export type PullRequestInsights = {
   id: string;
   number: number;
@@ -30,15 +42,8 @@ export type PullRequestInsights = {
   projectId: string;
   title: string;
   userId: string;
-  llmSummary: string;
-  overallScore: number;
-  bugs: number;
-  codeSmells: number;
-  vulnerabilities: number;
-  reliabilityRatingGrade: string;
-  securityRatingGrade: string;
-  maintainabilityRatingGrade: string;
-  overallRatingGrade: string;
+  llmAnalysis: LlmAnalysis;
+  sonarAnalysis: SonarAnalysis;
   state: string;
 };
 
