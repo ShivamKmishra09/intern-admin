@@ -19,14 +19,14 @@ const PullRequestInsightCard = ({
           <div className="text-xs text-gray-500">
             Score:{" "}
             <span className="font-semibold">
-              {pullRequestInsight.overallScore}/100
+              {pullRequestInsight.llmAnalysis.overallScore}/100
             </span>
           </div>
         </div>
         <span
-          className={`ml-2 px-2 py-1 rounded text-xs font-bold ${getSonarqubeGradeColor(pullRequestInsight.overallRatingGrade)}`}
+          className={`ml-2 px-2 py-1 rounded text-xs font-bold ${getSonarqubeGradeColor(pullRequestInsight.sonarAnalysis.overallRatingGrade)}`}
         >
-          {pullRequestInsight.overallRatingGrade}
+          {pullRequestInsight.sonarAnalysis.overallRatingGrade}
         </span>
       </div>
       {/* PR Summary Toggle */}
@@ -36,7 +36,7 @@ const PullRequestInsightCard = ({
         </summary>
         <div className="prose prose-sm text-gray-700 mt-2">
           <MarkdownCard
-            markdown={pullRequestInsight.llmSummary}
+            markdown={pullRequestInsight.llmAnalysis.llmSummary}
             seeMore={true}
           />
         </div>

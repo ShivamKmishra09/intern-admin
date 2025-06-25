@@ -1169,15 +1169,20 @@ export const parsePullRequestInsights = (
     projectId: pr.project_id,
     title: pr.title,
     userId: pr.user_id,
-    llmSummary: pr.llm_summary,
-    overallScore: pr.overall_score,
-    bugs: pr.bugs,
-    codeSmells: pr.code_smells,
-    vulnerabilities: pr.vulnerabilities,
-    reliabilityRatingGrade: pr.reliability_rating_grade,
-    securityRatingGrade: pr.security_rating_grade,
-    maintainabilityRatingGrade: pr.maintainability_rating_grade,
-    overallRatingGrade: pr.overall_rating_grade,
+    llmAnalysis: {
+      llmSummary: pr.llm_analysis.llm_summary,
+      overallScore: pr.llm_analysis.overall_score,
+    },
+    sonarAnalysis: {
+      bugs: pr.sonar_analysis.bugs,
+      codeSmells: pr.sonar_analysis.code_smells,
+      vulnerabilities: pr.sonar_analysis.vulnerabilities,
+      reliabilityRatingGrade: pr.sonar_analysis.reliability_rating_grade,
+      securityRatingGrade: pr.sonar_analysis.security_rating_grade,
+      maintainabilityRatingGrade:
+        pr.sonar_analysis.maintainability_rating_grade,
+      overallRatingGrade: pr.sonar_analysis.overall_rating_grade,
+    },
     state: pr.state,
   }));
 };
