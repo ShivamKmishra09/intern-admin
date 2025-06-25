@@ -182,6 +182,12 @@ const DraggableFeedbackWindow: React.FC<DraggableFeedbackWindowProps> = ({
     }
   };
 
+  const handleClose = () => {
+    onClose();
+    setSelectedMilestone("");
+    setMilestoneContent(null);
+  };
+
   return (
     <>
       {/* Main Draggable Window */}
@@ -190,7 +196,7 @@ const DraggableFeedbackWindow: React.FC<DraggableFeedbackWindowProps> = ({
         isOpen={isOpen}
         state={windowState}
         position={windowPosition}
-        onClose={onClose}
+        onClose={handleClose}
         onMinimize={onMinimize}
         onMaximize={onMaximize}
         onRestore={onRestore}

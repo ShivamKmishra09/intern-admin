@@ -150,7 +150,7 @@ const GiveMilestoneFeedback = () => {
 
   return (
     <div className="bg-grey-50/10 relative min-h-screen flex">
-      <div className="flex flex-col gap-12 w-full max-w-screen-2xl mx-auto px-4 pt-12">
+      <div className="flex flex-col gap-12 w-full max-w-[1600px] mx-auto px-4 pt-12">
         {/* Header */}
         <header className="flex justify-between items-center">
           <div>
