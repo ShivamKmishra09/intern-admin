@@ -1,4 +1,3 @@
-import { PanelRightClose } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { Accordion } from "@/components/ui/accordion";
 import { getProjectTeamService } from "@/services/project-service";
@@ -22,7 +21,7 @@ interface MilestoneInsightsProps {
 
 const MilestoneInsights: React.FC<MilestoneInsightsProps> = ({
   show,
-  onClose,
+  // onClose,
   projectId,
   milestoneId,
 }) => {
@@ -74,18 +73,18 @@ const MilestoneInsights: React.FC<MilestoneInsightsProps> = ({
 
   return (
     <div
-      className={`fixed right-0 w-96 bg-white shadow-lg overflow-y-auto z-30 transform transition-transform duration-300 ease-in-out ${show ? "translate-x-0" : "translate-x-full"}`}
+      className={`fixed right-[60px] w-96 bg-white shadow-lg overflow-y-auto z-30 transform transition-transform duration-300 ease-in-out ${show ? "translate-x-0" : "translate-x-full"}`}
       style={{ top: 66, height: "calc(100vh - 66px)" }}
     >
       <div className="flex items-center justify-between px-4 py-3 border-b">
         <h2 className="text-lg font-semibold">AI Insights</h2>
-        <button
+        {/* <button
           onClick={onClose}
           className="p-1 rounded hover:bg-gray-100"
           aria-label="Close AI Insights"
         >
-          <PanelRightClose size={20} />
-        </button>
+          <X size={0} className="bg-red-400 p-1.5 rounded-full" />
+        </button> */}
       </div>
       <div className="p-4 flex flex-col gap-6">
         {/* Talent Dropdown */}

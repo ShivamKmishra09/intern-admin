@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import routes from "@/routes";
-import { ChevronLeft } from "react-feather";
+import { Activity, ChevronLeft, ChevronRight, Database } from "react-feather";
 import TextButton from "@/components/common/buttons/TextButton";
 import FeedbackAlreadySubmitted from "./components/FeedbackSubmitted";
 import MilestoneNotFound from "./components/MilestoneNotFound";
@@ -17,11 +17,11 @@ import {
 import { MilestoneFeedbackErrorType } from "@/constraints/enums/feedback-enums";
 import { MilestoneFeedbackProgress } from "@/constraints/types/milestone-insights-types";
 import FeedbackItem from "./components/FeedbackItem";
-import { PanelRightOpen, MessageSquare } from "lucide-react";
 import MilestoneInsights from "./components/milestone-insight/MilestoneInsights";
 import classNames from "classnames";
 import { useCoreStore } from "@/stores/core-store";
 import DraggableFeedbackWindow from "./components/DraggableFeedbackWindow";
+import { DraggableWindowState } from "@/components/common/windows/DraggableWindow";
 
 const milestoneFeedbackProgress = {
   project: {
@@ -56,6 +56,9 @@ const GiveMilestoneFeedback = () => {
   >();
   const [showMilestoneInsights, setShowMilestoneInsights] = useState(false);
   const [showDraggableWindow, setShowDraggableWindow] = useState(false);
+  const [draggableWindowState, setDraggableWindowState] =
+    useState<DraggableWindowState>(DraggableWindowState.NORMAL);
+  const [windowPosition, setWindowPosition] = useState({ x: 100, y: 100 });
 
   useEffect(() => {
     populateFeedbackSkeletons();
@@ -75,6 +78,17 @@ const GiveMilestoneFeedback = () => {
     setFeedbackProgress(milestoneFeedbackProgress);
     setIsLoading(false);
   }, []);
+
+  // Reset draggable window state when window is closed
+  useEffect(() => {
+    if (!showDraggableWindow) {
+      setDraggableWindowState(DraggableWindowState.NORMAL);
+    }
+  }, [showDraggableWindow]);
+
+  const toggleMilestoneInsights = () => {
+    setShowMilestoneInsights((cur) => !cur);
+  };
 
   const getErrorComponent = () => {
     switch (errorType) {
@@ -98,11 +112,44 @@ const GiveMilestoneFeedback = () => {
   // Calculate left content width based on sidebar state
   const leftContentClass = classNames(
     "flex flex-col transition-all duration-300",
-    showMilestoneInsights ? "w-[calc(100%-22rem)]" : "w-full"
+    showMilestoneInsights ? "w-[calc(100%-24rem)]" : "w-full"
   );
 
+  const openDraggableWindow = () => {
+    // If window is already open but minimized, restore it to normal state
+    if (
+      showDraggableWindow &&
+      draggableWindowState === DraggableWindowState.MINIMIZED
+    ) {
+      setDraggableWindowState(DraggableWindowState.NORMAL);
+    } else {
+      setShowDraggableWindow(true);
+    }
+  };
+
+  const handleWindowClose = () => {
+    setShowDraggableWindow(false);
+    setDraggableWindowState(DraggableWindowState.NORMAL);
+  };
+
+  const handleWindowMinimize = () => {
+    setDraggableWindowState(DraggableWindowState.MINIMIZED);
+  };
+
+  const handleWindowMaximize = () => {
+    setDraggableWindowState(DraggableWindowState.MAXIMIZED);
+  };
+
+  const handleWindowRestore = () => {
+    setDraggableWindowState(DraggableWindowState.NORMAL);
+  };
+
+  const handleWindowDragStop = (position: { x: number; y: number }) => {
+    setWindowPosition(position);
+  };
+
   return (
-    <div className="bg-grey-50/10 relative min-h-screen">
+    <div className="bg-grey-50/10 relative min-h-screen flex">
       <div className="flex flex-col gap-12 w-full max-w-screen-2xl mx-auto px-4 pt-12">
         {/* Header */}
         <header className="flex justify-between items-center">
@@ -134,26 +181,6 @@ const GiveMilestoneFeedback = () => {
             ))}
           </section>
 
-          {/* Open Insights Button */}
-          {!showMilestoneInsights && (
-            <div className="absolute right-0 top-0 flex gap-1">
-              <button
-                className="bg-white border border-gray-200 rounded-l px-2 py-1 shadow hover:bg-gray-50 transition"
-                onClick={() => setShowMilestoneInsights(true)}
-                aria-label="Open AI Insights"
-              >
-                <PanelRightOpen size={20} />
-              </button>
-              <button
-                className="bg-white border border-gray-200 rounded-r px-2 py-1 shadow hover:bg-gray-50 transition"
-                onClick={() => setShowDraggableWindow(true)}
-                aria-label="Open Draggable Window"
-              >
-                <MessageSquare size={20} />
-              </button>
-            </div>
-          )}
-
           {/* Milestone Insights Sidebar */}
           <MilestoneInsights
             show={showMilestoneInsights}
@@ -161,14 +188,62 @@ const GiveMilestoneFeedback = () => {
             projectId={projectId!}
             milestoneId={milestoneId!}
           />
-
-          {/* Draggable Feedback Window */}
-          <DraggableFeedbackWindow
-            isOpen={showDraggableWindow}
-            onClose={() => setShowDraggableWindow(false)}
-          />
         </div>
       </div>
+      <>
+        {/* Draggable Feedback Window */}
+        <DraggableFeedbackWindow
+          isOpen={showDraggableWindow}
+          onClose={handleWindowClose}
+          windowState={draggableWindowState}
+          onMinimize={handleWindowMinimize}
+          onMaximize={handleWindowMaximize}
+          onRestore={handleWindowRestore}
+          onDragStop={handleWindowDragStop}
+          windowPosition={windowPosition}
+        />
+        <div className="fixed right-0 h-screen z-50 flex flex-col gap-2 bg-white border border-gray-200 rounded-lg shadow-lg p-2">
+          <button
+            className={classNames("p-3 rounded-md transition-colors group", {
+              "hover:bg-gray-50": !showMilestoneInsights,
+              "bg-primary-light": showMilestoneInsights,
+            })}
+            onClick={toggleMilestoneInsights}
+            aria-label="Open AI Insights"
+            title="AI Insights"
+          >
+            {showMilestoneInsights ? (
+              <ChevronRight size={20} className="text-primary" />
+            ) : (
+              <Activity size={20} className="text-gray-600" />
+            )}
+          </button>
+          <div className="h-0.5 rounded-md bg-grey-border" />
+          <button
+            className={classNames(
+              "p-3 rounded-md transition-colors group relative",
+              {
+                "hover:bg-gray-50": !showDraggableWindow,
+                "bg-primary-light": showDraggableWindow,
+              }
+            )}
+            onClick={openDraggableWindow}
+            aria-label="Open Draggable Window"
+            title="Milestone Feedback"
+          >
+            <Database
+              size={20}
+              className={classNames("text-gray-600", {
+                "text-primary": showDraggableWindow,
+              })}
+            />
+            {/* Dot indicator when window is minimized */}
+            {draggableWindowState === DraggableWindowState.MINIMIZED && (
+              <div className="absolute -top-1 -right-1 size-3 bg-primary rounded-full border-2 border-white"></div>
+            )}
+          </button>
+        </div>
+      </>
     </div>
   );
 };
