@@ -13,7 +13,7 @@ interface MarkdownCardProps {
 }
 
 const getPreview = (markdown: string, lines: number) => {
-  const split = markdown.split(/\r?\n/);
+  const split = markdown?.split(/\r?\n/);
   if (split.length <= lines) return markdown;
   return split.slice(0, lines).join("\n");
 };
@@ -25,7 +25,7 @@ const MarkdownCard: React.FC<MarkdownCardProps> = ({
   className,
 }) => {
   const [expanded, setExpanded] = useState(false);
-  const isLong = markdown.split(/\r?\n/).length > previewLines;
+  const isLong = markdown?.split(/\r?\n/).length > previewLines;
   const displayMarkdown =
     seeMore && !expanded && isLong
       ? getPreview(markdown, previewLines) + "\n..."

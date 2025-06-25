@@ -96,6 +96,12 @@ export const routes = {
         userId: string
       ) =>
         `${serviceUrls.flexAdmin}/project/${projectId}/milestone/${milestoneId}/team/${userId}/meetings-analysis`,
+      getMilestoneInsightsSelectedDateRange: (
+        projectId: string,
+        milestoneId: string,
+        userId: string
+      ) =>
+        `${serviceUrls.flexAdmin}/project/${projectId}/milestone/${milestoneId}/team/${userId}/selected-analysis-range`,
     },
     todo: {
       createTodo: `${serviceUrls.flexAdmin}/todos/todo`,
