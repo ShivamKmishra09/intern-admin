@@ -112,7 +112,7 @@ const GiveMilestoneFeedback = () => {
   // Calculate left content width based on sidebar state
   const leftContentClass = classNames(
     "flex flex-col transition-all duration-300",
-    showMilestoneInsights ? "w-[calc(100%-24rem)]" : "w-full"
+    showMilestoneInsights ? "w-[calc(100%-24rem)]" : "w-[calc(100%-2rem)]"
   );
 
   const openDraggableWindow = () => {
