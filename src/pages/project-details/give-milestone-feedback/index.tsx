@@ -17,10 +17,11 @@ import {
 import { MilestoneFeedbackErrorType } from "@/constraints/enums/feedback-enums";
 import { MilestoneFeedbackProgress } from "@/constraints/types/milestone-insights-types";
 import FeedbackItem from "./components/FeedbackItem";
-import { PanelRightOpen } from "lucide-react";
+import { PanelRightOpen, MessageSquare } from "lucide-react";
 import MilestoneInsights from "./components/milestone-insight/MilestoneInsights";
 import classNames from "classnames";
 import { useCoreStore } from "@/stores/core-store";
+import DraggableFeedbackWindow from "./components/DraggableFeedbackWindow";
 
 const milestoneFeedbackProgress = {
   project: {
@@ -54,6 +55,7 @@ const GiveMilestoneFeedback = () => {
     MilestoneFeedbackProgress | undefined
   >();
   const [showMilestoneInsights, setShowMilestoneInsights] = useState(false);
+  const [showDraggableWindow, setShowDraggableWindow] = useState(false);
 
   useEffect(() => {
     populateFeedbackSkeletons();
@@ -134,13 +136,22 @@ const GiveMilestoneFeedback = () => {
 
           {/* Open Insights Button */}
           {!showMilestoneInsights && (
-            <button
-              className="absolute right-0 top-0 bg-white border border-gray-200 rounded-l px-2 py-1 shadow hover:bg-gray-50 transition"
-              onClick={() => setShowMilestoneInsights(true)}
-              aria-label="Open AI Insights"
-            >
-              <PanelRightOpen size={20} />
-            </button>
+            <div className="absolute right-0 top-0 flex gap-1">
+              <button
+                className="bg-white border border-gray-200 rounded-l px-2 py-1 shadow hover:bg-gray-50 transition"
+                onClick={() => setShowMilestoneInsights(true)}
+                aria-label="Open AI Insights"
+              >
+                <PanelRightOpen size={20} />
+              </button>
+              <button
+                className="bg-white border border-gray-200 rounded-r px-2 py-1 shadow hover:bg-gray-50 transition"
+                onClick={() => setShowDraggableWindow(true)}
+                aria-label="Open Draggable Window"
+              >
+                <MessageSquare size={20} />
+              </button>
+            </div>
           )}
 
           {/* Milestone Insights Sidebar */}
@@ -149,6 +160,12 @@ const GiveMilestoneFeedback = () => {
             onClose={() => setShowMilestoneInsights(false)}
             projectId={projectId!}
             milestoneId={milestoneId!}
+          />
+
+          {/* Draggable Feedback Window */}
+          <DraggableFeedbackWindow
+            isOpen={showDraggableWindow}
+            onClose={() => setShowDraggableWindow(false)}
           />
         </div>
       </div>
