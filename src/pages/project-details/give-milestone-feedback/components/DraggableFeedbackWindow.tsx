@@ -214,7 +214,7 @@ const DraggableFeedbackWindow: React.FC<DraggableFeedbackWindowProps> = ({
         bounds="body"
         className="border-grey-border shadow-card"
       >
-        <div className="p-6 space-y-6">
+        <div className="p-6 space-y-6 h-[300px] max-w-[600px] overflow-y-auto">
           {/* Greeting */}
           <div className="text-center">
             <h1 className="text-2xl font-bold text-gray-800 mb-2">
