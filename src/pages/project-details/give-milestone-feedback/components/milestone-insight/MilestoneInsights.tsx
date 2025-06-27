@@ -35,11 +35,10 @@ const MilestoneInsights: React.FC<MilestoneInsightsProps> = ({
 
   useEffect(() => {
     const fetchSelectedDateRange = async () => {
-      if (!projectId || !milestoneId || !selectedTalent) return;
+      if (!projectId || !milestoneId) return;
       const data = await getMilestoneInsightsSelectedDateRangeService(
         projectId,
-        milestoneId,
-        selectedTalent
+        milestoneId
       );
       if (data) {
         setStartDate(epochToDate(data.start_date));
@@ -47,7 +46,7 @@ const MilestoneInsights: React.FC<MilestoneInsightsProps> = ({
       }
     };
     fetchSelectedDateRange();
-  }, [projectId, milestoneId, selectedTalent]);
+  }, [projectId, milestoneId]);
 
   useEffect(() => {
     const fetchTeamMemberDetails = async () => {

@@ -54,7 +54,7 @@ const MeetingInsightCard = ({ insight }: MeetingInsightCardProps) => {
         <TooltipContent>
           <div className="flex items-center justify-between">
             <div>
-              <div className="font-medium text-gray-800">{insight.title}</div>
+              <div className="font-medium">{insight.title}</div>
             </div>
           </div>
         </TooltipContent>
