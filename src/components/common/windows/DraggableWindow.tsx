@@ -132,6 +132,7 @@ export default function DraggableWindow({
             "header bg-gray-100 p-3 flex justify-between items-center cursor-default border-b border-grey-border",
             headerClassName
           )}
+          onDoubleClick={handleMaximize}
         >
           {/* Left side - Window controls */}
           <div className="flex items-center gap-2">

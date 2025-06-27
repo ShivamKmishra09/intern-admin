@@ -1,12 +1,19 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import DraggableWindow, {
   DraggableWindowState,
 } from "@/components/common/windows/DraggableWindow";
-import { MessageSquare, ChevronDown, Loader2 } from "lucide-react";
+import { ChevronDown, Loader2 } from "lucide-react";
+import classNames from "classnames";
 
 interface DraggableFeedbackWindowProps {
   isOpen: boolean;
   onClose: () => void;
+  windowState: DraggableWindowState;
+  onMinimize: () => void;
+  onMaximize: () => void;
+  onRestore: () => void;
+  onDragStop: (position: { x: number; y: number }) => void;
+  windowPosition: { x: number; y: number };
 }
 
 interface Milestone {
@@ -26,11 +33,13 @@ interface MilestoneContent {
 const DraggableFeedbackWindow: React.FC<DraggableFeedbackWindowProps> = ({
   isOpen,
   onClose,
+  windowState,
+  onMinimize,
+  onMaximize,
+  onRestore,
+  onDragStop,
+  windowPosition,
 }) => {
-  const [windowState, setWindowState] = useState<DraggableWindowState>(
-    DraggableWindowState.NORMAL
-  );
-  const [windowPosition, setWindowPosition] = useState({ x: 100, y: 100 });
   const [selectedMilestone, setSelectedMilestone] = useState<string>("");
   const [milestoneContent, setMilestoneContent] =
     useState<MilestoneContent | null>(null);
@@ -173,29 +182,10 @@ const DraggableFeedbackWindow: React.FC<DraggableFeedbackWindowProps> = ({
     }
   };
 
-  // Reset window state when opening after being closed
-  useEffect(() => {
-    if (isOpen && windowState === DraggableWindowState.CLOSED) {
-      setWindowState(DraggableWindowState.NORMAL);
-    }
-  }, [isOpen, windowState]);
-
   const handleClose = () => {
-    setWindowState(DraggableWindowState.CLOSED);
-    // Reset all state when closing
+    onClose();
     setSelectedMilestone("");
     setMilestoneContent(null);
-    setIsLoading(false);
-    setIsDropdownOpen(false);
-    onClose();
-  };
-
-  const handleMinimize = () => {
-    setWindowState(DraggableWindowState.MINIMIZED);
-  };
-
-  const handleRestore = () => {
-    setWindowState(DraggableWindowState.NORMAL);
   };
 
   return (
@@ -204,17 +194,22 @@ const DraggableFeedbackWindow: React.FC<DraggableFeedbackWindowProps> = ({
       <DraggableWindow
         title="Milestone Feedback"
         isOpen={isOpen}
-        state={windowState as any}
+        state={windowState}
         position={windowPosition}
         onClose={handleClose}
-        onMinimize={handleMinimize}
-        onMaximize={() => setWindowState(DraggableWindowState.MAXIMIZED)}
-        onRestore={handleRestore}
-        onDragStop={setWindowPosition}
+        onMinimize={onMinimize}
+        onMaximize={onMaximize}
+        onRestore={onRestore}
+        onDragStop={onDragStop}
         bounds="body"
         className="border-grey-border shadow-card"
       >
-        <div className="p-6 space-y-6 h-[300px] max-w-[600px] overflow-y-auto">
+        <div
+          className={classNames("p-6 space-y-6", {
+            "h-[300px] max-w-[500px] overflow-y-auto":
+              windowState === DraggableWindowState.NORMAL,
+          })}
+        >
           {/* Greeting */}
           <div className="text-center">
             <h1 className="text-2xl font-bold text-gray-800 mb-2">
@@ -250,7 +245,7 @@ const DraggableFeedbackWindow: React.FC<DraggableFeedbackWindowProps> = ({
             </button>
 
             {isDropdownOpen && (
-              <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-auto">
+              <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg">
                 {milestones.map((milestone) => (
                   <button
                     key={milestone.id}
@@ -325,20 +320,6 @@ const DraggableFeedbackWindow: React.FC<DraggableFeedbackWindowProps> = ({
           )}
         </div>
       </DraggableWindow>
-
-      {/* Minimized Window Indicator */}
-      {isOpen && windowState === DraggableWindowState.MINIMIZED && (
-        <div className="fixed bottom-4 right-4 z-50">
-          <button
-            onClick={handleRestore}
-            className="bg-blue-500 text-white p-3 rounded-lg shadow-lg hover:bg-blue-600 transition-colors flex items-center gap-2"
-            title="Restore Milestone Feedback Window"
-          >
-            <MessageSquare size={20} />
-            <span className="text-sm font-medium">Feedback</span>
-          </button>
-        </div>
-      )}
     </>
   );
 };
