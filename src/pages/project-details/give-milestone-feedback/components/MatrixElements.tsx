@@ -70,6 +70,7 @@ const MatrixElements = ({ feedbackType }: { feedbackType: FeedbackType }) => {
               value: choice.name,
             })) || [],
         placeholder: "Select competencies",
+        isMultiSelect: true,
       },
     });
   }
