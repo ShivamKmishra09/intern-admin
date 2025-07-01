@@ -128,7 +128,7 @@ const MilestoneInsights: React.FC<MilestoneInsightsProps> = ({
           <Accordion
             type="multiple"
             className="w-full"
-            defaultValue={["pull-requests", "meeting-insights"]}
+            // defaultValue={["pull-requests", "meeting-insights"]}
           >
             {/* PRs opened or closed in the date range */}
             <PullRequestInsights
@@ -138,16 +138,16 @@ const MilestoneInsights: React.FC<MilestoneInsightsProps> = ({
               startDate={startDate}
               endDate={endDate}
             />
-            {/* Meetings that happened in this date range */}
-            <MeetingInsights
-              projectId={projectId}
-              milestoneId={milestoneId}
+            {/* Tasks created in the date range */}
+            <PlannerInsights
               selectedTalent={selectedTalent}
               startDate={startDate}
               endDate={endDate}
             />
-            {/* Tasks created in the date range */}
-            <PlannerInsights
+            {/* Meetings that happened in this date range */}
+            <MeetingInsights
+              projectId={projectId}
+              milestoneId={milestoneId}
               selectedTalent={selectedTalent}
               startDate={startDate}
               endDate={endDate}

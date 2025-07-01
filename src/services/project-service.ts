@@ -6,6 +6,7 @@ import {
   parseProjectList,
   parseProjectTodos,
   parseScrumMeetings,
+  parseTalentPlannerInsights,
 } from "@/utils/parsing-utils";
 import {
   AddTodo,
@@ -803,7 +804,7 @@ export const getTalentPlannerInsightsService = async (
       ),
       config
     );
-    return response.data.data;
+    return parseTalentPlannerInsights(response.data.data);
   } catch (error) {
     handleError(
       error as Error,

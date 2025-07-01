@@ -11,6 +11,7 @@ import { dateToEpoch } from "@/utils/date-utils";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
 import MeetingInsightCardLoader from "./MeetingInsightCardLoader";
+import { Calendar } from "lucide-react";
 
 export default function MeetingInsights({
   projectId,
@@ -55,9 +56,12 @@ export default function MeetingInsights({
 
   if (isLoading) {
     return (
-      <AccordionItem value="meeting-insights">
-        <AccordionTrigger className="hover:no-underline">
-          Meetings Insights
+      <AccordionItem value="meeting-insights" className="border-grey-border">
+        <AccordionTrigger className="hover:no-underline text-grey">
+          <div className="flex items-center gap-2">
+            <Calendar className="w-4 h-4" />
+            Meetings Insights
+          </div>
         </AccordionTrigger>
         <AccordionContent>
           <ul className="space-y-2">
@@ -71,9 +75,18 @@ export default function MeetingInsights({
   }
 
   return (
-    <AccordionItem value="meeting-insights">
-      <AccordionTrigger className="hover:no-underline">
-        Meetings Insights
+    <AccordionItem value="meeting-insights" className="border-b-grey-border">
+      <AccordionTrigger className="hover:no-underline text-grey">
+        <div className="flex items-center gap-2">
+          <Calendar className="w-4 h-4" />
+          Meetings Insights
+          {meetingInsights.length > 0 && (
+            <span className="ml-2 text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full">
+              {meetingInsights.length} meeting
+              {meetingInsights.length !== 1 ? "s" : ""}
+            </span>
+          )}
+        </div>
       </AccordionTrigger>
       <AccordionContent>
         {/* <div className="flex items-center gap-4 mb-2">

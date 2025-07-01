@@ -1218,3 +1218,18 @@ export const parsePriorMilestonesFeedback = (response: any) => {
     },
   }));
 };
+
+export const parseTalentPlannerInsights = (response: any) => {
+  return response.map((insight: any) => ({
+    plannerId: insight.planner_id,
+    taskId: insight.task_id,
+    taskTitle: insight.task_title,
+    taskPercentComplete: insight.task_percent_complete,
+    taskCreatedTime: insight.task_created_date_time,
+    userId: insight.user_id,
+    projectId: insight.project_id,
+    startDateTime: insight.start_date_time,
+    dueDateTime: insight.due_date_time,
+    completedDateTime: insight.completed_date_time,
+  }));
+};

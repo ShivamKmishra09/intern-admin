@@ -10,7 +10,8 @@ import { getPullRequestInsightsService } from "@/services/project-service";
 import { dateToEpoch } from "@/utils/date-utils";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
-import PullRequestInsightCardLoader from "./PullRequestInsightCardLoader";
+import { GitPullRequest } from "lucide-react";
+import GenericSpinner from "@/components/common/spinners/GenericSpinner";
 
 export default function PullRequestInsights({
   projectId,
@@ -29,6 +30,7 @@ export default function PullRequestInsights({
     []
   );
   const [isLoading, setIsLoading] = useState(true);
+
   useEffect(() => {
     const fetchPullRequests = async () => {
       if (
@@ -63,40 +65,43 @@ export default function PullRequestInsights({
     fetchPullRequests();
   }, [projectId, milestoneId, selectedTalent, startDate, endDate]);
 
-  if (isLoading) {
-    return (
-      <AccordionItem value="pull-requests">
-        <AccordionTrigger className="hover:no-underline">
-          Pull Requests
-        </AccordionTrigger>
-        <AccordionContent>
-          <ul className="space-y-2">
-            <PullRequestInsightCardLoader />
-            <PullRequestInsightCardLoader />
-            <PullRequestInsightCardLoader />
-          </ul>
-        </AccordionContent>
-      </AccordionItem>
-    );
-  }
-
   return (
-    <AccordionItem value="pull-requests">
-      <AccordionTrigger className="hover:no-underline">
-        Pull Requests
+    <AccordionItem value="pull-requests" className="border-grey-border">
+      <AccordionTrigger className="hover:no-underline text-grey">
+        <div className="flex items-center gap-2">
+          <GitPullRequest className="w-4 h-4" />
+          Pull Requests
+          {!isLoading && pullRequests.length > 0 && (
+            <span className="ml-2 text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full">
+              {pullRequests.length} PR{pullRequests.length !== 1 ? "s" : ""}
+            </span>
+          )}
+        </div>
       </AccordionTrigger>
       <AccordionContent>
-        <ul className="space-y-2">
-          {pullRequests.length === 0 && (
-            <p className="text-sm text-gray-500">No pull requests found</p>
+        <div className="space-y-4">
+          {isLoading ? (
+            <div className="flex items-center justify-center py-8">
+              <GenericSpinner className="size-4" />
+            </div>
+          ) : pullRequests.length === 0 ? (
+            <div className="text-center py-8">
+              <p className="text-sm text-gray-500">No pull requests found</p>
+              <p className="text-xs text-gray-400 mt-1">
+                Try adjusting your date range or talent selection
+              </p>
+            </div>
+          ) : (
+            <ul className="space-y-2">
+              {pullRequests.map((pullRequestInsight) => (
+                <PullRequestInsightCard
+                  key={pullRequestInsight.id}
+                  pullRequestInsight={pullRequestInsight}
+                />
+              ))}
+            </ul>
           )}
-          {pullRequests.map((pullRequestInsight) => (
-            <PullRequestInsightCard
-              key={pullRequestInsight.id}
-              pullRequestInsight={pullRequestInsight}
-            />
-          ))}
-        </ul>
+        </div>
       </AccordionContent>
     </AccordionItem>
   );

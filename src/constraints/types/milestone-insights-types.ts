@@ -58,3 +58,16 @@ export type MeetingInsights = {
   startTime: string;
   endTime: string;
 };
+
+export type TalentPlannerInsights = {
+  plannerId: string;
+  taskId: string;
+  taskTitle: string;
+  taskPercentComplete: number;
+  taskCreatedTime: string;
+  userId: string;
+  projectId: string;
+  startDateTime: string;
+  dueDateTime: string;
+  completedDateTime: string;
+};

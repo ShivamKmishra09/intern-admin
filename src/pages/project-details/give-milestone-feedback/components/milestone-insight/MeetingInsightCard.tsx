@@ -21,17 +21,17 @@ const MeetingInsightCard = ({ insight }: MeetingInsightCardProps) => {
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>
-          <li className="bg-gray-50 rounded px-3 py-2">
-            <div className="flex items-center gap-2">
-              <span className="flex items-center">
-                <Calendar size={14} className="mr-1" />
+          <li className="bg-gray-50 rounded-lg px-4 py-3 hover:bg-gray-100 transition-colors duration-200">
+            <div className="flex items-center gap-3 mb-3">
+              <span className="flex items-center text-sm text-gray-600 font-medium">
+                <Calendar size={16} className="mr-2 text-gray-500" />
                 {formatEpochToHumanReadable(
                   epochFromDateString(insight.startTime)
                 )}
               </span>
-              <span>•</span>
-              <span className="flex items-center">
-                <Clock size={14} className="mr-1" />
+              <span className="text-gray-400">•</span>
+              <span className="flex items-center text-sm text-gray-600 font-medium">
+                <Clock size={16} className="mr-2 text-gray-500" />
                 {formatEpochToHumanReadable(
                   epochFromDateString(insight.startTime),
                   {
@@ -49,18 +49,23 @@ const MeetingInsightCard = ({ insight }: MeetingInsightCardProps) => {
                 )}
               </span>
             </div>
-            <div className="prose prose-sm text-gray-700 mt-2">
-              <ExpandableText charLimit={150} className="whitespace-pre-wrap">
+            <div className="text-gray-800 leading-relaxed">
+              <ExpandableText
+                charLimit={150}
+                className="whitespace-pre-wrap text-sm"
+              >
                 {insight.summary}
               </ExpandableText>
             </div>
           </li>
         </TooltipTrigger>
 
-        <TooltipContent>
+        <TooltipContent className="max-w-xs">
           <div className="flex items-center justify-between">
             <div>
-              <div className="font-medium">{insight.title}</div>
+              <div className="font-semibold text-gray-900 text-sm">
+                {insight.title.split("-")[0]}
+              </div>
             </div>
           </div>
         </TooltipContent>
