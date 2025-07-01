@@ -752,16 +752,14 @@ export const getProjectMeetingInsightsService = async (
  */
 export const getMilestoneInsightsSelectedDateRangeService = async (
   projectId: string,
-  milestoneId: string,
-  userId: string
+  milestoneId: string
 ) => {
   const config = { withCredentials: true };
   try {
     const response = await axios.get(
       routes.flexAdmin.project.getMilestoneInsightsSelectedDateRange(
         projectId,
-        milestoneId,
-        userId
+        milestoneId
       ),
       config
     );
