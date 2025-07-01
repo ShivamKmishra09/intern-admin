@@ -55,4 +55,6 @@ export type MeetingInsights = {
   createdAt: string;
   summary: string;
   title: string;
+  startTime: string;
+  endTime: string;
 };

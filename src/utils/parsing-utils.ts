@@ -1196,6 +1196,8 @@ export const parseMeetingInsights = (response: any): MeetingInsights[] => {
     createdAt: insight.created_at,
     summary: insight.summary,
     title: insight.title,
+    startTime: insight.start_time,
+    endTime: insight.end_time,
   }));
 };
 
