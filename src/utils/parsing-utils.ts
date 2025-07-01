@@ -1207,17 +1207,25 @@ export const parsePriorMilestonesFeedback = (response: any) => {
   return response.map((feedback: any) => ({
     id: feedback._id,
     milestoneId: feedback.milestone_id,
-    milestoneName: feedback.name,
-    milestoneSequence: feedback.seq,
-    feedback: parseFeedbackItems(feedback.feedback_result, feedback.type),
-    giver: {
-      id: feedback.giver.user_id,
-      name: feedback.giver.user_type,
-    },
-    receiver: {
-      id: feedback.receiver.user_id || feedback.receiver.team_id,
-      userType: feedback.receiver.user_type,
-    },
+    milestoneName: feedback.milestone_name,
+    milestoneSequence: feedback.milestone_seq,
+    feedbackData: feedback.feedback_results.map((feedbackDataItem: any) => ({
+      id: feedbackDataItem._id,
+      feedbackResult: parseFeedbackItems(
+        feedbackDataItem.feedback_result,
+        feedbackDataItem.type
+      ),
+      giver: {
+        id: feedbackDataItem.giver.user_id,
+        name: feedbackDataItem.giver.user_type,
+      },
+      receiver: {
+        id:
+          feedbackDataItem.receiver.user_id ||
+          feedbackDataItem.receiver.team_id,
+        userType: feedbackDataItem.receiver.user_type,
+      },
+    })),
   }));
 };
 

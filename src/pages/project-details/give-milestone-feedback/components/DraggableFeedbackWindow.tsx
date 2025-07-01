@@ -4,12 +4,9 @@ import DraggableWindow, {
 } from "@/components/common/windows/DraggableWindow";
 import { ChevronDown, Loader2 } from "lucide-react";
 import classNames from "classnames";
-import {
-  getPriorMilestonesFeedbackService,
-  getProjectMilestonesService,
-} from "@/services/project-service";
+import { getPriorMilestonesFeedbackService } from "@/services/project-service";
 import { useParams } from "react-router-dom";
-import { MilestoneListItem } from "@/constraints/types/project-details-types";
+import { ParsedFeedbackItem } from "@/constraints/types/project-details-types";
 
 interface DraggableFeedbackWindowProps {
   isOpen: boolean;
@@ -22,18 +19,22 @@ interface DraggableFeedbackWindowProps {
   windowPosition: { x: number; y: number };
 }
 
-interface MilestoneContent {
-  title: string;
-  description: string;
-  requirements: string[];
-  feedback: string;
-}
-
 interface MilestoneFeedback {
   milestoneId: string;
   milestoneName: string;
   milestoneSequence: number;
-  feedback: string;
+  feedbackData: Array<{
+    id: string;
+    feedbackResult: ParsedFeedbackItem[];
+    giver: {
+      id: string;
+      name: string;
+    };
+    receiver: {
+      id: string;
+      userType: string;
+    };
+  }>;
 }
 
 const DraggableFeedbackWindow: React.FC<DraggableFeedbackWindowProps> = ({
@@ -46,59 +47,38 @@ const DraggableFeedbackWindow: React.FC<DraggableFeedbackWindowProps> = ({
   onDragStop,
   windowPosition,
 }) => {
-  const [selectedMilestone, setSelectedMilestone] = useState<string>("");
-  const [_priorMilestonesFeedback, setPriorMilestonesFeedback] = useState<
+  const [selectedMilestone, setSelectedMilestone] = useState<
+    MilestoneFeedback | undefined
+  >();
+  const [priorMilestonesFeedback, setPriorMilestonesFeedback] = useState<
     MilestoneFeedback[]
   >([]);
   const [
-    _isLoadingPriorMilestonesFeedback,
+    isLoadingPriorMilestonesFeedback,
     setIsLoadingPriorMilestonesFeedback,
   ] = useState(false);
 
-  const [milestoneContent, setMilestoneContent] =
-    useState<MilestoneContent | null>(null);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
-  const [milestones, setMilestones] = useState<MilestoneListItem[]>([]);
-  const [isLoadingMilestones, setIsLoadingMilestones] = useState(false);
-
   const { projectId, milestoneId } = useParams();
-
-  // Dummy async function to fetch milestone content
-  const fetchMilestoneContent = async (
-    _milestoneId: string
-  ): Promise<MilestoneContent> => {
-    // Simulate API delay
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-
-    return {
-      title: "Deployment Feedback",
-      description:
-        "Final deployment phase including production setup and launch.",
-      requirements: [
-        "Production environment configured",
-        "Deployment pipeline established",
-        "Performance monitoring setup",
-        "Launch checklist completed",
-      ],
-      feedback:
-        "Deployment phase not yet reached. Focus on completing previous milestones first.",
-    };
-  };
 
   // Load milestones on component mount
   useEffect(() => {
     const loadMilestones = async () => {
-      if (!projectId) return [];
-      setIsLoadingMilestones(true);
+      if (!projectId || !milestoneId) return [];
+      setIsLoadingPriorMilestonesFeedback(true);
       try {
-        const fetchedMilestones = await getProjectMilestonesService(projectId);
-        setMilestones(fetchedMilestones ?? []);
+        const res = await getPriorMilestonesFeedbackService(
+          projectId,
+          milestoneId
+        );
+        console.log(res);
+        setPriorMilestonesFeedback(res ?? []);
       } catch (error) {
-        console.error("Error fetching milestones:", error);
-        setMilestones([]);
+        console.error("Error fetching prior milestones feedback:", error);
+        setPriorMilestonesFeedback([]);
       } finally {
-        setIsLoadingMilestones(false);
+        setIsLoadingPriorMilestonesFeedback(false);
       }
     };
 
@@ -128,24 +108,16 @@ const DraggableFeedbackWindow: React.FC<DraggableFeedbackWindowProps> = ({
     loadPriorMilestonesFeedback();
   }, [projectId, milestoneId]);
 
-  // Handle milestone selection
-  const handleMilestoneSelect = async (milestoneId: string) => {
-    setSelectedMilestone(milestoneId);
-    setIsDropdownOpen(false);
-
-    try {
-      const content = await fetchMilestoneContent(milestoneId);
-      setMilestoneContent(content);
-    } catch (error) {
-      console.error("Error fetching milestone content:", error);
-      setMilestoneContent(null);
-    }
-  };
-
   const handleClose = () => {
     onClose();
-    setSelectedMilestone("");
-    setMilestoneContent(null);
+    setSelectedMilestone(undefined);
+  };
+
+  const handleMilestoneSelect = (milestoneId: string) => {
+    setSelectedMilestone(
+      priorMilestonesFeedback.find((m) => m.milestoneId === milestoneId)
+    );
+    setIsDropdownOpen(false);
   };
 
   return (
@@ -188,7 +160,7 @@ const DraggableFeedbackWindow: React.FC<DraggableFeedbackWindowProps> = ({
             </label>
             <button
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-              disabled={isLoadingMilestones}
+              disabled={isLoadingPriorMilestonesFeedback}
               className="w-full flex items-center justify-between p-3 border border-gray-300 rounded-lg bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
             >
               <span
@@ -196,13 +168,13 @@ const DraggableFeedbackWindow: React.FC<DraggableFeedbackWindowProps> = ({
                   selectedMilestone ? "text-gray-900" : "text-gray-500"
                 }
               >
-                {isLoadingMilestones
+                {isLoadingPriorMilestonesFeedback
                   ? "Loading milestones..."
                   : selectedMilestone
-                    ? milestones.find((m) => m.id === selectedMilestone)?.name
+                    ? selectedMilestone.milestoneName
                     : "Choose a milestone..."}
               </span>
-              {isLoadingMilestones ? (
+              {isLoadingPriorMilestonesFeedback ? (
                 <Loader2 className="w-5 h-5 animate-spin text-gray-400" />
               ) : (
                 <ChevronDown
@@ -211,20 +183,20 @@ const DraggableFeedbackWindow: React.FC<DraggableFeedbackWindowProps> = ({
               )}
             </button>
 
-            {isDropdownOpen && !isLoadingMilestones && (
+            {isDropdownOpen && !isLoadingPriorMilestonesFeedback && (
               <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg">
-                {milestones.map((milestone) => (
+                {priorMilestonesFeedback.map((milestone) => (
                   <button
-                    key={milestone.id}
-                    onClick={() => handleMilestoneSelect(milestone.id)}
+                    key={milestone.milestoneId}
+                    onClick={() => handleMilestoneSelect(milestone.milestoneId)}
                     className="w-full text-left p-3 hover:bg-gray-100 focus:bg-gray-100 focus:outline-none border-b border-gray-100 last:border-b-0"
                   >
                     <div className="flex items-center justify-between">
                       <div className="font-medium text-gray-900">
-                        {milestone.name}
+                        {milestone.milestoneName}
                       </div>
                       <div className="text-sm text-gray-500">
-                        #{milestone.sequence}
+                        #{milestone.milestoneSequence}
                       </div>
                     </div>
                   </button>
@@ -233,27 +205,13 @@ const DraggableFeedbackWindow: React.FC<DraggableFeedbackWindowProps> = ({
             )}
           </div>
 
-          {milestoneContent && (
+          {selectedMilestone && (
             <div className="space-y-4">
               <div className="bg-blue-50 p-4 rounded-lg">
                 <h2 className="text-lg font-semibold text-blue-900 mb-2">
-                  {milestoneContent.title}
+                  {selectedMilestone?.milestoneName}
                 </h2>
-                <p className="text-blue-800">{milestoneContent.description}</p>
-              </div>
-
-              <div>
-                <h3 className="text-md font-semibold text-gray-800 mb-2">
-                  Requirements
-                </h3>
-                <ul className="space-y-1">
-                  {milestoneContent.requirements.map((requirement, index) => (
-                    <li key={index} className="flex items-start">
-                      <span className="text-green-500 mr-2">✓</span>
-                      <span className="text-gray-700">{requirement}</span>
-                    </li>
-                  ))}
-                </ul>
+                <p className="text-blue-800">Sample Description</p>
               </div>
 
               <div>
@@ -261,7 +219,7 @@ const DraggableFeedbackWindow: React.FC<DraggableFeedbackWindowProps> = ({
                   Feedback
                 </h3>
                 <div className="bg-gray-50 p-3 rounded-lg">
-                  <p className="text-gray-700">{milestoneContent.feedback}</p>
+                  <p className="text-gray-700">Sample Feedback</p>
                 </div>
               </div>
             </div>
