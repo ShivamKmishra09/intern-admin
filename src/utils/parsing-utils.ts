@@ -930,7 +930,7 @@ export const parseMilestones = (milestoneData: any[]): MilestoneListItem[] => {
   return milestoneData.map((milestone: any) => ({
     id: milestone._id,
     name: milestone.name,
-    sequence: milestone.sequence,
+    sequence: milestone.seq,
   }));
 };
 
@@ -1196,5 +1196,23 @@ export const parseMeetingInsights = (response: any): MeetingInsights[] => {
     createdAt: insight.created_at,
     summary: insight.summary,
     title: insight.title,
+  }));
+};
+
+export const parsePriorMilestonesFeedback = (response: any) => {
+  return response.map((feedback: any) => ({
+    id: feedback._id,
+    milestoneId: feedback.milestone_id,
+    milestoneName: feedback.name,
+    milestoneSequence: feedback.seq,
+    feedback: parseFeedbackItems(feedback.feedback_result, feedback.type),
+    giver: {
+      id: feedback.giver.user_id,
+      name: feedback.giver.user_type,
+    },
+    receiver: {
+      id: feedback.receiver.user_id || feedback.receiver.team_id,
+      userType: feedback.receiver.user_type,
+    },
   }));
 };

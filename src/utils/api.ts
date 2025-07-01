@@ -101,6 +101,14 @@ export const routes = {
         milestoneId: string
       ) =>
         `${serviceUrls.flexAdmin}/project/${projectId}/milestone/${milestoneId}/team/selected-analysis-range`,
+      getTalentPlannerInsights: (
+        projectId: string,
+        milestoneId: string,
+        userId: string
+      ) =>
+        `${serviceUrls.flexAdmin}/project/${projectId}/milestone/${milestoneId}/team/${userId}/task-planner`,
+      getPriorMilestonesFeedback: (projectId: string, milestoneId: string) =>
+        `${serviceUrls.flexAdmin}/project/${projectId}/milestone/${milestoneId}/team/prior-milestones-feedback`,
     },
     todo: {
       createTodo: `${serviceUrls.flexAdmin}/todos/todo`,

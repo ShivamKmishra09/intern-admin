@@ -1,9 +1,15 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import DraggableWindow, {
   DraggableWindowState,
 } from "@/components/common/windows/DraggableWindow";
 import { ChevronDown, Loader2 } from "lucide-react";
 import classNames from "classnames";
+import {
+  getPriorMilestonesFeedbackService,
+  getProjectMilestonesService,
+} from "@/services/project-service";
+import { useParams } from "react-router-dom";
+import { MilestoneListItem } from "@/constraints/types/project-details-types";
 
 interface DraggableFeedbackWindowProps {
   isOpen: boolean;
@@ -16,17 +22,17 @@ interface DraggableFeedbackWindowProps {
   windowPosition: { x: number; y: number };
 }
 
-interface Milestone {
-  id: string;
-  name: string;
-  description: string;
-  status: string;
-}
-
 interface MilestoneContent {
   title: string;
   description: string;
   requirements: string[];
+  feedback: string;
+}
+
+interface MilestoneFeedback {
+  milestoneId: string;
+  milestoneName: string;
+  milestoneSequence: number;
   feedback: string;
 }
 
@@ -41,135 +47,91 @@ const DraggableFeedbackWindow: React.FC<DraggableFeedbackWindowProps> = ({
   windowPosition,
 }) => {
   const [selectedMilestone, setSelectedMilestone] = useState<string>("");
+  const [_priorMilestonesFeedback, setPriorMilestonesFeedback] = useState<
+    MilestoneFeedback[]
+  >([]);
+  const [
+    _isLoadingPriorMilestonesFeedback,
+    setIsLoadingPriorMilestonesFeedback,
+  ] = useState(false);
+
   const [milestoneContent, setMilestoneContent] =
     useState<MilestoneContent | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
-  // Mock milestones data
-  const milestones: Milestone[] = [
-    {
-      id: "1",
-      name: "Project Planning",
-      description: "Initial project setup and planning phase",
-      status: "completed",
-    },
-    {
-      id: "2",
-      name: "Design Phase",
-      description: "UI/UX design and wireframing",
-      status: "in-progress",
-    },
-    {
-      id: "3",
-      name: "Development",
-      description: "Core development and implementation",
-      status: "pending",
-    },
-    {
-      id: "4",
-      name: "Testing",
-      description: "Quality assurance and testing",
-      status: "pending",
-    },
-    {
-      id: "5",
-      name: "Deployment",
-      description: "Final deployment and launch",
-      status: "pending",
-    },
-  ];
+  const [milestones, setMilestones] = useState<MilestoneListItem[]>([]);
+  const [isLoadingMilestones, setIsLoadingMilestones] = useState(false);
+
+  const { projectId, milestoneId } = useParams();
 
   // Dummy async function to fetch milestone content
   const fetchMilestoneContent = async (
-    milestoneId: string
+    _milestoneId: string
   ): Promise<MilestoneContent> => {
     // Simulate API delay
     await new Promise((resolve) => setTimeout(resolve, 1000));
 
-    const contentMap: Record<string, MilestoneContent> = {
-      "1": {
-        title: "Project Planning Feedback",
-        description:
-          "This milestone focused on establishing project scope, timeline, and resource allocation.",
-        requirements: [
-          "Project scope document completed",
-          "Timeline and milestones defined",
-          "Resource allocation plan created",
-          "Stakeholder approval received",
-        ],
-        feedback:
-          "Excellent planning phase with comprehensive documentation. All requirements met with high quality deliverables.",
-      },
-      "2": {
-        title: "Design Phase Feedback",
-        description:
-          "UI/UX design phase including wireframes, mockups, and design system development.",
-        requirements: [
-          "Wireframes completed for all screens",
-          "Design system established",
-          "User flow diagrams created",
-          "Design review and approval completed",
-        ],
-        feedback:
-          "Strong design work with good attention to user experience. Consider adding more accessibility features.",
-      },
-      "3": {
-        title: "Development Feedback",
-        description:
-          "Core development phase including frontend and backend implementation.",
-        requirements: [
-          "Frontend components developed",
-          "Backend API endpoints created",
-          "Database schema implemented",
-          "Integration testing completed",
-        ],
-        feedback:
-          "Development is progressing well. Code quality is good but needs more comprehensive testing.",
-      },
-      "4": {
-        title: "Testing Feedback",
-        description:
-          "Quality assurance phase including unit, integration, and user acceptance testing.",
-        requirements: [
-          "Unit tests written and passing",
-          "Integration tests completed",
-          "User acceptance testing done",
-          "Bug fixes implemented",
-        ],
-        feedback:
-          "Testing phase not yet started. Ensure comprehensive test coverage when this phase begins.",
-      },
-      "5": {
-        title: "Deployment Feedback",
-        description:
-          "Final deployment phase including production setup and launch.",
-        requirements: [
-          "Production environment configured",
-          "Deployment pipeline established",
-          "Performance monitoring setup",
-          "Launch checklist completed",
-        ],
-        feedback:
-          "Deployment phase not yet reached. Focus on completing previous milestones first.",
-      },
+    return {
+      title: "Deployment Feedback",
+      description:
+        "Final deployment phase including production setup and launch.",
+      requirements: [
+        "Production environment configured",
+        "Deployment pipeline established",
+        "Performance monitoring setup",
+        "Launch checklist completed",
+      ],
+      feedback:
+        "Deployment phase not yet reached. Focus on completing previous milestones first.",
+    };
+  };
+
+  // Load milestones on component mount
+  useEffect(() => {
+    const loadMilestones = async () => {
+      if (!projectId) return [];
+      setIsLoadingMilestones(true);
+      try {
+        const fetchedMilestones = await getProjectMilestonesService(projectId);
+        setMilestones(fetchedMilestones ?? []);
+      } catch (error) {
+        console.error("Error fetching milestones:", error);
+        setMilestones([]);
+      } finally {
+        setIsLoadingMilestones(false);
+      }
     };
 
-    return (
-      contentMap[milestoneId] || {
-        title: "No Content Available",
-        description: "Content for this milestone is not available.",
-        requirements: [],
-        feedback: "No feedback available for this milestone.",
+    if (isOpen) {
+      loadMilestones();
+    }
+  }, [isOpen, projectId, milestoneId]);
+
+  useEffect(() => {
+    const loadPriorMilestonesFeedback = async () => {
+      if (!projectId || !milestoneId) return [];
+      setIsLoadingPriorMilestonesFeedback(true);
+      try {
+        const res = await getPriorMilestonesFeedbackService(
+          projectId,
+          milestoneId
+        );
+        console.log(res);
+        setPriorMilestonesFeedback(res ?? []);
+      } catch (error) {
+        console.error("Error fetching prior milestones feedback:", error);
+        setPriorMilestonesFeedback([]);
+      } finally {
+        setIsLoadingPriorMilestonesFeedback(false);
       }
-    );
-  };
+    };
+    loadPriorMilestonesFeedback();
+  }, [projectId, milestoneId]);
 
   // Handle milestone selection
   const handleMilestoneSelect = async (milestoneId: string) => {
     setSelectedMilestone(milestoneId);
     setIsDropdownOpen(false);
-    setIsLoading(true);
 
     try {
       const content = await fetchMilestoneContent(milestoneId);
@@ -177,8 +139,6 @@ const DraggableFeedbackWindow: React.FC<DraggableFeedbackWindowProps> = ({
     } catch (error) {
       console.error("Error fetching milestone content:", error);
       setMilestoneContent(null);
-    } finally {
-      setIsLoading(false);
     }
   };
 
@@ -228,23 +188,30 @@ const DraggableFeedbackWindow: React.FC<DraggableFeedbackWindowProps> = ({
             </label>
             <button
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-              className="w-full flex items-center justify-between p-3 border border-gray-300 rounded-lg bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              disabled={isLoadingMilestones}
+              className="w-full flex items-center justify-between p-3 border border-gray-300 rounded-lg bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
             >
               <span
                 className={
                   selectedMilestone ? "text-gray-900" : "text-gray-500"
                 }
               >
-                {selectedMilestone
-                  ? milestones.find((m) => m.id === selectedMilestone)?.name
-                  : "Choose a milestone..."}
+                {isLoadingMilestones
+                  ? "Loading milestones..."
+                  : selectedMilestone
+                    ? milestones.find((m) => m.id === selectedMilestone)?.name
+                    : "Choose a milestone..."}
               </span>
-              <ChevronDown
-                className={`w-5 h-5 text-gray-400 transition-transform ${isDropdownOpen ? "rotate-180" : ""}`}
-              />
+              {isLoadingMilestones ? (
+                <Loader2 className="w-5 h-5 animate-spin text-gray-400" />
+              ) : (
+                <ChevronDown
+                  className={`w-5 h-5 text-gray-400 transition-transform ${isDropdownOpen ? "rotate-180" : ""}`}
+                />
+              )}
             </button>
 
-            {isDropdownOpen && (
+            {isDropdownOpen && !isLoadingMilestones && (
               <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg">
                 {milestones.map((milestone) => (
                   <button
@@ -252,22 +219,13 @@ const DraggableFeedbackWindow: React.FC<DraggableFeedbackWindowProps> = ({
                     onClick={() => handleMilestoneSelect(milestone.id)}
                     className="w-full text-left p-3 hover:bg-gray-100 focus:bg-gray-100 focus:outline-none border-b border-gray-100 last:border-b-0"
                   >
-                    <div className="font-medium text-gray-900">
-                      {milestone.name}
-                    </div>
-                    <div className="text-sm text-gray-500">
-                      {milestone.description}
-                    </div>
-                    <div
-                      className={`inline-block px-2 py-1 text-xs rounded-full mt-1 ${
-                        milestone.status === "completed"
-                          ? "bg-green-100 text-green-800"
-                          : milestone.status === "in-progress"
-                            ? "bg-blue-100 text-blue-800"
-                            : "bg-gray-100 text-gray-800"
-                      }`}
-                    >
-                      {milestone.status}
+                    <div className="flex items-center justify-between">
+                      <div className="font-medium text-gray-900">
+                        {milestone.name}
+                      </div>
+                      <div className="text-sm text-gray-500">
+                        #{milestone.sequence}
+                      </div>
                     </div>
                   </button>
                 ))}
@@ -275,17 +233,7 @@ const DraggableFeedbackWindow: React.FC<DraggableFeedbackWindowProps> = ({
             )}
           </div>
 
-          {/* Milestone Content */}
-          {isLoading && (
-            <div className="flex items-center justify-center py-8">
-              <Loader2 className="w-6 h-6 animate-spin text-blue-500" />
-              <span className="ml-2 text-gray-600">
-                Loading milestone content...
-              </span>
-            </div>
-          )}
-
-          {!isLoading && milestoneContent && (
+          {milestoneContent && (
             <div className="space-y-4">
               <div className="bg-blue-50 p-4 rounded-lg">
                 <h2 className="text-lg font-semibold text-blue-900 mb-2">
