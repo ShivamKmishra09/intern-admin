@@ -57,6 +57,8 @@ export type MeetingInsights = {
   title: string;
   startTime: string;
   endTime: string;
+  scores?: Record<string, number>;
+  reasons?: Record<string, string>;
 };
 
 export type TalentPlannerInsights = {

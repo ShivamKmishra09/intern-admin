@@ -216,8 +216,8 @@ const GiveMilestoneFeedback = () => {
               "bg-primary-light": showMilestoneInsights,
             })}
             onClick={toggleMilestoneInsights}
-            aria-label="Open AI Insights"
-            title="AI Insights"
+            aria-label="Open Milestone Insights"
+            title="Milestone Insights"
           >
             {showMilestoneInsights ? (
               <ChevronRight size={20} className="text-primary" />
