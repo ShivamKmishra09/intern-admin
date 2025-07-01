@@ -2,6 +2,7 @@ import axios from "axios";
 import { routes } from "@/utils/api";
 import { handleError } from "@/utils/error-utils";
 import {
+  parsePriorMilestonesFeedback,
   parseProjectList,
   parseProjectTodos,
   parseScrumMeetings,
@@ -769,6 +770,75 @@ export const getMilestoneInsightsSelectedDateRangeService = async (
     handleError(
       error as Error,
       "An unexpected error occurred while fetching milestone insights selected date range"
+    );
+  }
+};
+
+/**
+ * Fetches the talent planner insights for a specific project, milestone, and user
+ * @param projectId - The unique identifier of the project
+ * @param milestoneId - The unique identifier of the milestone
+ * @param userId - The unique identifier of the user
+ * @returns Promise that resolves to the talent planner insights data
+ * @throws Will throw an error if the API request fails
+ */
+export const getTalentPlannerInsightsService = async (
+  projectId: string,
+  milestoneId: string,
+  userId: string,
+  startDate: number,
+  endDate: number
+) => {
+  const config = {
+    withCredentials: true,
+    params: {
+      start_date: startDate,
+      end_date: endDate,
+    },
+  };
+  try {
+    const response = await axios.get(
+      routes.flexAdmin.project.getTalentPlannerInsights(
+        projectId,
+        milestoneId,
+        userId
+      ),
+      config
+    );
+    return response.data.data;
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while fetching talent planner insights"
+    );
+  }
+};
+
+/**
+ * Fetches the prior milestones feedback for a specific project and milestone
+ * @param projectId - The unique identifier of the project
+ * @param milestoneId - The unique identifier of the milestone
+ * @returns Promise that resolves to the prior milestones feedback data
+ * @throws Will throw an error if the API request fails
+ */
+export const getPriorMilestonesFeedbackService = async (
+  projectId: string,
+  milestoneId: string
+) => {
+  const config = { withCredentials: true };
+  try {
+    const response = await axios.get(
+      routes.flexAdmin.project.getPriorMilestonesFeedback(
+        projectId,
+        milestoneId
+      ),
+      config
+    );
+    return parsePriorMilestonesFeedback(response.data.data);
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while fetching prior milestones feedback"
     );
   }
 };

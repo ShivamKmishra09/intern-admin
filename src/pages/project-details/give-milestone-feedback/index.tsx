@@ -204,7 +204,7 @@ const GiveMilestoneFeedback = () => {
         />
         <div
           className={classNames(
-            "fixed right-0 h-screen z-50 flex flex-col gap-2 bg-white border border-gray-200 rounded-lg shadow-lg p-2",
+            "fixed right-0 h-screen z-40 flex flex-col gap-2 bg-white border border-gray-200 rounded-lg shadow-lg p-2",
             {
               hidden: draggableWindowState === DraggableWindowState.MAXIMIZED,
             }

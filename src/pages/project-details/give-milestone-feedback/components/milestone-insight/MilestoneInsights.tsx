@@ -11,6 +11,7 @@ import PullRequestInsights from "./PullRequestInsights";
 import MeetingInsights from "./MeetingInsights";
 import { getMilestoneInsightsSelectedDateRangeService } from "@/services/project-service";
 import { epochToDate } from "@/utils/date-utils";
+import PlannerInsights from "./PlannerInsights";
 
 interface MilestoneInsightsProps {
   show: boolean;
@@ -130,6 +131,7 @@ const MilestoneInsights: React.FC<MilestoneInsightsProps> = ({
             className="w-full"
             defaultValue={["pull-requests", "meeting-insights"]}
           >
+            {/* PRs opened or closed in the date range */}
             <PullRequestInsights
               projectId={projectId}
               milestoneId={milestoneId}
@@ -137,9 +139,16 @@ const MilestoneInsights: React.FC<MilestoneInsightsProps> = ({
               startDate={startDate}
               endDate={endDate}
             />
+            {/* Meetings that happened in this date range */}
             <MeetingInsights
               projectId={projectId}
               milestoneId={milestoneId}
+              selectedTalent={selectedTalent}
+              startDate={startDate}
+              endDate={endDate}
+            />
+            {/* Tasks created in the date range */}
+            <PlannerInsights
               selectedTalent={selectedTalent}
               startDate={startDate}
               endDate={endDate}
