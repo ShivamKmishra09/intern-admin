@@ -43,11 +43,15 @@ export const DatePicker: React.FC<DatePickerProps> = ({
             <ChevronDownIcon className="text-gray-400" />
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-auto overflow-hidden p-0" align="start">
+        <PopoverContent
+          className="w-auto overflow-hidden p-0 border-none"
+          align="start"
+        >
           <Calendar
             mode="single"
             selected={date}
             captionLayout="dropdown"
+            defaultMonth={date ? new Date(date) : new Date()}
             onSelect={(date) => {
               setDate(date);
               setOpen(false);
