@@ -71,10 +71,10 @@ const TeamFeedback = ({ teamFeedback }: TeamFeedbackProps) => {
         <h4 className="text-sm font-semibold text-gray-800 mb-2">
           Top Leaders
         </h4>
-        <div className="flex flex-row gap-2">
+        <div className="flex flex-row gap-4">
           {topLeaders?.map((leader: TeamMember) => (
-            <div className="flex flex-row gap-2 text-sm">
-              <p>
+            <div className=" text-sm">
+              <p className="text-gray-800 bg-gray-200 p-1 rounded-md">
                 {leader.first_name} {leader.last_name}
               </p>
             </div>
