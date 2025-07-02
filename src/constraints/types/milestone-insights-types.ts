@@ -3,6 +3,7 @@ import {
   FeedbackType,
   MilestoneFeedbackStatus,
 } from "../enums/core-enums";
+import { ParsedFeedbackItem } from "./project-details-types";
 
 export type FeedbackProgress = {
   type: FeedbackType;
@@ -73,4 +74,17 @@ export type TalentPlannerInsights = {
   startDateTime: string;
   dueDateTime: string;
   completedDateTime: string;
+};
+
+export type FeedbackData = {
+  id: string;
+  feedbackResult: ParsedFeedbackItem[];
+  giver: {
+    id: string;
+    name: string;
+  };
+  receiver: {
+    id: string;
+    userType: string;
+  };
 };

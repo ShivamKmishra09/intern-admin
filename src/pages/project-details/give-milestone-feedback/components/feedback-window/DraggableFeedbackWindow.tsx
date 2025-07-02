@@ -7,6 +7,7 @@ import classNames from "classnames";
 import { getPriorMilestonesFeedbackService } from "@/services/project-service";
 import { useParams } from "react-router-dom";
 import { ParsedFeedbackItem } from "@/constraints/types/project-details-types";
+import DisplayFeedback from "./DisplayFeedback";
 
 interface DraggableFeedbackWindowProps {
   isOpen: boolean;
@@ -72,7 +73,6 @@ const DraggableFeedbackWindow: React.FC<DraggableFeedbackWindowProps> = ({
           projectId,
           milestoneId
         );
-        console.log(res);
         setPriorMilestonesFeedback(res ?? []);
       } catch (error) {
         console.error("Error fetching prior milestones feedback:", error);
@@ -96,7 +96,6 @@ const DraggableFeedbackWindow: React.FC<DraggableFeedbackWindowProps> = ({
           projectId,
           milestoneId
         );
-        console.log(res);
         setPriorMilestonesFeedback(res ?? []);
       } catch (error) {
         console.error("Error fetching prior milestones feedback:", error);
@@ -211,17 +210,9 @@ const DraggableFeedbackWindow: React.FC<DraggableFeedbackWindowProps> = ({
                 <h2 className="text-lg font-semibold text-blue-900 mb-2">
                   {selectedMilestone?.milestoneName}
                 </h2>
-                <p className="text-blue-800">Sample Description</p>
+                {/* <p className="text-blue-800">Sample Description</p> */}
               </div>
-
-              <div>
-                <h3 className="text-md font-semibold text-gray-800 mb-2">
-                  Feedback
-                </h3>
-                <div className="bg-gray-50 p-3 rounded-lg">
-                  <p className="text-gray-700">Sample Feedback</p>
-                </div>
-              </div>
+              <DisplayFeedback feedbackData={selectedMilestone?.feedbackData} />
             </div>
           )}
         </div>

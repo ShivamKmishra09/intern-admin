@@ -39,6 +39,7 @@
     "@radix-ui/react-slot": "^1.2.3",
     "@radix-ui/react-tabs": "^1.1.4",
     "@radix-ui/react-tooltip": "^1.2.3",
+    "@silevis/reactgrid": "^4.1.17",
     "@tailwindcss/vite": "^4.0.15",
     "@tanstack/react-table": "^8.21.2",
     "@trumio/trumio-design-system": "0.1.107",
