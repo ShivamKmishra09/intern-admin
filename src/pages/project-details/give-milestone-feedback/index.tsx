@@ -22,6 +22,9 @@ import classNames from "classnames";
 import { useCoreStore } from "@/stores/core-store";
 import DraggableFeedbackWindow from "./components/DraggableFeedbackWindow";
 import { DraggableWindowState } from "@/components/common/windows/DraggableWindow";
+import { getprojectDetailService } from "@/services/project-service";
+import { ENABLE_WRITE_FEEDBACK } from "@/static/constants/core-constants";
+import { cn } from "@/lib/utils";
 
 const milestoneFeedbackProgress = {
   project: {
@@ -31,6 +34,7 @@ const milestoneFeedbackProgress = {
   milestone: {
     id: "1",
     name: "Milestone 1",
+    seq: 1,
   },
   overallStatus: MilestoneFeedbackStatus.PENDING,
   feedbacks: [
@@ -60,23 +64,44 @@ const GiveMilestoneFeedback = () => {
     useState<DraggableWindowState>(DraggableWindowState.NORMAL);
   const [windowPosition, setWindowPosition] = useState({ x: 100, y: 100 });
 
+  const { projectId, milestoneId } = useParams();
+  const navigate = useNavigate();
+
   useEffect(() => {
     populateFeedbackSkeletons();
   }, [populateFeedbackSkeletons]);
 
   useEffect(() => {
-    setIsLoading(true);
-    // add api call
-    if (
-      milestoneFeedbackProgress.overallStatus ===
-      MilestoneFeedbackStatus.COMPLETED
-    ) {
-      setErrorType(MilestoneFeedbackErrorType.FEEDBACK_ALREADY_SUBMITTED);
+    const fetchProjectDetails = async () => {
+      setIsLoading(true);
+      // add api call
+      if (
+        milestoneFeedbackProgress.overallStatus ===
+        MilestoneFeedbackStatus.COMPLETED
+      ) {
+        setErrorType(MilestoneFeedbackErrorType.FEEDBACK_ALREADY_SUBMITTED);
+        setIsLoading(false);
+        return;
+      }
+      const res = await getprojectDetailService(projectId!);
+      const currentMilestone = res?.milestones?.find(
+        (m) => m.id === milestoneId
+      );
+      setFeedbackProgress({
+        ...milestoneFeedbackProgress,
+        project: {
+          id: res?.id || "",
+          name: res?.name || "Unknown Project",
+        },
+        milestone: {
+          id: currentMilestone?.id || "",
+          name: currentMilestone?.name || "Unknown Milestone",
+          seq: currentMilestone?.sequence || 1,
+        },
+      });
       setIsLoading(false);
-      return;
-    }
-    setFeedbackProgress(milestoneFeedbackProgress);
-    setIsLoading(false);
+    };
+    fetchProjectDetails();
   }, []);
 
   // Reset draggable window state when window is closed
@@ -105,9 +130,6 @@ const GiveMilestoneFeedback = () => {
 
   if (isLoading) return <MilestoneFeedbackStatusLoader />;
   if (errorType) return getErrorComponent();
-
-  const { projectId, milestoneId } = useParams();
-  const navigate = useNavigate();
 
   // Calculate left content width based on sidebar state
   const leftContentClass = classNames(
@@ -158,7 +180,8 @@ const GiveMilestoneFeedback = () => {
               {feedbackProgress?.project.name}
             </h1>
             <p className="text-gray-600">
-              Milestone: {feedbackProgress?.milestone.name}
+              M{feedbackProgress?.milestone.seq}:{" "}
+              {feedbackProgress?.milestone.name}
             </p>
           </div>
         </header>
@@ -174,12 +197,37 @@ const GiveMilestoneFeedback = () => {
 
         {/* Main Content Row */}
         <div className="flex flex-row gap-6 relative">
-          {/* Left Content Area */}
-          <section className={leftContentClass}>
-            {feedbackProgress?.feedbacks.map((feedback) => (
-              <FeedbackItem key={feedback.type} feedback={feedback} />
-            ))}
-          </section>
+          {ENABLE_WRITE_FEEDBACK ? (
+            <section className={leftContentClass}>
+              {feedbackProgress?.feedbacks.map((feedback) => (
+                <FeedbackItem key={feedback.type} feedback={feedback} />
+              ))}
+            </section>
+          ) : (
+            <div
+              className={cn(
+                "flex flex-col items-center justify-center py-16",
+                leftContentClass
+              )}
+            >
+              <div className="text-center">
+                <div className="text-2xl font-bold text-grey-heading mb-4">
+                  Milestone Feedback Coming Soon
+                </div>
+                <div className="text-gray-600 max-w-md">
+                  We're working hard to bring you milestone feedback submission
+                  functionality. This feature will be available in an upcoming
+                  release.
+                </div>
+                <div className="mt-6">
+                  <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary-light text-primary-dark rounded-lg">
+                    <div className="w-2 h-2 bg-primary rounded-full animate-pulse"></div>
+                    <span className="text-sm font-medium">In Development</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Milestone Insights Sidebar */}
           <MilestoneInsights

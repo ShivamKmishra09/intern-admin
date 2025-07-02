@@ -109,3 +109,5 @@ export const FEEDBACK_TYPES = [
   { value: "MANAGER_TO_TEAM", label: "Manager to Team" },
   { value: "SELF", label: "Self" },
 ];
+
+export const ENABLE_WRITE_FEEDBACK = false;
