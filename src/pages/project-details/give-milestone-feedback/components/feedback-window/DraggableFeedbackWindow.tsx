@@ -8,10 +8,6 @@ import { getPriorMilestonesFeedbackService } from "@/services/project-service";
 import { useParams } from "react-router-dom";
 import { ParsedFeedbackItem } from "@/constraints/types/project-details-types";
 import DisplayFeedback from "./DisplayFeedback";
-import { getProjectTeamService } from "@/services/project-service";
-import { TeamMember } from "@/constraints/types/project-types";
-import { showToastMessage } from "@/utils/core-utils";
-import { ToastType } from "@/constraints/enums/core-enums";
 
 interface DraggableFeedbackWindowProps {
   isOpen: boolean;
@@ -66,22 +62,6 @@ const DraggableFeedbackWindow: React.FC<DraggableFeedbackWindowProps> = ({
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   const { projectId, milestoneId } = useParams();
-
-  const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
-
-  useEffect(() => {
-    const loadTeamMembers = async () => {
-      try {
-        if (!projectId) return [];
-        const res = await getProjectTeamService(projectId);
-        setTeamMembers(res ?? []);
-      } catch (error) {
-        showToastMessage(ToastType.ERROR, "Error fetching team members");
-        setTeamMembers([]);
-      }
-    };
-    loadTeamMembers();
-  }, [projectId]);
 
   // Load milestones on component mount
   useEffect(() => {
@@ -232,10 +212,7 @@ const DraggableFeedbackWindow: React.FC<DraggableFeedbackWindowProps> = ({
                 </h2>
                 {/* <p className="text-blue-800">Sample Description</p> */}
               </div>
-              <DisplayFeedback
-                feedbackData={selectedMilestone?.feedbackData}
-                teamMembers={teamMembers}
-              />
+              <DisplayFeedback feedbackData={selectedMilestone?.feedbackData} />
             </div>
           )}
         </div>
