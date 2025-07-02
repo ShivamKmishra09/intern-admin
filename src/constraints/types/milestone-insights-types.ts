@@ -18,6 +18,7 @@ export type MilestoneFeedbackProgress = {
   milestone: {
     id: string;
     name: string;
+    seq: number;
   };
   overallStatus: MilestoneFeedbackStatus;
   feedbacks: FeedbackProgress[];

@@ -27,12 +27,14 @@ import { MilestoneStatus } from "@/constraints/enums/core-enums";
 import { formatEpochToHumanReadable } from "@/utils/date-utils";
 import { convertToClickableUrl } from "@/utils/miscellaneous-utils";
 import SecondaryButton from "@/components/common/buttons/SecondaryButton";
-import { ExternalLink } from "react-feather";
+import { ArrowRight, ExternalLink } from "react-feather";
 import { StatusBadge } from "@trumio/trumio-design-system";
 import { Badge } from "@/components/ui/badge";
 import { getProjectDocumentDownloadUrlService } from "@/services/project-service";
 import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
+import routes from "@/routes";
+import { useNavigate, useParams } from "react-router-dom";
 
 const statusMap: { [key in MilestoneStatus]: string } = {
   [MilestoneStatus.COMPLETED]: "Completed",
@@ -49,6 +51,9 @@ const MilestoneItem: React.FC<{
 }> = ({ milestone, index, totalMilestones }) => {
   const [expanded, setExpanded] = useState(false);
   const [showSubmissions, setShowSubmissions] = useState(false);
+
+  const navigate = useNavigate();
+  const { projectId } = useParams();
 
   const handleDocumentClick = async (fileKey: string) => {
     try {
@@ -104,6 +109,12 @@ const MilestoneItem: React.FC<{
     return "border-gray-200 bg-white";
   };
 
+  const goToMilestoneFeedback = () => {
+    navigate(
+      routes.projectMilestoneFeedback.generate(projectId!, milestone.id)
+    );
+  };
+
   return (
     <div
       className={`space-y-2 border rounded-lg p-4 transition-all duration-200 hover:shadow-md ${getCardStyle()}`}
@@ -115,6 +126,18 @@ const MilestoneItem: React.FC<{
               <CheckCircle size={18} className="text-success" />
             )}
             {milestone.name}
+
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={goToMilestoneFeedback}
+              className="cursor-pointer h-7 px-2 text-xs font-medium border-primary/20 text-primary hover:bg-primary hover:text-white transition-colors"
+            >
+              {/* <Activity size={12} className="mr-1" /> */}
+              View Insights
+              <ArrowRight size={12} />
+            </Button>
+
             {isOverdue && (
               <TooltipProvider>
                 <Tooltip>
