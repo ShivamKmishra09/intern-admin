@@ -38,10 +38,9 @@ const IndividualFeedback = ({
     const recognition = item.feedbackResult.find(
       (feedback) => feedback.id === "recognition"
     );
-    let competencies = "";
-    recognition?.competencies?.forEach((competency) => {
-      competencies += competency.name + ", ";
-    });
+    const competencies = recognition?.competencies
+      ?.map((competency) => competency.name)
+      .join(", ");
     let row = [];
     row.push({
       id: item.receiver.id,
@@ -62,10 +61,7 @@ const IndividualFeedback = ({
       } else if (
         feedbackItem?.info?.type === FeedbackSkeletonItemType.AREA_CHECKBOX
       ) {
-        let value = "";
-        feedbackItem?.value.forEach((value: string) => {
-          value += value + ", ";
-        });
+        const value = feedbackItem?.value.join(", ");
         row.push({
           id: header.identifier,
           value: value,

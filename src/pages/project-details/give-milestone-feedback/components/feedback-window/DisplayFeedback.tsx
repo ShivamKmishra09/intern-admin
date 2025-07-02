@@ -47,8 +47,12 @@ const FeedbackDisplay: React.FC<FeedbackDisplayProps> = ({ feedbackData }) => {
       name: member?.firstName + " " + member?.lastName,
     };
   });
-  const teamFeedback = feedbackData[feedbackData.length - 1];
-  const individualFeedback = feedbackData.slice(0, -1);
+  const teamFeedback = feedbackData.find((item) =>
+    item.feedbackResult.some((result) => result.id === "topLeaders")
+  );
+  const individualFeedback = feedbackData.filter(
+    (item) => item.id !== teamFeedback?.id
+  );
 
   return (
     <div className="flex flex-col gap-4">
@@ -62,7 +66,7 @@ const FeedbackDisplay: React.FC<FeedbackDisplayProps> = ({ feedbackData }) => {
             individualFeedback={individualFeedback}
             teamList={teamList}
           />
-          <TeamFeedback teamFeedback={teamFeedback} />
+          <TeamFeedback teamFeedback={teamFeedback as FeedbackData} />
         </>
       )}
     </div>
