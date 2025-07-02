@@ -20,7 +20,7 @@ import FeedbackItem from "./components/FeedbackItem";
 import MilestoneInsights from "./components/milestone-insight/MilestoneInsights";
 import classNames from "classnames";
 import { useCoreStore } from "@/stores/core-store";
-import DraggableFeedbackWindow from "./components/DraggableFeedbackWindow";
+import DraggableFeedbackWindow from "./components/feedback-window.tsx/DraggableFeedbackWindow";
 import { DraggableWindowState } from "@/components/common/windows/DraggableWindow";
 
 const milestoneFeedbackProgress = {

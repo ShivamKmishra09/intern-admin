@@ -14,6 +14,7 @@ export interface CellProps {
     options?: DropdownOption[];
     isMultiSelect?: boolean;
   };
+  width?: number;
 }
 
 export interface MatrixCell {

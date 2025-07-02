@@ -7,6 +7,11 @@ import classNames from "classnames";
 import { getPriorMilestonesFeedbackService } from "@/services/project-service";
 import { useParams } from "react-router-dom";
 import { ParsedFeedbackItem } from "@/constraints/types/project-details-types";
+import DisplayFeedback from "./DisplayFeedback";
+import { getProjectTeamService } from "@/services/project-service";
+import { TeamMember } from "@/constraints/types/project-types";
+import { showToastMessage } from "@/utils/core-utils";
+import { ToastType } from "@/constraints/enums/core-enums";
 
 interface DraggableFeedbackWindowProps {
   isOpen: boolean;
@@ -62,6 +67,22 @@ const DraggableFeedbackWindow: React.FC<DraggableFeedbackWindowProps> = ({
 
   const { projectId, milestoneId } = useParams();
 
+  const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
+
+  useEffect(() => {
+    const loadTeamMembers = async () => {
+      try {
+        if (!projectId) return [];
+        const res = await getProjectTeamService(projectId);
+        setTeamMembers(res ?? []);
+      } catch (error) {
+        showToastMessage(ToastType.ERROR, "Error fetching team members");
+        setTeamMembers([]);
+      }
+    };
+    loadTeamMembers();
+  }, [projectId]);
+
   // Load milestones on component mount
   useEffect(() => {
     const loadMilestones = async () => {
@@ -72,7 +93,6 @@ const DraggableFeedbackWindow: React.FC<DraggableFeedbackWindowProps> = ({
           projectId,
           milestoneId
         );
-        console.log(res);
         setPriorMilestonesFeedback(res ?? []);
       } catch (error) {
         console.error("Error fetching prior milestones feedback:", error);
@@ -96,7 +116,6 @@ const DraggableFeedbackWindow: React.FC<DraggableFeedbackWindowProps> = ({
           projectId,
           milestoneId
         );
-        console.log(res);
         setPriorMilestonesFeedback(res ?? []);
       } catch (error) {
         console.error("Error fetching prior milestones feedback:", error);
@@ -211,17 +230,12 @@ const DraggableFeedbackWindow: React.FC<DraggableFeedbackWindowProps> = ({
                 <h2 className="text-lg font-semibold text-blue-900 mb-2">
                   {selectedMilestone?.milestoneName}
                 </h2>
-                <p className="text-blue-800">Sample Description</p>
+                {/* <p className="text-blue-800">Sample Description</p> */}
               </div>
-
-              <div>
-                <h3 className="text-md font-semibold text-gray-800 mb-2">
-                  Feedback
-                </h3>
-                <div className="bg-gray-50 p-3 rounded-lg">
-                  <p className="text-gray-700">Sample Feedback</p>
-                </div>
-              </div>
+              <DisplayFeedback
+                feedbackData={selectedMilestone?.feedbackData}
+                teamMembers={teamMembers}
+              />
             </div>
           )}
         </div>
