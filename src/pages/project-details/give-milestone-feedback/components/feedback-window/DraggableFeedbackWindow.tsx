@@ -170,7 +170,7 @@ const DraggableFeedbackWindow: React.FC<DraggableFeedbackWindowProps> = ({
                 {isLoadingPriorMilestonesFeedback
                   ? "Loading milestones..."
                   : selectedMilestone
-                    ? selectedMilestone.milestoneName
+                    ? `${selectedMilestone.milestoneName} (#${selectedMilestone.milestoneSequence})`
                     : "Choose a milestone..."}
               </span>
               {isLoadingPriorMilestonesFeedback ? (
@@ -206,12 +206,12 @@ const DraggableFeedbackWindow: React.FC<DraggableFeedbackWindowProps> = ({
 
           {selectedMilestone && (
             <div className="space-y-4">
-              <div className="bg-blue-50 p-4 rounded-lg">
+              {/* <div className="bg-blue-50 p-4 rounded-lg">
                 <h2 className="text-lg font-semibold text-blue-900 mb-2">
                   {selectedMilestone?.milestoneName}
                 </h2>
-                {/* <p className="text-blue-800">Sample Description</p> */}
-              </div>
+                <p className="text-blue-800">Sample Description</p>
+              </div> */}
               <DisplayFeedback feedbackData={selectedMilestone?.feedbackData} />
             </div>
           )}
