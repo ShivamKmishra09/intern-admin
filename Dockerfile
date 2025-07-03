@@ -9,7 +9,7 @@ COPY vite.config.* ./
 COPY .npmrc .npmrc
 
 ##Install dependencies 
-RUN npm install
+RUN npm install --legacy-peer-deps && npm install --save env-cmd --legacy-peer-deps
 
 COPY . .
 
