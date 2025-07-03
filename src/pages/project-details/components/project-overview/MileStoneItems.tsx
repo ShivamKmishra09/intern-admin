@@ -127,16 +127,18 @@ const MilestoneItem: React.FC<{
             )}
             {milestone.name}
 
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={goToMilestoneFeedback}
-              className="cursor-pointer h-7 px-2 text-xs font-medium border-primary/20 text-primary hover:bg-primary hover:text-white transition-colors"
-            >
-              {/* <Activity size={12} className="mr-1" /> */}
-              View Insights
-              <ArrowRight size={12} />
-            </Button>
+            {milestone.status === MilestoneStatus.COMPLETED && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={goToMilestoneFeedback}
+                className="cursor-pointer h-7 px-2 text-xs font-medium border-primary/20 text-primary hover:bg-primary hover:text-white transition-colors"
+              >
+                {/* <Activity size={12} className="mr-1" /> */}
+                View Insights
+                <ArrowRight size={12} />
+              </Button>
+            )}
 
             {isOverdue && (
               <TooltipProvider>

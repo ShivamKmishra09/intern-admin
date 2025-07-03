@@ -119,6 +119,10 @@ const DraggableFeedbackWindow: React.FC<DraggableFeedbackWindowProps> = ({
     setIsDropdownOpen(false);
   };
 
+  const filteredMilestones = priorMilestonesFeedback.filter(
+    (milestone) => milestone.milestoneId !== milestoneId
+  );
+
   return (
     <>
       {/* Main Draggable Window */}
@@ -184,22 +188,30 @@ const DraggableFeedbackWindow: React.FC<DraggableFeedbackWindowProps> = ({
 
             {isDropdownOpen && !isLoadingPriorMilestonesFeedback && (
               <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg">
-                {priorMilestonesFeedback.map((milestone) => (
-                  <button
-                    key={milestone.milestoneId}
-                    onClick={() => handleMilestoneSelect(milestone.milestoneId)}
-                    className="w-full text-left p-3 hover:bg-gray-100 focus:bg-gray-100 focus:outline-none border-b border-gray-100 last:border-b-0"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="font-medium text-gray-900">
-                        {milestone.milestoneName}
+                {filteredMilestones.length > 0 ? (
+                  filteredMilestones.map((milestone) => (
+                    <button
+                      key={milestone.milestoneId}
+                      onClick={() =>
+                        handleMilestoneSelect(milestone.milestoneId)
+                      }
+                      className="w-full text-left p-3 hover:bg-gray-100 focus:bg-gray-100 focus:outline-none border-b border-gray-100 last:border-b-0"
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="font-medium text-gray-900">
+                          {milestone.milestoneName}
+                        </div>
+                        <div className="text-sm text-gray-500">
+                          #{milestone.milestoneSequence}
+                        </div>
                       </div>
-                      <div className="text-sm text-gray-500">
-                        #{milestone.milestoneSequence}
-                      </div>
-                    </div>
-                  </button>
-                ))}
+                    </button>
+                  ))
+                ) : (
+                  <div className="p-3 text-center text-gray-500">
+                    No past milestones available
+                  </div>
+                )}
               </div>
             )}
           </div>
