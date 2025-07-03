@@ -20,8 +20,8 @@ import Loader from "./components/Loader";
 import EmptyFeedback from "./components/EmptyFeedback";
 import { useCoreStore } from "@/stores/core-store";
 import { useProjectStore } from "@/stores/project-store";
-import TextButton from "@/components/common/buttons/TextButton";
-import { Download } from "react-feather";
+// import TextButton from "@/components/common/buttons/TextButton";
+// import { Download } from "react-feather";
 
 const ProjectFeedback: React.FC = () => {
   const project = useProjectStore((state) => state.project);
@@ -98,9 +98,9 @@ const ProjectFeedback: React.FC = () => {
   const isLoading =
     isFeedbacksLoading || isMilestonesLoading || isFeedbackSkeletonsLoading;
 
-  const handleDownload = () => {
-    console.log("Download");
-  };
+  // const handleDownload = () => {
+  //   console.log("Download");
+  // };
 
   return (
     <Card className="bg-white border-none">
@@ -145,12 +145,12 @@ const ProjectFeedback: React.FC = () => {
               className="w-48"
             />
           </div>
-          <TextButton
+          {/* <TextButton
             text="Download"
             icon={<Download size={16} className="text-primary" />}
             iconPosition="right"
             onClick={handleDownload}
-          />
+          /> */}
         </div>
 
         {isLoading ? (
