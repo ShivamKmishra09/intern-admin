@@ -31,7 +31,7 @@ jobs:
             echo "Error: TAG is empty or undefined."
             exit 1
           elif [[ "${{ vars.TAG }}" == v1* ]]; then
-           echo "SUBFOLDER=prod" >> $GITHUB_ENV
+           echo "SUBFOLDER=cm-prod" >> $GITHUB_ENV
           else
            echo "Error: Unrecognized environment tag format."
            exit 1
