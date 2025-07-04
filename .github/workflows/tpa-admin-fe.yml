@@ -146,7 +146,7 @@ jobs:
           
       # Install dependencies
       - name: Install dependencies
-        run: npm install
+        run: npm install --legacy-peer-deps && npm install --save env-cmd --legacy-peer-deps
         
       # Build the project
       - name: Build project
