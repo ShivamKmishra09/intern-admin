@@ -178,20 +178,19 @@ const ProjectFeedback: React.FC = () => {
               className="w-48"
             />
           </div>
-          {selectedType &&
-            (isDownloading ? (
-              <div className="flex items-center gap-2">
+          <TextButton
+            text={isDownloading ? "Downloading" : "Download"}
+            icon={
+              isDownloading ? (
                 <GenericSpinner size="sm" />
-              </div>
-            ) : (
-              <TextButton
-                text="Download"
-                icon={<Download size={16} className="text-primary" />}
-                iconPosition="right"
-                disabled={isDownloading}
-                onClick={handleDownload}
-              />
-            ))}
+              ) : (
+                <Download size={16} className="text-primary" />
+              )
+            }
+            iconPosition="right"
+            disabled={isDownloading || !selectedType}
+            onClick={handleDownload}
+          />
         </div>
 
         {isLoading ? (
