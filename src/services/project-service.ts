@@ -842,6 +842,14 @@ export const getPriorMilestonesFeedbackService = async (
   }
 };
 
+/**
+ * Exports feedback results for a specific project, feedback type, and milestone
+ * @param projectId - The unique identifier of the project
+ * @param feedbackType - The type of feedback to export
+ * @param milestoneId - The unique identifier of the milestone (optional)
+ * @returns Promise that resolves to the exported feedback results data
+ * @throws Will throw an error if the API request fails
+ */
 export const exportFeedbackResultsService = async (
   projectId: string,
   feedbackType: string,
