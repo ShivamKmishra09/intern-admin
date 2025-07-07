@@ -9,7 +9,10 @@ import {
 } from "@/components/ui/card";
 import { Dropdown } from "@trumio/trumio-design-system";
 import FeedbackCard from "./components/FeedbackCard";
-import { getProjectFeedbackService } from "@/services/project-service";
+import {
+  exportFeedbackResultsService,
+  getProjectFeedbackService,
+} from "@/services/project-service";
 import { ProjectFeedback as ProjectFeedbackType } from "@/constraints/types/project-details-types";
 import { FEEDBACK_TYPES } from "@/static/constants/core-constants";
 import { MilestoneListItem } from "@/constraints/types/project-details-types";
@@ -22,6 +25,7 @@ import { useCoreStore } from "@/stores/core-store";
 import { useProjectStore } from "@/stores/project-store";
 import TextButton from "@/components/common/buttons/TextButton";
 import { Download } from "react-feather";
+import GenericSpinner from "@/components/common/spinners/GenericSpinner";
 
 const ProjectFeedback: React.FC = () => {
   const project = useProjectStore((state) => state.project);
@@ -32,7 +36,7 @@ const ProjectFeedback: React.FC = () => {
   // Filter state
   const [selectedType, setSelectedType] = useState<string>("");
   const [selectedMilestone, setSelectedMilestone] = useState<string>("");
-
+  const [isDownloading, setIsDownloading] = useState(false);
   const isFeedbackSkeletonsLoading = useCoreStore(
     (state) => state.isFeedbackSkeletonsLoading
   );
@@ -98,8 +102,37 @@ const ProjectFeedback: React.FC = () => {
   const isLoading =
     isFeedbacksLoading || isMilestonesLoading || isFeedbackSkeletonsLoading;
 
-  const handleDownload = () => {
-    console.log("Download");
+  const handleDownload = async () => {
+    setIsDownloading(true);
+    try {
+      const response = await exportFeedbackResultsService(
+        project.id,
+        selectedType,
+        selectedMilestone
+      );
+      const contentType = response?.headers["content-type"];
+      const disposition = response?.headers["content-disposition"];
+      const blob = new Blob([response?.data], { type: contentType });
+
+      let filename = "download.xlsx";
+      if (disposition && disposition.includes("filename=")) {
+        filename = disposition.split("filename=")[1].replace(/['"]/g, "");
+      }
+
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.log(error);
+      showToastMessage(ToastType.ERROR, "Failed to download feedback results");
+    } finally {
+      setIsDownloading(false);
+    }
   };
 
   return (
@@ -146,9 +179,16 @@ const ProjectFeedback: React.FC = () => {
             />
           </div>
           <TextButton
-            text="Download"
-            icon={<Download size={16} className="text-primary" />}
+            text={isDownloading ? "Downloading" : "Download"}
+            icon={
+              isDownloading ? (
+                <GenericSpinner size="sm" />
+              ) : (
+                <Download size={16} className="text-primary" />
+              )
+            }
             iconPosition="right"
+            disabled={isDownloading || !selectedType}
             onClick={handleDownload}
           />
         </div>

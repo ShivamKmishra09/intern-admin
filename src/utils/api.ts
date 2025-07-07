@@ -109,6 +109,8 @@ export const routes = {
         `${serviceUrls.flexAdmin}/project/${projectId}/milestone/${milestoneId}/team/${userId}/task-planner`,
       getPriorMilestonesFeedback: (projectId: string, milestoneId: string) =>
         `${serviceUrls.flexAdmin}/project/${projectId}/milestone/${milestoneId}/team/prior-milestones-feedback`,
+      exportFeedbackResults: (projectId: string) =>
+        `${serviceUrls.flexAdmin}/project/${projectId}/export-feedback-results`,
     },
     todo: {
       createTodo: `${serviceUrls.flexAdmin}/todos/todo`,
