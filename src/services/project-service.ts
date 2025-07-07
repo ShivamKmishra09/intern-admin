@@ -841,3 +841,27 @@ export const getPriorMilestonesFeedbackService = async (
     );
   }
 };
+
+export const exportFeedbackResultsService = async (
+  projectId: string,
+  feedbackType: string,
+  milestoneId?: string
+) => {
+  const config = { withCredentials: true, responseType: "blob" as const };
+  const params = {
+    feedback_type: feedbackType,
+    milestone_id: milestoneId,
+  };
+  try {
+    const response = await axios.get(
+      routes.flexAdmin.project.exportFeedbackResults(projectId),
+      { ...config, params }
+    );
+    return response;
+  } catch (error) {
+    handleError(
+      error as Error,
+      "An unexpected error occurred while exporting feedback results"
+    );
+  }
+};
