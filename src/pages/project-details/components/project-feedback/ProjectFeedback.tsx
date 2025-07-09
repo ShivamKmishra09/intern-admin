@@ -7,7 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Dropdown } from "@trumio/trumio-design-system";
+import { Dropdown, Tooltip } from "@trumio/trumio-design-system";
 import FeedbackCard from "./components/FeedbackCard";
 import {
   exportFeedbackResultsService,
@@ -135,6 +135,22 @@ const ProjectFeedback: React.FC = () => {
     }
   };
 
+  const downloadButton = (
+    <TextButton
+      text={isDownloading ? "Downloading" : "Download"}
+      icon={
+        isDownloading ? (
+          <GenericSpinner size="sm" />
+        ) : (
+          <Download size={16} className="text-primary" />
+        )
+      }
+      iconPosition="right"
+      disabled={isDownloading || !selectedType}
+      onClick={handleDownload}
+    />
+  );
+
   return (
     <Card className="bg-white border-none">
       <CardHeader>
@@ -178,19 +194,13 @@ const ProjectFeedback: React.FC = () => {
               className="w-48"
             />
           </div>
-          <TextButton
-            text={isDownloading ? "Downloading" : "Download"}
-            icon={
-              isDownloading ? (
-                <GenericSpinner size="sm" />
-              ) : (
-                <Download size={16} className="text-primary" />
-              )
-            }
-            iconPosition="right"
-            disabled={isDownloading || !selectedType}
-            onClick={handleDownload}
-          />
+          {selectedType ? (
+            downloadButton
+          ) : (
+            <Tooltip message="Select a feedback type to download">
+              {downloadButton}
+            </Tooltip>
+          )}
         </div>
 
         {isLoading ? (
