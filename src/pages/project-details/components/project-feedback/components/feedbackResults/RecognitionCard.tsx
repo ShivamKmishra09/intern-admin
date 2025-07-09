@@ -30,7 +30,9 @@ const RecognitionFeedbackCard: React.FC<RecognitionFeedbackCardProps> = ({
 
       {/* Competency Badges */}
       <div className="flex flex-wrap gap-3 mb-2">
-        {competencies?.map((comp) => <CompetencyTag competency={comp} />)}
+        {competencies?.map((comp) => (
+          <CompetencyTag competency={comp} />
+        ))}
       </div>
       {/* Comment */}
       {comment && (
