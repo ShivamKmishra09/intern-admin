@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       # Set up Node environment
-      - uses: actions/setup-node@v3
+      - uses: actions/setup-node@v4
         with:
           node-version: "20.18.0"
       # Create .npmrc file for GitHub Packages
@@ -28,7 +28,7 @@ jobs:
           echo "//npm.pkg.github.com/:_authToken=\${ORG_READ_GHA_PAT}" >> .npmrc
       # Cache Yarn dependencies
       - name: Cache dependencies
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
           path: ~/.cache/yarn
           key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
@@ -50,7 +50,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       # Set up Node environment
-      - uses: actions/setup-node@v3
+      - uses: actions/setup-node@v4
         with:
           node-version: "20.18.0"
       # Create .npmrc file for GitHub Packages
@@ -60,7 +60,7 @@ jobs:
           echo "//npm.pkg.github.com/:_authToken=\${ORG_READ_GHA_PAT}" >> .npmrc
       # Cache Yarn dependencies
       - name: Cache dependencies
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
           path: ~/.cache/yarn
           key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
