@@ -35,6 +35,7 @@ import { showToastMessage } from "@/utils/core-utils";
 import { ToastType } from "@/constraints/enums/core-enums";
 import routes from "@/routes";
 import { useNavigate, useParams } from "react-router-dom";
+import classNames from "classnames";
 
 const statusMap: { [key in MilestoneStatus]: string } = {
   [MilestoneStatus.COMPLETED]: "Completed",
@@ -259,30 +260,28 @@ const MilestoneItem: React.FC<{
                 {completedMembers.map((member, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center gap-2 p-2 bg-success/10 rounded-md border border-success/20 hover:bg-success/20 transition-colors"
+                    className={classNames(
+                      "flex items-center gap-2 p-2 rounded-md border transition-colors",
+                      {
+                        "bg-success/10 border-success/20":
+                          milestone.dueDate > Date.now(),
+                        "bg-error/10 border-error/20":
+                          milestone.dueDate < Date.now(),
+                      }
+                    )}
                   >
                     <GenericAvatar name={member.name} size="sm" />
                     <span className="text-xs flex-1 truncate">
                       {member.name}
                     </span>
-                    <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <span className="text-[10px] text-gray-500">
-                            {formatEpochToHumanReadable(member.completedAt)}
-                          </span>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          <p>
-                            Completed at{" "}
-                            {formatEpochToHumanReadable(member.completedAt, {
-                              truncateYear: false,
-                              includeTime: true,
-                            })}
-                          </p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
+
+                    <span className="text-xs text-gray-500">
+                      {formatEpochToHumanReadable(member.completedAt, {
+                        truncateYear: true,
+                        includeTime: true,
+                        includeDate: true,
+                      })}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -332,79 +331,82 @@ const MilestoneItem: React.FC<{
                   className="p-3 bg-white rounded-md shadow-card border-grey-border"
                 >
                   <div className="flex justify-between items-start">
-                    <div className="flex items-center gap-1 text-xs text-grey-500 bg-gray-100 py-1 px-2 rounded-md">
-                      <Calendar size={14} className="mr-1" />
-                      {formatEpochToHumanReadable(submission.submittedAt, {
-                        truncateYear: false,
-                        includeDate: true,
-                        includeTime: true,
-                      })}
+                    <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1 text-xs text-grey-500 bg-gray-100 py-1 px-2 rounded-md">
+                        <Calendar size={14} className="mr-1" />
+                        {formatEpochToHumanReadable(submission.submittedAt, {
+                          truncateYear: false,
+                          includeDate: true,
+                          includeTime: true,
+                        })}
+                      </div>
+
+                      <span className="text-xs text-gray-600 flex items-center">
+                        <GenericAvatar
+                          name={submission.submittedByName}
+                          size="xs"
+                        />
+                        <span className="ml-1 font-medium">
+                          {submission.submittedByName}
+                        </span>
+                      </span>
+                    </div>
+                    <div className="flex gap-2">
+                      {submission.documentFileKey && (
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <SecondaryButton
+                                onClick={() =>
+                                  submission.documentFileKey &&
+                                  handleDocumentClick(
+                                    submission.documentFileKey
+                                  )
+                                }
+                              >
+                                Download
+                                <Download size={14} className="ml-1" />
+                              </SecondaryButton>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p>Download Document</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      )}
+
+                      {submission.externalUrl && (
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <SecondaryButton>
+                                <a
+                                  href={convertToClickableUrl(
+                                    submission.externalUrl
+                                  )}
+                                  className="text-xs flex gap-x-2 items-center"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                >
+                                  External Link
+                                  <ExternalLink size={14} />
+                                </a>
+                              </SecondaryButton>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p>Open external resource</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      )}
                     </div>
                   </div>
-
-                  <p className="text-xs text-gray-600 mt-2 flex items-center">
-                    <GenericAvatar
-                      name={submission.submittedByName}
-                      size="xs"
-                    />
-                    <span className="ml-1 font-medium">
-                      Submitted by {submission.submittedByName}
-                    </span>
-                  </p>
 
                   {submission.description && (
                     <div className="text-sm mt-3 text-gray-700 bg-gray-50 p-3 rounded-md border border-gray-100">
                       <p className="line-clamp-2">{submission.description}</p>
                     </div>
                   )}
-
-                  <div className="flex gap-2 mt-4">
-                    {submission.documentFileKey && (
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <SecondaryButton
-                              onClick={() =>
-                                submission.documentFileKey &&
-                                handleDocumentClick(submission.documentFileKey)
-                              }
-                            >
-                              Download
-                              <Download size={14} className="ml-1" />
-                            </SecondaryButton>
-                          </TooltipTrigger>
-                          <TooltipContent>
-                            <p>Download Document</p>
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                    )}
-
-                    {submission.externalUrl && (
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <SecondaryButton>
-                              <a
-                                href={convertToClickableUrl(
-                                  submission.externalUrl
-                                )}
-                                className="text-xs flex gap-x-2 items-center"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                              >
-                                External Link
-                                <ExternalLink size={14} />
-                              </a>
-                            </SecondaryButton>
-                          </TooltipTrigger>
-                          <TooltipContent>
-                            <p>Open external resource</p>
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                    )}
-                  </div>
                 </div>
               ))}
             </div>
