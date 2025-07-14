@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
@@ -24,9 +24,12 @@ import {
 } from "@/components/ui/tooltip";
 import GenericAvatar from "@/components/common/avatars/GenericAvatar";
 import { MilestoneStatus } from "@/constraints/enums/core-enums";
-import { formatEpochToHumanReadable } from "@/utils/date-utils";
+import {
+  dateToEpoch,
+  epochToDate,
+  formatEpochToHumanReadable,
+} from "@/utils/date-utils";
 import { convertToClickableUrl } from "@/utils/miscellaneous-utils";
-import SecondaryButton from "@/components/common/buttons/SecondaryButton";
 import { ArrowRight, ExternalLink } from "react-feather";
 import { StatusBadge } from "@trumio/trumio-design-system";
 import { Badge } from "@/components/ui/badge";
@@ -36,6 +39,7 @@ import { ToastType } from "@/constraints/enums/core-enums";
 import routes from "@/routes";
 import { useNavigate, useParams } from "react-router-dom";
 import classNames from "classnames";
+import TextButton from "@/components/common/buttons/TextButton";
 
 const statusMap: { [key in MilestoneStatus]: string } = {
   [MilestoneStatus.COMPLETED]: "Completed",
@@ -52,7 +56,7 @@ const MilestoneItem: React.FC<{
 }> = ({ milestone, index, totalMilestones }) => {
   const [expanded, setExpanded] = useState(false);
   const [showSubmissions, setShowSubmissions] = useState(false);
-
+  const [dueDateEpoch, setDueDateEpoch] = useState(0);
   const navigate = useNavigate();
   const { projectId } = useParams();
 
@@ -67,6 +71,11 @@ const MilestoneItem: React.FC<{
       );
     }
   };
+  useEffect(() => {
+    const date = epochToDate(milestone.dueDate);
+    date.setHours(23, 59, 0, 0);
+    setDueDateEpoch(dateToEpoch(date));
+  }, [milestone.dueDate]);
 
   // Mock data for team member completion status
   const completedMembers = milestone.completedMembers || [];
@@ -94,8 +103,7 @@ const MilestoneItem: React.FC<{
 
   // Calculate if milestone is overdue
   const isOverdue =
-    milestone.status !== MilestoneStatus.COMPLETED &&
-    new Date(milestone.dueDate) < new Date();
+    milestone.status !== MilestoneStatus.COMPLETED && dueDateEpoch < Date.now();
 
   // Determine card styling based on status
   const getCardStyle = () => {
@@ -264,15 +272,26 @@ const MilestoneItem: React.FC<{
                       "flex items-center gap-2 p-2 rounded-md border transition-colors",
                       {
                         "bg-success/10 border-success/20":
-                          milestone.dueDate > Date.now(),
+                          dueDateEpoch > member.completedAt,
                         "bg-error/10 border-error/20":
-                          milestone.dueDate < Date.now(),
+                          dueDateEpoch < member.completedAt,
                       }
                     )}
                   >
                     <GenericAvatar name={member.name} size="sm" />
-                    <span className="text-xs flex-1 truncate">
-                      {member.name}
+                    <span className="text-xs flex-1 ">
+                      <span className="truncate">{member.name}</span>
+                      <span className="text-xs text-gray-500">
+                        {dueDateEpoch < member.completedAt ? (
+                          <StatusBadge label="Late" type="expired" />
+                        ) : (
+                          <StatusBadge
+                            className="border-success text-success"
+                            label="On Time"
+                            type="active"
+                          />
+                        )}
+                      </span>
                     </span>
 
                     <span className="text-xs text-gray-500">
@@ -356,17 +375,18 @@ const MilestoneItem: React.FC<{
                         <TooltipProvider>
                           <Tooltip>
                             <TooltipTrigger asChild>
-                              <SecondaryButton
+                              <TextButton
+                                text="Download"
                                 onClick={() =>
                                   submission.documentFileKey &&
                                   handleDocumentClick(
                                     submission.documentFileKey
                                   )
                                 }
-                              >
-                                Download
-                                <Download size={14} className="ml-1" />
-                              </SecondaryButton>
+                                icon={<Download size={14} />}
+                                iconPosition="right"
+                                className="text-xs flex gap-x-2 items-center"
+                              />
                             </TooltipTrigger>
                             <TooltipContent>
                               <p>Download Document</p>
@@ -379,19 +399,20 @@ const MilestoneItem: React.FC<{
                         <TooltipProvider>
                           <Tooltip>
                             <TooltipTrigger asChild>
-                              <SecondaryButton>
-                                <a
-                                  href={convertToClickableUrl(
-                                    submission.externalUrl
-                                  )}
-                                  className="text-xs flex gap-x-2 items-center"
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                >
-                                  External Link
-                                  <ExternalLink size={14} />
-                                </a>
-                              </SecondaryButton>
+                              <TextButton
+                                text="External Link"
+                                onClick={() => {
+                                  window.open(
+                                    convertToClickableUrl(
+                                      submission?.externalUrl || ""
+                                    ),
+                                    "_blank"
+                                  );
+                                }}
+                                icon={<ExternalLink size={14} />}
+                                iconPosition="right"
+                                className="text-xs flex gap-x-2 items-center"
+                              />
                             </TooltipTrigger>
                             <TooltipContent>
                               <p>Open external resource</p>
