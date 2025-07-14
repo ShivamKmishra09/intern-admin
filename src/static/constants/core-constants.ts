@@ -110,4 +110,4 @@ export const FEEDBACK_TYPES = [
   { value: "SELF", label: "Self" },
 ];
 
-export const ENABLE_WRITE_FEEDBACK = true;
+export const ENABLE_WRITE_FEEDBACK = false;

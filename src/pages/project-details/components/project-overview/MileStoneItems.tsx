@@ -277,7 +277,7 @@ const MilestoneItem: React.FC<{
 
                     <span className="text-xs text-gray-500">
                       {formatEpochToHumanReadable(member.completedAt, {
-                        truncateYear: true,
+                        truncateYear: false,
                         includeTime: true,
                         includeDate: true,
                       })}
